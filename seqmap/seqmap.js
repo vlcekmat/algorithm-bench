@@ -8,11 +8,11 @@ import { loadParsers, langOf } from './parsers.js';
 import * as java from './lang/java.js';
 import * as kotlin from './lang/kotlin.js';
 import { buildGraph } from './resolve.js';
-import { findMethods, findPaths, buildTree, toDiagram, toPlantUML, parseSpec, symbolList } from './core.js';
+import { findMethods, findPaths, buildTree, toDiagram, toPlantUML, toMermaid, parseSpec, symbolList } from './core.js';
 import { parseTrace, traceStatus } from './trace.js';
 
 const FRONTENDS = { java, kotlin };
-export { langOf, findMethods, symbolList, toPlantUML, parseTrace };
+export { langOf, findMethods, symbolList, toPlantUML, toMermaid, parseTrace };
 
 // directories that never hold the code you want to trace
 export const SKIP_DIR = /^(\.git|\.gradle|\.idea|build|out|target|node_modules|bin|generated|\.kotlin)$/;
@@ -37,7 +37,7 @@ export async function analyze(files, where, { onProgress } = {}) {
   return graph;
 }
 
-// -> { ok, diagram, plantuml, paths, message, starts, ends, trace }
+// -> { ok, diagram, plantuml, mermaid, paths, message, starts, ends, trace }
 export function sequence(graph, startSpec, endSpec, { maxDepth = 12, maxPaths = 200, trace = null, returns = true } = {}) {
   const starts = findMethods(graph, startSpec), ends = findMethods(graph, endSpec);
   const name = s => { const q = parseSpec(s); return (q.cls ? q.cls + '.' : '') + q.method; };
@@ -57,7 +57,7 @@ export function sequence(graph, startSpec, endSpec, { maxDepth = 12, maxPaths = 
   const diagram = toDiagram(graph, tree, { returns, title: `${name(startSpec)} → ${name(endSpec)}`, status: tr ? tr.status : null });
   const calls = diagram.events.filter(e => e.t === 'call'), conf = calls.filter(e => e.status === 'confirmed').length;
   const traceText = tr ? tr.summary.replace(/\.(\n|$)/, `; ${conf} of ${calls.length} calls on the diagram confirmed.$1`) : null;
-  return { ok: true, diagram, plantuml: toPlantUML(diagram), paths, truncated: r.truncated, starts, ends, trace: traceText,
+  return { ok: true, diagram, plantuml: toPlantUML(diagram), mermaid: toMermaid(diagram), paths, truncated: r.truncated, starts, ends, trace: traceText,
     message: `${paths.length} path${paths.length === 1 ? '' : 's'}${r.truncated ? ' (stopped at ' + maxPaths + ')' : ''}, ${diagram.participants.length} participants.` };
 }
 

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { analyze, sequence, langOf, SKIP_DIR, isTestPath, symbolList, parseTrace } from './seqmap.js';
 
-const HELP = `seqmap - sequence diagram of the call path between two methods (Java and Kotlin)
+const HELP = `seqmap - sequence diagram of the call path between two methods (Java and Kotlin), as PlantUML or Mermaid
 
 usage:
   seqmap --start <[file:]Class.method> --end <[file:]Class.method> [options]
@@ -15,7 +15,7 @@ options:
   --repo <path>        codebase root (default: current directory)
   --trace <file>       runtime trace (OpenTelemetry/OTLP JSON, Jaeger JSON or a plain span list);
                        marks calls the trace saw as confirmed and the rest as possible
-  --format plantuml    output format (only PlantUML for now)
+  --format F           plantuml (default) or mermaid; --out x.mmd also picks mermaid
   --max-depth N        longest call chain to consider (default 12)
   --max-paths N        stop after N distinct paths (default 200)
   --no-returns         leave out return arrows
@@ -69,7 +69,8 @@ function collect(root, tests) {
 
 const o = args(process.argv.slice(2));
 if (!o.list && (!o.start || !o.end)) { process.stderr.write(HELP); process.exit(2); }
-if (o.format !== 'plantuml') die(`format "${o.format}" is not supported yet (use plantuml)`);
+if (o.out && /\.(mmd|mermaid)$/i.test(o.out) && !process.argv.includes('--format') && !process.argv.includes('-f')) o.format = 'mermaid';
+if (!['plantuml', 'mermaid'].includes(o.format)) die(`unknown format "${o.format}" (use plantuml or mermaid)`);
 const root = path.resolve(o.repo);
 if (!fs.existsSync(root)) die(`no such directory: ${root}`);
 const files = collect(root, o.tests);
@@ -93,6 +94,7 @@ let trace = null;
 if (o.trace) { try { trace = parseTrace(JSON.parse(fs.readFileSync(o.trace, 'utf8'))); } catch (e) { die(`could not read the trace ${o.trace}: ${e.message}`); } }
 const r = sequence(graph, o.start, o.end, { maxDepth: o.maxDepth, maxPaths: o.maxPaths, trace, returns: o.returns });
 if (!r.ok) die(r.message);
-if (o.out) { fs.writeFileSync(o.out, r.plantuml); process.stderr.write(`wrote ${o.out}: ${r.message}\n`); }
-else { process.stdout.write(r.plantuml); process.stderr.write(r.message + '\n'); }
+const text = o.format === 'mermaid' ? r.mermaid : r.plantuml;
+if (o.out) { fs.writeFileSync(o.out, text); process.stderr.write(`wrote ${o.out}: ${r.message}\n`); }
+else { process.stdout.write(text); process.stderr.write(r.message + '\n'); }
 if (r.trace) process.stderr.write(r.trace + '\n');

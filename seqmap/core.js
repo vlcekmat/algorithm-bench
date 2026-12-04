@@ -227,3 +227,42 @@ export function toPlantUML(d) {
   L.push('@enduml');
   return L.join('\n') + '\n';
 }
+
+// ---- Mermaid (sequenceDiagram) ----
+// Mermaid cannot color single arrows, so trace results go into the label: "(confirmed)" / "(possible)".
+// It has no found messages either: the first call comes from a "caller" participant.
+export function toMermaid(d) {
+  const alias = new Map(); d.participants.forEach((p, i) => alias.set(p.key, 'P' + (i + 1)));
+  // text inside a message or note: entity codes for what Mermaid would read as syntax or HTML
+  const ENT = { '#': '#35;', ';': '#59;', '<': '#lt;', '>': '#gt;', '\n': '<br/>' };
+  const q = s => String(s).replace(/[#;<>\n]/g, c => ENT[c]);   // one pass, so an inserted entity is never escaped again
+  const name = s => String(s).replace(/"/g, "'");
+  const L = ['sequenceDiagram'];
+  if (d.title) L.push('  title ' + q(d.title));
+  const needsCaller = d.events.some(e => (e.t === 'call' && e.from == null) || (e.t === 'return' && e.to == null));
+  if (needsCaller) L.push('  participant caller as (caller)');
+  for (const p of d.participants) {
+    const st = p.kind === 'interface' ? ' (interface)' : p.kind === 'external' ? ' (library)' : '';
+    L.push(`  participant ${alias.get(p.key)} as ${name(p.label + st)}`);
+  }
+  const who = k => k == null ? 'caller' : alias.get(k);
+  const tag = s => s === 'confirmed' ? ' (confirmed)' : s === 'unconfirmed' ? ' (possible)' : '';
+  let ind = 1; const push = s => L.push('  '.repeat(ind) + s);
+  d.events.forEach((e, i) => {
+    switch (e.t) {
+      case 'call': push(`${who(e.from)}->>${who(e.to)}: ${q(e.label)}${tag(e.status)}`); break;
+      case 'return': push(`${who(e.from)}-->>${who(e.to)}: ${q(e.label || 'void')}`); break;   // a message needs text after the colon
+      case 'activate': push('activate ' + who(e.p)); break;
+      case 'deactivate': push('deactivate ' + who(e.p)); break;
+      case 'altStart': push('alt ' + q(e.label)); ind++; break;
+      case 'else': ind--; push('else ' + q(e.label)); ind++; break;
+      case 'altEnd': case 'groupEnd': ind--; push('end'); break;
+      case 'groupStart': {   // Mermaid has no labelled group: a shaded box with the label as a note over its first caller
+        push('rect rgba(128, 128, 128, 0.08)'); ind++;
+        const next = d.events.slice(i + 1).find(x => x.t === 'call');
+        push(`Note over ${who(next ? next.from : d.participants[0].key)}: ${q(e.label)}`); break; }
+      case 'note': push(`Note right of ${who(e.over)}: ${q(e.text)}`); break;
+    }
+  });
+  return L.join('\n') + '\n';
+}

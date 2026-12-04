@@ -621,7 +621,8 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
         <datalist id="seqSyms"></datalist>
         <div class="row" style="align-items:center"><label class="btn" id="seqTracePick">Trace (optional)<input type="file" id="seqTrace" accept=".json,application/json" hidden></label><span class="small muted" id="seqTraceName"></span><button class="btn" id="seqTraceClear" hidden>Remove</button></div>
         <div class="row" style="gap:16px;align-items:center"><label class="check">Max depth <input type="number" id="seqDepth" min="1" max="40" value="12" style="width:56px"></label><label class="check"><input type="checkbox" id="seqReturns" checked> Return arrows</label></div>
-        <div class="row"><button class="btn primary" id="seqDraw">Draw on board</button><button class="btn" id="seqCopy">Copy PlantUML</button><button class="btn" id="seqSave">Save .puml</button></div>
+        <div class="row"><button class="btn primary" id="seqDraw">Draw on board</button></div>
+        <div class="row" style="align-items:center"><select id="seqFmt" aria-label="Text format"><option value="plantuml">PlantUML</option><option value="mermaid">Mermaid</option></select><button class="btn" id="seqCopy">Copy</button><button class="btn" id="seqSave">Save file</button></div>
         <p class="small" id="seqMsg" style="margin:0;white-space:pre-line" aria-live="polite"></p>
         <p class="small muted" style="margin:0">The trace is an OpenTelemetry, Jaeger or Zipkin JSON export of one request along the same path: calls it saw turn green and say <i>confirmed</i>, the rest stay grey as <i>possible</i>. From a terminal: <code>./seqmap.sh --help</code>.</p>
       </div>
@@ -2661,6 +2662,8 @@ const SK=(()=>{
     const seqMsg=(t,bad)=>{ const m=$('#seqMsg'); m.textContent=t; m.style.color=bad?'var(--swap)':''; };
     const ui=S.ui||(S.ui={});
     for(const [sel_,key] of [['#seqStart','seqStart'],['#seqEnd','seqEnd'],['#seqDepth','seqDepth']]){ const el=$(sel_); if(ui[key]!=null) el.value=ui[key]; el.addEventListener('change',()=>{ ui[key]=el.value; save(); SQ.last=null; }); }
+    const seqFmt=()=>$('#seqFmt').value==='mermaid'?{key:'mermaid',label:'Mermaid',ext:'.mmd'}:{key:'plantuml',label:'PlantUML',ext:'.puml'};
+    if(ui.seqFmt) $('#seqFmt').value=ui.seqFmt; $('#seqFmt').addEventListener('change',e=>{ ui.seqFmt=e.target.value; save(); });
     $('#seqReturns').checked=ui.seqReturns!==false; $('#seqReturns').addEventListener('change',e=>{ ui.seqReturns=e.target.checked; save(); SQ.last=null; });
     $('#seqDir').addEventListener('change',async e=>{ const all=[...e.target.files]; e.target.value=''; if(!all.length) return;
       try{
@@ -2693,10 +2696,10 @@ const SK=(()=>{
       seqMsg(r.message+(r.trace?'\n'+r.trace:'')); SQ.last=r; return r; }
     $('#seqDraw').addEventListener('click',async()=>{ SQ.last=null; const r=await seqRun(); if(r) insertSeq(r.diagram); });
     $('#seqCopy').addEventListener('click',async()=>{ const r=await seqRun(); if(!r) return;
-      try{ await navigator.clipboard.writeText(r.plantuml); toast('PlantUML copied'); }catch(_){ seqMsg('The browser did not allow copying; use Save .puml instead.',true); } });
+      const F=seqFmt(); try{ await navigator.clipboard.writeText(r[F.key]); toast(F.label+' copied'); }catch(_){ seqMsg('The browser did not allow copying; use Save file instead.',true); } });
     $('#seqSave').addEventListener('click',async()=>{ const r=await seqRun(); if(!r) return;
-      const name=(r.diagram.title||'sequence').replace(/[^\w.-]+/g,'-').replace(/^-+|-+$/g,'')+'.puml';
-      const url=URL.createObjectURL(new Blob([r.plantuml],{type:'text/plain'})), a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000); });
+      const F=seqFmt(), name=(r.diagram.title||'sequence').replace(/[^\w.-]+/g,'-').replace(/^-+|-+$/g,'')+F.ext;
+      const url=URL.createObjectURL(new Blob([r[F.key]],{type:'text/plain'})), a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000); });
 
     if(!MAC){ const k=$('#skOpKeys'); if(k) k.innerHTML=k.innerHTML.replace('<b>⌥ Option</b> (Alt)','<b>Alt</b>').replace('<b>⇧I</b>','<b>Shift+I</b>'); }
     $$('#skInsMode button').forEach(b=>b.addEventListener('click',()=>{ S.ui.skEmpty=b.dataset.v==='1'; syncInsMode(); save(); })); syncInsMode();
