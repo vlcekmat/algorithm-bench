@@ -391,7 +391,9 @@ export function roleOf(graph, key) {
 const WRAP = /^(List|MutableList|ArrayList|LinkedList|Set|MutableSet|HashSet|TreeSet|Collection|Iterable|Sequence|Stream|Optional|Flux|Mono|Page|Slice|Array|Map|MutableMap|HashMap|LinkedHashMap|ResponseEntity|CompletableFuture|Future|Deque|Queue)$/;
 // the data types (entities, DTOs, records, data classes, enums) inside a declared type: List<OrderDetail> -> OrderDetail, many
 const simpleId = id => String(id).replace(/^(ext|prim|tvar):/, '').split('.').pop();
-const isDataType = (graph, id) => graph.types.has(id) && graph.types.get(id).kind !== 'interface' && roleOf(graph, id) === 'data';
+// entities, DTOs, records, enums, and any other own class that holds data (Money, Address...): not controllers, services, repositories or clients
+const isDataType = (graph, id) => { if (!graph.types.has(id)) return false; const t = graph.types.get(id), r = roleOf(graph, id);
+  return r === 'data' || (r === 'other' && t.kind !== 'interface' && !t.facade && !/(Exception|Error|Config|Configuration|Application|Properties|Util|Utils|Helper|Mapper|Converter|Factory|Builder|Aspect|Filter|Interceptor)$/.test(t.name)); };
 function dataIn(graph, r, many = false, acc = []) { if (!r) return acc; const w = WRAP.test(simpleId(r.id));
   if (isDataType(graph, r.id)) acc.push({ id: r.id, many }); for (const a of r.args || []) dataIn(graph, a, many || w, acc); return acc; }
 // every project type a method takes or returns (for links from a message to the data boxes)

@@ -301,6 +301,11 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
 @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
 .seq-entries{display:flex;flex-wrap:wrap;gap:6px}.seq-entries button{font:500 12px ui-monospace,Menlo,monospace;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;text-align:left}.seq-entries button:hover{border-color:var(--accent)}.seq-entries button small{color:var(--muted);margin-left:6px}
 #seqReview summary{cursor:pointer}
+.sb-list{display:flex;flex-direction:column;gap:2px;max-height:260px;overflow:auto}
+.sb-list .sb-f{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:6px 0 2px;cursor:pointer;background:none;border:0;text-align:left;padding:0}
+.sb-list .sb-i{display:flex;justify-content:space-between;gap:8px;text-align:left;padding:5px 8px;border-radius:8px;border:1px solid transparent;background:none;color:var(--fg);cursor:pointer;font:inherit;font-size:13px}
+.sb-list .sb-i:hover{background:var(--surface-2)}.sb-list .sb-i.on{border-color:var(--accent);background:var(--surface-2)}
+.sb-list .sb-i small{color:var(--muted);white-space:nowrap}.sb-list .sb-i span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 
 </head>
@@ -575,6 +580,14 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
       </div>
 
       <!-- SKETCH -->
+      <div class="card" data-for="sketch" id="sbCard">
+        <h3>Sketches <span class="small muted" id="sbCount" style="text-transform:none;letter-spacing:0"></span></h3>
+        <div class="row" style="gap:6px"><input type="text" id="sbName" aria-label="Name of this sketch" placeholder="Name" style="flex:2;min-width:0"><input type="text" id="sbFolder" list="sbFolders" aria-label="Folder of this sketch" placeholder="Folder" style="flex:1;min-width:0"></div>
+        <datalist id="sbFolders"></datalist>
+        <div class="row" style="gap:6px"><button class="btn" id="sbNew">New</button><button class="btn" id="sbDup">Duplicate</button><button class="btn" id="sbDel">Delete</button></div>
+        <input type="search" id="sbFind" placeholder="Find a sketch" aria-label="Find a sketch">
+        <div class="sb-list" id="sbList" role="list"></div>
+      </div>
       <div class="card" data-for="sketch">
         <h3>Steps <button class="btn" id="skClearSteps" style="padding:2px 8px;font-size:11.5px;text-transform:none;letter-spacing:0" hidden>Clear all</button></h3>
         <input type="text" id="skNote" placeholder="What happens in this step? (optional)" aria-label="Note for the next step">
@@ -624,9 +637,12 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
         <div class="row" style="align-items:center"><label class="btn" id="seqTracePick">Trace (optional)<input type="file" id="seqTrace" accept=".json,application/json" hidden></label><span class="small muted" id="seqTraceName"></span><button class="btn" id="seqTraceClear" hidden>Remove</button></div>
         <div class="row" style="gap:16px;align-items:center"><label class="check">Max depth <input type="number" id="seqDepth" min="1" max="40" value="12" style="width:56px"></label><label class="check"><input type="checkbox" id="seqReturns" checked> Return arrows</label><label class="check" title="Without an end method: also show calls into libraries such as List.size or JdbcTemplate.query"><input type="checkbox" id="seqLibs"> Library calls</label></div>
         <div class="row" style="gap:16px;align-items:center"><label class="check" title="Controllers, services, repositories, messaging and data each get their own colour"><input type="checkbox" id="seqColors" checked> Colour by layer</label><label class="check" title="Class boxes for the entities, DTOs, records and enums passed into or returned from the calls"><input type="checkbox" id="seqData" checked> Data types</label><label class="check" title="Calls deeper than this start collapsed; expand any of them on the board">Show levels <select id="seqLevels"><option value="0">all</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label></div>
-        <div class="row" style="gap:16px;align-items:center"><label class="check" title="How many levels of field references to follow from the data types the calls pass and return">Data depth <select id="seqDataDepth"><option value="0">0: passed / returned only</option><option value="1">1</option><option value="2">2</option></select></label><label class="check" title="Write the parameter type after each argument: send(msg: FinalizeOrder). Each message can switch it on the board too."><input type="checkbox" id="seqArgTypes"> Argument types</label></div>
+        <div class="row" style="gap:16px;align-items:center"><label class="check" title="How many levels of field references to follow from the data types the calls pass and return">Data depth <select id="seqDataDepth"><option value="0">0: passed / returned only</option><option value="1">1</option><option value="2">2</option><option value="99">all</option></select></label><label class="check" title="Each drawing gets its own sketch, named after it, in a folder named after the project (see Sketches)"><input type="checkbox" id="seqNewSketch"> New sketch per drawing</label><label class="check" title="Write the parameter type after each argument: send(msg: FinalizeOrder). Each message can switch it on the board too."><input type="checkbox" id="seqArgTypes"> Argument types</label></div>
         <details id="seqReview"><summary><b>Review a diff</b> <span class="small muted">GitLab merge request or git diff</span></summary>
           <p class="small muted" style="margin:6px 0">In the merge request open <b>Code &gt; Plain diff</b> and save it (or run <code>git diff main...HEAD &gt; review.diff</code>), with the project folder above on the merge request's source branch. Changed calls turn orange, new ones green, calls that lead to a change stay black and the rest go grey; unchanged calls can start collapsed.</p>
+          <div class="row" style="gap:6px"><input type="url" id="seqMrUrl" placeholder="Merge request link (GitLab) or pull request (GitHub)" aria-label="Merge request link" style="flex:1;min-width:0"><button class="btn primary" id="seqMrLoad">Load</button></div>
+          <div class="row" style="gap:6px;align-items:center"><input type="password" id="seqMrToken" placeholder="Access token (private projects)" aria-label="Access token" autocomplete="off" style="flex:1;min-width:0"><label class="check" title="Keep the token in this browser's storage for this host, so you don't paste it again. It never leaves this device except to that host."><input type="checkbox" id="seqMrRemember"> Remember</label></div>
+          <p class="small muted" style="margin:0">GitLab: a personal access token with the <b>read_api</b> scope; public projects need none. Or load the diff yourself:</p>
           <div class="row" style="align-items:center"><label class="btn" id="seqDiffPick">Diff file<input type="file" id="seqDiff" accept=".diff,.patch,.txt,text/plain,text/x-diff" hidden></label><button class="btn" id="seqDiffPaste">Paste diff</button><span class="small muted" id="seqDiffName"></span><button class="btn" id="seqDiffClear" hidden>Remove</button></div>
           <textarea id="seqDiffText" rows="5" class="mono" spellcheck="false" hidden placeholder="Paste the diff here, then press Use diff" style="width:100%"></textarea>
           <div class="row" id="seqDiffUseRow" hidden><button class="btn" id="seqDiffUse">Use diff</button></div>
@@ -634,7 +650,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
           <div class="seq-entries" id="seqEntries"></div>
           <div class="row" style="gap:12px;align-items:center"><label class="check"><input type="checkbox" id="seqCollapse" checked> Collapse unchanged calls</label><button class="btn" id="seqModel" disabled>Draw changed data model</button></div>
         </details>
-        <div class="row"><button class="btn primary" id="seqDraw">Draw on board</button><select id="seqDetailAs" aria-label="Method detail as" title="How Method detail draws the method"><option value="flow">Flowchart</option><option value="pseudo">Pseudocode</option><option value="code">Code</option></select><button class="btn" id="seqDetailBtn" title="The start method's own statements as a flowchart: assignments, if / else, loops, try, switch, with its variables as boxes, lists and tables">Method detail</button></div>
+        <div class="row"><button class="btn primary" id="seqDraw">Draw on board</button><select id="seqDetailAs" aria-label="Method detail as" title="How Method detail draws the method"><option value="flow">Flowchart</option><option value="pseudo">Pseudocode</option><option value="code">Code</option></select><label class="check" title="Record a step for every statement, so the player walks through the method"><input type="checkbox" id="seqSteps" checked> Steps</label><button class="btn" id="seqDetailBtn" title="The start method's own statements as a flowchart: assignments, if / else, loops, try, switch, with its variables as boxes, lists and tables">Method detail</button></div>
         <div class="row" style="align-items:center"><select id="seqFmt" aria-label="Text format"><option value="plantuml">PlantUML</option><option value="mermaid">Mermaid</option></select><button class="btn" id="seqCopy">Copy</button><button class="btn" id="seqSave">Save file</button></div>
         <p class="small" id="seqMsg" style="margin:0;white-space:pre-line" aria-live="polite"></p>
         <p class="small muted" style="margin:0">The trace is an OpenTelemetry, Jaeger or Zipkin JSON export of one request along the same path: calls it saw turn green and say <i>confirmed</i>, the rest stay grey as <i>possible</i>. From a terminal: <code>./seqmap.sh --help</code>.</p>
@@ -824,6 +840,8 @@ function load(){
     if(!s.todo.panel||typeof s.todo.panel!=='object') s.todo.panel={collapsed:false};
     if(!Array.isArray(s.todo.closedCats)) s.todo.closedCats=[];
     if(!Array.isArray(s.sketch.items)||!Array.isArray(s.sketch.frames)||!s.sketch.view) s.sketch=defaultSketch();
+    // several sketches: the open one is S.sketch, the others wait in sketchBook.store
+    const B=o.sketchBook; if(B&&Array.isArray(B.list)&&B.list.length&&B.store&&typeof B.store==='object'&&B.list.some(x=>x.id===B.active)) s.sketchBook=B;
     if(Number.isInteger(o.speed)) s.speed=clamp(o.speed,0,7);
     if(!Array.isArray(s.array.values)||!s.array.values.length) s.array.values=clone(DEF.array.values);
     if(!Array.isArray(s.grid.cells)||s.grid.cells.length!==s.grid.w*s.grid.h) s.grid=defaultGrid();
@@ -832,6 +850,7 @@ function load(){
   return s;
 }
 const S = load();
+if(!S.sketchBook) S.sketchBook={list:[{id:1,name:'Sketch 1',folder:'',updated:Date.now()}],active:1,store:{},next:2};
 /* links like index.html#array:quick (from the guide) open a workspace with an algorithm picked */
 let pendingInsert=null;   // #sketch:stack etc. drops that structure on the board after boot
 (function openFromHash(){ const [m,a]=decodeURIComponent(location.hash.slice(1)).split(':'); if(!MODES.includes(m)) return;
@@ -1867,6 +1886,7 @@ const SK=(()=>{
         ctx.moveTo(cx-13,y+60); ctx.lineTo(cx,y+42); ctx.lineTo(cx+13,y+60); ctx.stroke(); txt(it.text||'',cx,y+72,`600 14px ${FU}`,T.fg); break; }
       case 'text': { const s=it.size||18, lh=s*1.3, ff=it.mono?FM:FU;
         if(it.hl){ const w=textBox(it).w; ctx.fillStyle=markFill('cmp'); for(const i of it.hl) ctx.fillRect(it.x-4,it.y+i*lh,w+8,lh); }   // changed lines
+        if(it.cur){ const w=textBox(it).w; ctx.fillStyle=markFill('accent'); for(const i of it.cur) ctx.fillRect(it.x-4,it.y+i*lh,w+8,lh); ctx.fillStyle=col('accent'); ctx.fillRect(it.x-10,it.y+it.cur[0]*lh,3,lh); }   // the step's line
         if(it.mono&&'textRendering' in ctx) ctx.textRendering='optimizeSpeed';   // code as written: no != -> ligatures
         String(it.text||'').split('\n').forEach((l,i)=>txt(l,it.x,it.y+i*lh+lh/2,`500 ${s}px ${ff}`,c,'left','middle'));
         if(it.mono&&'textRendering' in ctx) ctx.textRendering='auto'; break; }
@@ -2084,7 +2104,47 @@ const SK=(()=>{
   function redo(){ if(!redoS.length) return; undoS.push(snap()); D().items=JSON.parse(redoS.pop()); clean(); changed(); }
   function clean(){ for(const id of [...sel]) if(!ITEM(id)) sel.delete(id);
     if(selCell){ const it=ITEM(selCell.id); if(!it||(selCell.k!=null&&selCell.k>=it.cells.length)||(selCell.i!=null&&!(it.rows[selCell.i]&&selCell.j<it.rows[selCell.i].length))) selCell=null; } }
-  function changed(){ save(); render(); props(); }
+  function changed(){ const m=sbMeta(SB().active); if(m) m.updated=Date.now(); save(); render(); props(); }
+  /* sketch book: several named sketches in folders; the open one is S.sketch */
+  const SB=()=>S.sketchBook, sbMeta=id=>SB().list.find(x=>x.id===id);
+  const blankSketch=()=>({items:[],frames:[],view:{x:-40,y:-40,z:1},nextId:1,fitted:true});
+  function openSketch(id){ const B=SB(); if(id===B.active||!B.store[id]) return; if(edT) closeEdit(true); stopPlay();
+    B.store[B.active]=S.sketch; S.sketch=B.store[id]; delete B.store[id]; B.active=id;
+    undoS=[]; redoS=[]; sel=new Set(); selCell=null; jumpBack=null; stepsKey=''; syncRuns(true);
+    if(!S.sketch.fitted){ S.sketch.fitted=true; fit(); } save(); if(S.mode==='sketch') refresh(); sbRender(); }
+  function newSketch(name,folder,data){ const B=SB(), id=B.next++;
+    B.list.push({id,name:name||`Sketch ${id}`,folder:folder||'',updated:Date.now()}); B.store[id]=data||blankSketch(); openSketch(id); return id; }
+  let sbDelArm=0;
+  function deleteSketch(){ const B=SB();
+    if(Date.now()-sbDelArm>3000){ sbDelArm=Date.now(); $('#sbDel').textContent='Delete for good?'; setTimeout(()=>{ $('#sbDel').textContent='Delete'; },3000); return; }
+    sbDelArm=0; $('#sbDel').textContent='Delete'; const gone=sbMeta(B.active);
+    if(B.list.length===1){ commit(); S.sketch=blankSketch(); gone.name='Sketch 1'; gone.folder=''; syncRuns(true); stepsKey=''; save(); refresh(); sbRender(); toast('Sketch cleared'); return; }
+    const next=B.list.filter(x=>x.id!==B.active).sort((a,b)=>b.updated-a.updated)[0];
+    openSketch(next.id); B.list=B.list.filter(x=>x.id!==gone.id); delete B.store[gone.id]; save(); sbRender(); toast(`Deleted "${gone.name}"`); }
+  const sbClosed=new Set();
+  function sbRender(){ const B=SB(), cur=sbMeta(B.active), q=$('#sbFind').value.trim().toLowerCase();
+    if(document.activeElement!==$('#sbName')) $('#sbName').value=cur.name; if(document.activeElement!==$('#sbFolder')) $('#sbFolder').value=cur.folder||'';
+    const folders=[...new Set(B.list.map(x=>x.folder||''))].sort((a,b)=>(a===''?-1:b===''?1:a.localeCompare(b)));
+    $('#sbFolders').innerHTML=folders.filter(Boolean).map(f=>`<option value="${esc(f)}">`).join('');
+    $('#sbCount').textContent=B.list.length>1?`${B.list.length}`:'';
+    const steps=x=>{ const d=x.id===B.active?S.sketch:B.store[x.id]; return d&&d.frames.length?` · ${d.frames.length} step${d.frames.length>1?'s':''}`:''; };
+    const when=t=>{ const d=new Date(t), n=new Date(); return d.toDateString()===n.toDateString()?d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString([], {day:'numeric',month:'short'}); };
+    let h='';
+    for(const f of folders){ const L=B.list.filter(x=>(x.folder||'')===f&&(!q||(x.name+' '+(x.folder||'')).toLowerCase().includes(q))).sort((a,b)=>b.updated-a.updated); if(!L.length) continue;
+      const shut=sbClosed.has(f)&&!q;
+      if(f||folders.length>1) h+=`<button class="sb-f" data-f="${esc(f)}" aria-expanded="${!shut}">${shut?'▸':'▾'} ${esc(f||'No folder')} (${L.length})</button>`;
+      if(!shut) for(const x of L) h+=`<button class="sb-i${x.id===B.active?' on':''}" data-id="${x.id}" role="listitem" title="${esc(x.name)}"><span>${esc(x.name)}</span><small>${when(x.updated)}${steps(x)}</small></button>`; }
+    $('#sbList').innerHTML=h||'<p class="small muted" style="margin:0">No sketch matches.</p>'; }
+  function sbInit(){
+    $('#sbList').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
+      if(b.dataset.id) openSketch(+b.dataset.id); else if(b.dataset.f!=null){ const f=b.dataset.f; sbClosed.has(f)?sbClosed.delete(f):sbClosed.add(f); sbRender(); } });
+    $('#sbNew').addEventListener('click',()=>{ newSketch('',sbMeta(SB().active).folder); toast('New empty sketch'); });
+    $('#sbDup').addEventListener('click',()=>{ const m=sbMeta(SB().active); newSketch(m.name+' (copy)',m.folder,JSON.parse(JSON.stringify(S.sketch))); toast('Duplicated'); });
+    $('#sbDel').addEventListener('click',deleteSketch);
+    $('#sbName').addEventListener('input',e=>{ sbMeta(SB().active).name=e.target.value.trim()||'Untitled'; save(); sbRender(); });
+    $('#sbFolder').addEventListener('change',e=>{ sbMeta(SB().active).folder=e.target.value.trim(); save(); sbRender(); });
+    $('#sbFind').addEventListener('input',sbRender);
+    sbRender(); }
 
   function removeItems(ids){ const set=new Set(ids), L=D().items;
     for(const it of L) if(it.type==='arrow'&&[it.a,it.b].some(e=>e&&e.dy!=null&&set.has(e.id)&&ITEM(e.id)?.type==='lifeline')) set.add(it.id);   // a lifeline's messages go with it
@@ -2900,7 +2960,8 @@ const SK=(()=>{
     const shift=(L,dx,dy)=>{ for(const it of L){ it.x+=dx; it.y+=dy; } };
     const link=(exits,to)=>{ for(const x of exits) arrows.push(Object.assign({id:nid(),type:'arrow',a:x.fx!=null?{id:x.id,fx:x.fx,fy:x.fy}:{id:x.id},b:{id:to.id},color:'muted',label:x.label||''},APRE[0][2])); };
     const shape=(type,text,ex)=>{ text=wrap(text,46); return Object.assign({id:nid(),type,x:0,y:0,w:Math.max(type==='ellipse'?90:110,tw(text)+(type==='ellipse'?24:0)),h:RH+(lines(text)-1)*17,text,color:'fg',m:null,fs:13,mono:1},ex||{}); };
-    const mark=(it,st)=>{ if(st.diff) it.m=st.diff==='added'?'done':'cmp'; if(st.calls) it.calls=st.calls; it.line=st.line; return it; };
+    const mark=(it,st)=>{ if(st.diff) it.m=st.diff==='added'?'done':'cmp'; if(st.calls) it.calls=st.calls; it.line=st.line; if(st.sid!=null) it.sid=st.sid; return it; };
+    const sidOf=(st,b)=>{ if(st.sid!=null) b.entry.sid=st.sid; return b; };
     const frameW=(op,text)=>{ const H=fragHead({op,text,x:0,y:0}); return H.guard.x+H.guard.w+12; };
     // every block: { items, wl, wr (extent left / right of its axis), h, entry, exits: [{ id, label, fx, fy }] }
     function seq(list){ const L=[]; let y=0, wl=0, wr=0, entry=null, open=null;
@@ -2937,11 +2998,11 @@ const SK=(()=>{
             return {items:L,wl:dm.w/2,wr:bx+B.wr,h:top+B.h,entry:dm,exits:[...B.exits,{id:dm.id,label:T?'no':'yes',fx:.5,fy:1}]}; }
           return {items:L,wl:dm.w/2,wr:dm.w/2,h:dm.h,entry:dm,exits:[{id:dm.id,fx:.5,fy:1}]}; }
         case 'loop': { const b=frame('loop',st.head,[{label:'',block:st.body.length?seq(st.body):null}],st.diff?'cmp':'accent'); mark(b.entry,st); return b; }
-        case 'try': return frame('try',st.head==='try'?'':st.head,[{label:'',block:st.body.length?seq(st.body):null},...st.catches.map(c=>({label:c.head,block:c.body.length?seq(c.body):null})),...(st.fin?[{label:'finally',block:st.fin.length?seq(st.fin):null}]:[])],'swap');
+        case 'try': return sidOf(st,frame('try',st.head==='try'?'':st.head,[{label:'',block:st.body.length?seq(st.body):null},...st.catches.map(c=>({label:c.head,block:c.body.length?seq(c.body):null})),...(st.fin?[{label:'finally',block:st.fin.length?seq(st.fin):null}]:[])],'swap'));
         case 'switch': { const lab=c=>st.when?(c.label+' ->'):c.label;
           const b=frame('switch',st.subject||'when',[{label:'',block:null},...st.cases.map(c=>({label:lab(c),block:c.body.length?seq(c.body):null}))],'ink');
-          b.entry.secs[0]&&(b.entry.secs[0].dy=30); return b; }
-        case 'block': return frame('group',st.head,[{label:'',block:st.body.length?seq(st.body):null}],'muted');
+          b.entry.secs[0]&&(b.entry.secs[0].dy=30); return sidOf(st,b); }
+        case 'block': return sidOf(st,frame('group',st.head,[{label:'',block:st.body.length?seq(st.body):null}],'muted'));
       }
       return leaf(shape('rect',String(st.text||st.k))); }
     const start=shape('ellipse',f.method,{color:'accent',m:'accent',fs:13}), body=seq(f.body);
@@ -2958,10 +3019,11 @@ const SK=(()=>{
   // variables: parameters and locals as the board's structures (a list is an array, a map a table, the rest a variable)
   function varItems(f,vx,vy){ const vars=[], cell=()=>({v:'',m:null});
     const head=(t,c)=>{ vars.push({id:nid(),type:'text',x:vx,y:vy,text:t,color:c,size:14}); vy+=30; };
-    const add=(v,param)=>{ const t=String(v.t||'?'), nm=`${v.n}: ${t}`, c=param?'accent':'fg';
+    const add=(v,param)=>{ const t=String(v.t||'?'), nm=`${v.n}: ${t}`, c=param?'accent':'fg', at=vars.length;
       if(/(^|\W)(Mutable)?Map\b|HashMap|TreeMap|Dictionary/.test(t)){ vars.push({id:nid(),type:'matrix',x:vx,y:vy+24,rows:[[cell(),cell()],[cell(),cell()]],cw:76,ch:34,label:nm,color:c}); vy+=24+68+26; }
       else if(/(^|\W)(Mutable)?(List|Set|Collection|Iterable|Queue|Deque|Stack|Array|Sequence|Stream|Flux)\b|\[\]|ArrayList|LinkedList|HashSet/.test(t)){ vars.push({id:nid(),type:'array',x:vx,y:vy+24,cells:[cell(),cell(),cell()],cw:48,ch:38,label:nm,vertical:false,idx:true,color:c}); vy+=24+38+30; }
-      else { vars.push({id:nid(),type:'var',x:vx,y:vy,name:nm,v:'',m:null,color:c}); vy+=36+14; } };
+      else { vars.push({id:nid(),type:'var',x:vx,y:vy,name:nm,v:'',m:null,color:c}); vy+=36+14; }
+      vars[at].vname=v.n; };
     if(f.params.length){ head('Parameters','accent'); f.params.forEach(v=>add(v,true)); vy+=10; }
     const seen=new Set(); const locs=f.locals.filter(v=>!seen.has(v.n)&&seen.add(v.n));
     if(locs.length){ head('Local variables','fg'); locs.slice(0,30).forEach(v=>add(v,false)); }
@@ -2976,17 +3038,30 @@ const SK=(()=>{
       const hl=r.code.changed.map((c,i)=>c?i:-1).filter(i=>i>=0); if(hl.length){ body.hl=hl; out.push({id:nid(),type:'text',x:0,y:-28,text:'amber: lines the diff added or changed',color:'muted',size:12}); } }
     else body={id:nid(),type:'text',x:0,y:0,mono:1,size:14,color:'fg',text:r.pseudo.replace(/\n$/,'')};
     out.push(body);
-    if(as==='pseudo') out.push(...varItems(f,textBox(body).w+100,0));
+    if(as!=='code') out.push(...varItems(f,textBox(body).w+100,0));
     const c=toW(W/2,H/2), prev=scene; scene=D().items.concat(out); const b=boardBox(out); scene=prev;
     shiftOut(out,c.x-b.x-b.w/2,c.y-b.y-Math.min(b.h,H/V().z)/2+40); place(out); D().items.push(...out);
     sel=new Set(); selCell=null; setTool('select'); changed(); fitTop(out);
-    toast(as==='code'?'Code drawn: Copy text (⌥⇧C) puts it on the clipboard':'Pseudocode drawn, with its variables to step through'); }
+    toast(as==='code'?'Code drawn: Copy text (⌥⇧C) puts it on the clipboard':'Pseudocode drawn, with its variables to step through'); return out; }
+  // the walkthrough: one captured step per statement; the statement (or its line) lights up, the variables it sets turn amber
+  function recordDetail(r,as,out){
+    const ids=new Set(out.map(x=>x.id)), base=JSON.parse(snap());
+    const flowBy=new Map(base.filter(x=>ids.has(x.id)&&x.sid!=null).map(x=>[x.sid,x.id]));
+    const text=base.find(x=>ids.has(x.id)&&x.type==='text'&&x.mono), start=r.code.start;
+    const firstNew=D().frames.length;
+    for(const st of r.steps){ const L=JSON.parse(JSON.stringify(base)), by=new Map(L.map(x=>[x.id,x]));
+      if(as==='flow'){ const it=by.get(flowBy.get(st.sid)); if(it){ if(it.type==='frame') it.color='accent'; else { it.m='accent'; it.color='accent'; } } }
+      else if(text){ const i=as==='code'?st.line-start:r.flow.pseudoAt[st.sid]; if(i!=null&&i>=0) by.get(text.id).cur=[i]; }
+      for(const x of L) if(ids.has(x.id)&&x.vname&&st.assign.includes(x.vname)){ if(x.type==='var') x.m='cmp'; else x.color='cmp'; }
+      D().frames.push({items:L,note:st.note}); }
+    D().frames.push({items:base,note:`End of the walkthrough of ${r.flow.title}. Fill in the variables on the live board and capture your own steps to trace real values.`});
+    syncRuns(false); runs.sketch.fi=firstNew; stepsKey=''; save(); refresh(); return r.steps.length; }
   function insertFlow(f){ if(!isLive()){ stopPlay(); go(1e9); } if(edT) closeEdit(true); commit();
     const out=flowItems(f), c=toW(W/2,H/2);
     const prev=scene; scene=D().items.concat(out); const b=boardBox(out); scene=prev;
     shiftOut(out,c.x-b.x-b.w/2,c.y-b.y-Math.min(b.h,H/V().z)/2+40); place(out); D().items.push(...out);
     sel=new Set(); selCell=null; setTool('select'); changed(); fitTop(out);
-    toast('Method detail drawn: select a statement with a blue dot to open what it calls'); }
+    toast('Method detail drawn: select a statement with a blue dot to open what it calls'); return out; }
   // the words in an item, for Copy text
   const itemText=it=>it.type==='class'?[(it.stereo?'«'+it.stereo+'» ':'')+it.name,it.attrs,it.ops].filter(Boolean).join('\n'):it.type==='arrow'?it.label||'':it.type==='var'?`${it.name} = ${it.v??''}`:it.type==='lifeline'||['text','rect','ellipse','note','actor'].includes(it.type)?it.text||'':it.type==='frame'?it.text||'':'';
   let jumpBack=null, seqDetailFn=null;   // seqDetailFn: set by the Sequence card (it holds the analyzed project)
@@ -3064,7 +3139,7 @@ const SK=(()=>{
     $('#seqReturns').checked=ui.seqReturns!==false; $('#seqReturns').addEventListener('change',e=>{ ui.seqReturns=e.target.checked; save(); SQ.last=null; });
     $('#seqDir').addEventListener('change',async e=>{ const all=[...e.target.files]; e.target.value=''; if(!all.length) return;
       try{
-        const M=await seqMod(); const root=(all[0].webkitRelativePath||all[0].name).split('/')[0];
+        const M=await seqMod(); const root=(all[0].webkitRelativePath||all[0].name).split('/')[0]; SQ.root=all[0].webkitRelativePath?root:'';
         const relOf=f=>f.webkitRelativePath?f.webkitRelativePath.split('/').slice(1).join('/'):f.name;
         const picked=all.filter(f=>{ const rel=relOf(f); return M.langOf(rel)&&!rel.split('/').slice(0,-1).some(d=>M.SKIP_DIR.test(d))&&!M.isTestPath(rel); });
         if(!picked.length){ seqMsg(`No .java or .kt files in ${root} (outside build and test folders).`,true); return; }
@@ -3096,15 +3171,35 @@ const SK=(()=>{
       $('#seqModel').disabled=false;
       for(const en of r.entries){ const b=document.createElement('button'); const spec=en.display.replace(/\.[^.]*$/,'')+'.'+en.sig;
         b.innerHTML=`${esc(en.display)}()<small>${esc(en.role)}, ${en.reaches} change${en.reaches===1?'':'s'}</small>`; b.title=spec;
-        b.addEventListener('click',async()=>{ $('#seqStart').value=spec; $('#seqEnd').value=''; ui.seqStart=spec; ui.seqEnd=''; save(); SQ.last=null; const x=await seqRun(); if(x) insertSeq(x.diagram,drawOpts()); });
+        b.addEventListener('click',async()=>{ $('#seqStart').value=spec; $('#seqEnd').value=''; ui.seqStart=spec; ui.seqEnd=''; save(); SQ.last=null; const x=await seqRun(); if(x){ SQ.mode='seq'; sketchFor('Review: '+(x.diagram.title||en.display)); insertSeq(x.diagram,drawOpts()); } });
         box.appendChild(b); } }
+    // a merge request link: fetch its diff through the GitLab / GitHub API (tokens per host, kept only when asked)
+    const tokens=()=>ui.seqTokens||(ui.seqTokens={});
+    const tokenHost=()=>{ try{ return new URL($('#seqMrUrl').value.trim()).host; }catch(_){ return ''; } };
+    const showToken=()=>{ const h=tokenHost(), t=h&&tokens()[h]; if(t){ $('#seqMrToken').value=t; $('#seqMrRemember').checked=true; } };
+    $('#seqMrUrl').addEventListener('change',showToken);
+    $('#seqMrRemember').addEventListener('change',e=>{ const h=tokenHost(); if(!h) return; if(e.target.checked&&$('#seqMrToken').value) tokens()[h]=$('#seqMrToken').value; else delete tokens()[h]; save(); });
+    async function loadMr(){ const url=$('#seqMrUrl').value.trim(), dm=(t,bad)=>{ const m=$('#seqDiffMsg'); m.textContent=t; m.style.color=bad?'var(--swap)':''; };
+      if(!url){ dm('Paste the merge request link first.',true); return; }
+      const M=await seqMod(); if(!M.fetchReviewDiff){ dm('The app was updated but this page still has the old analyzer loaded. Reload the page.',true); return; }
+      if(!M.parseReviewUrl(url)){ dm('That is not a merge request link: expected https://<gitlab host>/<group>/<project>/-/merge_requests/<number> (or a GitHub pull request).',true); return; }
+      const h=tokenHost(), tok=$('#seqMrToken').value.trim();
+      if($('#seqMrRemember').checked&&tok){ tokens()[h]=tok; save(); }
+      $('#seqMrLoad').disabled=true; dm('Loading the merge request...');
+      try{ const mr=await M.fetchReviewDiff(url,{token:tok}); SQ.mr=mr; loadDiff(mr.text,mr.label);
+        SQ.mrNote=`${mr.label}: ${mr.sourceBranch} → ${mr.targetBranch}. The project folder should be on ${mr.sourceBranch}${mr.headSha?` (commit ${mr.headSha.slice(0,8)})`:''}.`+(mr.skipped.length?` No diff sent for ${mr.skipped.length} large file(s): ${mr.skipped.slice(0,3).join(', ')}.`:'');
+        $('#seqDiffMsg').textContent=SQ.mrNote+'\n'+$('#seqDiffMsg').textContent; }
+      catch(err){ dm(err.message,true); }
+      finally{ $('#seqMrLoad').disabled=false; } }
+    $('#seqMrLoad').addEventListener('click',loadMr);
+    $('#seqMrUrl').addEventListener('keydown',e=>{ if(e.key==='Enter') loadMr(); });
     const loadDiff=(text,name)=>{ SQ.diff=text; $('#seqDiffName').textContent=name; $('#seqDiffClear').hidden=false; $('#seqDiffText').hidden=true; $('#seqDiffUseRow').hidden=true; seqReviewRun(); };
     $('#seqDiff').addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(f) loadDiff(await f.text(),f.name); });
     $('#seqDiffPaste').addEventListener('click',()=>{ const t=$('#seqDiffText'); t.hidden=!t.hidden; $('#seqDiffUseRow').hidden=t.hidden; if(!t.hidden) t.focus(); });
     $('#seqDiffUse').addEventListener('click',()=>{ const v=$('#seqDiffText').value; if(v.trim()) loadDiff(v,'pasted diff'); });
     $('#seqDiffClear').addEventListener('click',()=>{ SQ.diff=null; SQ.changes=null; SQ.last=null; $('#seqDiffName').textContent=''; $('#seqDiffClear').hidden=true; seqReviewRun(); });
     $('#seqModel').addEventListener('click',async()=>{ if(!SQ.changes) return; const M=await seqMod(); const r=M.changedModel(SQ.graph,SQ.changes,{depth:+$('#seqDataDepth').value});
-      if(!r.ok){ toast(r.message); return; } insertData(r.data,r.diagram.title); $('#seqDiffMsg').textContent+='\n'+r.message; });
+      if(!r.ok){ toast(r.message); return; } sketchFor('Review: changed data model'); insertData(r.data,r.diagram.title); $('#seqDiffMsg').textContent+='\n'+r.message; });
     const drawOpts=()=>({colors:$('#seqColors').checked,data:$('#seqData').checked,levels:+$('#seqLevels').value||0,argTypes:$('#seqArgTypes').checked,collapseUnchanged:!!SQ.changes&&$('#seqCollapse').checked});
     /* detailed mode: the statements of one method (the Start field, or what a message / statement calls) */
     async function seqDetail(id){
@@ -3112,8 +3207,14 @@ const SK=(()=>{
       const M=await seqMod(); if(!(M.API>=4)||!M.detail){ seqMsg('The app was updated but this page still has the old analyzer loaded. Reload the page.',true); return; }
       const spec=id?null:$('#seqStart').value.trim(); if(!id&&!spec){ seqMsg('Name the method in Start, like Class.method.',true); return; }
       const r=M.detail(SQ.graph,spec,{id,changes:SQ.changes}); if(!r.ok){ (id?toast:m=>seqMsg(m,true))(r.message); return; }
-      SQ.flow=r; SQ.mode='detail'; seqMsg(r.message); const as=$('#seqDetailAs').value;
-      if(as==='flow') insertFlow(r.flow); else insertCode(r,as); }
+      SQ.flow=r; SQ.mode='detail'; const as=$('#seqDetailAs').value;
+      sketchFor(`${as==='flow'?'Detail':as==='code'?'Code':'Pseudocode'}: ${r.flow.title}`);
+      const out=as==='flow'?insertFlow(r.flow):insertCode(r,as);
+      let msg=r.message; if($('#seqSteps').checked&&out&&r.steps.length){ const n=recordDetail(r,as,out); msg+=` Recorded ${n} steps: press play or use ← → under the board.`; }
+      seqMsg(msg); }
+    // with "New sketch per drawing": a fresh sketch named after the drawing, in a folder named after the project
+    const sketchFor=name=>{ if($('#seqNewSketch').checked) newSketch(name,SQ.root||''); };
+    for(const [id,k,def] of [['seqNewSketch','seqNewSketch',false],['seqSteps','seqSteps',true]]){ $('#'+id).checked=ui[k]==null?def:!!ui[k]; $('#'+id).addEventListener('change',e=>{ ui[k]=e.target.checked; save(); }); }
     $('#seqDetailAs').value=ui.seqDetailAs||'flow'; $('#seqDetailAs').addEventListener('change',e=>{ ui.seqDetailAs=e.target.value; save(); });
     seqDetailFn=seqDetail; $('#seqDetailBtn').addEventListener('click',()=>seqDetail(null));
     async function seqRun(){
@@ -3125,7 +3226,7 @@ const SK=(()=>{
       const r=M.sequence(SQ.graph,a,b,{maxDepth:Math.max(1,+$('#seqDepth').value||12),trace:SQ.trace,returns:$('#seqReturns').checked,libraries:$('#seqLibs').checked,colors:$('#seqColors').checked,changes:SQ.changes,dataDepth:+$('#seqDataDepth').value,argTypes:$('#seqArgTypes').checked});
       if(!r.ok){ seqMsg(r.message,true); return null; }
       seqMsg(r.message+(r.trace?'\n'+r.trace:'')); SQ.last=r; return r; }
-    $('#seqDraw').addEventListener('click',async()=>{ SQ.last=null; const r=await seqRun(); if(r){ SQ.mode='seq'; insertSeq(r.diagram,drawOpts()); } });
+    $('#seqDraw').addEventListener('click',async()=>{ SQ.last=null; const r=await seqRun(); if(r){ SQ.mode='seq'; sketchFor((SQ.changes?'Review: ':'')+(r.diagram.title||'Sequence')); insertSeq(r.diagram,drawOpts()); } });
     // after Method detail, Copy / Save give the detail (pseudocode, code, or the flowchart as PlantUML activity / Mermaid)
     const detailText=()=>{ const r=SQ.flow, as=$('#seqDetailAs').value, F=seqFmt();
       if(as==='pseudo') return {text:r.pseudo,label:'Pseudocode',ext:'.txt'};
@@ -3167,7 +3268,7 @@ const SK=(()=>{
     setTool('select'); syncColor(); syncRuns(true);
   }
   function hideOverlays(){ opsEl.hidden=true; menuEl.hidden=true; menuAt=null; }
-  return {init,render,down,move,up,dbl,wheel,key,side,props,syncRuns,closeEdit:k=>closeEdit(k),fit,insert,capture,leave,hideOverlays};
+  return {init,render,down,move,up,dbl,wheel,key,side,props,syncRuns,sbInit,sbRender,closeEdit:k=>closeEdit(k),fit,insert,capture,leave,hideOverlays};
 })();
 
 /* keyboard */
@@ -3372,7 +3473,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{ readT
 new MutationObserver(()=>{ readTheme(); draw(); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 new ResizeObserver(()=>resize()).observe(stage);
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>draw());
-syncArrayField(); syncArrayAlgo(); syncGraphSelects(); syncGTool(); syncGrid(); SK.init(); TD.init();
+syncArrayField(); syncArrayAlgo(); syncGraphSelects(); syncGTool(); syncGrid(); SK.init(); SK.sbInit(); TD.init();
 setMode(S.mode);
 if(pendingInsert) SK.insert(pendingInsert);
 })();

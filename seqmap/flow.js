@@ -50,7 +50,7 @@ const java = {
         return [{ k: 'stmt', text: bodyless(n).replace(/;$/, ''), line: L, assign: a }]; }
       case 'if_statement': return [{ k: 'if', cond: clip(unparen(field(n, 'condition').text)), then: java.stmts(field(n, 'consequence'), V), else: field(n, 'alternative') ? java.stmts(field(n, 'alternative'), V) : null, line: L }];
       case 'enhanced_for_statement': V.push({ n: field(n, 'name').text, t: field(n, 'type').text, line: L });
-        return [{ k: 'loop', kind: 'foreach', head: headOf(n, field(n, 'body')), body: java.stmts(field(n, 'body'), V), line: L }];
+        return [{ k: 'loop', kind: 'foreach', head: headOf(n, field(n, 'body')), var: field(n, 'name').text, body: java.stmts(field(n, 'body'), V), line: L }];
       case 'for_statement': for (const d of kids(n).filter(c => c.type === 'local_variable_declaration')) { const t = field(d, 'type').text; for (const v of kids(d).filter(c => c.type === 'variable_declarator')) V.push({ n: field(v, 'name').text, t, line: L }); }
         return [{ k: 'loop', kind: 'for', head: headOf(n, field(n, 'body')), body: java.stmts(field(n, 'body'), V), line: L }];
       case 'while_statement': return [{ k: 'loop', kind: 'while', head: 'while ' + clip(field(n, 'condition').text), body: java.stmts(field(n, 'body'), V), line: L }];
@@ -116,7 +116,8 @@ const kotlin = {
       case 'for_statement': { const ks = kids(n), body = ks.at(-1);
         for (const c of ks) { if (c.type === 'variable_declaration') V.push({ n: kids(c)[0].text, t: (kids(c).find(x => /type$/.test(x.type)) || { text: 'element' }).text, line: L });
           if (c.type === 'multi_variable_declaration') for (const d of kids(c)) V.push({ n: kids(d)[0].text, t: 'element', line: L }); }
-        return [{ k: 'loop', kind: 'foreach', head: headOf(n, body), body: kotlin.stmts(body, V), line: L }]; }
+        const lv = ks.find(c => c.type === 'variable_declaration');
+        return [{ k: 'loop', kind: 'foreach', head: headOf(n, body), var: lv ? kids(lv)[0].text : null, body: kotlin.stmts(body, V), line: L }]; }
       case 'while_statement': { const ks = kids(n), body = ks.length > 1 ? ks.at(-1) : null;
         return [{ k: 'loop', kind: 'while', head: 'while (' + clip(ks[0].text) + ')', body: body ? kotlin.stmts(body, V) : [], line: L }]; }
       case 'do_while_statement': { const ks = kids(n), body = ks.find(c => c.type === 'block' || c.type === 'control_structure_body'), cond = ks.filter(c => !body || c.id !== body.id).at(-1);
@@ -275,8 +276,10 @@ export function flowPseudo(f) {
     m = /^while\s*(.+)$/s.exec(h); if (m) return `while ${cond(m[1])} do`;
     return h + ' do'; };
   const w = (d, s) => L.push('    '.repeat(d) + s);
+  f.pseudoAt = {};   // statement id -> pseudocode line (for stepping)
   function block(list, d) { if (!list.length) w(d, '(nothing)'); for (const s of list) one(s, d); }
   function one(s, d) {
+    if (s.sid != null) f.pseudoAt[s.sid] = L.length;
     switch (s.k) {
       case 'stmt': w(d, pseudoStmt(s.text)); break;
       case 'return': w(d, s.text.replace(/^return\b\s*/, 'return ').trim()); break;
@@ -284,7 +287,7 @@ export function flowPseudo(f) {
       case 'break': w(d, 'exit the loop'); break;
       case 'continue': w(d, 'go to the next iteration'); break;
       case 'if': { w(d, `if ${cond(s.cond)} then`); block(s.then, d + 1);
-        let e = s.else; while (e && e.length === 1 && e[0].k === 'if') { w(d, `else if ${cond(e[0].cond)} then`); block(e[0].then, d + 1); e = e[0].else; }
+        let e = s.else; while (e && e.length === 1 && e[0].k === 'if') { if (e[0].sid != null) f.pseudoAt[e[0].sid] = L.length; w(d, `else if ${cond(e[0].cond)} then`); block(e[0].then, d + 1); e = e[0].else; }
         if (e) { w(d, 'else'); block(e, d + 1); } w(d, 'end if'); break; }
       case 'loop': if (s.kind === 'do') { w(d, 'repeat'); block(s.body, d + 1); w(d, `until not (${cond(s.head.replace(/^do \.\.\. while\s*/, ''))})`); }
         else { w(d, loopHead(s)); block(s.body, d + 1); w(d, 'end loop'); } break;
@@ -298,4 +301,39 @@ export function flowPseudo(f) {
   }
   block(f.body, 1); L.push('end procedure');
   return L.join('\n') + '\n';
+}
+
+// ---- a walkthrough: the statements in the order they are read, each with what happens there ----
+// (static: a loop body is shown once, both branches of an if are shown; no values are computed)
+export function flowSteps(f) {
+  const out = [], P = t => pseudoStmt(t);
+  const add = (s, note, extra = {}) => out.push({ sid: s.sid, line: s.line, note, assign: s.assign ? String(s.assign).split(/\s*,\s*/) : [], ...extra });
+  const cond = c => unparen(String(c));
+  function walk(list, pre) {
+    for (const s of list) {
+      const L = `Line ${s.line}: ${pre}`;
+      switch (s.k) {
+        case 'stmt': add(s, L + P(s.text) + (s.calls ? `   (calls ${s.calls.map(c => c.label).join(', ')})` : '')); break;
+        case 'return': add(s, L + s.text.replace(/^return\b/, 'return') + ': the method ends here'); break;
+        case 'throw': add(s, L + 'fails with ' + s.text.replace(/^throw\s+(new\s+)?/, '') + ': the method stops here'); break;
+        case 'break': add(s, L + 'leaves the loop'); break;
+        case 'continue': add(s, L + 'skips to the next round of the loop'); break;
+        case 'if': add(s, L + `checks ${cond(s.cond)}`);
+          walk(s.then, `${pre}if ${cond(s.cond)} holds: `);
+          if (s.else) walk(s.else, `${pre}otherwise: `); break;
+        case 'loop': add(s, L + `loop ${s.head}` + (s.kind === 'do' ? ' (the body runs first, then the check)' : ' (the body runs once per round; shown once here)'), { assign: s.var ? [s.var] : [] });
+          walk(s.body, `${pre}in the loop: `);
+          add(s, `Line ${s.line}: ${pre}back to the loop: another round, or carry on below when it is done`); break;
+        case 'try': add(s, L + 'try: if anything below fails, the matching catch runs');
+          walk(s.body, `${pre}in try: `);
+          for (const c of s.catches) walk(c.body, `${pre}${c.head.replace(/^catch\s*/, 'on error ')}: `);
+          if (s.fin) walk(s.fin, `${pre}always (finally): `); break;
+        case 'switch': add(s, L + `picks a branch by ${s.subject || 'the first condition that holds'}`);
+          for (const c of s.cases) walk(c.body, `${pre}${c.label.replace(/^case\s+/, '')}: `); break;
+        case 'block': add(s, L + s.head); walk(s.body, pre); break;
+      }
+    }
+  }
+  walk(f.body, '');
+  return out;
 }

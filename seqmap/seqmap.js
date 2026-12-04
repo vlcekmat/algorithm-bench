@@ -11,7 +11,8 @@ import { buildGraph } from './resolve.js';
 import { findMethods, findPaths, buildTree, buildCallTree, toDiagram, toPlantUML, toMermaid, parseSpec, symbolList, collectData, changedData, toDataPlantUML, toDataMermaid, pruneUnchanged, roleOf, ROLES, ROLE_STYLE } from './core.js';
 import { parseDiff, diffChanges, affectedEntries } from './diff.js';
 import { parseTrace, traceStatus } from './trace.js';
-import { flowOf, annotateFlow, flowPlantUML, flowMermaid, flowPseudo } from './flow.js';
+export { parseReviewUrl, fetchReviewDiff } from './remote.js';
+import { flowOf, annotateFlow, flowPlantUML, flowMermaid, flowPseudo, flowSteps } from './flow.js';
 
 const FRONTENDS = { java, kotlin };
 // what the page can rely on; bump when the page starts using something new (2: an empty end draws the whole call tree)
@@ -98,7 +99,8 @@ function callTree(graph, starts, title, opts) {
 
 // the text forms of a diagram, and the data types that flow through it (diagram.data, drawn as class boxes on the board)
 function texts(graph, diagram, { colors = true, fullArgs = false, argTypes = false, dataDepth = 1, changes = null } = {}) {
-  diagram.data = collectData(graph, diagram, { depth: dataDepth, changes });
+  // depth 'all' (any number past 2): follow every field, with room for more boxes
+  diagram.data = collectData(graph, diagram, { depth: dataDepth, changes, max: dataDepth > 2 ? 80 : 14 });
   const title = diagram.title ? 'Data in ' + diagram.title : null;
   return { plantuml: toPlantUML(diagram, { colors, fullArgs, argTypes }), mermaid: toMermaid(diagram, { fullArgs, argTypes }),
     dataPlantuml: diagram.data.length ? toDataPlantUML(diagram.data, title) : '', dataMermaid: diagram.data.length ? toDataMermaid(diagram.data) : '' };
@@ -128,7 +130,7 @@ export function review(graph, files, text) {
 }
 // the data model a diff touches, as class boxes / class diagrams
 export function changedModel(graph, changes, { depth = 1 } = {}) {
-  const data = changedData(graph, changes, { depth, changes });
+  const data = changedData(graph, changes, { depth, changes, max: depth > 2 ? 80 : 24 });
   if (!data.length) return { ok: false, message: 'The diff does not change any entity, DTO, record or enum.' };
   const diagram = { title: 'Data model changed by the diff', participants: [], events: [], data, diffMode: true };
   return { ok: true, diagram, data, dataPlantuml: toDataPlantUML(data, diagram.title), dataMermaid: toDataMermaid(data),
@@ -154,13 +156,14 @@ export function detail(graph, spec, { changes = null, id = null } = {}) {
   flow.diff = changes ? changes.methods.get(m.id) || null : null;
   annotateFlow(flow, graph, m, changes);
   if (flow.diff === 'added') (function all(l) { for (const s of l) { s.diff = 'added'; for (const k of ['then', 'else', 'body', 'fin']) if (Array.isArray(s[k])) all(s[k]); for (const c of [...(s.catches || []), ...(s.cases || [])]) all(c.body); } })(flow.body);
-  let n = 0; (function count(l) { for (const s of l) { n++; for (const k of ['then', 'else', 'body', 'fin']) if (Array.isArray(s[k])) count(s[k]); for (const c of [...(s.catches || []), ...(s.cases || [])]) count(c.body); } })(flow.body);
+  let n = 0; (function count(l) { for (const s of l) { s.sid = n++; for (const k of ['then', 'else', 'body', 'fin']) if (Array.isArray(s[k])) count(s[k]); for (const c of [...(s.catches || []), ...(s.cases || [])]) count(c.body); } })(flow.body);
   const other = ms.length > 1 ? ` The name matches ${ms.length} methods; this is ${m.display} in ${path}.` : '';
   // the exact code: the method's lines, indentation evened out, with the lines the diff added or changed
   const src = text.split(/\r?\n/).slice(m.fn.line - 1, m.fn.endLine || m.fn.line);
   const ind = Math.min(...src.filter(l => l.trim()).map(l => /^\s*/.exec(l.replace(/\t/g, '    '))[0].length));
   const ch = changes && changes.lines.get(path);
   const code = { start: m.fn.line, lines: src.map(l => l.replace(/\t/g, '    ').slice(ind).replace(/\s+$/, '')), changed: src.map((_, i) => !!(ch && ch.added.has(m.fn.line + i))) };
-  return { ok: true, flow, code, pseudo: flowPseudo(flow), plantuml: flowPlantUML(flow), mermaid: flowMermaid(flow),
+  const pseudo = flowPseudo(flow);
+  return { ok: true, flow, code, pseudo, steps: flowSteps(flow), plantuml: flowPlantUML(flow), mermaid: flowMermaid(flow),
     message: `${m.display}: ${n} statement${n === 1 ? '' : 's'}, ${flow.params.length} parameter${flow.params.length === 1 ? '' : 's'}, ${flow.locals.length} local variable${flow.locals.length === 1 ? '' : 's'}.${other}` };
 }
