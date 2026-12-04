@@ -252,3 +252,50 @@ export function flowMermaid(f) {
   if (out.length) { const E = id(); L.push(`  ${E}([${q('end')}])`); edge(out, E); }
   return L.join('\n') + '\n';
 }
+
+// ---- pseudocode: the same statements in plain words, indented ----
+const PSEUDO_ASSIGN = /^(?:(?:final|val|var|const)\s+)?(?:[\w.<>?,\[\]\s]+?\s+)?([A-Za-z_$][\w$]*)\s*(?::\s*[\w.<>?,\[\]\s]+?)?\s*=(?!=)\s*(.+)$/s;
+export function pseudoStmt(t) {
+  t = String(t).trim();
+  let m = /^([\w$.\[\]]+)\s*(\+|-|\*|\/|%)=\s*(.+)$/s.exec(t); if (m) return `${m[1]} ← ${m[1]} ${m[2]} ${m[3]}`;
+  m = /^(?:\+\+|--)?([\w$.\[\]]+)(\+\+|--)?$/.exec(t); if (m && (m[2] || /^(\+\+|--)/.test(t))) return `${m[1]} ← ${m[1]} ${/\+\+/.test(t) ? '+' : '-'} 1`;
+  m = PSEUDO_ASSIGN.exec(t); if (m && !/^(return|throw)\b/.test(t) && !/[(]/.test(t.slice(0, t.indexOf('=')))) return `${m[1]} ← ${m[2]}`;
+  if (/^(?:[\w<>?,\[\]]+\s+)+[A-Za-z_$][\w$]*$/.test(t) && !/\(/.test(t)) return `declare ${t.split(/\s+/).pop()}`;   // int x;
+  return t;
+}
+export function flowPseudo(f) {
+  const L = [`procedure ${f.method}`];
+  const cond = c => unparen(String(c).trim()).replace(/&&/g, 'and').replace(/\|\|/g, 'or').replace(/!(?!=)/g, 'not ').replace(/==/g, '=').replace(/!=/g, '≠');
+  const loopHead = s => { const h = s.head;
+    let m = /^for\s*\(\s*(?:final\s+)?[\w.<>?,\[\]\s]+?\s+(\w+)\s*:\s*(.+)\)$/s.exec(h); if (m) return `for each ${m[1]} in ${m[2]} do`;
+    m = /^for\s*\(\s*\(?([\w, ]+?)\)?\s+in\s+(.+)\)$/s.exec(h); if (m) return `for each ${m[1]} in ${m[2]} do`;
+    m = /^(.+?)\.forEach(?:Indexed)?\s*\{\s*(.+?)\s*->\s*\}$/s.exec(h); if (m) return `for each ${m[2]} in ${m[1]} do`;
+    m = /^repeat\s*\((.+)\)/.exec(h); if (m) return `repeat ${m[1]} times`;
+    m = /^for\s*\((.*?);(.*?);(.*)\)$/s.exec(h); if (m) return `${m[1].trim() ? pseudoStmt(m[1]) + '; ' : ''}while ${cond(m[2] || 'true')} do   (then ${pseudoStmt(m[3]) || 'nothing'})`;
+    m = /^while\s*(.+)$/s.exec(h); if (m) return `while ${cond(m[1])} do`;
+    return h + ' do'; };
+  const w = (d, s) => L.push('    '.repeat(d) + s);
+  function block(list, d) { if (!list.length) w(d, '(nothing)'); for (const s of list) one(s, d); }
+  function one(s, d) {
+    switch (s.k) {
+      case 'stmt': w(d, pseudoStmt(s.text)); break;
+      case 'return': w(d, s.text.replace(/^return\b\s*/, 'return ').trim()); break;
+      case 'throw': w(d, 'fail with ' + s.text.replace(/^throw\s+(new\s+)?/, '')); break;
+      case 'break': w(d, 'exit the loop'); break;
+      case 'continue': w(d, 'go to the next iteration'); break;
+      case 'if': { w(d, `if ${cond(s.cond)} then`); block(s.then, d + 1);
+        let e = s.else; while (e && e.length === 1 && e[0].k === 'if') { w(d, `else if ${cond(e[0].cond)} then`); block(e[0].then, d + 1); e = e[0].else; }
+        if (e) { w(d, 'else'); block(e, d + 1); } w(d, 'end if'); break; }
+      case 'loop': if (s.kind === 'do') { w(d, 'repeat'); block(s.body, d + 1); w(d, `until not (${cond(s.head.replace(/^do \.\.\. while\s*/, ''))})`); }
+        else { w(d, loopHead(s)); block(s.body, d + 1); w(d, 'end loop'); } break;
+      case 'try': w(d, s.head === 'try' ? 'try' : s.head); block(s.body, d + 1);
+        for (const c of s.catches) { w(d, 'on error ' + c.head.replace(/^catch\s*/, '')); block(c.body, d + 1); }
+        if (s.fin) { w(d, 'always'); block(s.fin, d + 1); } w(d, 'end try'); break;
+      case 'switch': w(d, `depending on ${s.subject || 'the first true condition'}:`);
+        for (const c of s.cases) { w(d + 1, (c.label.replace(/^case\s+/, '').replace(/^default$/, 'else') || 'else') + ':'); block(c.body, d + 2); } w(d, 'end'); break;
+      case 'block': w(d, s.head); block(s.body, d + 1); w(d, 'end'); break;
+    }
+  }
+  block(f.body, 1); L.push('end procedure');
+  return L.join('\n') + '\n';
+}

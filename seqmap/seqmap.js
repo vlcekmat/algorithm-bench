@@ -11,7 +11,7 @@ import { buildGraph } from './resolve.js';
 import { findMethods, findPaths, buildTree, buildCallTree, toDiagram, toPlantUML, toMermaid, parseSpec, symbolList, collectData, changedData, toDataPlantUML, toDataMermaid, pruneUnchanged, roleOf, ROLES, ROLE_STYLE } from './core.js';
 import { parseDiff, diffChanges, affectedEntries } from './diff.js';
 import { parseTrace, traceStatus } from './trace.js';
-import { flowOf, annotateFlow, flowPlantUML, flowMermaid } from './flow.js';
+import { flowOf, annotateFlow, flowPlantUML, flowMermaid, flowPseudo } from './flow.js';
 
 const FRONTENDS = { java, kotlin };
 // what the page can rely on; bump when the page starts using something new (2: an empty end draws the whole call tree)
@@ -156,6 +156,11 @@ export function detail(graph, spec, { changes = null, id = null } = {}) {
   if (flow.diff === 'added') (function all(l) { for (const s of l) { s.diff = 'added'; for (const k of ['then', 'else', 'body', 'fin']) if (Array.isArray(s[k])) all(s[k]); for (const c of [...(s.catches || []), ...(s.cases || [])]) all(c.body); } })(flow.body);
   let n = 0; (function count(l) { for (const s of l) { n++; for (const k of ['then', 'else', 'body', 'fin']) if (Array.isArray(s[k])) count(s[k]); for (const c of [...(s.catches || []), ...(s.cases || [])]) count(c.body); } })(flow.body);
   const other = ms.length > 1 ? ` The name matches ${ms.length} methods; this is ${m.display} in ${path}.` : '';
-  return { ok: true, flow, plantuml: flowPlantUML(flow), mermaid: flowMermaid(flow),
+  // the exact code: the method's lines, indentation evened out, with the lines the diff added or changed
+  const src = text.split(/\r?\n/).slice(m.fn.line - 1, m.fn.endLine || m.fn.line);
+  const ind = Math.min(...src.filter(l => l.trim()).map(l => /^\s*/.exec(l.replace(/\t/g, '    '))[0].length));
+  const ch = changes && changes.lines.get(path);
+  const code = { start: m.fn.line, lines: src.map(l => l.replace(/\t/g, '    ').slice(ind).replace(/\s+$/, '')), changed: src.map((_, i) => !!(ch && ch.added.has(m.fn.line + i))) };
+  return { ok: true, flow, code, pseudo: flowPseudo(flow), plantuml: flowPlantUML(flow), mermaid: flowMermaid(flow),
     message: `${m.display}: ${n} statement${n === 1 ? '' : 's'}, ${flow.params.length} parameter${flow.params.length === 1 ? '' : 's'}, ${flow.locals.length} local variable${flow.locals.length === 1 ? '' : 's'}.${other}` };
 }

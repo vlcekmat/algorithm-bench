@@ -12,7 +12,7 @@ usage:
   seqmap --start <[file:]Class.method> --end <[file:]Class.method> [options]
   seqmap --start <[file:]Class.method> [options]      (no end: every call the method makes)
   seqmap --list [filter] [--repo <path>]
-  seqmap --detail <[file:]Class.method> [--repo <path>]   (one method's statements as a flowchart: loops, branches, assignments)
+  seqmap --detail <[file:]Class.method> [--as flow|pseudo|code] [--repo <path>]   (one method in detail: flowchart, pseudocode or its code)
   seqmap --diff <file> | --diff-git <base>   [--repo <path>]   (review: what changed, and the entry points that reach it)
 
 options:
@@ -71,6 +71,7 @@ function args(argv) {
       case '--diff-git': o.diffGit = v(); break;
       case '--changed-only': o.changedOnly = true; break;
       case '--detail': case '-d': o.detail = v(); break;
+      case '--as': o.as = v(); break;
       case '--include-tests': o.tests = true; break;
       case '--stats': o.stats = true; break;
       case '--list': o.list = true; if (argv[i + 1] && !argv[i + 1].startsWith('-')) o.filter = argv[++i]; break;
@@ -143,7 +144,8 @@ if (o.diff || o.diffGit) {
 if (o.detail) {
   const r = detail(graph, o.detail, { changes });
   if (!r.ok) die(r.message);
-  const text = o.format === 'mermaid' ? r.mermaid : r.plantuml;
+  if (o.as && !['flow', 'pseudo', 'code'].includes(o.as)) die(`unknown --as "${o.as}" (use flow, pseudo or code)`);
+  const text = o.as === 'pseudo' ? r.pseudo : o.as === 'code' ? r.code.lines.map((l, i) => `${String(r.code.start + i).padStart(4)}${r.code.changed[i] ? ' +' : '  '} ${l}`).join('\n') + '\n' : o.format === 'mermaid' ? r.mermaid : r.plantuml;
   if (o.out) fs.writeFileSync(o.out, text); else process.stdout.write(text);
   process.stderr.write(r.message + '\n');
   process.exit(0);

@@ -634,7 +634,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
           <div class="seq-entries" id="seqEntries"></div>
           <div class="row" style="gap:12px;align-items:center"><label class="check"><input type="checkbox" id="seqCollapse" checked> Collapse unchanged calls</label><button class="btn" id="seqModel" disabled>Draw changed data model</button></div>
         </details>
-        <div class="row"><button class="btn primary" id="seqDraw">Draw on board</button><button class="btn" id="seqDetailBtn" title="The start method's own statements as a flowchart: assignments, if / else, loops, try, switch, with its variables as boxes, lists and tables">Method detail</button></div>
+        <div class="row"><button class="btn primary" id="seqDraw">Draw on board</button><select id="seqDetailAs" aria-label="Method detail as" title="How Method detail draws the method"><option value="flow">Flowchart</option><option value="pseudo">Pseudocode</option><option value="code">Code</option></select><button class="btn" id="seqDetailBtn" title="The start method's own statements as a flowchart: assignments, if / else, loops, try, switch, with its variables as boxes, lists and tables">Method detail</button></div>
         <div class="row" style="align-items:center"><select id="seqFmt" aria-label="Text format"><option value="plantuml">PlantUML</option><option value="mermaid">Mermaid</option></select><button class="btn" id="seqCopy">Copy</button><button class="btn" id="seqSave">Save file</button></div>
         <p class="small" id="seqMsg" style="margin:0;white-space:pre-line" aria-live="polite"></p>
         <p class="small muted" style="margin:0">The trace is an OpenTelemetry, Jaeger or Zipkin JSON export of one request along the same path: calls it saw turn green and say <i>confirmed</i>, the rest stay grey as <i>possible</i>. From a terminal: <code>./seqmap.sh --help</code>.</p>
@@ -1670,7 +1670,7 @@ const SK=(()=>{
   function arrBody(it){ const n=Math.max(1,it.cells.length); return it.vertical?{x:it.x,y:it.y-n*it.ch,w:it.cw,h:n*it.ch}:{x:it.x,y:it.y,w:n*it.cw,h:it.ch}; }
   function varParts(it){ const nw=measure((it.name||'')+' =',`600 14px ${FM}`); const vw=Math.max(48,measure(it.v??'',`600 15px ${FM}`)+18);
     return {name:{x:it.x,y:it.y,w:nw+8,h:36},box:{x:it.x+nw+8,y:it.y,w:vw,h:36}}; }
-  function textBox(it){ const s=it.size||18, lines=String(it.text||'').split('\n'); const w=Math.max(20,...lines.map(l=>measure(l,`500 ${s}px ${FU}`))); return {x:it.x,y:it.y,w,h:lines.length*s*1.3}; }
+  function textBox(it){ const s=it.size||18, lines=String(it.text||'').split('\n'); const w=Math.max(20,...lines.map(l=>measure(l,`500 ${s}px ${it.mono?FM:FU}`))); return {x:it.x,y:it.y,w,h:lines.length*s*1.3}; }
   const ptrHidden=it=>{ const A=it.at&&ITEM(it.at.id); return !!(A&&A.type==='array'&&!A.cells.length); };   // nothing to point at
   function ptrGeom(it){
     const A=it.at&&ITEM(it.at.id);
@@ -1865,7 +1865,11 @@ const SK=(()=>{
       case 'actor': { const cx=it.x+30, y=it.y; ctx.strokeStyle=c; ctx.lineWidth=2; ctx.lineCap='round'; ctx.beginPath();
         ctx.arc(cx,y+10,9,0,Math.PI*2); ctx.moveTo(cx,y+19); ctx.lineTo(cx,y+42); ctx.moveTo(cx-16,y+27); ctx.lineTo(cx+16,y+27);
         ctx.moveTo(cx-13,y+60); ctx.lineTo(cx,y+42); ctx.lineTo(cx+13,y+60); ctx.stroke(); txt(it.text||'',cx,y+72,`600 14px ${FU}`,T.fg); break; }
-      case 'text': { const s=it.size||18, lh=s*1.3; String(it.text||'').split('\n').forEach((l,i)=>txt(l,it.x,it.y+i*lh+lh/2,`500 ${s}px ${FU}`,c,'left','middle')); break; }
+      case 'text': { const s=it.size||18, lh=s*1.3, ff=it.mono?FM:FU;
+        if(it.hl){ const w=textBox(it).w; ctx.fillStyle=markFill('cmp'); for(const i of it.hl) ctx.fillRect(it.x-4,it.y+i*lh,w+8,lh); }   // changed lines
+        if(it.mono&&'textRendering' in ctx) ctx.textRendering='optimizeSpeed';   // code as written: no != -> ligatures
+        String(it.text||'').split('\n').forEach((l,i)=>txt(l,it.x,it.y+i*lh+lh/2,`500 ${s}px ${ff}`,c,'left','middle'));
+        if(it.mono&&'textRendering' in ctx) ctx.textRendering='auto'; break; }
       case 'array': { grip(it); const n=it.cells.length;
         if(!n){ const r=arrBody(it); ctx.setLineDash([4,4]); ctx.strokeStyle=T.muted; ctx.lineWidth=1.2; ctx.strokeRect(r.x,r.y,r.w,r.h); ctx.setLineDash([]); txt('empty',r.x+r.w/2,r.y+r.h/2,`500 10px ${FM}`,T.muted); break; }
         for(let k=0;k<n;k++){ const r=cellRect(it,k), on=live&&selCell&&selCell.id===it.id&&selCell.k===k; cellBox(r,it.cells[k].m,c,on); fitText(it.cells[k].v,r,16);
@@ -2019,7 +2023,7 @@ const SK=(()=>{
     if(isHdr(t)) return {r,fs:12,ff:FM,fw:600,al:t.f==='rowName'?'right':'center'};
     if(t.k!=null||t.i!=null) return {r,fs:16,ff:FM,fw:600,al:'center'};
     switch(it.type){
-      case 'text': { const s=it.size||18; return {r,fs:s,ff:FU,fw:500,al:'left',lh:s*1.3,top:true,color:col(it.color)}; }
+      case 'text': { const s=it.size||18; return {r,fs:s,ff:it.mono?FM:FU,fw:500,al:'left',lh:s*1.3,top:true,color:col(it.color)}; }
       case 'rect': case 'ellipse': return {r,fs:it.fs||15,ff:it.mono?FM:FU,fw:it.fs?500:600,al:'center'};
       case 'note': return {r,fs:14,ff:FU,fw:500,al:'center'};
       case 'class': return t.f==='name'?{r,fs:14,ff:FU,fw:700,al:'center',italic:it.abstract}:isMem(t)?{r,fs:13,ff:FM,fw:500,al:'left',lh:19,top:true,ix:10}:{r,fs:13,ff:FM,fw:500,al:'left',lh:19,top:true,ix:10,iy:5};
@@ -2349,6 +2353,7 @@ const SK=(()=>{
       case 'goLink': { const t=ITEM(+v)||ITEM(v); if(!t){ toast('That box is no longer on the board'); return; } if(it) jumpBack={from:it.id,to:t.id};
         const b=bb(t), vw=V(); vw.x=b.x+b.w/2-W/2/vw.z; vw.y=b.y+b.h/2-H/2/vw.z; sel=new Set([t.id]); selCell=null; render(); save(); return; }
       case 'seqDetail': if(seqDetailFn) seqDetailFn(v); return;
+      case 'copyText': { const t=it&&itemText(it); if(!t) return; navigator.clipboard.writeText(t).then(()=>toast('Text copied'),()=>toast('The browser did not allow copying')); return; }
       case 'seqUnfoldAll': { if(!D().items.some(x=>x.fold)) return; commit(); toast(`Expanded ${unfoldAll()} collapsed item(s)`); break; }
       case 'seqAddLife': if(it&&isLife(it)) seqAddLife(it); return;
       case 'seqSwap': if(!it||!seqSwapLife(it,+v)) return; break;
@@ -2601,6 +2606,7 @@ const SK=(()=>{
     if(kd==='frame'&&frameGroup(it)) o.push(['seqFold',it.fold?'Expand':'Collapse',null,it.fold?'Show what is hidden inside':'Hide what is inside this fragment',!foldable(it)],['edit','Guard'],'|');
     if(kd==='arrow') o.push(['reverse','Reverse'],['edit','Label']);
     if((it.type==='array'||it.type==='matrix')&&!sc) o.push(['edit','Rename']);
+    if(itemText(it)) o.push(['copyText','Copy text',null,'Put this text on the clipboard (the board is a drawing, so text cannot be selected with the mouse)']);
     o.push('|',['dup','Duplicate'],['del','Delete',null,'',false,true]);
     return o; }
   /* keyboard: ⌥ Option / Alt + key runs an operation; the same key means the same idea on every structure */
@@ -2620,6 +2626,7 @@ const SK=(()=>{
     case 'addRow': return 'ArrowDown'; case 'delRow': return 'ArrowUp'; case 'addCol': return 'ArrowRight'; case 'delCol': return 'ArrowLeft';
     case 'child': return v==='L'?'ArrowLeft':'ArrowRight';
     case 'inc': return 'ArrowUp'; case 'dec': return 'ArrowDown';
+    case 'copyText': return 'Shift+C';
     case 'seqArgs': return 'R'; case 'seqTypes': return 'P'; case 'goLink': return 'G'; case 'seqDetail': return 'O';
     case 'seqFold': return 'C'; case 'seqAddLife': return 'A'; case 'seqMsgNext': return 'M'; case 'seqReply': return 'Y'; case 'seqAfter': return 'I'; case 'seqAct': return 'T';
     case 'seqSwap': return v<0?'ArrowLeft':'ArrowRight'; case 'seqMove': return v<0?'ArrowUp':'ArrowDown';
@@ -2803,9 +2810,9 @@ const SK=(()=>{
     const rows=[]; const legRow=pairs=>{ if(pairs.length) rows.push(pairs); };
     if(opt.colors&&!d.diffMode) legRow(Object.keys(ROLE_NAMES).filter(r=>P.some(p=>p.role===r)).map(r=>['■ '+ROLE_NAMES[r],ROLE_SK[r].c]));
     if(d.diffMode) legRow([['— new call','done'],['— changed','cmp'],['— leads to a change','fg'],['— unchanged','muted']]);
-    const legend=[]; rows.forEach((pr,k)=>{ let lx=cx[0]-170; const ly=-30-(rows.length-1-k)*22;
+    const legend=[]; rows.forEach((pr,k)=>{ let lx=cx[0]-170; const ly=-46-(rows.length-1-k)*20;
       for(const [t,c] of pr){ legend.push({id:nid(),type:'text',x:lx,y:ly,text:t,color:c,size:13}); lx+=measure(t,`500 13px ${FU}`)+26; } });
-    const title=d.title?[{id:nid(),type:'text',x:cx[0]-170,y:-30-rows.length*22-40,text:d.title+(d.diffMode?'  (review)':''),color:'fg',size:18}]:[];
+    const title=d.title?[{id:nid(),type:'text',x:cx[0]-170,y:-46-Math.max(0,rows.length-1)*20-(rows.length?30:0),text:d.title+(d.diffMode?'  (review)':''),color:'fg',size:18}]:[];
     // in a review the outline says what changed in a class; the fill keeps its layer
     if(d.diffMode) P.forEach((p,i)=>{ L[i].color=p.diff==='added'?'done':p.diff==='changed'?'cmp':'muted'; if(p.diff) L[i].text+=p.diff==='added'?'  [new]':'  [changed]'; });
     const data=opt.data&&d.data&&d.data.length?dataItems(d.data,cx[cx.length-1]+half[half.length-1]+150):[];
@@ -2885,10 +2892,14 @@ const SK=(()=>{
   /* ---- detailed mode: one method as a flowchart (statements, decisions, loops as frames) and its variables as structures ---- */
   function flowItems(f){
     const FF=`500 13px ${FM}`, RH=34, GAP=26, items=[], arrows=[];
-    const tw=t=>Math.min(620,measure(t,FF)+30);
+    // long statements wrap (at commas, operators, spaces) instead of making the chart wide
+    const wrap=(t,max)=>{ t=String(t); if(t.length<=max) return t; const out=[]; let cur='';
+      for(const tok of t.split(/(?<=[,;]\s|\s(?:&&|\|\||\+|-|\?|:|=)\s|\s)/)){ if(cur&&(cur+tok).length>max){ out.push(cur.trimEnd()); cur='  '+tok.trimStart(); } else cur+=tok; }
+      if(cur.trim()) out.push(cur.trimEnd()); return out.slice(0,6).join('\n')+(out.length>6?' ...':''); };
+    const tw=t=>Math.max(...String(t).split('\n').map(l=>measure(l,FF)))+30, lines=t=>String(t).split('\n').length;
     const shift=(L,dx,dy)=>{ for(const it of L){ it.x+=dx; it.y+=dy; } };
     const link=(exits,to)=>{ for(const x of exits) arrows.push(Object.assign({id:nid(),type:'arrow',a:x.fx!=null?{id:x.id,fx:x.fx,fy:x.fy}:{id:x.id},b:{id:to.id},color:'muted',label:x.label||''},APRE[0][2])); };
-    const shape=(type,text,ex)=>Object.assign({id:nid(),type,x:0,y:0,w:Math.max(type==='ellipse'?90:110,tw(text)+(type==='ellipse'?20:0)),h:RH,text,color:'fg',m:null,fs:13,mono:1},ex||{});
+    const shape=(type,text,ex)=>{ text=wrap(text,46); return Object.assign({id:nid(),type,x:0,y:0,w:Math.max(type==='ellipse'?90:110,tw(text)+(type==='ellipse'?24:0)),h:RH+(lines(text)-1)*17,text,color:'fg',m:null,fs:13,mono:1},ex||{}); };
     const mark=(it,st)=>{ if(st.diff) it.m=st.diff==='added'?'done':'cmp'; if(st.calls) it.calls=st.calls; it.line=st.line; return it; };
     const frameW=(op,text)=>{ const H=fragHead({op,text,x:0,y:0}); return H.guard.x+H.guard.w+12; };
     // every block: { items, wl, wr (extent left / right of its axis), h, entry, exits: [{ id, label, fx, fy }] }
@@ -2913,14 +2924,16 @@ const SK=(()=>{
         case 'return': case 'throw': case 'break': case 'continue': {
           const it=mark(shape('ellipse',st.text||st.k,{color:st.k==='throw'?'swap':st.k==='return'?'done':'muted'}),st); const b=leaf(it); b.exits=[]; return b; }
         case 'if': {
-          const dm=mark(shape('rect',st.cond,{shape:'diamond',h:56}),st); dm.w=Math.max(130,tw(st.cond)+70); dm.x=-dm.w/2;
+          const ct=wrap(st.cond,30), dm=mark(shape('rect',ct,{shape:'diamond'}),st); dm.text=ct; dm.h=56+(lines(ct)-1)*22; dm.w=Math.max(130,tw(ct)*1.25+40); dm.x=-dm.w/2;
           const T=st.then.length?seq(st.then):null, E=st.else&&st.else.length?seq(st.else):null, top=dm.h+34, L=[dm];
-          if(T&&E){ const tx=-Math.max(T.wr+28,dm.w/2-T.wr+10), ex=Math.max(E.wl+28,dm.w/2-E.wl+10);
+          // both branches right under the diamond, side by side, just far enough apart
+          if(T&&E){ const tx=-(T.wr+22), ex=E.wl+22;
             shift(T.items,tx,top); shift(E.items,ex,top); L.push(...T.items,...E.items);
-            link([{id:dm.id,label:'yes',fx:0,fy:.5}],T.entry); link([{id:dm.id,label:'no',fx:1,fy:.5}],E.entry);
+            link([{id:dm.id,label:'yes',fx:.25,fy:.75}],T.entry); link([{id:dm.id,label:'no',fx:.75,fy:.75}],E.entry);
             return {items:L,wl:Math.max(dm.w/2,-tx+T.wl),wr:Math.max(dm.w/2,ex+E.wr),h:top+Math.max(T.h,E.h),entry:dm,exits:[...T.exits,...E.exits]}; }
-          if(T||E){ const B=T||E, bx=dm.w/2+36+B.wl; shift(B.items,bx,top); L.push(...B.items);
-            link([{id:dm.id,label:T?'yes':'no',fx:1,fy:.5}],B.entry);
+          // one branch: beside the straight-down path, clear of it but no further
+          if(T||E){ const B=T||E, bx=B.wl+40; shift(B.items,bx,top); L.push(...B.items);
+            link([{id:dm.id,label:T?'yes':'no',fx:.75,fy:.75}],B.entry);
             return {items:L,wl:dm.w/2,wr:bx+B.wr,h:top+B.h,entry:dm,exits:[...B.exits,{id:dm.id,label:T?'no':'yes',fx:.5,fy:1}]}; }
           return {items:L,wl:dm.w/2,wr:dm.w/2,h:dm.h,entry:dm,exits:[{id:dm.id,fx:.5,fy:1}]}; }
         case 'loop': { const b=frame('loop',st.head,[{label:'',block:st.body.length?seq(st.body):null}],st.diff?'cmp':'accent'); mark(b.entry,st); return b; }
@@ -2936,9 +2949,14 @@ const SK=(()=>{
     shift(body.items,0,RH+GAP+6); items.push(...body.items); if(body.entry) link([{id:start.id}],body.entry);
     let bottom=RH+GAP+6+body.h;
     if(body.exits.length||!body.entry){ const end=shape('ellipse','end',{color:'muted'}); end.x=-end.w/2; end.y=bottom+GAP; link(body.entry?body.exits:[{id:start.id}],end); items.push(end); bottom=end.y+RH; }
-    const wl=Math.max(start.w/2,body.wl), wr=Math.max(start.w/2,body.wr);
-    // variables: parameters and locals as the board's structures (a list is an array, a map a table, the rest a variable)
-    const vars=[], vx=wr+120; let vy=0; const cell=()=>({v:'',m:null});
+    const wl=Math.max(start.w/2,body.wl), wr=Math.max(start.w/2,body.wr), vars=varItems(f,wr+120,0);
+    const title={id:nid(),type:'text',x:-wl,y:-64,text:`Detail: ${f.title}  (${f.file}:${f.line})`+(f.diff?f.diff==='added'?'  [new]':'  [changed]':''),color:'fg',size:18};
+    const legend={id:nid(),type:'text',x:-wl,y:-34,text:'boxes run in order · diamonds decide · frames repeat (loop) or guard (try) · blue dot: calls into the project'+(f.body.some(function any(x){ return x.diff||(x.then||[]).some(any)||(x.else||[]).some(any)||(x.body||[]).some(any); })?' · amber: changed by the diff':''),color:'muted',size:12};
+    // frames first so the statements are drawn over them
+    const frames=items.filter(x=>x.type==='frame'), rest=items.filter(x=>x.type!=='frame');
+    return [title,legend,...frames,...rest,...arrows,...vars]; }
+  // variables: parameters and locals as the board's structures (a list is an array, a map a table, the rest a variable)
+  function varItems(f,vx,vy){ const vars=[], cell=()=>({v:'',m:null});
     const head=(t,c)=>{ vars.push({id:nid(),type:'text',x:vx,y:vy,text:t,color:c,size:14}); vy+=30; };
     const add=(v,param)=>{ const t=String(v.t||'?'), nm=`${v.n}: ${t}`, c=param?'accent':'fg';
       if(/(^|\W)(Mutable)?Map\b|HashMap|TreeMap|Dictionary/.test(t)){ vars.push({id:nid(),type:'matrix',x:vx,y:vy+24,rows:[[cell(),cell()],[cell(),cell()]],cw:76,ch:34,label:nm,color:c}); vy+=24+68+26; }
@@ -2947,17 +2965,30 @@ const SK=(()=>{
     if(f.params.length){ head('Parameters','accent'); f.params.forEach(v=>add(v,true)); vy+=10; }
     const seen=new Set(); const locs=f.locals.filter(v=>!seen.has(v.n)&&seen.add(v.n));
     if(locs.length){ head('Local variables','fg'); locs.slice(0,30).forEach(v=>add(v,false)); }
-    const title={id:nid(),type:'text',x:-wl,y:-64,text:`Detail: ${f.title}  (${f.file}:${f.line})`+(f.diff?f.diff==='added'?'  [new]':'  [changed]':''),color:'fg',size:18};
-    const legend={id:nid(),type:'text',x:-wl,y:-34,text:'boxes run in order · diamonds decide · frames repeat (loop) or guard (try) · blue dot: calls into the project'+(f.body.some(function any(x){ return x.diff||(x.then||[]).some(any)||(x.else||[]).some(any)||(x.body||[]).some(any); })?' · amber: changed by the diff':''),color:'muted',size:12};
-    // frames first so the statements are drawn over them
-    const frames=items.filter(x=>x.type==='frame'), rest=items.filter(x=>x.type!=='frame');
-    return [title,legend,...frames,...rest,...arrows,...vars]; }
+    return vars; }
+  // the method as text on the board: pseudocode (with its variables next to it) or the exact code with the changed lines marked
+  function insertCode(r,as){ if(!isLive()){ stopPlay(); go(1e9); } if(edT) closeEdit(true); commit();
+    const f=r.flow, out=[];
+    out.push({id:nid(),type:'text',x:0,y:-58,text:`${as==='code'?'Code':'Pseudocode'}: ${f.title}  (${f.file}:${f.line})`+(f.diff?f.diff==='added'?'  [new]':'  [changed]':''),color:'fg',size:18});
+    let body;
+    if(as==='code'){ const w=String(r.code.start+r.code.lines.length).length;
+      body={id:nid(),type:'text',x:0,y:0,mono:1,size:14,color:'fg',text:r.code.lines.map((l,i)=>String(r.code.start+i).padStart(w)+'  '+l).join('\n')};
+      const hl=r.code.changed.map((c,i)=>c?i:-1).filter(i=>i>=0); if(hl.length){ body.hl=hl; out.push({id:nid(),type:'text',x:0,y:-28,text:'amber: lines the diff added or changed',color:'muted',size:12}); } }
+    else body={id:nid(),type:'text',x:0,y:0,mono:1,size:14,color:'fg',text:r.pseudo.replace(/\n$/,'')};
+    out.push(body);
+    if(as==='pseudo') out.push(...varItems(f,textBox(body).w+100,0));
+    const c=toW(W/2,H/2), prev=scene; scene=D().items.concat(out); const b=boardBox(out); scene=prev;
+    shiftOut(out,c.x-b.x-b.w/2,c.y-b.y-Math.min(b.h,H/V().z)/2+40); place(out); D().items.push(...out);
+    sel=new Set(); selCell=null; setTool('select'); changed(); fitTop(out);
+    toast(as==='code'?'Code drawn: Copy text (⌥⇧C) puts it on the clipboard':'Pseudocode drawn, with its variables to step through'); }
   function insertFlow(f){ if(!isLive()){ stopPlay(); go(1e9); } if(edT) closeEdit(true); commit();
     const out=flowItems(f), c=toW(W/2,H/2);
     const prev=scene; scene=D().items.concat(out); const b=boardBox(out); scene=prev;
     shiftOut(out,c.x-b.x-b.w/2,c.y-b.y-Math.min(b.h,H/V().z)/2+40); place(out); D().items.push(...out);
     sel=new Set(); selCell=null; setTool('select'); changed(); fitTop(out);
     toast('Method detail drawn: select a statement with a blue dot to open what it calls'); }
+  // the words in an item, for Copy text
+  const itemText=it=>it.type==='class'?[(it.stereo?'«'+it.stereo+'» ':'')+it.name,it.attrs,it.ops].filter(Boolean).join('\n'):it.type==='arrow'?it.label||'':it.type==='var'?`${it.name} = ${it.v??''}`:it.type==='lifeline'||['text','rect','ellipse','note','actor'].includes(it.type)?it.text||'':it.type==='frame'?it.text||'':'';
   let jumpBack=null, seqDetailFn=null;   // seqDetailFn: set by the Sequence card (it holds the analyzed project)
   function insertSeq(d,opt={colors:true,data:true,levels:0}){ if(!isLive()){ stopPlay(); go(1e9); } if(edT) closeEdit(true); commit();
     const out=seqItems(d,opt), c=toW(W/2,H/2);
@@ -3081,7 +3112,9 @@ const SK=(()=>{
       const M=await seqMod(); if(!(M.API>=4)||!M.detail){ seqMsg('The app was updated but this page still has the old analyzer loaded. Reload the page.',true); return; }
       const spec=id?null:$('#seqStart').value.trim(); if(!id&&!spec){ seqMsg('Name the method in Start, like Class.method.',true); return; }
       const r=M.detail(SQ.graph,spec,{id,changes:SQ.changes}); if(!r.ok){ (id?toast:m=>seqMsg(m,true))(r.message); return; }
-      SQ.flow=r; seqMsg(r.message); insertFlow(r.flow); }
+      SQ.flow=r; SQ.mode='detail'; seqMsg(r.message); const as=$('#seqDetailAs').value;
+      if(as==='flow') insertFlow(r.flow); else insertCode(r,as); }
+    $('#seqDetailAs').value=ui.seqDetailAs||'flow'; $('#seqDetailAs').addEventListener('change',e=>{ ui.seqDetailAs=e.target.value; save(); });
     seqDetailFn=seqDetail; $('#seqDetailBtn').addEventListener('click',()=>seqDetail(null));
     async function seqRun(){
       if(!SQ.graph){ seqMsg('Choose a project folder first.',true); return null; }
@@ -3092,12 +3125,21 @@ const SK=(()=>{
       const r=M.sequence(SQ.graph,a,b,{maxDepth:Math.max(1,+$('#seqDepth').value||12),trace:SQ.trace,returns:$('#seqReturns').checked,libraries:$('#seqLibs').checked,colors:$('#seqColors').checked,changes:SQ.changes,dataDepth:+$('#seqDataDepth').value,argTypes:$('#seqArgTypes').checked});
       if(!r.ok){ seqMsg(r.message,true); return null; }
       seqMsg(r.message+(r.trace?'\n'+r.trace:'')); SQ.last=r; return r; }
-    $('#seqDraw').addEventListener('click',async()=>{ SQ.last=null; const r=await seqRun(); if(r) insertSeq(r.diagram,drawOpts()); });
-    $('#seqCopy').addEventListener('click',async()=>{ const r=await seqRun(); if(!r) return;
+    $('#seqDraw').addEventListener('click',async()=>{ SQ.last=null; const r=await seqRun(); if(r){ SQ.mode='seq'; insertSeq(r.diagram,drawOpts()); } });
+    // after Method detail, Copy / Save give the detail (pseudocode, code, or the flowchart as PlantUML activity / Mermaid)
+    const detailText=()=>{ const r=SQ.flow, as=$('#seqDetailAs').value, F=seqFmt();
+      if(as==='pseudo') return {text:r.pseudo,label:'Pseudocode',ext:'.txt'};
+      if(as==='code') return {text:r.code.lines.join('\n')+'\n',label:'Code',ext:'.'+(/\.kt$/.test(r.flow.file)?'kt':'java')};
+      return {text:r[F.key],label:F.label,ext:F.ext}; };
+    $('#seqCopy').addEventListener('click',async()=>{
+      if(SQ.mode==='detail'&&SQ.flow){ const D_=detailText(); try{ await navigator.clipboard.writeText(D_.text); toast(D_.label+' copied'); }catch(_){ seqMsg('The browser did not allow copying; use Save file instead.',true); } return; }
+      const r=await seqRun(); if(!r) return;
       const F=seqFmt(); try{ await navigator.clipboard.writeText(seqText(r,F)); toast(F.label+' copied'); }catch(_){ seqMsg('The browser did not allow copying; use Save file instead.',true); } });
-    $('#seqSave').addEventListener('click',async()=>{ const r=await seqRun(); if(!r) return;
-      const F=seqFmt(), name=(r.diagram.title||'sequence').replace(/[^\w.-]+/g,'-').replace(/^-+|-+$/g,'')+F.ext;
-      const url=URL.createObjectURL(new Blob([seqText(r,F)],{type:'text/plain'})), a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000); });
+    $('#seqSave').addEventListener('click',async()=>{
+      let text, name;
+      if(SQ.mode==='detail'&&SQ.flow){ const D_=detailText(); text=D_.text; name=SQ.flow.flow.title.replace(/[^\w.-]+/g,'-')+(D_.ext==='.txt'?'.pseudo.txt':D_.ext); }
+      else { const r=await seqRun(); if(!r) return; const F=seqFmt(); text=seqText(r,F); name=(r.diagram.title||'sequence').replace(/[^\w.-]+/g,'-').replace(/^-+|-+$/g,'')+F.ext; }
+      const url=URL.createObjectURL(new Blob([text],{type:'text/plain'})), a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000); });
 
     if(!MAC){ const k=$('#skOpKeys'); if(k) k.innerHTML=k.innerHTML.replace('<b>⌥ Option</b> (Alt)','<b>Alt</b>').replace('<b>⇧I</b>','<b>Shift+I</b>'); }
     $$('#skInsMode button').forEach(b=>b.addEventListener('click',()=>{ S.ui.skEmpty=b.dataset.v==='1'; syncInsMode(); save(); })); syncInsMode();
