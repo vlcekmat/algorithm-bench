@@ -56,7 +56,8 @@ function typeDecl(n) {
   const kind = isObj ? 'object' : iface ? 'interface' : /(^|\s)enum(\s|$)/.test(modText(n)) ? 'enum' : 'class';
   const name = kid(n, 'identifier', 'type_identifier');
   const t = { name: name ? name.text : 'Companion', kind, line: line(n), abstract: iface || hasMod(n, 'abstract') || hasMod(n, 'sealed'),
-    annotations: annotations(n), supers: [], fields: [], methods: [], nested: [], tparams: tparams(n) };
+    annotations: annotations(n), supers: [], fields: [], methods: [], nested: [], tparams: tparams(n), data: /(^|\s)data(\s|$)/.test(modText(n)) };
+  if (kind === 'enum') t.constants = kids(kid(n, 'enum_class_body')).filter(c => c.type === 'enum_entry').map(c => { const i = kid(c, 'identifier', 'simple_identifier'); return i ? i.text : c.text.split(/[\s(]/)[0]; });
   for (const ds of kids(kid(n, 'delegation_specifiers'))) {
     const u = kid(ds, 'user_type', 'constructor_invocation', 'explicit_delegation');
     const ty = u && (u.type === 'user_type' ? u : kid(u, 'user_type'));

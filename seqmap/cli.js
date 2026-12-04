@@ -22,6 +22,8 @@ options:
   --max-calls N        without --end: stop adding levels past N calls (default 300)
   --libraries          without --end: also show calls into libraries (List.size, JdbcTemplate.query...)
   --no-returns         leave out return arrows
+  --no-colors          PlantUML: do not colour participants by role (controller, service, repository...)
+  --data               also print a class diagram of the data types that flow through the calls
   --include-tests      also read src/test/...
   --out <file>         write the diagram here instead of standard output
   --stats              print what was parsed and resolved to standard error
@@ -48,6 +50,8 @@ function args(argv) {
       case '--libraries': o.libraries = true; break;
       case '--out': case '-o': o.out = v(); break;
       case '--no-returns': o.returns = false; break;
+      case '--no-colors': o.colors = false; break;
+      case '--data': o.data = true; break;
       case '--include-tests': o.tests = true; break;
       case '--stats': o.stats = true; break;
       case '--list': o.list = true; if (argv[i + 1] && !argv[i + 1].startsWith('-')) o.filter = argv[++i]; break;
@@ -97,9 +101,11 @@ if (o.list) {
 
 let trace = null;
 if (o.trace) { try { trace = parseTrace(JSON.parse(fs.readFileSync(o.trace, 'utf8'))); } catch (e) { die(`could not read the trace ${o.trace}: ${e.message}`); } }
-const r = sequence(graph, o.start, o.end, { maxDepth: o.maxDepth, maxPaths: o.maxPaths, maxCalls: o.maxCalls || 300, libraries: !!o.libraries, trace, returns: o.returns });
+const r = sequence(graph, o.start, o.end, { maxDepth: o.maxDepth, maxPaths: o.maxPaths, maxCalls: o.maxCalls || 300, libraries: !!o.libraries, trace, returns: o.returns, colors: o.colors !== false });
 if (!r.ok) die(r.message);
-const text = o.format === 'mermaid' ? r.mermaid : r.plantuml;
+const extra = o.data ? (o.format === 'mermaid' ? r.dataMermaid : r.dataPlantuml) : '';
+const text = (o.format === 'mermaid' ? r.mermaid : r.plantuml) + (extra ? '\n' + extra : '');
+if (o.data && !extra) process.stderr.write('no data types from this codebase flow through these calls\n');
 if (o.out) { fs.writeFileSync(o.out, text); process.stderr.write(`wrote ${o.out}: ${r.message}\n`); }
 else { process.stdout.write(text); process.stderr.write(r.message + '\n'); }
 if (r.trace) process.stderr.write(r.trace + '\n');

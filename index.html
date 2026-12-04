@@ -621,6 +621,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
         <datalist id="seqSyms"></datalist>
         <div class="row" style="align-items:center"><label class="btn" id="seqTracePick">Trace (optional)<input type="file" id="seqTrace" accept=".json,application/json" hidden></label><span class="small muted" id="seqTraceName"></span><button class="btn" id="seqTraceClear" hidden>Remove</button></div>
         <div class="row" style="gap:16px;align-items:center"><label class="check">Max depth <input type="number" id="seqDepth" min="1" max="40" value="12" style="width:56px"></label><label class="check"><input type="checkbox" id="seqReturns" checked> Return arrows</label><label class="check" title="Without an end method: also show calls into libraries such as List.size or JdbcTemplate.query"><input type="checkbox" id="seqLibs"> Library calls</label></div>
+        <div class="row" style="gap:16px;align-items:center"><label class="check" title="Controllers, services, repositories, messaging and data each get their own colour"><input type="checkbox" id="seqColors" checked> Colour by layer</label><label class="check" title="Class boxes for the entities, DTOs, records and enums passed into or returned from the calls"><input type="checkbox" id="seqData" checked> Data types</label><label class="check" title="Calls deeper than this start collapsed; expand any of them on the board">Show levels <select id="seqLevels"><option value="0">all</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label></div>
         <div class="row"><button class="btn primary" id="seqDraw">Draw on board</button></div>
         <div class="row" style="align-items:center"><select id="seqFmt" aria-label="Text format"><option value="plantuml">PlantUML</option><option value="mermaid">Mermaid</option></select><button class="btn" id="seqCopy">Copy</button><button class="btn" id="seqSave">Save file</button></div>
         <p class="small" id="seqMsg" style="margin:0;white-space:pre-line" aria-live="polite"></p>
@@ -1688,9 +1689,10 @@ const SK=(()=>{
   function lifeGeom(it){ const w=Math.max(110,measure(it.text||'',`600 14px ${FU}`)+28); return {w,cx:it.x+w/2,head:{x:it.x,y:it.y,w,h:40}}; }
   // UML combined fragment (alt, opt, loop...): operator tag in the top-left corner, guard next to it, dashed lines between branches (secs[].dy)
   const FRAG_OPS=['alt','opt','loop','par','break','critical','group','ref'];
+  const frameGuard=it=>guardText(it.text,it.op)+(it.fold?`  [+${it.fold.n||''}]`:'');
   const guardText=(t,op)=>!t?'':/^(alt|opt|loop|break|critical)$/.test(op||'alt')&&!/^\[.*\]$/.test(t)?`[${t}]`:t;
   function fragHead(it){ const tw=measure(it.op||'alt',`700 12px ${FU}`)+20;
-    return {tag:{x:it.x,y:it.y,w:tw,h:22},guard:{x:it.x+tw+6,y:it.y,w:Math.max(140,measure(guardText(it.text,it.op),`500 12.5px ${FU}`)+16),h:22}}; }
+    return {tag:{x:it.x,y:it.y,w:tw,h:22},guard:{x:it.x+tw+6,y:it.y,w:Math.max(140,measure(frameGuard(it),`500 12.5px ${FU}`)+16),h:22}}; }
   // activation bars on a lifeline (acts: [[dyFrom, dyTo, level]]); messages end at the edge of the deepest bar, not on the dashed line
   const ACT_W=10, ACT_STEP=6;
   function actEdge(it,dy,dir){ const G=lifeGeom(it); let lv=-1; for(const a of it.acts||[]) if(dy>=a[0]-.5&&dy<=a[1]+.5) lv=Math.max(lv,a[2]||0);
@@ -1713,7 +1715,7 @@ const SK=(()=>{
     case 'rect': case 'ellipse': return {x:it.x,y:it.y,w:it.w,h:it.h};
     case 'text': return textBox(it);
     case 'stroke': { let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(const [x,y] of it.pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);} return {x:x0,y:y0,w:x1-x0,h:y1-y0}; }
-    case 'arrow': { if(isSelf(it)){ const Q=selfPts(it); return it.label?union(normR(Q[0],Q[2]),labelRect(it)):normR(Q[0],Q[2]); } const [a,b]=arrowPts(it); return normR(a,b); }
+    case 'arrow': { if(isSelf(it)){ const Q=selfPts(it); return lblOf(it)?union(normR(Q[0],Q[2]),labelRect(it)):normR(Q[0],Q[2]); } const [a,b]=arrowPts(it); return normR(a,b); }
     case 'frame': return {x:it.x,y:it.y,w:it.w,h:it.h};
   } return {x:0,y:0,w:0,h:0}; }
 
@@ -1741,8 +1743,9 @@ const SK=(()=>{
     for(const [n,e] of [[0,it.a],[1,it.b]]){ const L=e&&e.id!=null&&e.dy!=null?ITEM(e.id):null;
       if(L&&L.type==='lifeline'&&L.acts&&L.acts.length) P[n]={x:actEdge(L,e.dy,Math.sign(P[1-n].x-P[n].x)||1),y:P[n].y}; }
     return P; }
-  function labelRect(it,P){ if(isSelf(it)){ const Q=selfPts(it), w=measure(it.label||'',`500 13px ${FU}`)+12; return {x:Q[0].x+6,y:Q[0].y-21,w,h:20}; }
-    const [a,b]=P||arrowPts(it), w=measure(it.label||'',`500 13px ${FU}`)+12; return {x:(a.x+b.x)/2-w/2,y:(a.y+b.y)/2-10,w,h:20}; }
+  const lblOf=it=>(it.label||'')+(it.fold?`  [+${it.fold.n||''}]`:'');
+  function labelRect(it,P){ if(isSelf(it)){ const Q=selfPts(it), w=measure(lblOf(it),`500 13px ${FU}`)+12; return {x:Q[0].x+6,y:Q[0].y-21,w,h:20}; }
+    const [a,b]=P||arrowPts(it), w=measure(lblOf(it),`500 13px ${FU}`)+12; return {x:(a.x+b.x)/2-w/2,y:(a.y+b.y)/2-10,w,h:20}; }
   /* arrow styles: line solid|dashed, head/tail none|arrow|open|triangle|diamond|fdiamond */
   const INS={none:0,arrow:9,open:1,triangle:15,diamond:21,fdiamond:21};
   const APRE=[['arrow','Arrow / message',{line:'solid',head:'arrow',tail:'none'}],['line','Association (plain line)',{line:'solid',head:'none',tail:'none'}],
@@ -1761,9 +1764,9 @@ const SK=(()=>{
   function segDist(p,a,b){ const dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy||1,t=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/L,0,1); return Math.hypot(a.x+t*dx-p.x,a.y+t*dy-p.y); }
   function hitItem(it,p,tol){
     switch(it.type){
-      case 'arrow': { if(isSelf(it)){ const Q=selfPts(it); return ([0,1,2].some(k=>segDist(p,Q[k],Q[k+1])<tol)||(it.label&&inR(p,labelRect(it))))?{it}:null; }
-        const P=arrowPts(it); return (segDist(p,P[0],P[1])<tol||(it.label&&inR(p,labelRect(it,P))))?{it}:null; }
-      case 'frame': { const H=fragHead(it); if(inR(p,H.tag)||(it.text&&inR(p,H.guard))) return {it};   // only the border and the header grab: clicks inside reach what is in the fragment
+      case 'arrow': { if(isSelf(it)){ const Q=selfPts(it); return ([0,1,2].some(k=>segDist(p,Q[k],Q[k+1])<tol)||(lblOf(it)&&inR(p,labelRect(it))))?{it}:null; }
+        const P=arrowPts(it); return (segDist(p,P[0],P[1])<tol||(lblOf(it)&&inR(p,labelRect(it,P))))?{it}:null; }
+      case 'frame': { const H=fragHead(it); if(inR(p,H.tag)||((it.text||it.fold)&&inR(p,H.guard))) return {it};   // only the border and the header grab: clicks inside reach what is in the fragment
         const inX=p.x>=it.x-tol&&p.x<=it.x+it.w+tol, inY=p.y>=it.y-tol&&p.y<=it.y+it.h+tol;
         return (inY&&(Math.abs(p.x-it.x)<tol||Math.abs(p.x-it.x-it.w)<tol))||(inX&&(Math.abs(p.y-it.y)<tol||Math.abs(p.y-it.y-it.h)<tol))?{it}:null; }
       case 'class': { if(!inR(p,bb(it))) return null; const G=classGeom(it); if(p.y<G.attrs.y) return {it,f:'name'};
@@ -1878,14 +1881,14 @@ const SK=(()=>{
         ctx.beginPath(); ctx.moveTo(t.x,t.y); ctx.lineTo(t.x+t.w,t.y); ctx.lineTo(t.x+t.w,t.y+t.h-7); ctx.lineTo(t.x+t.w-7,t.y+t.h); ctx.lineTo(t.x,t.y+t.h); ctx.closePath();
         ctx.fillStyle=T['surface-2']; ctx.fill(); ctx.stroke(); txt(it.op||'alt',t.x+9,t.y+11.5,`700 12px ${FU}`,T.fg,'left');
         const guard=(g,x,y)=>{ const w=measure(g,`500 12.5px ${FU}`)+8; ctx.fillStyle=T.surface; ctx.fillRect(x-4,y-9,w,18); txt(g,x,y,`500 12.5px ${FU}`,T.fg,'left'); };
-        if(it.text) guard(guardText(it.text,it.op),H.guard.x,t.y+11.5);
+        if(it.text||it.fold) guard(frameGuard(it),H.guard.x,t.y+11.5);
         for(const sec of it.secs||[]){ if(sec.dy<=22||sec.dy>=it.h) continue; const y=it.y+sec.dy; ctx.setLineDash([7,5]); ctx.beginPath(); ctx.moveTo(it.x,y); ctx.lineTo(it.x+it.w,y); ctx.stroke(); ctx.setLineDash([]);
           if(sec.text) guard(guardText(sec.text,it.op),it.x+9,y+12); }
         break; }
       case 'arrow': { if(isSelf(it)){ const Q=selfPts(it), S=styleOf(it); ctx.strokeStyle=c; ctx.lineWidth=2; ctx.lineCap='round'; ctx.lineJoin='round'; if(S.line==='dashed') ctx.setLineDash([7,5]);
           ctx.beginPath(); ctx.moveTo(Q[0].x,Q[0].y); ctx.lineTo(Q[1].x,Q[1].y); ctx.lineTo(Q[2].x,Q[2].y); ctx.lineTo(Q[3].x+(INS[S.head]||0),Q[3].y); ctx.stroke(); ctx.setLineDash([]);
           endMark(S.head,{x:Q[3].x+20,y:Q[3].y},Q[3],c);
-          if(it.label){ const r=labelRect(it); ctx.fillStyle=T.surface; rr(r.x,r.y,r.w,r.h,5); ctx.fill(); txt(it.label,r.x+r.w/2,r.y+r.h/2+.5,`500 13px ${FU}`,T.fg); }
+          if(lblOf(it)){ const r=labelRect(it); ctx.fillStyle=T.surface; rr(r.x,r.y,r.w,r.h,5); ctx.fill(); txt(lblOf(it),r.x+r.w/2,r.y+r.h/2+.5,`500 13px ${FU}`,T.fg); }
           break; }
         const P=arrowPts(it), [a0,b0]=P, L=Math.hypot(b0.x-a0.x,b0.y-a0.y)||1, ux=(b0.x-a0.x)/L, uy=(b0.y-a0.y)/L, S=styleOf(it);
         const b={x:b0.x-ux*2,y:b0.y-uy*2}, a=S.tail==='none'?a0:{x:a0.x+ux*2,y:a0.y+uy*2}, ih=Math.min(INS[S.head]||0,L*.45), it2=Math.min(INS[S.tail]||0,L*.45);
@@ -1896,7 +1899,7 @@ const SK=(()=>{
         let px=-uy, py=ux; if(Math.abs(uy)<.9?py>0:px<0){ px=-px; py=-py; } const side=1;   // multiplicities sit above the line (right of it when vertical)
         if(it.ta) halo(it.ta,a.x+ux*(it2+14)+px*13*side,a.y+uy*(it2+14)+py*13*side,`500 12px ${FU}`,c);
         if(it.tb) halo(it.tb,b.x-ux*(ih+14)+px*13*side,b.y-uy*(ih+14)+py*13*side,`500 12px ${FU}`,c);
-        if(it.label){ const r=labelRect(it,P); ctx.fillStyle=T.surface; rr(r.x,r.y,r.w,r.h,5); ctx.fill(); txt(it.label,r.x+r.w/2,r.y+r.h/2+.5,`500 13px ${FU}`,T.fg); }
+        if(lblOf(it)){ const r=labelRect(it,P); ctx.fillStyle=T.surface; rr(r.x,r.y,r.w,r.h,5); ctx.fill(); txt(lblOf(it),r.x+r.w/2,r.y+r.h/2+.5,`500 13px ${FU}`,T.fg); }
         break; }
     } }
   function renderAll(list,live){ const prev=scene; scene=list;
@@ -2293,6 +2296,8 @@ const SK=(()=>{
     } else if(it.type==='frame'){ const op=it.op||'alt';
       h+=pick('Operator','op',(FRAG_OPS.includes(op)?FRAG_OPS:[op,...FRAG_OPS]).map(o=>[o,o]),op)+field(op==='group'?'Label':'Guard','text',it.text||'');
       (it.secs||[]).forEach((sec,k)=>{ h+=field('Else '+(k+1),'sec'+k,sec.text||''); });
+      if(it.fold) h+='<p class="small muted" style="margin:0">Collapsed: its content is hidden. Expand (⌥C) shows it again.</p>';
+      if(D().items.some(x=>x.fold)) h+='<div class="row"><button class="btn" data-act="seqUnfoldAll">Expand everything collapsed</button></div>';
       h+=`<div class="row"><button class="btn" data-act="addSec">+ Else branch</button>${(it.secs||[]).length?'<button class="btn" data-act="delSec">− Else branch</button>':''}</div>`;
       h+='<p class="small muted" style="margin:0">Drag the square in the corner to resize it. Double-click the guard to edit it on the board. Clicks inside the fragment go to what is in it; grab the border or the tag to move it.</p>';
     } else if(it.type==='actor'||it.type==='lifeline'){ h+=field('Name','text',it.text||'')+(it.type==='lifeline'?markRow(it.m)+(it.acts&&it.acts.length?'<div class="row"><button class="btn" data-act="clearActs">Remove activation bars</button></div>':'')+`<p class="small muted" style="margin:0">Drag the square at the bottom to make it longer. Arrows dropped on the dashed line become messages at that height. Deleting a lifeline deletes its messages too.</p>`+`<p class="small muted" style="margin:0">Keys: ${keyLabel('A')} new lifeline, ${keyLabel('M')} new message, ${keyLabel('ArrowLeft')} ${keyLabel('ArrowRight')} swap with a neighbour, ${keyLabel('E')} rename.</p>`:'');
@@ -2302,8 +2307,9 @@ const SK=(()=>{
       h+=pick('Line','line',[['solid','solid'],['dashed','dashed']],S.line)+pick('Start','tail',ENDS,S.tail)+pick('End','head',ENDS,S.head);
       h+=field('Label','label',it.label||'')+field('Start text','ta',it.ta||'')+field('End text','tb',it.tb||'');
       h+='<div class="row"><button class="btn" data-act="reverse">Reverse direction</button></div>';
+      if(isSeqArrow(it)&&D().items.some(x=>x.fold)) h+='<div class="row"><button class="btn" data-act="seqUnfoldAll">Expand everything collapsed</button></div>';
       if(isSeqArrow(it)) h+=`<div class="row"><button class="btn" data-act="seqSpace" data-v="30" title="${keyLabel('Shift+ArrowDown')}">More space below</button><button class="btn" data-act="seqSpace" data-v="-30" title="${keyLabel('Shift+ArrowUp')}">Less space below</button><button class="btn" data-act="seqWrap" title="${keyLabel('W')}">Wrap in fragment</button></div>`+
-        `<p class="small muted" style="margin:0">Message keys: ${keyLabel('Y')} reply, ${keyLabel('I')} new message below, ${keyLabel('T')} activation bar, ${keyLabel('ArrowUp')} ${keyLabel('ArrowDown')} reorder, ${keyLabel('Shift+ArrowDown')} ${keyLabel('Shift+ArrowUp')} space below, ${keyLabel('W')} wrap the selected messages in a fragment.</p>`;
+        `<p class="small muted" style="margin:0">Message keys: ${keyLabel('C')} collapse / expand, ${keyLabel('Y')} reply, ${keyLabel('I')} new message below, ${keyLabel('T')} activation bar, ${keyLabel('ArrowUp')} ${keyLabel('ArrowDown')} reorder, ${keyLabel('Shift+ArrowDown')} ${keyLabel('Shift+ArrowUp')} space below, ${keyLabel('W')} wrap the selected messages in a fragment.</p>`;
       h+='<p class="small muted" style="margin:0">Start/end text is for multiplicities like <code>1</code> or <code>0..*</code>. Drag the arrow to move it as a whole; drag a round end to re-attach it.</p>'; }
     h+=colorRow(it.color||'fg')+'<div class="row"><button class="btn" data-act="dup">Duplicate</button><button class="btn" data-act="del">Delete</button></div>';
     el.innerHTML=h; }
@@ -2321,6 +2327,8 @@ const SK=(()=>{
       case 'seqMove': if(!it||!seqMove(it,+v)) return; break;
       case 'seqSpace': if(!it||!seqSpace(it,+v)) return; break;
       case 'seqWrap': seqWrap(); return;
+      case 'seqFold': { if(!it||!foldable(it)) return; commit(); const was=!!it.fold; if(!(was?unfold(it):fold(it))){ undoS.pop(); toast('Nothing inside to collapse'); return; } toast(was?'Expanded':`Collapsed: ${it.fold.n?it.fold.n+' call'+(it.fold.n>1?'s':''):'its content'} hidden. ${keyLabel('C')} or Expand brings ${it.fold.n===1?'it':'them'} back`); break; }
+      case 'seqUnfoldAll': { if(!D().items.some(x=>x.fold)) return; commit(); toast(`Expanded ${unfoldAll()} collapsed item(s)`); break; }
       case 'seqAddLife': if(it&&isLife(it)) seqAddLife(it); return;
       case 'seqSwap': if(!it||!seqSwapLife(it,+v)) return; break;
       case 'seqMsgNext': if(it&&isLife(it)) seqMsgNext(it); return;
@@ -2435,7 +2443,8 @@ const SK=(()=>{
       for(const L of lifes) if(!g.has(L.id)&&lifes.some(K=>g.has(K.id)&&Math.abs(K.y-L.y)<12)){ g.add(L.id); grew=true; } }
     return lifes.filter(L=>g.has(L.id)).sort((p,q)=>cxOf(p)-cxOf(q)); }
   const groupArrows=G=>{ const s=new Set(G.map(L=>L.id)); return D().items.filter(x=>isSeqArrow(x)&&[x.a,x.b].some(e=>onLife(e)&&s.has(e.id))); };
-  function groupSpan(G){ const b0=bb(G[0]), b1=bb(G[G.length-1]); return {x0:b0.x-200,x1:b1.x+b1.w+200,y0:Math.min(...G.map(L=>L.y)),y1:Math.max(...G.map(L=>L.y+L.h))}; }
+  // the diagram's own strip of the board: from just left of its first lifeline to just right of its last (data boxes and notes further out are not part of it)
+  function groupSpan(G){ const b0=bb(G[0]), b1=bb(G[G.length-1]); return {x0:b0.x-60,x1:b1.x+b1.w+40,y0:Math.min(...G.map(L=>L.y)),y1:Math.max(...G.map(L=>L.y+L.h))}; }
   function moveArrowBy(m,d){ for(const e of [m.a,m.b]){ if(onLife(e)) e.dy+=d; else if(e&&e.id==null) e.y+=d; } }
   // everything of the diagram below y moves down by d (up when d<0); lifelines, fragments and activation bars that span y stretch
   function shiftBelow(G,y,d){ const ids=new Set(G.map(L=>L.id)), sp=groupSpan(G), arrows=new Set(groupArrows(G));
@@ -2444,7 +2453,7 @@ const SK=(()=>{
         for(const e of [it.a,it.b]){ if(onLife(e)&&ids.has(e.id)&&endAbs(e)>y) e.dy+=d; else if(e&&e.id==null&&e.y>y) e.y+=d; } continue; }
       if(isLife(it)){ if(!ids.has(it.id)) continue; it.h=Math.max(90,it.h+d); for(const a of it.acts||[]){ if(it.y+a[0]>y) a[0]+=d; if(it.y+a[1]>y) a[1]+=d; } continue; }
       if(it.type==='stroke'||it.type==='ptr'||it.y==null) continue;
-      const b=bb(it); if(b.x+b.w<sp.x0||b.x>sp.x1||b.y>sp.y1+40||b.y+b.h<sp.y0) continue;
+      const b=bb(it); if(b.x+b.w<sp.x0||b.x>=sp.x1||b.y>sp.y1+40||b.y+b.h<sp.y0) continue;
       if(it.type==='frame'&&it.y<=y&&it.y+it.h>y){ it.h=Math.max(30,it.h+d); for(const s of it.secs||[]) if(it.y+s.dy>y) s.dy+=d; continue; }
       if(it.y>y) it.y+=d; } }
   const msgStyle=()=>APRE.find(x=>x[0]==='arrow')[2], retStyle=()=>APRE.find(x=>x[0]==='ret')[2];
@@ -2492,6 +2501,52 @@ const SK=(()=>{
     const A=groupArrows(G), y=A.length?Math.max(...A.map(msgBot))+44:Math.max(...G.map(x=>x.y))+84; commit();
     for(const x of G) if(x.y+x.h<y+40) x.h=y+40-x.y;
     addMsg({id:L.id,dy:y-L.y},{id:N.id,dy:y-N.y},msgStyle()); }
+
+  /* collapsing: a call (or a fragment) folds away what happens inside it; the hidden items travel on it (it.fold) */
+  const isRet=x=>styleOf(x).line==='dashed';
+  function frameGroup(f){ const L=D().items.find(x=>isLife(x)&&cxOf(x)>f.x&&cxOf(x)<f.x+f.w&&x.y<f.y&&x.y+x.h>f.y); return L?seqGroup(L):null; }
+  // -> { G, y0, y1 }: what lies strictly between y0 and y1 is the inside
+  function foldSpan(it){
+    if(it.type==='frame'){ const G=frameGroup(it); return G?{G,y0:it.y+24,y1:it.y+it.h}:null; }
+    if(!isSeqArrow(it)||!onLife(it.b)) return null;
+    const B=ITEM(it.b.id), G=seqGroup(B), y0=msgBot(it), from=onLife(it.a)?it.a.id:null;
+    if(!isSelf(it)){ const reply=groupArrows(G).filter(x=>x!==it&&isRet(x)&&msgTop(x)>y0+1&&onLife(x.a)&&x.a.id===B.id&&(from!=null?onLife(x.b)&&x.b.id===from:!onLife(x.b))).sort((p,q)=>msgTop(p)-msgTop(q))[0];
+      if(reply) return {G,y0,y1:msgTop(reply)}; }
+    const a=(B.acts||[]).filter(a=>Math.abs(B.y+a[0]-y0)<3).sort((p,q)=>q[1]-p[1])[0];
+    return a?{G,y0,y1:B.y+a[1]}:null; }
+  function foldInside(sp,it){ const ids=new Set(sp.G.map(L=>L.id)), g=groupSpan(sp.G), lo=sp.y0+1.5, hi=sp.y1-1.5, items=[], acts=[];
+    for(const x of D().items){ if(x===it||isLife(x)||x.type==='stroke'||x.type==='ptr') continue;
+      if(x.type==='arrow'){ if(isSeqArrow(x)&&[x.a,x.b].some(e=>onLife(e)&&ids.has(e.id))&&msgTop(x)>lo&&msgBot(x)<hi) items.push(x); continue; }
+      if(x.y==null) continue; const b=bb(x); if(b.x+b.w<g.x0||b.x>=g.x1||b.y<=lo) continue;
+      if(x.type==='frame'?b.y+b.h<=sp.y1+.5:b.y<hi) items.push(x); }
+    for(const L of sp.G) for(const a of L.acts||[]) if(L.y+a[0]>lo&&L.y+a[1]<hi) acts.push([L,a]);
+    return {items,acts}; }
+  const foldable=it=>{ if(it.fold) return true; const sp=foldSpan(it); if(!sp) return false; const I=foldInside(sp,it); return I.items.length+I.acts.length+(it.type==='frame'?(it.secs||[]).length:0)>0; };
+  function fold(it){ const sp=foldSpan(it); if(!sp) return false; const I=foldInside(sp,it), secs=it.type==='frame'?(it.secs||[]).map(x=>({abs:it.y+x.dy,text:x.text})):[];
+    if(!I.items.length&&!I.acts.length&&!secs.length) return false;
+    const store=I.items.map(x=>{ const c=JSON.parse(JSON.stringify(x)); if(c.type==='arrow') for(const e of [c.a,c.b]) if(e&&e.dy!=null&&ITEM(e.id)) e.abs=ITEM(e.id).y+e.dy; return c; });
+    const acts=I.acts.map(([L,a])=>{ L.acts.splice(L.acts.indexOf(a),1); return [L.id,L.y+a[0],L.y+a[1],a[2]||0]; });
+    const gone=new Set(I.items.map(x=>x.id)); D().items=D().items.filter(x=>!gone.has(x.id)); for(const id of gone) sel.delete(id);
+    if(it.type==='frame') it.secs=[];
+    const d=Math.max(0,sp.y1-sp.y0-(it.type==='frame'?14:28)), n=I.items.reduce((k,x)=>k+(x.type==='arrow'&&!isRet(x)?1:0)+(x.fold?x.fold.n:0),0);
+    it.fold={y0:sp.y0,d,items:store,acts,secs,n};
+    shiftBelow(sp.G,sp.y0+1,-d); return true; }
+  function unfold(it){ const F=it.fold; if(!F) return false;
+    const G=it.type==='frame'?frameGroup(it):onLife(it.b)?seqGroup(ITEM(it.b.id)):null; if(!G) return false;
+    const y0=it.type==='frame'?it.y+24:msgBot(it), dl=y0-F.y0; delete it.fold;
+    shiftBelow(G,y0+1,F.d);
+    for(const c of F.items){
+      if(c.type==='arrow'){ let ok=true;
+        for(const e of [c.a,c.b]){ if(!e) continue; if(e.abs!=null){ const L=ITEM(e.id); if(!L){ ok=false; break; } e.dy=e.abs+dl-L.y; delete e.abs; } else if(e.id==null) e.y+=dl; else if(!ITEM(e.id)) ok=false; }
+        if(!ok) continue; }
+      else if(c.y!=null) c.y+=dl;
+      D().items.push(c); }
+    for(const [id,a0,a1,lv] of F.acts){ const L=ITEM(id); if(L) (L.acts||(L.acts=[])).push([a0+dl-L.y,a1+dl-L.y,lv]); }
+    if(it.type==='frame') it.secs=F.secs.map(x=>({dy:x.abs+dl-it.y,text:x.text}));
+    return true; }
+  function unfoldAll(){ const skip=new Set(); let n=0;
+    for(let g=0;g<2000;g++){ const x=D().items.find(i=>i.fold&&!skip.has(i.id)); if(!x) break; if(unfold(x)) n++; else skip.add(x.id); }
+    return n; }
   const MK=[['','none'],['cmp','compare'],['swap','swap'],['done','done'],['accent','focus']];
   // every operation a thing supports: [action, label, value, title, disabled]; '|' is a separator, 'marks' the highlight dots
   function opsFor(it){ const kd=skind(it), sc=selCell&&selCell.id===it.id?selCell:null, o=[];
@@ -2514,8 +2569,10 @@ const SK=(()=>{
     if(['rect','ellipse','note','text','actor','lifeline'].includes(kd)) o.push(['edit',kd==='lifeline'?'Rename':'Edit text']);
     if(['rect','ellipse','note','lifeline'].includes(kd)) o.push('|','marks');
     if(kd==='arrow'&&isSeqArrow(it)){ const L=groupArrows(seqGroup(lifeOf(it))).sort((p,q)=>msgTop(p)-msgTop(q)), k=L.indexOf(it);
-      o.push(['seqReply','+ Reply',null,'Dashed return message back to the caller',!isMsg(it)||isSelf(it)],['seqAfter','+ Message',null,'New message below this one'],['seqAct','Activation',null,'Add or remove the activation bar on the receiver',!isMsg(it)],
+      o.push(['seqFold',it.fold?'Expand':'Collapse',null,it.fold?'Show the calls hidden inside':'Hide the calls inside this one',!foldable(it)],
+        ['seqReply','+ Reply',null,'Dashed return message back to the caller',!isMsg(it)||isSelf(it)],['seqAfter','+ Message',null,'New message below this one'],['seqAct','Activation',null,'Add or remove the activation bar on the receiver',!isMsg(it)],
         ['seqMove','▲',-1,'Swap with the message above',k<=0],['seqMove','▼',1,'Swap with the message below',k>=L.length-1],'|'); }
+    if(kd==='frame'&&frameGroup(it)) o.push(['seqFold',it.fold?'Expand':'Collapse',null,it.fold?'Show what is hidden inside':'Hide what is inside this fragment',!foldable(it)],['edit','Guard'],'|');
     if(kd==='arrow') o.push(['reverse','Reverse'],['edit','Label']);
     if((it.type==='array'||it.type==='matrix')&&!sc) o.push(['edit','Rename']);
     o.push('|',['dup','Duplicate'],['del','Delete',null,'',false,true]);
@@ -2537,7 +2594,7 @@ const SK=(()=>{
     case 'addRow': return 'ArrowDown'; case 'delRow': return 'ArrowUp'; case 'addCol': return 'ArrowRight'; case 'delCol': return 'ArrowLeft';
     case 'child': return v==='L'?'ArrowLeft':'ArrowRight';
     case 'inc': return 'ArrowUp'; case 'dec': return 'ArrowDown';
-    case 'seqAddLife': return 'A'; case 'seqMsgNext': return 'M'; case 'seqReply': return 'Y'; case 'seqAfter': return 'I'; case 'seqAct': return 'T';
+    case 'seqFold': return 'C'; case 'seqAddLife': return 'A'; case 'seqMsgNext': return 'M'; case 'seqReply': return 'Y'; case 'seqAfter': return 'I'; case 'seqAct': return 'T';
     case 'seqSwap': return v<0?'ArrowLeft':'ArrowRight'; case 'seqMove': return v<0?'ArrowUp':'ArrowDown';
     case 'dup': return 'mod+D'; case 'del': return 'Delete';
   } return null; }
@@ -2656,10 +2713,14 @@ const SK=(()=>{
     else if(E&&(kind==='var'||kind==='list')) openEdit({id:out.find(o=>o.type==='var'||o.type==='node').id,f:'v'});
     else if(E&&kind==='tree') openEdit({id:out[0].id,f:'text'}); }
   /* a sequence diagram from seqmap (Sequence diagram from code card) as ordinary, editable board items */
-  function seqItems(d){
+  // roles from the analyzer -> board colours (line and text colour, head fill)
+  const ROLE_SK={controller:{c:'accent',m:'accent'},service:{c:'done',m:'done'},repository:{c:'cmp',m:'cmp'},integration:{c:'swap',m:'swap'},data:{c:'ink',m:null},library:{c:'muted',m:null},other:{c:'fg',m:null}};
+  const ROLE_NAMES={controller:'controller / API',service:'service',repository:'repository',integration:'messaging / HTTP client',data:'data',library:'library / framework'};
+  function seqItems(d,opt={}){
     const out=[], P=d.participants, idx=new Map(P.map((p,i)=>[p.key,i])), LBL=`500 13px ${FU}`;
     const stereo={interface:'«interface» ',external:'«library» ',framework:''};
-    const L=P.map(p=>({id:nid(),type:'lifeline',x:0,y:0,h:100,text:(stereo[p.kind]||'')+p.label,color:'fg',m:null,acts:[]}));
+    const rs=p=>opt.colors&&ROLE_SK[p.role]||{c:'fg',m:null};
+    const L=P.map(p=>({id:nid(),type:'lifeline',x:0,y:0,h:100,text:(stereo[p.kind]||'')+p.label,color:rs(p).c,m:rs(p).m,acts:[]}));
     const half=L.map(l=>lifeGeom(l).w/2);
     // room between neighbouring lifelines: their headers, and the longest message label that has to fit between them
     const gap=P.map(()=>0);
@@ -2668,25 +2729,27 @@ const SK=(()=>{
       if(a===b){ gap[a]=Math.max(gap[a],w+30); continue; }
       const lo=Math.min(a,b), hi=Math.max(a,b); for(let k=lo;k<hi;k++) gap[k]=Math.max(gap[k],w/(hi-lo)); }
     const cx=[]; L.forEach((l,i)=>{ cx[i]=i?cx[i-1]+Math.max(half[i-1]+half[i]+60,gap[i-1],180):0; l.x=cx[i]-half[i]; });
-    const ROW=44, msgColor=s=>s==='confirmed'?'done':s==='unconfirmed'?'muted':'fg';
-    const arrow=(a,b,label,kind,status)=>{ const ar=Object.assign({id:nid(),type:'arrow',a,b,color:msgColor(status),label},APRE.find(x=>x[0]===kind)[2]); out.push(ar); return ar; };
+    // with a trace, green / grey say confirmed or not; otherwise a message takes the colour of the layer it goes to
+    const ROW=44, msgColor=(s,pi)=>s==='confirmed'?'done':s==='unconfirmed'?'muted':pi!=null?rs(P[pi]).c:'fg';
+    let depth=0;
+    const arrow=(a,b,label,kind,status,pi)=>{ const ar=Object.assign({id:nid(),type:'arrow',a,b,color:msgColor(status,pi),label},APRE.find(x=>x[0]===kind)[2]); if(kind==='arrow') ar.lv=depth+1; out.push(ar); return ar; };
     const stacks=L.map(()=>[]), frames=[], done=[], notes=[];
     const touch=i=>{ for(const f of frames) f.parts.add(i); };
     let y=84, actAt=y, lastY=y, lastRetFrom=-1;
     for(const e of d.events){
       switch(e.t){
         case 'call': { const b=idx.get(e.to); touch(b);
-          if(e.from==null){ arrow({x:cx[b]-170,y},{id:L[b].id,dy:y},e.label,'arrow',e.status); actAt=lastY=y; y+=ROW; break; }
+          if(e.from==null){ arrow({x:cx[b]-170,y},{id:L[b].id,dy:y},e.label,'arrow',e.status,b); actAt=lastY=y; y+=ROW; break; }
           const a=idx.get(e.from); touch(a);
-          if(a===b){ arrow({id:L[a].id,dy:y},{id:L[a].id,dy:y+24},e.label,'arrow',e.status); actAt=lastY=y+24; y+=24+ROW; }
-          else { arrow({id:L[a].id,dy:y},{id:L[b].id,dy:y},e.label,'arrow',e.status); actAt=lastY=y; y+=ROW; }
+          if(a===b){ arrow({id:L[a].id,dy:y},{id:L[a].id,dy:y+24},e.label,'arrow',e.status,b); actAt=lastY=y+24; y+=24+ROW; }
+          else { arrow({id:L[a].id,dy:y},{id:L[b].id,dy:y},e.label,'arrow',e.status,b); actAt=lastY=y; y+=ROW; }
           lastRetFrom=-1; break; }
         case 'return': { const a=idx.get(e.from); touch(a);
-          if(e.to==null){ arrow({id:L[a].id,dy:y},{x:cx[a]-170,y},e.label||'','ret',e.status); lastY=y; y+=ROW-6; lastRetFrom=a; break; }
+          if(e.to==null){ arrow({id:L[a].id,dy:y},{x:cx[a]-170,y},e.label||'','ret',e.status,a); lastY=y; y+=ROW-6; lastRetFrom=a; break; }
           const b=idx.get(e.to); if(a===b){ lastRetFrom=-1; break; }   // a self call returns to itself: no arrow needed
-          touch(b); arrow({id:L[a].id,dy:y},{id:L[b].id,dy:y},e.label||'','ret',e.status); lastY=y; y+=ROW-6; lastRetFrom=a; break; }
-        case 'activate': { const i=idx.get(e.p); stacks[i].push(actAt); break; }
-        case 'deactivate': { const i=idx.get(e.p), st=stacks[i], y0=st.pop(); if(y0==null) break;
+          touch(b); arrow({id:L[a].id,dy:y},{id:L[b].id,dy:y},e.label||'','ret',e.status,a); lastY=y; y+=ROW-6; lastRetFrom=a; break; }
+        case 'activate': { const i=idx.get(e.p); stacks[i].push(actAt); depth++; break; }
+        case 'deactivate': { depth=Math.max(0,depth-1); const i=idx.get(e.p), st=stacks[i], y0=st.pop(); if(y0==null) break;
           const y1=Math.max(y0+18,lastRetFrom===i?lastY:lastY+12); L[i].acts.push([y0,y1,st.length]); if(lastRetFrom!==i) { lastY=y1; } break; }
         case 'altStart': case 'groupStart': frames.push({op:e.t==='altStart'?'alt':'group',text:e.label,y0:y-10,secs:[],parts:new Set(),level:frames.length}); y+=30; break;
         case 'else': { const f=frames[frames.length-1]; f.secs.push({y:y-8,text:e.label}); y+=30; break; }
@@ -2703,13 +2766,40 @@ const SK=(()=>{
       return {id:nid(),type:'frame',x:x0,y:f.y0,w:Math.max(x1-x0,guardW),h:f.y1-f.y0,op:f.op,text:f.text,secs:f.secs.map(s=>({dy:s.y-f.y0,text:s.text})),color}; });
     const H=y+20; L.forEach(l=>{ l.h=H; if(!l.acts.length) delete l.acts; });
     const title=d.title?[{id:nid(),type:'text',x:cx[0]-170,y:-48,text:d.title,color:'fg',size:18}]:[];
-    return [...title,...L,...fr,...out,...notes];   // fragments after lifelines so their guards are drawn on top
+    // legend: one coloured word per layer in the diagram
+    const legend=[]; if(opt.colors){ let lx=cx[0]-170;
+      for(const r of Object.keys(ROLE_NAMES)) if(P.some(p=>p.role===r)){ const t='■ '+ROLE_NAMES[r]; legend.push({id:nid(),type:'text',x:lx,y:-18,text:t,color:ROLE_SK[r].c,size:13}); lx+=measure(t,`500 13px ${FU}`)+26; } }
+    const data=opt.data&&d.data&&d.data.length?dataItems(d.data,cx[cx.length-1]+half[half.length-1]+150):[];
+    return [...title,...legend,...L,...fr,...out,...notes,...data];   // fragments after lifelines so their guards are drawn on top
   }
-  function insertSeq(d){ if(!isLive()){ stopPlay(); go(1e9); } if(edT) closeEdit(true); commit();
-    const out=seqItems(d), c=toW(W/2,H/2);
+  // the data types of the flow as UML class boxes to the right: fields, enum values, references between them, where they are used
+  function dataItems(data,x0){
+    const out=[], boxes=new Map(), Y0=0, GAP=40;
+    out.push({id:nid(),type:'text',x:x0,y:Y0-48,text:'Data types in this flow',color:'ink',size:16});
+    const cols=[{x:x0,y:Y0,w:0},{x:0,y:Y0,w:0}], two=data.length>3;
+    data.forEach((t,i)=>{
+      const attrs=[...t.constants,...t.fields.map(f=>`${f.n}: ${f.type}`)].join('\n');
+      const c={id:nid(),type:'class',x:0,y:0,name:t.name,stereo:t.stereo||'',abstract:false,attrs,ops:'',color:'ink',m:null};
+      const G=classGeom(c), col=cols[two&&i%2?1:0];
+      if(col===cols[1]&&!col.x) col.x=x0+Math.max(...data.filter((_,k)=>k%2===0).map(x=>classGeom({type:'class',name:x.name,stereo:x.stereo||'',attrs:[...x.constants,...x.fields.map(f=>`${f.n}: ${f.type}`)].join('\n'),ops:''}).w))+110;
+      c.x=col.x; c.y=col.y; out.push(c); boxes.set(t.key,c);
+      let h=G.h;
+      if(t.usedIn.length){ const txt=(t.viaField?'':'')+t.usedIn.slice(0,3).join('\n')+(t.usedIn.length>3?`\n+${t.usedIn.length-3} more`:'');
+        out.push({id:nid(),type:'text',x:c.x,y:c.y+G.h+6,text:txt,color:'muted',size:12}); h+=8+txt.split('\n').length*16; }
+      col.y+=h+GAP; });
+    for(const t of data) for(const f of t.fields) if(f.ref&&boxes.has(f.ref)&&f.ref!==t.key)
+      out.push(Object.assign({id:nid(),type:'arrow',a:{id:boxes.get(t.key).id},b:{id:boxes.get(f.ref).id},color:'ink',label:f.n,tb:f.many?'0..*':''},APRE.find(x=>x[0]==='dassoc')[2]));
+    out.forEach(x=>x.dat=1);   // part of the data-types panel
+    return out; }
+  function insertSeq(d,opt={colors:true,data:true,levels:0}){ if(!isLive()){ stopPlay(); go(1e9); } if(edT) closeEdit(true); commit();
+    const out=seqItems(d,opt), c=toW(W/2,H/2);
     const prev=scene; scene=D().items.concat(out); const b=boardBox(out); scene=prev;
     shiftOut(out,c.x-b.x-b.w/2,c.y-b.y-Math.min(b.h,H/V().z)/2+40); place(out);
-    D().items.push(...out); sel=new Set(); selCell=null; setTool('select'); changed(); fitTop(out); toast('Drawn on the board: everything in it can be moved and edited'); }
+    D().items.push(...out);
+    // calls deeper than the chosen level start collapsed (bottom first, so each fold sees the board as drawn)
+    let folded=0; if(opt.levels) for(const a of out.filter(x=>x.type==='arrow'&&x.lv===opt.levels&&ITEM(x.id)).sort((p,q)=>msgTop(q)-msgTop(p))) if(ITEM(a.id)&&foldable(a)&&fold(a)) folded++;
+    sel=new Set(); selCell=null; setTool('select'); changed(); fitTop(out.filter(x=>ITEM(x.id)&&!x.dat));   // frame the sequence part; the data boxes sit to its right
+    toast(folded?`Drawn with ${folded} call${folded>1?'s':''} collapsed below level ${opt.levels}: select one and press Expand (${keyLabel('C')})`:'Drawn on the board: everything in it can be moved and edited'); }
   function shiftOut(out,dx,dy){ for(const it of out){ if(it.type==='stroke') it.pts.forEach(q=>{q[0]+=dx;q[1]+=dy;}); else if(it.type==='arrow'){ for(const e of ['a','b']) if(it[e]&&it[e].id==null){ it[e].x+=dx; it[e].y+=dy; } } else if(!(it.type==='ptr'&&it.at)){ it.x+=dx; it.y+=dy; } } }
   function place(out){ const prev=scene; scene=D().items.concat(out); const box=boardBox(out); scene=prev; const others=D().items.map(bb), pad=36;
     const clash=(dx,dy)=>others.some(o=>!(box.x+dx>o.x+o.w+pad||box.x+dx+box.w+pad<o.x||box.y+dy>o.y+o.h+pad||box.y+dy+box.h+pad<o.y));
@@ -2723,7 +2813,8 @@ const SK=(()=>{
   function boardBox(L){ let b=bb(L[0]); for(const it of L) b=union(b,bb(it)); return b; }
   // show a freshly drawn sequence diagram: readable size, top first (scroll down for the rest)
   function fitTop(L){ const b=boardBox(L), z=clamp(Math.min((W-60)/Math.max(1,b.w),Math.max((H-60)/Math.max(1,b.h),.75)),.4,1.2);
-    Object.assign(V(),{z,x:b.x+b.w/2-W/2/z,y:b.y-30/z}); render(); save(); }
+    // too wide to fit: start at its left edge (where the call begins) instead of the middle
+    Object.assign(V(),{z,x:b.w*z>W-60?b.x-30/z:b.x+b.w/2-W/2/z,y:b.y-30/z}); render(); save(); }
   function fit(){ const L=D().items; if(!L.length){ Object.assign(V(),{x:-40,y:-40,z:1}); render(); return; }
     const b=boardBox(L), z=clamp(Math.min((W-60)/Math.max(1,b.w),(H-60)/Math.max(1,b.h)),.25,1.5);
     Object.assign(V(),{z,x:b.x+b.w/2-W/2/z,y:b.y+b.h/2-H/2/z}); render(); save(); }
@@ -2759,8 +2850,11 @@ const SK=(()=>{
     const seqMsg=(t,bad)=>{ const m=$('#seqMsg'); m.textContent=t; m.style.color=bad?'var(--swap)':''; };
     const ui=S.ui||(S.ui={});
     for(const [sel_,key] of [['#seqStart','seqStart'],['#seqEnd','seqEnd'],['#seqDepth','seqDepth']]){ const el=$(sel_); if(ui[key]!=null) el.value=ui[key]; el.addEventListener('change',()=>{ ui[key]=el.value; save(); SQ.last=null; }); }
+    const seqText=(r,F)=>{ const x=$('#seqData').checked?r[F.key==='mermaid'?'dataMermaid':'dataPlantuml']:''; return r[F.key]+(x?'\n'+x:''); };
     const seqFmt=()=>$('#seqFmt').value==='mermaid'?{key:'mermaid',label:'Mermaid',ext:'.mmd'}:{key:'plantuml',label:'PlantUML',ext:'.puml'};
     if(ui.seqFmt) $('#seqFmt').value=ui.seqFmt; $('#seqFmt').addEventListener('change',e=>{ ui.seqFmt=e.target.value; save(); });
+    for(const [id,k,def] of [['seqColors','seqColors',true],['seqData','seqData',true]]){ $('#'+id).checked=ui[k]==null?def:!!ui[k]; $('#'+id).addEventListener('change',e=>{ ui[k]=e.target.checked; save(); SQ.last=null; }); }
+    $('#seqLevels').value=String(ui.seqLevels||0); $('#seqLevels').addEventListener('change',e=>{ ui.seqLevels=+e.target.value; save(); });
     $('#seqLibs').checked=!!ui.seqLibs; $('#seqLibs').addEventListener('change',e=>{ ui.seqLibs=e.target.checked; save(); SQ.last=null; });
     $('#seqReturns').checked=ui.seqReturns!==false; $('#seqReturns').addEventListener('change',e=>{ ui.seqReturns=e.target.checked; save(); SQ.last=null; });
     $('#seqDir').addEventListener('change',async e=>{ const all=[...e.target.files]; e.target.value=''; if(!all.length) return;
@@ -2789,16 +2883,16 @@ const SK=(()=>{
       const a=$('#seqStart').value.trim(), b=$('#seqEnd').value.trim();
       if(!a){ seqMsg('Name the start method, like Class.method (the end is optional).',true); return null; }
       if(SQ.last) return SQ.last;
-      const M=await seqMod(); if(!(M.API>=2)){ seqMsg('The app was updated but this page still has the old analyzer loaded. Reload the page (twice if needed).',true); return null; }
-      const r=M.sequence(SQ.graph,a,b,{maxDepth:Math.max(1,+$('#seqDepth').value||12),trace:SQ.trace,returns:$('#seqReturns').checked,libraries:$('#seqLibs').checked});
+      const M=await seqMod(); if(!(M.API>=3)){ seqMsg('The app was updated but this page still has the old analyzer loaded. Reload the page (twice if needed).',true); return null; }
+      const r=M.sequence(SQ.graph,a,b,{maxDepth:Math.max(1,+$('#seqDepth').value||12),trace:SQ.trace,returns:$('#seqReturns').checked,libraries:$('#seqLibs').checked,colors:$('#seqColors').checked});
       if(!r.ok){ seqMsg(r.message,true); return null; }
       seqMsg(r.message+(r.trace?'\n'+r.trace:'')); SQ.last=r; return r; }
-    $('#seqDraw').addEventListener('click',async()=>{ SQ.last=null; const r=await seqRun(); if(r) insertSeq(r.diagram); });
+    $('#seqDraw').addEventListener('click',async()=>{ SQ.last=null; const r=await seqRun(); if(r) insertSeq(r.diagram,{colors:$('#seqColors').checked,data:$('#seqData').checked,levels:+$('#seqLevels').value||0}); });
     $('#seqCopy').addEventListener('click',async()=>{ const r=await seqRun(); if(!r) return;
-      const F=seqFmt(); try{ await navigator.clipboard.writeText(r[F.key]); toast(F.label+' copied'); }catch(_){ seqMsg('The browser did not allow copying; use Save file instead.',true); } });
+      const F=seqFmt(); try{ await navigator.clipboard.writeText(seqText(r,F)); toast(F.label+' copied'); }catch(_){ seqMsg('The browser did not allow copying; use Save file instead.',true); } });
     $('#seqSave').addEventListener('click',async()=>{ const r=await seqRun(); if(!r) return;
       const F=seqFmt(), name=(r.diagram.title||'sequence').replace(/[^\w.-]+/g,'-').replace(/^-+|-+$/g,'')+F.ext;
-      const url=URL.createObjectURL(new Blob([r[F.key]],{type:'text/plain'})), a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000); });
+      const url=URL.createObjectURL(new Blob([seqText(r,F)],{type:'text/plain'})), a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000); });
 
     if(!MAC){ const k=$('#skOpKeys'); if(k) k.innerHTML=k.innerHTML.replace('<b>⌥ Option</b> (Alt)','<b>Alt</b>').replace('<b>⇧I</b>','<b>Shift+I</b>'); }
     $$('#skInsMode button').forEach(b=>b.addEventListener('click',()=>{ S.ui.skEmpty=b.dataset.v==='1'; syncInsMode(); save(); })); syncInsMode();

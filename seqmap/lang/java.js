@@ -51,6 +51,7 @@ function typeDecl(n, outer) {
   const ext = kid(n, 'extends_interfaces'); if (ext) for (const x of kids(kid(ext, 'type_list'))) t.supers.push(typeRef(x));
   if (kind === 'record') for (const p of kids(field(n, 'parameters'))) if (p.type === 'formal_parameter') t.fields.push({ n: field(p, 'name').text, t: { k: 'type', t: typeRef(field(p, 'type')) } });
   let body = field(n, 'body');
+  if (kind === 'enum') t.constants = kids(body).filter(c => c.type === 'enum_constant').map(c => (field(c, 'name') || c).text);
   if (kind === 'enum') body = kid(body, 'enum_body_declarations') || body;
   for (const m of kids(body)) member(m, t, kind);
   return t;

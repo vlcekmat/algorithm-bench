@@ -395,5 +395,7 @@ export function buildGraph(files) {
     edges.set(m.id, list);
   }
   const ancestors = fqn => { const t = types.get(fqn); return t ? hierarchy(t).map(h => h.fqn) : []; };
-  return { types, methods, edges, stats, ancestors, narrow, lang: [...new Set(files.map(f => f.lang))] };
+  // a declared type (parameter, return, field) as { id, args } in the scope of a type and maybe a function
+  const resolveRef = (ref, t, fn) => typeOfRef(ref, { type: t, file: t.file, fn });
+  return { types, methods, edges, stats, ancestors, narrow, resolveRef, lang: [...new Set(files.map(f => f.lang))] };
 }

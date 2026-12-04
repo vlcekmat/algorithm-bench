@@ -172,7 +172,7 @@ export function toDiagram(graph, tree, { returns = true, title = null, status = 
       const t = typeOf(fqn), m = id && graph.methods.get(id);
       const label = t ? t.name : fqn.replace(/^(ext|prim):/, '');
       const kind = !t ? 'external' : t.kind === 'interface' ? 'interface' : (m && m.external) ? 'framework' : t.kind === 'file' ? 'file' : 'class';
-      parts.set(fqn, { key: fqn, label, kind, annotations: t ? t.annotations : [] });
+      parts.set(fqn, { key: fqn, label, kind, role: roleOf(graph, fqn), annotations: t ? t.annotations : [] });
     }
     return fqn;
   }
@@ -238,7 +238,7 @@ export function toDiagram(graph, tree, { returns = true, title = null, status = 
 }
 
 // ---- PlantUML ----
-export function toPlantUML(d) {
+export function toPlantUML(d, { colors = true } = {}) {
   const alias = new Map(); d.participants.forEach((p, i) => alias.set(p.key, 'P' + (i + 1)));
   const q = s => String(s).replace(/\n/g, '\\n');
   const L = ['@startuml', 'skinparam sequenceMessageAlign left', 'skinparam responseMessageBelowArrow true', 'autoactivate off'];
@@ -246,8 +246,10 @@ export function toPlantUML(d) {
   for (const p of d.participants) {
     const kw = p.kind === 'interface' ? 'participant' : p.kind === 'external' || p.kind === 'framework' ? 'participant' : 'participant';
     const st = p.kind === 'interface' ? ' <<interface>>' : p.kind === 'external' ? ' <<external>>' : p.kind === 'framework' ? ' <<framework>>' : '';
-    L.push(`${kw} "${p.label}" as ${alias.get(p.key)}${st}`);
+    L.push(`${kw} "${p.label}" as ${alias.get(p.key)}${st}${colors && ROLE_STYLE[p.role] ? ' ' + ROLE_STYLE[p.role].puml : ''}`);
   }
+  const used = colors ? ROLES.filter(r => d.participants.some(p => p.role === r) && ROLE_STYLE[r]) : [];
+  if (used.length) L.push('legend top right', used.map(r => `<back:${ROLE_STYLE[r].puml}> ${r} </back>`).join(' '), 'endlegend');
   let ind = 0; const push = s => L.push('  '.repeat(ind) + s);
   const arrow = (dashed, status) => {
     const c = status === 'confirmed' ? '[#2E7D32]' : status === 'unconfirmed' ? '[#9E9E9E]' : '';
@@ -308,5 +310,115 @@ export function toMermaid(d) {
       case 'note': push(`Note right of ${who(e.over)}: ${q(e.text)}`); break;
     }
   });
+  return L.join('\n') + '\n';
+}
+
+// ---- roles: which part of the application a type plays (drives the colours) ----
+export const ROLES = ['controller', 'service', 'repository', 'integration', 'data', 'library', 'other'];
+export const ROLE_STYLE = {
+  controller: { puml: '#DCE4FB', what: 'controllers / API' }, service: { puml: '#CBEEE4', what: 'services' },
+  repository: { puml: '#FBE8C2', what: 'repositories / data access' }, integration: { puml: '#F9DCD6', what: 'messaging, mail, HTTP clients' },
+  data: { puml: '#FCE1EE', what: 'entities, DTOs, records, enums' }, library: { puml: '#EEEEEE', what: 'libraries / framework' } };
+const ROLE_ANN = [
+  [/^(Rest)?Controller(Advice)?$/, 'controller'], [/^Service$/, 'service'], [/^Repository$/, 'repository'],
+  [/^(FeignClient|KafkaListener|RabbitListener|JmsListener)$/, 'integration'],
+  [/^(Entity|Document|Table|Embeddable|MappedSuperclass|Data|Value)$/, 'data']];
+const ROLE_NAME = [
+  [/(Controller|Resource|Handler|Endpoint|Router)$/, 'controller'],
+  [/(Rabbit|Kafka|Amqp|Jms|Mqtt|Mail|Sms|RestCall|RestTemplate|WebClient)|Mq(?=[A-Z]|$)|(Client|Gateway|Publisher|Producer|Sender|Listener|Consumer|Notifier)$/, 'integration'],
+  [/(Repository|Repo|Dao)$/, 'repository'],
+  [/(Service|ServiceImpl|Facade|Manager|UseCase|Interactor)$/, 'service'],
+  [/(Dto|DTO|Request|Response|Entity|Model|Event|Command|Form|Payload|Details?|Info|Summary)$/, 'data']];
+const ACCESSOR = /^(get|set|is|has|with|equals|hashCode|toString|builder|copy|component\d+|compareTo)/;
+// a plain data holder: fields, and only accessors or constructors
+const isDataLike = t => t.kind === 'class' && t.fields.size > 0 && !t.abstract && t.methods.every(m => m.ctor || ACCESSOR.test(m.name));
+function ownRole(graph, key) {
+  const t = graph.types.get(key), name = t ? t.simple : String(key).replace(/^(ext|prim):/, '').split('.').pop();
+  if (t) for (const a of t.annotations || []) for (const [re, r] of ROLE_ANN) if (re.test(a.split('.').pop())) return r;
+  if (t && t.supers.some(x => /Repository$/.test(x.id))) return 'repository';
+  for (const [re, r] of ROLE_NAME) if (re.test(name)) return r;
+  if (!t) return 'library';
+  if (t.kind === 'enum' || t.kind === 'record' || t.decl.data || isDataLike(t)) return 'data';
+  return 'other';
+}
+export function roleOf(graph, key) {
+  const r = ownRole(graph, key);
+  // a service built on a REST/messaging base class (OrderArchiveService extends AbstractRestCallService) is an integration
+  if ((r === 'service' || r === 'other') && graph.types.has(key) && graph.ancestors(key).some(a => a !== key && graph.types.has(a) && ownRole(graph, a) === 'integration')) return 'integration';
+  return r;
+}
+
+// ---- data types that flow through the diagram: parameters and results of its calls, and what their fields hold ----
+// -> [{ key, name, stereo, fields: [{ n, type, ref, many }], constants, usedIn, viaField }]
+const WRAP = /^(List|MutableList|ArrayList|LinkedList|Set|MutableSet|HashSet|TreeSet|Collection|Iterable|Sequence|Stream|Optional|Flux|Mono|Page|Slice|Array|Map|MutableMap|HashMap|LinkedHashMap|ResponseEntity|CompletableFuture|Future|Deque|Queue)$/;
+export function collectData(graph, d, { max = 14 } = {}) {
+  const out = new Map(), simple = id => String(id).replace(/^(ext|prim|tvar):/, '').split('.').pop();
+  const isData = id => graph.types.has(id) && graph.types.get(id).kind !== 'interface' && roleOf(graph, id) === 'data';
+  const label = r => !r ? '?' : simple(r.id) + (r.args && r.args.length ? '<' + r.args.map(label).join(', ') + '>' : '');
+  const entry = (id, viaField) => {
+    if (!out.has(id)) { if (out.size >= max) return null; const t = graph.types.get(id);
+      const st = t.kind === 'enum' ? 'enumeration' : t.kind === 'record' ? 'record' : t.decl.data ? 'data class'
+        : (t.annotations || []).some(a => /^(Entity|Document|Table)$/.test(a)) ? 'entity' : (t.annotations || []).includes('Embeddable') ? 'embeddable' : '';
+      out.set(id, { key: id, name: t.name, stereo: st, fields: [], constants: t.decl.constants || [], usedIn: [], viaField, t }); }
+    return out.get(id); };
+  // every data type inside a declared type: List<OrderDetail> -> OrderDetail (many)
+  const dataIn = (r, many = false, acc = []) => { if (!r) return acc; const w = WRAP.test(simple(r.id));
+    if (isData(r.id)) acc.push({ id: r.id, many }); for (const a of r.args || []) dataIn(a, many || w, acc); return acc; };
+  const seen = new Set();
+  for (const e of d.events) {
+    if (e.t !== 'call' || !e.target || seen.has(e.target)) continue; seen.add(e.target);
+    const m = graph.methods.get(e.target); if (!m || m.external || !m.fn) continue;
+    const where = m.display;
+    for (const p of m.params) for (const x of dataIn(p.t && p.t.n ? graph.resolveRef(p.t, m.owner, m.fn) : null)) { const en = entry(x.id, false); if (en) en.usedIn.push(`${p.n} of ${where}()`); }
+    const r = m.fn.ret && !m.fn.ret.k && m.fn.ret.n ? graph.resolveRef(m.fn.ret, m.owner, m.fn) : null;
+    for (const x of dataIn(r)) { const en = entry(x.id, false); if (en) en.usedIn.push(`returned by ${where}()`); }
+  }
+  // fields, following references to more data types (two levels)
+  const queue = [...out.values()].map(en => [en, 0]);
+  while (queue.length) {
+    const [en, lvl] = queue.shift(), t = en.t;
+    for (const f of t.fields.values()) {
+      if (f.isStatic || !f.t || f.t.k !== 'type' || !f.t.t) continue;
+      const r = graph.resolveRef(f.t.t, t), refs = dataIn(r);
+      const field = { n: f.n, type: label(r), ref: null, many: false };
+      const tgt = refs[0];
+      if (tgt && tgt.id !== en.key && (out.has(tgt.id) || lvl < 2)) { const had = out.has(tgt.id), to = entry(tgt.id, true);
+        if (to) { field.ref = tgt.id; field.many = tgt.many; if (!had) queue.push([to, lvl + 1]); } }
+      en.fields.push(field);
+    }
+  }
+  // two types with one name (a model Article and a view Article): add the package they live in
+  const L = [...out.values()], dup = n => L.filter(x => x.name === n).length > 1;
+  for (const x of L) if (dup(x.t.name)) { const parts = x.key.split('.'); x.name += ` (${parts[parts.length - 2] || 'default'})`; }
+  return L.map(({ t, ...rest }) => rest);
+}
+
+export function toDataPlantUML(data, title) {
+  const al = new Map(data.map((x, i) => [x.key, 'D' + (i + 1)]));
+  const L = ['@startuml', 'hide empty methods', 'hide empty members'];
+  if (title) L.push('title ' + title);
+  for (const x of data) {
+    const enumish = x.stereo === 'enumeration';
+    L.push(`${enumish ? 'enum' : 'class'} "${x.name}" as ${al.get(x.key)}${x.stereo && !enumish ? ` <<${x.stereo}>>` : ''} {`);
+    for (const c of x.constants) L.push('  ' + c);
+    for (const f of x.fields) L.push(`  ${f.n} : ${f.type}`);
+    L.push('}');
+    if (x.usedIn.length) L.push(`note bottom of ${al.get(x.key)} : ${x.usedIn.slice(0, 3).join('\\n')}${x.usedIn.length > 3 ? `\\n(+${x.usedIn.length - 3} more)` : ''}`);
+  }
+  for (const x of data) for (const f of x.fields) if (f.ref && al.has(f.ref)) L.push(`${al.get(x.key)} --> ${f.many ? '"0..*" ' : ''}${al.get(f.ref)} : ${f.n}`);
+  L.push('@enduml'); return L.join('\n') + '\n';
+}
+export function toDataMermaid(data) {
+  const al = new Map(data.map((x, i) => [x.key, 'D' + (i + 1)]));
+  const t = s => String(s).replace(/</g, '~').replace(/>/g, '~');
+  const L = ['classDiagram'];
+  for (const x of data) {
+    L.push(`  class ${al.get(x.key)}["${x.name}"] {`);
+    if (x.stereo) L.push(`    <<${x.stereo}>>`);
+    for (const c of x.constants) L.push('    ' + c);
+    for (const f of x.fields) L.push(`    ${t(f.type)} ${f.n}`);
+    L.push('  }');
+  }
+  for (const x of data) for (const f of x.fields) if (f.ref && al.has(f.ref)) L.push(`  ${al.get(x.key)} --> ${f.many ? '"*" ' : ''}${al.get(f.ref)} : ${f.n}`);
   return L.join('\n') + '\n';
 }
