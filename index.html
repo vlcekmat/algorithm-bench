@@ -613,14 +613,14 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
       </div>
       <div class="card" data-for="sketch" id="seqCard">
         <h3>Sequence diagram from code</h3>
-        <p class="small muted" style="margin:0">Pick a Java or Kotlin project, name two methods, and the call path between them is drawn here as a sequence diagram you can edit. Calls through an interface show every implementation as an <code>alt</code> branch.</p>
+        <p class="small muted" style="margin:0">Pick a Java or Kotlin project and name a method: with an end method you get the call path between the two, without one every call the start method makes. It is drawn here as a sequence diagram you can edit. Calls through an interface show every implementation as an <code>alt</code> branch.</p>
         <div class="row"><label class="btn" id="seqPick">Choose project folder<input type="file" id="seqDir" webkitdirectory multiple hidden></label></div>
         <p class="small muted" id="seqRepo" style="margin:0">No project loaded.</p>
         <label class="field"><span>Start</span><input type="text" class="mono" id="seqStart" list="seqSyms" placeholder="OrdersController.finalizeOrder" autocomplete="off" spellcheck="false"><span></span></label>
-        <label class="field"><span>End</span><input type="text" class="mono" id="seqEnd" list="seqSyms" placeholder="OrderRepository.save" autocomplete="off" spellcheck="false"><span></span></label>
+        <label class="field"><span>End</span><input type="text" class="mono" id="seqEnd" list="seqSyms" placeholder="empty: every call" autocomplete="off" spellcheck="false"><span></span></label>
         <datalist id="seqSyms"></datalist>
         <div class="row" style="align-items:center"><label class="btn" id="seqTracePick">Trace (optional)<input type="file" id="seqTrace" accept=".json,application/json" hidden></label><span class="small muted" id="seqTraceName"></span><button class="btn" id="seqTraceClear" hidden>Remove</button></div>
-        <div class="row" style="gap:16px;align-items:center"><label class="check">Max depth <input type="number" id="seqDepth" min="1" max="40" value="12" style="width:56px"></label><label class="check"><input type="checkbox" id="seqReturns" checked> Return arrows</label></div>
+        <div class="row" style="gap:16px;align-items:center"><label class="check">Max depth <input type="number" id="seqDepth" min="1" max="40" value="12" style="width:56px"></label><label class="check"><input type="checkbox" id="seqReturns" checked> Return arrows</label><label class="check" title="Without an end method: also show calls into libraries such as List.size or JdbcTemplate.query"><input type="checkbox" id="seqLibs"> Library calls</label></div>
         <div class="row"><button class="btn primary" id="seqDraw">Draw on board</button></div>
         <div class="row" style="align-items:center"><select id="seqFmt" aria-label="Text format"><option value="plantuml">PlantUML</option><option value="mermaid">Mermaid</option></select><button class="btn" id="seqCopy">Copy</button><button class="btn" id="seqSave">Save file</button></div>
         <p class="small" id="seqMsg" style="margin:0;white-space:pre-line" aria-live="polite"></p>
@@ -2664,6 +2664,7 @@ const SK=(()=>{
     for(const [sel_,key] of [['#seqStart','seqStart'],['#seqEnd','seqEnd'],['#seqDepth','seqDepth']]){ const el=$(sel_); if(ui[key]!=null) el.value=ui[key]; el.addEventListener('change',()=>{ ui[key]=el.value; save(); SQ.last=null; }); }
     const seqFmt=()=>$('#seqFmt').value==='mermaid'?{key:'mermaid',label:'Mermaid',ext:'.mmd'}:{key:'plantuml',label:'PlantUML',ext:'.puml'};
     if(ui.seqFmt) $('#seqFmt').value=ui.seqFmt; $('#seqFmt').addEventListener('change',e=>{ ui.seqFmt=e.target.value; save(); });
+    $('#seqLibs').checked=!!ui.seqLibs; $('#seqLibs').addEventListener('change',e=>{ ui.seqLibs=e.target.checked; save(); SQ.last=null; });
     $('#seqReturns').checked=ui.seqReturns!==false; $('#seqReturns').addEventListener('change',e=>{ ui.seqReturns=e.target.checked; save(); SQ.last=null; });
     $('#seqDir').addEventListener('change',async e=>{ const all=[...e.target.files]; e.target.value=''; if(!all.length) return;
       try{
@@ -2678,7 +2679,7 @@ const SK=(()=>{
         const g=SQ.graph, st=g.stats, syms=M.symbolList(g), dl=$('#seqSyms'), seen=new Set(); dl.innerHTML='';
         for(const m of syms){ for(const v of [m.label, m.label+m.sig.slice(m.sig.indexOf('('))]){ if(seen.has(v)||seen.size>4000) continue; seen.add(v); const o=document.createElement('option'); o.value=v; dl.appendChild(o); } }
         $('#seqRepo').textContent=`${root}: ${st.files} files (${g.lang.join(', ')}), ${st.types} types, ${st.methods} methods. ${st.resolved} calls resolved inside the project, ${st.unresolved} not resolved.`+(st.parseErrors.length?` ${st.parseErrors.length} files had syntax the parser did not fully follow.`:'');
-        seqMsg('Now name the start and end methods, e.g. OrdersController.finalizeOrder.');
+        seqMsg('Now name the start method, e.g. OrdersController.finalizeOrder, and an end method or leave it empty for every call it makes.');
       }catch(err){ seqMsg('Could not read the project: '+err.message,true); }
     });
     $('#seqTrace').addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
@@ -2689,9 +2690,9 @@ const SK=(()=>{
     async function seqRun(){
       if(!SQ.graph){ seqMsg('Choose a project folder first.',true); return null; }
       const a=$('#seqStart').value.trim(), b=$('#seqEnd').value.trim();
-      if(!a||!b){ seqMsg('Name both the start and the end method, like Class.method.',true); return null; }
+      if(!a){ seqMsg('Name the start method, like Class.method (the end is optional).',true); return null; }
       if(SQ.last) return SQ.last;
-      const M=await seqMod(), r=M.sequence(SQ.graph,a,b,{maxDepth:Math.max(1,+$('#seqDepth').value||12),trace:SQ.trace,returns:$('#seqReturns').checked});
+      const M=await seqMod(), r=M.sequence(SQ.graph,a,b,{maxDepth:Math.max(1,+$('#seqDepth').value||12),trace:SQ.trace,returns:$('#seqReturns').checked,libraries:$('#seqLibs').checked});
       if(!r.ok){ seqMsg(r.message,true); return null; }
       seqMsg(r.message+(r.trace?'\n'+r.trace:'')); SQ.last=r; return r; }
     $('#seqDraw').addEventListener('click',async()=>{ SQ.last=null; const r=await seqRun(); if(r) insertSeq(r.diagram); });

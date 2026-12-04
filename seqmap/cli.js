@@ -9,6 +9,7 @@ const HELP = `seqmap - sequence diagram of the call path between two methods (Ja
 
 usage:
   seqmap --start <[file:]Class.method> --end <[file:]Class.method> [options]
+  seqmap --start <[file:]Class.method> [options]      (no end: every call the method makes)
   seqmap --list [filter] [--repo <path>]
 
 options:
@@ -18,6 +19,8 @@ options:
   --format F           plantuml (default) or mermaid; --out x.mmd also picks mermaid
   --max-depth N        longest call chain to consider (default 12)
   --max-paths N        stop after N distinct paths (default 200)
+  --max-calls N        without --end: stop adding levels past N calls (default 300)
+  --libraries          without --end: also show calls into libraries (List.size, JdbcTemplate.query...)
   --no-returns         leave out return arrows
   --include-tests      also read src/test/...
   --out <file>         write the diagram here instead of standard output
@@ -41,6 +44,8 @@ function args(argv) {
       case '--format': case '-f': o.format = v(); break;
       case '--max-depth': o.maxDepth = +v(); break;
       case '--max-paths': o.maxPaths = +v(); break;
+      case '--max-calls': o.maxCalls = +v(); break;
+      case '--libraries': o.libraries = true; break;
       case '--out': case '-o': o.out = v(); break;
       case '--no-returns': o.returns = false; break;
       case '--include-tests': o.tests = true; break;
@@ -68,7 +73,7 @@ function collect(root, tests) {
 }
 
 const o = args(process.argv.slice(2));
-if (!o.list && (!o.start || !o.end)) { process.stderr.write(HELP); process.exit(2); }
+if (!o.list && !o.start) { process.stderr.write(HELP); process.exit(2); }
 if (o.out && /\.(mmd|mermaid)$/i.test(o.out) && !process.argv.includes('--format') && !process.argv.includes('-f')) o.format = 'mermaid';
 if (!['plantuml', 'mermaid'].includes(o.format)) die(`unknown format "${o.format}" (use plantuml or mermaid)`);
 const root = path.resolve(o.repo);
@@ -92,7 +97,7 @@ if (o.list) {
 
 let trace = null;
 if (o.trace) { try { trace = parseTrace(JSON.parse(fs.readFileSync(o.trace, 'utf8'))); } catch (e) { die(`could not read the trace ${o.trace}: ${e.message}`); } }
-const r = sequence(graph, o.start, o.end, { maxDepth: o.maxDepth, maxPaths: o.maxPaths, trace, returns: o.returns });
+const r = sequence(graph, o.start, o.end, { maxDepth: o.maxDepth, maxPaths: o.maxPaths, maxCalls: o.maxCalls || 300, libraries: !!o.libraries, trace, returns: o.returns });
 if (!r.ok) die(r.message);
 const text = o.format === 'mermaid' ? r.mermaid : r.plantuml;
 if (o.out) { fs.writeFileSync(o.out, text); process.stderr.write(`wrote ${o.out}: ${r.message}\n`); }

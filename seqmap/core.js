@@ -77,12 +77,56 @@ export function findPaths(graph, startIds, endIds, { maxDepth = 12, maxPaths = 2
   return { paths, truncated, shortest: best, reachableIgnoringDepth: isFinite(best) };
 }
 
+// one step per call site; overloads the resolver could not tell apart share a step
+const stepKey = e => e.line + ':' + e.name + ':' + (e.ambiguous ? '*' : e.declared);
+
+// ---- whole call tree (no end method): everything the start calls, level by level ----
+// Goes as deep as maxDepth allows while the diagram stays within maxCalls calls.
+// Library calls are left out unless libraries is set; framework methods inherited by the project's own
+// types (userRepository.save) and calls to interfaces without an implementation stay in.
+// -> { root, depth, complete, calls, overBudget }
+export function buildCallTree(graph, startId, rootObj, { maxDepth = 12, maxCalls = 300, libraries = false } = {}) {
+  const keep = e => libraries || !e.external || graph.types.has(e.targets[0].obj);
+  const targetsFrom = (e, obj) => graph.narrow ? graph.narrow(e, obj) : e.targets;
+  function build(limit) {
+    let calls = 0, cut = false;
+    function node(id, obj, depth, stack) {
+      const n = { id, obj, steps: [] };
+      const es = (graph.edges.get(id) || []).filter(keep);
+      if (depth >= limit) { if (es.length) cut = true; return n; }
+      const byKey = new Map();
+      es.forEach((e, i) => {
+        const k = stepKey(e);
+        let st = byKey.get(k);
+        if (!st) { st = { key: k, edge: e, order: i, targets: new Map() }; byKey.set(k, st); n.steps.push(st); }
+        for (const t of targetsFrom(e, obj)) {
+          const tobj = e.viaThis && !e.dispatch ? obj : t.obj, tk = t.id + '@' + tobj;
+          if (st.targets.has(tk)) continue;
+          calls++;
+          const recursive = stack.includes(t.id);
+          st.targets.set(tk, { id: t.id, obj: tobj, onPath: true, recursive, node: recursive ? null : node(t.id, tobj, depth + 1, [...stack, t.id]) });
+        }
+      });
+      return n;
+    }
+    const root = node(startId, rootObj, 0, [startId]);
+    return { root, calls, complete: !cut };
+  }
+  let best = null;
+  for (let d = 1; d <= maxDepth; d++) {
+    const r = build(d);
+    if (r.calls > maxCalls && best) return { ...best, overBudget: true };
+    best = { ...r, depth: d };
+    if (r.complete || r.calls > maxCalls) return { ...best, overBudget: r.calls > maxCalls };
+  }
+  return { ...best, overBudget: false };
+}
+
 // ---- call tree: paths merged by shared prefix ----
 // Node { id, obj, steps: Step[] }   Step { key, edge, order, targets: Map<id, { id, obj, node|null, onPath }> }
 export function buildTree(graph, paths, rootObj = null) {
   if (!paths.length) return null;
   const root = { id: paths[0][0].edge.from, obj: rootObj || graph.methods.get(paths[0][0].edge.from).owner.fqn, steps: [] };
-  const stepKey = e => e.line + ':' + e.name + ':' + (e.ambiguous ? '*' : e.declared);
   for (const path of paths) {
     let node = root;
     for (const hop of path) {
@@ -161,9 +205,9 @@ export function toDiagram(graph, tree, { returns = true, title = null, status = 
     const m = graph.methods.get(tgt.id), to = part(tgt.obj, tgt.id), s = parentStatus === 'unconfirmed' ? 'unconfirmed' : st(step, tgt, fromObj);
     events.push({ t: 'call', from: fromObj, to, label: callLabel(step, tgt), status: s, line: step.edge.line, target: tgt.id });
     // explain an unusual participant once, at its first message
-    const note = step.edge.noImpl ? 'no implementation in this codebase\n(generated code or a framework proxy, e.g. Spring Data)'
+    const note = tgt.recursive ? 'recursive call: already running higher up,\nnot expanded again' : step.edge.noImpl ? 'no implementation in this codebase\n(generated code or a framework proxy, e.g. Spring Data)'
       : m && m.external && m.inheritedFrom ? `provided by ${m.inheritedFrom} (framework)` : null;
-    if (note && !noted.has(to)) { noted.add(to); events.push({ t: 'note', over: to, text: note }); }
+    if (note && (tgt.recursive || !noted.has(to))) { noted.add(to); events.push({ t: 'note', over: to, text: note }); }
     events.push({ t: 'activate', p: to });
     // a this./super. call never gets a span of its own (proxies do not see it), so it does not hide what happens inside it
     if (tgt.node) node(tgt.node, step.edge.viaThis && s === 'unconfirmed' ? parentStatus : s);
