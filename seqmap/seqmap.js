@@ -12,6 +12,8 @@ import { findMethods, findPaths, buildTree, buildCallTree, toDiagram, toPlantUML
 import { parseTrace, traceStatus } from './trace.js';
 
 const FRONTENDS = { java, kotlin };
+// what the page can rely on; bump when the page starts using something new (2: an empty end draws the whole call tree)
+export const API = 2;
 export { langOf, findMethods, symbolList, toPlantUML, toMermaid, parseTrace };
 
 // directories that never hold the code you want to trace

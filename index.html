@@ -1754,7 +1754,8 @@ const SK=(()=>{
   let astyle={line:'solid',head:'arrow',tail:'none'}, astyleUml={line:'solid',head:'none',tail:'none'};   // UML default: association
   const umlEnd=e=>{ const it=e&&e.id!=null?ITEM(e.id):null; return !!it&&(it.type==='class'||it.type==='actor'); };
   const styleOf=it=>({line:it.line||'solid',head:it.head||'arrow',tail:it.tail||'none'});
-  const presetOf=it=>{ const s=styleOf(it), m=APRE.find(([,,p])=>p.line===s.line&&p.head===s.head&&p.tail===s.tail); return m?m[0]:'custom'; };
+  // a dashed open arrow is a return message between lifelines and a dependency anywhere else
+  const presetOf=it=>{ const s=styleOf(it), seq=[it.a,it.b].some(e=>e&&e.dy!=null), m=APRE.filter(([k,,p])=>p.line===s.line&&p.head===s.head&&p.tail===s.tail).sort((x,y)=>seq?(y[0]==='ret')-(x[0]==='ret'):0)[0]; return m?m[0]:'custom'; };
 
   /* hit testing */
   function segDist(p,a,b){ const dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy||1,t=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/L,0,1); return Math.hypot(a.x+t*dx-p.x,a.y+t*dy-p.y); }
@@ -2063,6 +2064,8 @@ const SK=(()=>{
   function changed(){ save(); render(); props(); }
 
   function removeItems(ids){ const set=new Set(ids), L=D().items;
+    for(const it of L) if(it.type==='arrow'&&[it.a,it.b].some(e=>e&&e.dy!=null&&set.has(e.id)&&ITEM(e.id)?.type==='lifeline')) set.add(it.id);   // a lifeline's messages go with it
+    ids=[...set];
     for(const it of L){ if(set.has(it.id)) continue;
       if(it.type==='arrow'){ const [a,b]=arrowPts(it); if(it.a&&set.has(it.a.id)) it.a={x:a.x,y:a.y}; if(it.b&&set.has(it.b.id)) it.b={x:b.x,y:b.y}; }
       if(it.type==='ptr'&&it.at&&set.has(it.at.id)){ const G=ptrGeom(it); it.at=null; it.x=G.tip.x; it.y=G.tip.y; } }
@@ -2264,7 +2267,7 @@ const SK=(()=>{
   function props(){ const el=$('#skProps'); if(!el) return; const ids=[...sel].filter(id=>ITEM(id));
     if(!ids.length){ el.innerHTML='<p class="small muted" style="margin:0">Click something to select it, double-click to edit it, or drag across empty space to select several things. Hover a shape and drag one of its blue dots to draw an arrow. Double-click empty space to write text.</p>'; return; }
     let h='';
-    if(ids.length>1){ h=`<div class="prop-title">${ids.length} items</div>`+colorRow('')+'<div class="row"><button class="btn" data-act="dup">Duplicate</button><button class="btn" data-act="del">Delete</button></div>'; el.innerHTML=h; return; }
+    if(ids.length>1){ const w=wrapTargets().length; h=`<div class="prop-title">${ids.length} items</div>`+colorRow('')+'<div class="row">'+(w?`<button class="btn" data-act="seqWrap" title="${keyLabel('W')}">Wrap ${w} message${w>1?'s':''} in fragment</button>`:'')+'<button class="btn" data-act="dup">Duplicate</button><button class="btn" data-act="del">Delete</button></div>'; el.innerHTML=h; return; }
     const it=ITEM(ids[0]), NAMES={array:it.vertical?'Stack (vertical array)':'Array',matrix:'Table',node:'List node',var:'Variable',ptr:'Pointer',rect:'Box',ellipse:skind(it)==='tnode'?'Tree node':'Circle / use case',text:'Text',stroke:'Drawing',arrow:'Arrow',
       class:it.stereo?`Class «${it.stereo}»`:'Class',note:'Note',actor:'Actor',lifeline:'Lifeline',frame:'Fragment'};
     h=`<div class="prop-title">${NAMES[it.type]||it.type}</div>`;
@@ -2292,13 +2295,15 @@ const SK=(()=>{
       (it.secs||[]).forEach((sec,k)=>{ h+=field('Else '+(k+1),'sec'+k,sec.text||''); });
       h+=`<div class="row"><button class="btn" data-act="addSec">+ Else branch</button>${(it.secs||[]).length?'<button class="btn" data-act="delSec">− Else branch</button>':''}</div>`;
       h+='<p class="small muted" style="margin:0">Drag the square in the corner to resize it. Double-click the guard to edit it on the board. Clicks inside the fragment go to what is in it; grab the border or the tag to move it.</p>';
-    } else if(it.type==='actor'||it.type==='lifeline'){ h+=field('Name','text',it.text||'')+(it.type==='lifeline'?markRow(it.m)+(it.acts&&it.acts.length?'<div class="row"><button class="btn" data-act="clearActs">Remove activation bars</button></div>':'')+'<p class="small muted" style="margin:0">Drag the square at the bottom to make it longer. Arrows dropped on the dashed line become messages at that height.</p>':'');
+    } else if(it.type==='actor'||it.type==='lifeline'){ h+=field('Name','text',it.text||'')+(it.type==='lifeline'?markRow(it.m)+(it.acts&&it.acts.length?'<div class="row"><button class="btn" data-act="clearActs">Remove activation bars</button></div>':'')+`<p class="small muted" style="margin:0">Drag the square at the bottom to make it longer. Arrows dropped on the dashed line become messages at that height. Deleting a lifeline deletes its messages too.</p>`+`<p class="small muted" style="margin:0">Keys: ${keyLabel('A')} new lifeline, ${keyLabel('M')} new message, ${keyLabel('ArrowLeft')} ${keyLabel('ArrowRight')} swap with a neighbour, ${keyLabel('E')} rename.</p>`:'');
     } else if(it.type==='ptr'){ h+=field('Name','name',it.name||'')+'<p class="small muted" style="margin:0">Drag it under an array cell to attach it. While it is selected, the arrow keys move it along the array.</p>';
     } else if(it.type==='arrow'){ const S=styleOf(it);
       h+=pick('Kind','preset',[...APRE.map(([k,l])=>[k,l]),['custom','Custom']],presetOf(it));
       h+=pick('Line','line',[['solid','solid'],['dashed','dashed']],S.line)+pick('Start','tail',ENDS,S.tail)+pick('End','head',ENDS,S.head);
       h+=field('Label','label',it.label||'')+field('Start text','ta',it.ta||'')+field('End text','tb',it.tb||'');
       h+='<div class="row"><button class="btn" data-act="reverse">Reverse direction</button></div>';
+      if(isSeqArrow(it)) h+=`<div class="row"><button class="btn" data-act="seqSpace" data-v="30" title="${keyLabel('Shift+ArrowDown')}">More space below</button><button class="btn" data-act="seqSpace" data-v="-30" title="${keyLabel('Shift+ArrowUp')}">Less space below</button><button class="btn" data-act="seqWrap" title="${keyLabel('W')}">Wrap in fragment</button></div>`+
+        `<p class="small muted" style="margin:0">Message keys: ${keyLabel('Y')} reply, ${keyLabel('I')} new message below, ${keyLabel('T')} activation bar, ${keyLabel('ArrowUp')} ${keyLabel('ArrowDown')} reorder, ${keyLabel('Shift+ArrowDown')} ${keyLabel('Shift+ArrowUp')} space below, ${keyLabel('W')} wrap the selected messages in a fragment.</p>`;
       h+='<p class="small muted" style="margin:0">Start/end text is for multiplicities like <code>1</code> or <code>0..*</code>. Drag the arrow to move it as a whole; drag a round end to re-attach it.</p>'; }
     h+=colorRow(it.color||'fg')+'<div class="row"><button class="btn" data-act="dup">Duplicate</button><button class="btn" data-act="del">Delete</button></div>';
     el.innerHTML=h; }
@@ -2310,6 +2315,15 @@ const SK=(()=>{
       case 'addSec': { if(!it||it.type!=='frame') return; commit(); const S=it.secs||(it.secs=[]), last=S.length?S[S.length-1].dy:22; if(it.h-last<70) it.h=last+120; S.push({dy:Math.round((last+it.h)/2),text:'else'}); props(); break; }
       case 'delSec': { if(!it||it.type!=='frame'||!(it.secs||[]).length) return; commit(); it.secs.pop(); props(); break; }
       case 'clearActs': { if(!it) return; commit(); delete it.acts; props(); break; }
+      case 'seqReply': if(it&&isMsg(it)&&!isSelf(it)) seqReply(it); return;
+      case 'seqAfter': if(it&&isSeqArrow(it)) seqAfter(it); return;
+      case 'seqAct': if(!it||!isMsg(it)) return; toast(seqActToggle(it)==='on'?'Activation bar added':'Activation bar removed'); break;
+      case 'seqMove': if(!it||!seqMove(it,+v)) return; break;
+      case 'seqSpace': if(!it||!seqSpace(it,+v)) return; break;
+      case 'seqWrap': seqWrap(); return;
+      case 'seqAddLife': if(it&&isLife(it)) seqAddLife(it); return;
+      case 'seqSwap': if(!it||!seqSwapLife(it,+v)) return; break;
+      case 'seqMsgNext': if(it&&isLife(it)) seqMsgNext(it); return;
       case 'addMember': if(it&&it.type==='class') addMember(it,v); return;
       case 'delMember': { if(!it||it.type!=='class') return; const [f,n]=v.split(':'); const a=lines(it[f]); commit(); a.splice(+n,1); it[f]=a.join('\n'); break; }
       case 'color': commit(); color=v; ids.forEach(id=>ITEM(id).color=v); syncColor(); break;
@@ -2404,6 +2418,80 @@ const SK=(()=>{
   function delSub(p){ const set=new Set([p.id]), q=[p]; while(q.length){ for(const c of tChildren(q.shift())) if(!set.has(c.id)){ set.add(c.id); q.push(c); } }
     const kill=[...set, ...D().items.filter(a=>a.type==='arrow'&&((a.a&&set.has(a.a.id))||(a.b&&set.has(a.b.id)))).map(a=>a.id)];
     commit(); removeItems(kill); changed(); if(set.size>1) toast(`Deleted ${set.size} nodes`); }
+  /* ---------- sequence diagram editing ---------- */
+  // messages are arrows with an end on a lifeline's dashed line ({id, dy}); an entry/exit message has its other end loose ({x, y})
+  const isLife=x=>!!x&&x.type==='lifeline';
+  const onLife=e=>!!e&&e.id!=null&&e.dy!=null&&isLife(ITEM(e.id));
+  const isMsg=it=>!!it&&it.type==='arrow'&&onLife(it.a)&&onLife(it.b);
+  const isSeqArrow=it=>!!it&&it.type==='arrow'&&(onLife(it.a)||onLife(it.b))&&[it.a,it.b].every(e=>onLife(e)||(e&&e.id==null));
+  const endAbs=e=>{ if(onLife(e)){ const L=ITEM(e.id); return L.y+clamp(e.dy,40,L.h); } return e&&e.id==null?e.y:null; };
+  const msgTop=m=>Math.min(...[m.a,m.b].map(endAbs).filter(v=>v!=null)), msgBot=m=>Math.max(...[m.a,m.b].map(endAbs).filter(v=>v!=null));
+  const lifeOf=m=>ITEM((onLife(m.a)?m.a:m.b).id);
+  const cxOf=L=>lifeGeom(L).cx;
+  // the lifelines of one diagram: joined by messages, or standing in the same row
+  function seqGroup(L0){ const lifes=D().items.filter(isLife), msgs=D().items.filter(isMsg), g=new Set([L0.id]); let grew=true;
+    while(grew){ grew=false;
+      for(const m of msgs) if(g.has(m.a.id)!==g.has(m.b.id)){ g.add(m.a.id); g.add(m.b.id); grew=true; }
+      for(const L of lifes) if(!g.has(L.id)&&lifes.some(K=>g.has(K.id)&&Math.abs(K.y-L.y)<12)){ g.add(L.id); grew=true; } }
+    return lifes.filter(L=>g.has(L.id)).sort((p,q)=>cxOf(p)-cxOf(q)); }
+  const groupArrows=G=>{ const s=new Set(G.map(L=>L.id)); return D().items.filter(x=>isSeqArrow(x)&&[x.a,x.b].some(e=>onLife(e)&&s.has(e.id))); };
+  function groupSpan(G){ const b0=bb(G[0]), b1=bb(G[G.length-1]); return {x0:b0.x-200,x1:b1.x+b1.w+200,y0:Math.min(...G.map(L=>L.y)),y1:Math.max(...G.map(L=>L.y+L.h))}; }
+  function moveArrowBy(m,d){ for(const e of [m.a,m.b]){ if(onLife(e)) e.dy+=d; else if(e&&e.id==null) e.y+=d; } }
+  // everything of the diagram below y moves down by d (up when d<0); lifelines, fragments and activation bars that span y stretch
+  function shiftBelow(G,y,d){ const ids=new Set(G.map(L=>L.id)), sp=groupSpan(G), arrows=new Set(groupArrows(G));
+    for(const it of D().items){
+      if(it.type==='arrow'){ if(!arrows.has(it)) continue;
+        for(const e of [it.a,it.b]){ if(onLife(e)&&ids.has(e.id)&&endAbs(e)>y) e.dy+=d; else if(e&&e.id==null&&e.y>y) e.y+=d; } continue; }
+      if(isLife(it)){ if(!ids.has(it.id)) continue; it.h=Math.max(90,it.h+d); for(const a of it.acts||[]){ if(it.y+a[0]>y) a[0]+=d; if(it.y+a[1]>y) a[1]+=d; } continue; }
+      if(it.type==='stroke'||it.type==='ptr'||it.y==null) continue;
+      const b=bb(it); if(b.x+b.w<sp.x0||b.x>sp.x1||b.y>sp.y1+40||b.y+b.h<sp.y0) continue;
+      if(it.type==='frame'&&it.y<=y&&it.y+it.h>y){ it.h=Math.max(30,it.h+d); for(const s of it.secs||[]) if(it.y+s.dy>y) s.dy+=d; continue; }
+      if(it.y>y) it.y+=d; } }
+  const msgStyle=()=>APRE.find(x=>x[0]==='arrow')[2], retStyle=()=>APRE.find(x=>x[0]==='ret')[2];
+  function addMsg(a,b,style,color){ const m=Object.assign({id:nid(),type:'arrow',a,b,color:color||'fg',label:''},style); D().items.push(m); sel=new Set([m.id]); selCell=null; changed(); openEdit({id:m.id,f:'label'}); }
+  function seqReply(m){ const G=seqGroup(lifeOf(m)), y=msgBot(m)+30, A=ITEM(m.a.id), B=ITEM(m.b.id); commit(); shiftBelow(G,msgBot(m)+1,30);
+    // the receiver stays active until the reply
+    for(const a of B.acts||[]) if(Math.abs(B.y+a[0]-msgTop(m))<3&&B.y+a[1]<y) a[1]=y-B.y;
+    addMsg({id:B.id,dy:y-B.y},{id:A.id,dy:y-A.y},retStyle(),m.color); }
+  function seqAfter(m){ const G=seqGroup(lifeOf(m)), bot=msgBot(m), y=bot+40; commit(); shiftBelow(G,bot+1,isSelf(m)?64:40);
+    if(isSelf(m)){ const L=ITEM(m.a.id); addMsg({id:L.id,dy:y-L.y},{id:L.id,dy:y+24-L.y},msgStyle()); return; }
+    const a=onLife(m.a)?{id:m.a.id,dy:y-ITEM(m.a.id).y}:{x:m.a.x,y}, b=onLife(m.b)?{id:m.b.id,dy:y-ITEM(m.b.id).y}:{x:m.b.x,y};
+    addMsg(a,b,msgStyle()); }
+  function seqMove(m,dir){ const L=groupArrows(seqGroup(lifeOf(m))).sort((p,q)=>msgTop(p)-msgTop(q)), k=L.indexOf(m), n=L[k+dir]; if(!n) return false;
+    commit(); const lo=dir<0?n:m, hi=dir<0?m:n, top=msgTop(lo), gap=msgTop(hi)-msgBot(lo);
+    moveArrowBy(hi,top-msgTop(hi)); moveArrowBy(lo,msgBot(hi)+gap-msgTop(lo)); return true; }
+  function seqActToggle(m){ const B=ITEM(m.b.id), y0=msgTop(m)-B.y+(isSelf(m)?msgBot(m)-msgTop(m):0); commit(); const acts=B.acts||(B.acts=[]);
+    const k=acts.findIndex(a=>Math.abs(a[0]-y0)<3); if(k>=0){ acts.splice(k,1); if(!acts.length) delete B.acts; return 'off'; }
+    // until the reply to the caller if there is one, else a short bar
+    const reply=isSelf(m)?null:D().items.filter(x=>isMsg(x)&&x.a.id===B.id&&x.b.id===m.a.id&&msgTop(x)>msgTop(m)).sort((p,q)=>msgTop(p)-msgTop(q))[0];
+    const y1=reply?msgTop(reply)-B.y:y0+40, lv=Math.max(-1,...acts.filter(a=>a[0]<=y0+1&&a[1]>=y0-1).map(a=>a[2]||0))+1;
+    acts.push([y0,y1,lv]); return 'on'; }
+  function seqSpace(m,d){ const G=seqGroup(lifeOf(m)), bot=msgBot(m);
+    if(d<0){ const below=[...groupArrows(G).filter(x=>x!==m).map(msgTop),...D().items.filter(x=>x.type==='frame').flatMap(f=>[f.y,...(f.secs||[]).map(s=>f.y+s.dy),f.y+f.h])].filter(v=>v>bot+.5);
+      const room=below.length?Math.min(...below)-bot-26:0; d=-Math.min(-d,room); if(d>-2){ toast('No space to remove below this message'); return false; } }
+    commit(); shiftBelow(G,bot+1,d); return true; }
+  const wrapTargets=()=>[...sel].map(ITEM).filter(isSeqArrow);
+  function seqWrap(){ const M=wrapTargets(); if(!M.length) return; const G=seqGroup(lifeOf(M[0])); commit();
+    const top=Math.min(...M.map(msgTop)); shiftBelow(G,top-1,34);
+    const bot=Math.max(...M.map(msgBot)); shiftBelow(G,bot+1,18);
+    const xs=M.flatMap(m=>[m.a,m.b].map(e=>onLife(e)?cxOf(ITEM(e.id)):e.x)), selfs=M.filter(isSelf).map(m=>bb(m).x+bb(m).w);
+    const x0=Math.min(...xs)-40, x1=Math.max(...xs,...selfs)+40, y0=Math.min(...M.map(msgTop))-40, y1=Math.max(...M.map(msgBot))+16;
+    const f={id:nid(),type:'frame',x:x0,y:y0,w:Math.max(x1-x0,240),h:y1-y0,op:'opt',text:'',secs:[],color:'fg'};
+    D().items.push(f); sel=new Set([f.id]); selCell=null; changed(); openEdit({id:f.id,f:'text'}); }
+  function seqAddLife(L){ const G=seqGroup(L), cx=cxOf(L), sp=groupSpan(G), step=Math.max(200,lifeGeom(L).w+90);
+    commit();
+    for(const it of D().items){ if(it===L||it.type==='arrow'||it.type==='stroke'||it.type==='ptr'||it.x==null) continue;
+      const b=bb(it); if(!isLife(it)&&(b.y>sp.y1||b.y+b.h<sp.y0)) continue; if(isLife(it)&&!G.includes(it)) continue;
+      if(it.type==='frame'&&b.x<cx&&b.x+b.w>cx) it.w+=step; else if(b.x>cx) it.x+=step; }
+    for(const m of groupArrows(G)) for(const e of [m.a,m.b]) if(e.id==null&&e.x>cx) e.x+=step;
+    const N={id:nid(),type:'lifeline',x:cx+step-55,y:L.y,h:L.h,text:'',color:L.color||'fg',m:null};
+    D().items.splice(D().items.indexOf(L)+1,0,N); sel=new Set([N.id]); selCell=null; changed(); openEdit({id:N.id,f:'text'}); }
+  function seqSwapLife(L,dir){ const G=seqGroup(L), k=G.indexOf(L), N=G[k+dir]; if(!N) return false; commit();
+    const cl=cxOf(L), cn=cxOf(N); L.x=cn-lifeGeom(L).w/2; N.x=cl-lifeGeom(N).w/2; return true; }
+  function seqMsgNext(L){ const G=seqGroup(L), k=G.indexOf(L), N=G[k+1]||G[k-1]; if(!N){ toast('Add a second lifeline first (+ Lifeline)'); return; }
+    const A=groupArrows(G), y=A.length?Math.max(...A.map(msgBot))+44:Math.max(...G.map(x=>x.y))+84; commit();
+    for(const x of G) if(x.y+x.h<y+40) x.h=y+40-x.y;
+    addMsg({id:L.id,dy:y-L.y},{id:N.id,dy:y-N.y},msgStyle()); }
   const MK=[['','none'],['cmp','compare'],['swap','swap'],['done','done'],['accent','focus']];
   // every operation a thing supports: [action, label, value, title, disabled]; '|' is a separator, 'marks' the highlight dots
   function opsFor(it){ const kd=skind(it), sc=selCell&&selCell.id===it.id?selCell:null, o=[];
@@ -2422,8 +2510,12 @@ const SK=(()=>{
     if(kd==='ptr'&&it.at&&ITEM(it.at.id)&&ITEM(it.at.id).type==='array'){ const A=ITEM(it.at.id); o.push(['ptrMove','◀ Move',-1,'',it.at.k<=0],['ptrMove','Move ▶',1,'',it.at.k>=A.cells.length-1]); }
     if(kd==='ptr') o.push(['edit','Rename']);
     if(kd==='class') o.push(['addMember','+ Field','attrs'],['addMember','+ Method','ops'],['edit','Rename']);
-    if(['rect','ellipse','note','text','actor','lifeline'].includes(kd)) o.push(['edit','Edit text']);
+    if(kd==='lifeline'){ const G=seqGroup(it), k=G.indexOf(it); o.push(['seqAddLife','+ Lifeline',null,'New lifeline to the right'],['seqMsgNext','+ Message',null,'New message to the next lifeline, below the others',G.length<2],['seqSwap','◀',-1,'Swap with the lifeline on the left',k<=0],['seqSwap','▶',1,'Swap with the lifeline on the right',k>=G.length-1]); }
+    if(['rect','ellipse','note','text','actor','lifeline'].includes(kd)) o.push(['edit',kd==='lifeline'?'Rename':'Edit text']);
     if(['rect','ellipse','note','lifeline'].includes(kd)) o.push('|','marks');
+    if(kd==='arrow'&&isSeqArrow(it)){ const L=groupArrows(seqGroup(lifeOf(it))).sort((p,q)=>msgTop(p)-msgTop(q)), k=L.indexOf(it);
+      o.push(['seqReply','+ Reply',null,'Dashed return message back to the caller',!isMsg(it)||isSelf(it)],['seqAfter','+ Message',null,'New message below this one'],['seqAct','Activation',null,'Add or remove the activation bar on the receiver',!isMsg(it)],
+        ['seqMove','▲',-1,'Swap with the message above',k<=0],['seqMove','▼',1,'Swap with the message below',k>=L.length-1],'|'); }
     if(kd==='arrow') o.push(['reverse','Reverse'],['edit','Label']);
     if((it.type==='array'||it.type==='matrix')&&!sc) o.push(['edit','Rename']);
     o.push('|',['dup','Duplicate'],['del','Delete',null,'',false,true]);
@@ -2445,12 +2537,17 @@ const SK=(()=>{
     case 'addRow': return 'ArrowDown'; case 'delRow': return 'ArrowUp'; case 'addCol': return 'ArrowRight'; case 'delCol': return 'ArrowLeft';
     case 'child': return v==='L'?'ArrowLeft':'ArrowRight';
     case 'inc': return 'ArrowUp'; case 'dec': return 'ArrowDown';
+    case 'seqAddLife': return 'A'; case 'seqMsgNext': return 'M'; case 'seqReply': return 'Y'; case 'seqAfter': return 'I'; case 'seqAct': return 'T';
+    case 'seqSwap': return v<0?'ArrowLeft':'ArrowRight'; case 'seqMove': return v<0?'ArrowUp':'ArrowDown';
     case 'dup': return 'mod+D'; case 'del': return 'Delete';
   } return null; }
   function keyLabel(d){ if(!d) return ''; if(d==='Delete') return MAC?'⌫':'Del'; if(d.startsWith('mod+')) return (MAC?'⌘':'Ctrl+')+d.slice(4);
     const sh=d.startsWith('Shift+'), k=sh?d.slice(6):d, A={ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→'};
     return (MAC?'⌥':'Alt+')+(sh?(MAC?'⇧':'Shift+'):'')+(A[k]||k); }
-  function opKey(e){ if(!e.altKey||e.metaKey||e.ctrlKey) return false; const it=opTarget(); if(!it) return false;
+  function opKey(e){ if(!e.altKey||e.metaKey||e.ctrlKey) return false;
+    if(e.code==='KeyW'&&!e.shiftKey&&tool==='select'&&!edT&&wrapTargets().length){ e.preventDefault(); doAct('seqWrap'); return true; }
+    const it=opTarget(); if(!it) return false;
+    if(isSeqArrow(it)&&e.shiftKey&&(e.code==='ArrowUp'||e.code==='ArrowDown')){ e.preventDefault(); runOp(it.id,'seqSpace',e.code==='ArrowDown'?30:-30); return true; }
     const c=e.code, k=c.startsWith('Key')?c.slice(3):c, d=(e.shiftKey?'Shift+':'')+k, list=opsFor(it);
     if(/^Digit[1-5]$/.test(c)&&list.includes('marks')){ e.preventDefault(); runOp(it.id,'mark',MK[+c.slice(5)-1][0]); return true; }
     const q=list.find(q=>Array.isArray(q)&&keyFor(q[0],q[2])===d); if(!q) return false; e.preventDefault();
@@ -2692,7 +2789,8 @@ const SK=(()=>{
       const a=$('#seqStart').value.trim(), b=$('#seqEnd').value.trim();
       if(!a){ seqMsg('Name the start method, like Class.method (the end is optional).',true); return null; }
       if(SQ.last) return SQ.last;
-      const M=await seqMod(), r=M.sequence(SQ.graph,a,b,{maxDepth:Math.max(1,+$('#seqDepth').value||12),trace:SQ.trace,returns:$('#seqReturns').checked,libraries:$('#seqLibs').checked});
+      const M=await seqMod(); if(!(M.API>=2)){ seqMsg('The app was updated but this page still has the old analyzer loaded. Reload the page (twice if needed).',true); return null; }
+      const r=M.sequence(SQ.graph,a,b,{maxDepth:Math.max(1,+$('#seqDepth').value||12),trace:SQ.trace,returns:$('#seqReturns').checked,libraries:$('#seqLibs').checked});
       if(!r.ok){ seqMsg(r.message,true); return null; }
       seqMsg(r.message+(r.trace?'\n'+r.trace:'')); SQ.last=r; return r; }
     $('#seqDraw').addEventListener('click',async()=>{ SQ.last=null; const r=await seqRun(); if(r) insertSeq(r.diagram); });

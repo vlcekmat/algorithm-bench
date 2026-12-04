@@ -29,8 +29,10 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  // pages and version.js: network first, so the version mark matches the page you are looking at
-  if (req.mode === 'navigate' || new URL(req.url).pathname.endsWith('/version.js')) {
+  // pages, version.js and the seqmap modules: network first, so the code always matches the page
+  // (the page is network first, so cache-first modules could be one version behind it)
+  const path0 = new URL(req.url).pathname;
+  if (req.mode === 'navigate' || path0.endsWith('/version.js') || /\/seqmap\/.*\.js$/.test(path0)) {
     e.respondWith((async () => {
       const cache = await caches.open(VERSION);
       try {
@@ -38,11 +40,11 @@ self.addEventListener('fetch', e => {
         const res = await Promise.race([fetch(req.url, {cache: 'no-cache', credentials: 'same-origin'}), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3000))]);
         const path = new URL(req.url).pathname;
         // the guide is cached under its own name; only the app page itself goes in as index.html
-        const key = req.mode !== 'navigate' ? './version.js' : (path.endsWith('/') || path.endsWith('/index.html')) ? './index.html' : req;
+        const key = req.mode !== 'navigate' ? (path.endsWith('/version.js') ? './version.js' : req) : (path.endsWith('/') || path.endsWith('/index.html')) ? './index.html' : req;
         if (res.ok) cache.put(key, res.clone());
         return res;
       } catch (_) {
-        if (req.mode !== 'navigate') return (await cache.match('./version.js')) || Response.error();
+        if (req.mode !== 'navigate') return (await cache.match(path0.endsWith('/version.js') ? './version.js' : req, {ignoreSearch: true})) || Response.error();
         return (await cache.match(req, {ignoreSearch: true})) || (await cache.match('./index.html')) || (await cache.match('./')) || Response.error();
       }
     })());
