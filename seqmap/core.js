@@ -1,0 +1,229 @@
+// Language-agnostic half of seqmap: symbol lookup, path search, call tree, diagram model.
+// Input is the graph built by a language frontend + resolver (see resolve.js for its shape).
+
+// ---- symbols: "[file:]Class.method[(Type,Type)|/arity]" ----
+export function parseSpec(spec) {
+  let s = String(spec || '').trim(), file = null, arity = null, params = null;
+  const colon = s.lastIndexOf(':');
+  if (colon > 0 && /[\/\\.]\w+$/.test(s.slice(0, colon)) && /\.(java|kt|kts)$/.test(s.slice(0, colon))) { file = s.slice(0, colon); s = s.slice(colon + 1); }
+  else if (colon > 0 && !s.includes('(')) { file = s.slice(0, colon); s = s.slice(colon + 1); }
+  const pm = /\(([^)]*)\)$/.exec(s); if (pm) { params = pm[1].split(',').map(x => x.trim()).filter(Boolean); s = s.slice(0, pm.index); }
+  const am = /\/(\d+)$/.exec(s); if (am) { arity = +am[1]; s = s.slice(0, am.index); }
+  s = s.replace('#', '.');
+  const dot = s.lastIndexOf('.');
+  return { file, cls: dot >= 0 ? s.slice(0, dot) : null, method: dot >= 0 ? s.slice(dot + 1) : s, arity, params };
+}
+
+export function findMethods(graph, spec) {
+  const q = typeof spec === 'string' ? parseSpec(spec) : spec, out = [];
+  for (const m of graph.methods.values()) {
+    if (m.name !== q.method) continue;
+    if (q.cls && !(m.owner.name === q.cls || m.owner.simple === q.cls || m.owner.fqn === q.cls || m.owner.fqn.endsWith('.' + q.cls) || m.owner.fqn === 'ext:' + q.cls)) continue;
+    if (q.file && m.file && !(m.file === q.file || m.file.endsWith('/' + q.file) || m.file.endsWith(q.file))) continue;
+    if (q.file && !m.file) continue;
+    if (q.arity != null && m.params.length !== q.arity) continue;
+    if (q.params && m.sig !== m.name + '(' + q.params.join(',') + ')') continue;
+    out.push(m.id);
+  }
+  // Class.method where the class inherits the method: SurveyController.delete -> AbstractCrudController.delete
+  if (!out.length && q.cls && graph.ancestors) {
+    for (const t of graph.types.values()) {
+      if (!(t.name === q.cls || t.simple === q.cls || t.fqn === q.cls || t.fqn.endsWith('.' + q.cls))) continue;
+      if (q.file && !(t.file.path.endsWith(q.file))) continue;
+      for (const a of graph.ancestors(t.fqn).slice(1)) {
+        const hits = findMethods(graph, { ...q, cls: a, file: null });
+        if (hits.length) { for (const h of hits) { out.push(h); (out.objs ||= {})[h] = t.fqn; } break; }
+      }
+    }
+  }
+  return out;
+}
+
+// every method as "Class.method" for pickers, most useful first
+export function symbolList(graph) {
+  return [...graph.methods.values()].filter(m => !m.external && !m.ctor).map(m => ({ id: m.id, label: m.display, sig: m.sig, file: m.file, line: m.line, owner: m.owner.fqn }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+}
+
+// ---- paths ----
+// All simple paths start -> end of at most maxDepth calls. Returns { paths, truncated, reachable }.
+// A path is a list of hops { edge, target: { id, obj } }.
+export function findPaths(graph, startIds, endIds, { maxDepth = 12, maxPaths = 200 } = {}) {
+  const ends = new Set(endIds);
+  // distance to the nearest end, walking edges backwards (prunes the search)
+  const rev = new Map();
+  for (const [from, es] of graph.edges) for (const e of es) for (const t of e.targets) { if (!rev.has(t.id)) rev.set(t.id, new Set()); rev.get(t.id).add(from); }
+  const dist = new Map(), q = [];
+  for (const e of ends) { dist.set(e, 0); q.push(e); }
+  while (q.length) { const x = q.shift(); for (const p of rev.get(x) || []) if (!dist.has(p)) { dist.set(p, dist.get(x) + 1); q.push(p); } }
+
+  const paths = [], onPath = new Set(); let truncated = false;
+  const targetsFrom = (e, obj) => graph.narrow ? graph.narrow(e, obj) : e.targets;
+  // obj: the concrete class the current method runs on (decides which dispatch branches are possible)
+  function dfs(id, obj, depth, acc) {
+    if (paths.length >= maxPaths) { truncated = true; return; }
+    onPath.add(id);
+    for (const e of graph.edges.get(id) || []) for (const t0 of targetsFrom(e, obj)) {
+      const t = e.viaThis && !e.dispatch ? { ...t0, obj } : t0;
+      if (ends.has(t.id)) { paths.push([...acc, { edge: e, target: t }]); if (paths.length >= maxPaths) { truncated = true; break; } continue; }
+      const d = dist.get(t.id);
+      if (d == null || depth + 1 + d > maxDepth || onPath.has(t.id)) continue;
+      dfs(t.id, t.obj, depth + 1, [...acc, { edge: e, target: t }]);
+    }
+    onPath.delete(id);
+  }
+  for (const s of startIds) { if (ends.has(s)) continue; dfs(s, (startIds.objs && startIds.objs[s]) || graph.methods.get(s).owner.fqn, 0, []); }
+  const best = Math.min(...startIds.map(s => dist.has(s) ? dist.get(s) : Infinity));
+  return { paths, truncated, shortest: best, reachableIgnoringDepth: isFinite(best) };
+}
+
+// ---- call tree: paths merged by shared prefix ----
+// Node { id, obj, steps: Step[] }   Step { key, edge, order, targets: Map<id, { id, obj, node|null, onPath }> }
+export function buildTree(graph, paths, rootObj = null) {
+  if (!paths.length) return null;
+  const root = { id: paths[0][0].edge.from, obj: rootObj || graph.methods.get(paths[0][0].edge.from).owner.fqn, steps: [] };
+  const stepKey = e => e.line + ':' + e.name + ':' + (e.ambiguous ? '*' : e.declared);
+  for (const path of paths) {
+    let node = root;
+    for (const hop of path) {
+      const e = hop.edge, key = stepKey(e);
+      let st = node.steps.find(s => s.key === key);
+      if (!st) {
+        st = { key, edge: e, order: (graph.edges.get(e.from) || []).indexOf(e), targets: new Map() };
+        node.steps.push(st);
+      }
+      const obj = e.viaThis && !e.dispatch ? node.obj : hop.target.obj, tk = hop.target.id + '@' + obj;
+      let tg = st.targets.get(tk);
+      if (!tg) { tg = { id: hop.target.id, obj, node: null, onPath: true }; st.targets.set(tk, tg); }
+      if (!tg.node) tg.node = { id: hop.target.id, obj, steps: [] };
+      node = tg.node;
+    }
+  }
+  // enumerate every known implementation / overload, not just the ones on a path
+  (function fill(node) {
+    node.steps.sort((a, b) => a.order - b.order);
+    for (const st of node.steps) {
+      const siblings = (graph.edges.get(st.edge.from) || []).filter(e => stepKey(e) === st.key);
+      for (const e of siblings) for (const t of (graph.narrow ? graph.narrow(e, node.obj) : e.targets)) {
+        const obj = e.viaThis && !e.dispatch ? node.obj : t.obj, tk = t.id + '@' + obj;
+        if (!st.targets.has(tk)) st.targets.set(tk, { id: t.id, obj, node: null, onPath: false });
+      }
+      for (const t of st.targets.values()) if (t.node) fill(t.node);
+    }
+  })(root);
+  return root;
+}
+
+// ---- diagram model (what the PlantUML renderer and the Sketch board both draw) ----
+// { title, participants: [{ key, label, kind }], events: [...] }
+//   call   { from, to, label, status, ret }    return { from, to, label, status }
+//   altStart { label }  else { label }  altEnd    groupStart { label }  groupEnd    note { over, text }
+//   activate { p }  deactivate { p }
+// status: null (no trace given) | 'confirmed' | 'unconfirmed'
+export function toDiagram(graph, tree, { returns = true, title = null, status = null } = {}) {
+  const parts = new Map(), events = [], noted = new Set();
+  const typeOf = fqn => graph.types.get(fqn);
+  function part(fqn, id) {
+    if (!parts.has(fqn)) {
+      const t = typeOf(fqn), m = id && graph.methods.get(id);
+      const label = t ? t.name : fqn.replace(/^(ext|prim):/, '');
+      const kind = !t ? 'external' : t.kind === 'interface' ? 'interface' : (m && m.external) ? 'framework' : t.kind === 'file' ? 'file' : 'class';
+      parts.set(fqn, { key: fqn, label, kind, annotations: t ? t.annotations : [] });
+    }
+    return fqn;
+  }
+  const memo = new Map();   // one status per branch, however often it is asked for
+  const st = (step, tgt, fromObj) => { if (!status) return null; const k = (step ? step.key : '') + '|' + tgt.id + '@' + tgt.obj + '|' + fromObj;
+    if (!memo.has(k)) memo.set(k, status(step, tgt, fromObj)); return memo.get(k); };
+  const retLabel = m => {
+    if (!m || m.external || !m.fn || !m.fn.ret || m.fn.ret.k) return '';
+    const r = m.fn.ret; if (/^(void|Unit)$/.test(r.n)) return '';
+    return r.n.split('.').pop() + (r.args && r.args.length ? '<' + r.args.map(a => a.n.split('.').pop()).join(', ') + '>' : '');
+  };
+  const callLabel = (step, tgt) => {
+    const m = graph.methods.get(tgt.id), e = step.edge;
+    let l = e.name + '(' + (e.args || '') + ')';
+    const objT = typeOf(tgt.obj);
+    if (m && !m.external && objT && m.owner.fqn !== tgt.obj) l += ' [' + m.owner.name + ']';
+    if (m && m.external && m.inheritedFrom) l += ' [' + m.inheritedFrom + ']';
+    return l;
+  };
+  const implLabel = (step, tgt, fromObj, parentStatus) => {
+    const m = graph.methods.get(tgt.id), s = parentStatus === 'unconfirmed' ? 'unconfirmed' : st(step, tgt, fromObj);
+    const kind = step.edge.ambiguous && !step.edge.dispatch ? 'overload' : 'implementation';
+    const who = step.edge.ambiguous && !step.edge.dispatch ? m.sig : typeOf(tgt.obj) ? typeOf(tgt.obj).name : m.owner.name;
+    const what = s === 'confirmed' ? `confirmed ${kind}` : s === 'unconfirmed' ? `possible ${kind} (unconfirmed)` : `possible ${kind}`;
+    return `${what}: ${who}` + (tgt.onPath ? '' : ' (not on the path)');
+  };
+
+  function call(fromObj, step, tgt, parentStatus) {
+    // nothing under a call the trace did not see can count as confirmed
+    const m = graph.methods.get(tgt.id), to = part(tgt.obj, tgt.id), s = parentStatus === 'unconfirmed' ? 'unconfirmed' : st(step, tgt, fromObj);
+    events.push({ t: 'call', from: fromObj, to, label: callLabel(step, tgt), status: s, line: step.edge.line, target: tgt.id });
+    // explain an unusual participant once, at its first message
+    const note = step.edge.noImpl ? 'no implementation in this codebase\n(generated code or a framework proxy, e.g. Spring Data)'
+      : m && m.external && m.inheritedFrom ? `provided by ${m.inheritedFrom} (framework)` : null;
+    if (note && !noted.has(to)) { noted.add(to); events.push({ t: 'note', over: to, text: note }); }
+    events.push({ t: 'activate', p: to });
+    // a this./super. call never gets a span of its own (proxies do not see it), so it does not hide what happens inside it
+    if (tgt.node) node(tgt.node, step.edge.viaThis && s === 'unconfirmed' ? parentStatus : s);
+    if (returns) events.push({ t: 'return', from: to, to: fromObj, label: retLabel(m), status: s });
+    events.push({ t: 'deactivate', p: to });
+  }
+  function node(n, parentStatus = null) {
+    for (const step of n.steps) {
+      const ctx = step.edge.ctx && step.edge.ctx.kind !== 'scope' ? step.edge.ctx : null;
+      if (ctx) events.push({ t: 'groupStart', label: ctx.label });
+      const tgts = [...step.targets.values()].sort((a, b) => (b.onPath - a.onPath));
+      const branch = (step.edge.dispatch && !step.edge.noImpl) || tgts.length > 1;
+      if (branch) {
+        tgts.forEach((tg, i) => { events.push(i ? { t: 'else', label: implLabel(step, tg, n.obj, parentStatus) } : { t: 'altStart', label: implLabel(step, tg, n.obj, parentStatus) }); call(n.obj, step, tg, parentStatus); });
+        events.push({ t: 'altEnd' });
+      } else call(n.obj, step, tgts[0], parentStatus);
+      if (ctx) events.push({ t: 'groupEnd' });
+    }
+  }
+  const start = graph.methods.get(tree.id);
+  const p0 = part(tree.obj, tree.id);
+  events.push({ t: 'call', from: null, to: p0, label: start.name + '(' + start.params.map(p => p.n).join(', ') + ')', status: st(null, { id: tree.id, obj: tree.obj }, null), target: tree.id });
+  events.push({ t: 'activate', p: p0 });
+  node(tree, events[0].status);
+  if (returns) events.push({ t: 'return', from: p0, to: null, label: retLabel(start) });
+  events.push({ t: 'deactivate', p: p0 });
+  return { title, participants: [...parts.values()], events };
+}
+
+// ---- PlantUML ----
+export function toPlantUML(d) {
+  const alias = new Map(); d.participants.forEach((p, i) => alias.set(p.key, 'P' + (i + 1)));
+  const q = s => String(s).replace(/\n/g, '\\n');
+  const L = ['@startuml', 'skinparam sequenceMessageAlign left', 'skinparam responseMessageBelowArrow true', 'autoactivate off'];
+  if (d.title) L.push('title ' + q(d.title));
+  for (const p of d.participants) {
+    const kw = p.kind === 'interface' ? 'participant' : p.kind === 'external' || p.kind === 'framework' ? 'participant' : 'participant';
+    const st = p.kind === 'interface' ? ' <<interface>>' : p.kind === 'external' ? ' <<external>>' : p.kind === 'framework' ? ' <<framework>>' : '';
+    L.push(`${kw} "${p.label}" as ${alias.get(p.key)}${st}`);
+  }
+  let ind = 0; const push = s => L.push('  '.repeat(ind) + s);
+  const arrow = (dashed, status) => {
+    const c = status === 'confirmed' ? '[#2E7D32]' : status === 'unconfirmed' ? '[#9E9E9E]' : '';
+    return dashed ? `-${c}->` : `-${c}>`;
+  };
+  const tag = s => s === 'confirmed' ? ' <<confirmed>>' : s === 'unconfirmed' ? ' <<possible>>' : '';
+  for (const e of d.events) {
+    switch (e.t) {
+      case 'call': push(e.from == null ? `[${arrow(false, e.status)} ${alias.get(e.to)} : ${q(e.label)}${tag(e.status)}` : `${alias.get(e.from)} ${arrow(false, e.status)} ${alias.get(e.to)} : ${q(e.label)}${tag(e.status)}`); break;
+      case 'return': push(e.to == null ? `[<-- ${alias.get(e.from)}${e.label ? ' : ' + q(e.label) : ''}` : `${alias.get(e.from)} ${arrow(true, e.status)} ${alias.get(e.to)}${e.label ? ' : ' + q(e.label) : ''}`); break;
+      case 'activate': push('activate ' + alias.get(e.p)); break;
+      case 'deactivate': push('deactivate ' + alias.get(e.p)); break;
+      case 'altStart': push('alt ' + q(e.label)); ind++; break;
+      case 'else': ind--; push('else ' + q(e.label)); ind++; break;
+      case 'altEnd': ind--; push('end'); break;
+      case 'groupStart': push('group ' + q(e.label)); ind++; break;
+      case 'groupEnd': ind--; push('end'); break;
+      case 'note': push(`note right of ${alias.get(e.over)} : ${q(e.text)}`); break;
+    }
+  }
+  L.push('@enduml');
+  return L.join('\n') + '\n';
+}

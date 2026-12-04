@@ -1,0 +1,7 @@
+{"data":[{"traceID":"7f3a","spans":[
+  {"traceID":"7f3a","spanID":"s1","operationName":"GET /finalize","references":[],"tags":[{"key":"http.method","type":"string","value":"GET"}]},
+  {"traceID":"7f3a","spanID":"s2","operationName":"OrdersController.finalizeOrder","references":[{"refType":"CHILD_OF","traceID":"7f3a","spanID":"s1"}],"tags":[]},
+  {"traceID":"7f3a","spanID":"s3","operationName":"OrderServiceImpl.finalizeOrder","references":[{"refType":"CHILD_OF","traceID":"7f3a","spanID":"s2"}],"tags":[]},
+  {"traceID":"7f3a","spanID":"s4","operationName":"SELECT orders","references":[{"refType":"CHILD_OF","traceID":"7f3a","spanID":"s3"}],"tags":[{"key":"db.system","type":"string","value":"postgresql"}]},
+  {"traceID":"7f3a","spanID":"s5","operationName":"RabbitMqServiceImpl.send","references":[{"refType":"CHILD_OF","traceID":"7f3a","spanID":"s3"}],"tags":[]}
+]}]}

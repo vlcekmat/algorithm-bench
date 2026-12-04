@@ -1,0 +1,8 @@
+[
+  {"id": "1", "parentId": null, "name": "POST /api/users/login"},
+  {"id": "2", "parentId": "1", "name": "UserHandler.login"},
+  {"id": "3", "parentId": "2", "name": "UserService.login"},
+  {"id": "4", "parentId": "3", "name": "UserRepository.findByEmail"},
+  {"id": "5", "parentId": "3", "name": "UserService.updateToken"},
+  {"id": "6", "parentId": "5", "name": "UserRepository.save"}
+]

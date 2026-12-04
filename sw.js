@@ -11,6 +11,11 @@ const FILES = [
   "./fonts/JetBrainsMono-latin-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2",
   "./fonts/SpaceGrotesk-latin-ext-V8mDoQDjQSkFtoMM3T6r8E7mPb94C_k3HqUtEw.woff2",
   "./fonts/SpaceGrotesk-latin-V8mDoQDjQSkFtoMM3T6r8E7mPbF4C_k3HqU.woff2",
+  // Sequence diagram from code (Sketch): the analyzer and its parsers, so it works offline too
+  './seqmap/seqmap.js', './seqmap/parsers.js', './seqmap/resolve.js', './seqmap/core.js', './seqmap/trace.js',
+  './seqmap/lang/java.js', './seqmap/lang/kotlin.js',
+  './seqmap/vendor/tree-sitter.js', './seqmap/vendor/tree-sitter.wasm',
+  './seqmap/vendor/tree-sitter-java.wasm', './seqmap/vendor/tree-sitter-kotlin.wasm',
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

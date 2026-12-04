@@ -1,0 +1,11 @@
+{"resourceSpans":[{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"survey"}}]},
+ "scopeSpans":[{"scope":{"name":"io.opentelemetry.spring-webmvc-6.0"},"spans":[
+  {"traceId":"5b8efff798038103d269b633813fc60c","spanId":"a1","name":"DELETE /respondent/{id}","kind":2},
+  {"traceId":"5b8efff798038103d269b633813fc60c","spanId":"a2","parentSpanId":"a1","name":"RespondentController.delete","kind":1,
+   "attributes":[{"key":"code.namespace","value":{"stringValue":"cz.cvut.fit.tjv.vlcekm15.survey.api.RespondentController"}},{"key":"code.function","value":{"stringValue":"delete"}}]},
+  {"traceId":"5b8efff798038103d269b633813fc60c","spanId":"a3","parentSpanId":"a2","name":"RespondentService.deleteById","kind":1},
+  {"traceId":"5b8efff798038103d269b633813fc60c","spanId":"a4","parentSpanId":"a3","name":"AnswerService.deleteById","kind":1},
+  {"traceId":"5b8efff798038103d269b633813fc60c","spanId":"a5","parentSpanId":"a4","name":"AnswerRepository.deleteById","kind":1},
+  {"traceId":"5b8efff798038103d269b633813fc60c","spanId":"a6","parentSpanId":"a5","name":"DELETE answer","kind":3},
+  {"traceId":"5b8efff798038103d269b633813fc60c","spanId":"a7","parentSpanId":"a3","name":"RespondentRepository.deleteById","kind":1}
+ ]}]}]}

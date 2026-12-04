@@ -607,8 +607,23 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
           <button class="btn" data-ins="lifeline" id="ins-lifeline">Lifeline</button>
           <button class="btn" data-ins="umlclass" id="ins-umlclass">Class example</button>
           <button class="btn" data-ins="umlseq" id="ins-umlseq">Sequence example</button>
+          <button class="btn" data-ins="frame" id="ins-frame">Fragment (alt)</button>
         </div>
         <p class="small muted" style="margin:0">Select an arrow to make it inheritance, composition, a return message and so on.</p>
+      </div>
+      <div class="card" data-for="sketch" id="seqCard">
+        <h3>Sequence diagram from code</h3>
+        <p class="small muted" style="margin:0">Pick a Java or Kotlin project, name two methods, and the call path between them is drawn here as a sequence diagram you can edit. Calls through an interface show every implementation as an <code>alt</code> branch.</p>
+        <div class="row"><label class="btn" id="seqPick">Choose project folder<input type="file" id="seqDir" webkitdirectory multiple hidden></label></div>
+        <p class="small muted" id="seqRepo" style="margin:0">No project loaded.</p>
+        <label class="field"><span>Start</span><input type="text" class="mono" id="seqStart" list="seqSyms" placeholder="OrdersController.finalizeOrder" autocomplete="off" spellcheck="false"><span></span></label>
+        <label class="field"><span>End</span><input type="text" class="mono" id="seqEnd" list="seqSyms" placeholder="OrderRepository.save" autocomplete="off" spellcheck="false"><span></span></label>
+        <datalist id="seqSyms"></datalist>
+        <div class="row" style="align-items:center"><label class="btn" id="seqTracePick">Trace (optional)<input type="file" id="seqTrace" accept=".json,application/json" hidden></label><span class="small muted" id="seqTraceName"></span><button class="btn" id="seqTraceClear" hidden>Remove</button></div>
+        <div class="row" style="gap:16px;align-items:center"><label class="check">Max depth <input type="number" id="seqDepth" min="1" max="40" value="12" style="width:56px"></label><label class="check"><input type="checkbox" id="seqReturns" checked> Return arrows</label></div>
+        <div class="row"><button class="btn primary" id="seqDraw">Draw on board</button><button class="btn" id="seqCopy">Copy PlantUML</button><button class="btn" id="seqSave">Save .puml</button></div>
+        <p class="small" id="seqMsg" style="margin:0;white-space:pre-line" aria-live="polite"></p>
+        <p class="small muted" style="margin:0">The trace is an OpenTelemetry, Jaeger or Zipkin JSON export of one request along the same path: calls it saw turn green and say <i>confirmed</i>, the rest stay grey as <i>possible</i>. From a terminal: <code>./seqmap.sh --help</code>.</p>
       </div>
       <div class="card" data-for="sketch">
         <h3>Board</h3>
@@ -813,7 +828,7 @@ let pendingInsert=null;   // #sketch:stack etc. drops that structure on the boar
     else if(!S.graph.nodes.length) Object.assign(S.graph,sampleGraph(),{start:0,target:7}); }
   if(m==='grid'&&['bfs','dfs','dijkstra','astar','greedy'].includes(a)) S.grid.algo=a;
   if(m==='custom'&&TPL[a]){ S.custom.code=TPL[a].code; S.custom.input=TPL[a].input; }
-  if(m==='sketch'&&['array','stack','queue','matrix','list','tree','hash','var','ptr','box','class','interface','note','actor','usecase','lifeline','umlclass','umlseq'].includes(a)) pendingInsert=a;
+  if(m==='sketch'&&['array','stack','queue','matrix','list','tree','hash','var','ptr','box','class','interface','note','actor','usecase','lifeline','umlclass','umlseq','frame'].includes(a)) pendingInsert=a;
   try{ history.replaceState(null,'',location.pathname+location.search); }catch(_){}
 })();
 let saveT=0, saveBlocked=false;   // blocked while a backup is being restored, so the old state can't overwrite it
@@ -1670,6 +1685,19 @@ const SK=(()=>{
   const classPlus=it=>{ const G=classGeom(it); return ['attrs','ops'].map(f=>({f,x:it.x+G.w-13,y:G[f].y+G[f].h-11})); };   // the + buttons
   const memberText=v=>String(v).replace(/^\s*[+\-#~]\s*/,'').trim();
   function lifeGeom(it){ const w=Math.max(110,measure(it.text||'',`600 14px ${FU}`)+28); return {w,cx:it.x+w/2,head:{x:it.x,y:it.y,w,h:40}}; }
+  // UML combined fragment (alt, opt, loop...): operator tag in the top-left corner, guard next to it, dashed lines between branches (secs[].dy)
+  const FRAG_OPS=['alt','opt','loop','par','break','critical','group','ref'];
+  const guardText=(t,op)=>!t?'':/^(alt|opt|loop|break|critical)$/.test(op||'alt')&&!/^\[.*\]$/.test(t)?`[${t}]`:t;
+  function fragHead(it){ const tw=measure(it.op||'alt',`700 12px ${FU}`)+20;
+    return {tag:{x:it.x,y:it.y,w:tw,h:22},guard:{x:it.x+tw+6,y:it.y,w:Math.max(140,measure(guardText(it.text,it.op),`500 12.5px ${FU}`)+16),h:22}}; }
+  // activation bars on a lifeline (acts: [[dyFrom, dyTo, level]]); messages end at the edge of the deepest bar, not on the dashed line
+  const ACT_W=10, ACT_STEP=6;
+  function actEdge(it,dy,dir){ const G=lifeGeom(it); let lv=-1; for(const a of it.acts||[]) if(dy>=a[0]-.5&&dy<=a[1]+.5) lv=Math.max(lv,a[2]||0);
+    return lv<0?G.cx:dir>0?G.cx+ACT_W/2+lv*ACT_STEP:G.cx-ACT_W/2; }
+  // a message from a lifeline to itself goes out to the right, down and back
+  const isSelf=it=>it.type==='arrow'&&it.a&&it.b&&it.a.id!=null&&it.a.id===it.b.id&&it.a.dy!=null&&it.b.dy!=null&&ITEM(it.a.id)?.type==='lifeline';
+  function selfPts(it){ const L=ITEM(it.a.id), ya=L.y+clamp(it.a.dy,40,L.h), yb=L.y+clamp(Math.max(it.b.dy,it.a.dy+14),40,L.h), xa=actEdge(L,it.a.dy,1), xb=actEdge(L,it.b.dy,1), xr=Math.max(xa,xb)+34;
+    return [{x:xa,y:ya},{x:xr,y:ya},{x:xr,y:yb},{x:xb,y:yb}]; }
   function actorBox(it){ const w=Math.max(60,measure(it.text||'',`600 14px ${FU}`)+10); return {x:it.x+30-w/2,y:it.y,w,h:82}; }
   function bb(it){ switch(it.type){
     case 'array': { const b=arrBody(it), ib=it.idx&&it.cells.length?(it.vertical?{x:b.x-16,y:b.y,w:16,h:b.h}:{x:b.x,y:b.y+b.h,w:b.w,h:16}):b; return union(union(b,ib),gripRect(it)); }
@@ -1684,7 +1712,8 @@ const SK=(()=>{
     case 'rect': case 'ellipse': return {x:it.x,y:it.y,w:it.w,h:it.h};
     case 'text': return textBox(it);
     case 'stroke': { let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(const [x,y] of it.pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);} return {x:x0,y:y0,w:x1-x0,h:y1-y0}; }
-    case 'arrow': { const [a,b]=arrowPts(it); return normR(a,b); }
+    case 'arrow': { if(isSelf(it)){ const Q=selfPts(it); return it.label?union(normR(Q[0],Q[2]),labelRect(it)):normR(Q[0],Q[2]); } const [a,b]=arrowPts(it); return normR(a,b); }
+    case 'frame': return {x:it.x,y:it.y,w:it.w,h:it.h};
   } return {x:0,y:0,w:0,h:0}; }
 
   /* arrows */
@@ -1706,8 +1735,13 @@ const SK=(()=>{
   function clipTo(I,to){ if(I.pt) return I.pt; const r=I.rect,c=ctrOf(I),dx=to.x-c.x,dy=to.y-c.y; if(!dx&&!dy) return c;
     if(I.ell){ const a=Math.max(1,r.w/2),b=Math.max(1,r.h/2),t=1/Math.sqrt(dx*dx/(a*a)+dy*dy/(b*b)); return {x:c.x+dx*t,y:c.y+dy*t}; }
     const t=Math.min(dx?r.w/2/Math.abs(dx):Infinity, dy?r.h/2/Math.abs(dy):Infinity); return {x:c.x+dx*t,y:c.y+dy*t}; }
-  function arrowPts(it){ const A=endInfo(it.a),B=endInfo(it.b),ca=ctrOf(A),cb=ctrOf(B); return [clipTo(A,cb),clipTo(B,ca)]; }
-  function labelRect(it,P){ const [a,b]=P||arrowPts(it), w=measure(it.label||'',`500 13px ${FU}`)+12; return {x:(a.x+b.x)/2-w/2,y:(a.y+b.y)/2-10,w,h:20}; }
+  function arrowPts(it){ if(isSelf(it)){ const Q=selfPts(it); return [Q[0],Q[3]]; }
+    const A=endInfo(it.a),B=endInfo(it.b),ca=ctrOf(A),cb=ctrOf(B), P=[clipTo(A,cb),clipTo(B,ca)];
+    for(const [n,e] of [[0,it.a],[1,it.b]]){ const L=e&&e.id!=null&&e.dy!=null?ITEM(e.id):null;
+      if(L&&L.type==='lifeline'&&L.acts&&L.acts.length) P[n]={x:actEdge(L,e.dy,Math.sign(P[1-n].x-P[n].x)||1),y:P[n].y}; }
+    return P; }
+  function labelRect(it,P){ if(isSelf(it)){ const Q=selfPts(it), w=measure(it.label||'',`500 13px ${FU}`)+12; return {x:Q[0].x+6,y:Q[0].y-21,w,h:20}; }
+    const [a,b]=P||arrowPts(it), w=measure(it.label||'',`500 13px ${FU}`)+12; return {x:(a.x+b.x)/2-w/2,y:(a.y+b.y)/2-10,w,h:20}; }
   /* arrow styles: line solid|dashed, head/tail none|arrow|open|triangle|diamond|fdiamond */
   const INS={none:0,arrow:9,open:1,triangle:15,diamond:21,fdiamond:21};
   const APRE=[['arrow','Arrow / message',{line:'solid',head:'arrow',tail:'none'}],['line','Association (plain line)',{line:'solid',head:'none',tail:'none'}],
@@ -1725,7 +1759,11 @@ const SK=(()=>{
   function segDist(p,a,b){ const dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy||1,t=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/L,0,1); return Math.hypot(a.x+t*dx-p.x,a.y+t*dy-p.y); }
   function hitItem(it,p,tol){
     switch(it.type){
-      case 'arrow': { const P=arrowPts(it); return (segDist(p,P[0],P[1])<tol||(it.label&&inR(p,labelRect(it,P))))?{it}:null; }
+      case 'arrow': { if(isSelf(it)){ const Q=selfPts(it); return ([0,1,2].some(k=>segDist(p,Q[k],Q[k+1])<tol)||(it.label&&inR(p,labelRect(it))))?{it}:null; }
+        const P=arrowPts(it); return (segDist(p,P[0],P[1])<tol||(it.label&&inR(p,labelRect(it,P))))?{it}:null; }
+      case 'frame': { const H=fragHead(it); if(inR(p,H.tag)||(it.text&&inR(p,H.guard))) return {it};   // only the border and the header grab: clicks inside reach what is in the fragment
+        const inX=p.x>=it.x-tol&&p.x<=it.x+it.w+tol, inY=p.y>=it.y-tol&&p.y<=it.y+it.h+tol;
+        return (inY&&(Math.abs(p.x-it.x)<tol||Math.abs(p.x-it.x-it.w)<tol))||(inX&&(Math.abs(p.y-it.y)<tol||Math.abs(p.y-it.y-it.h)<tol))?{it}:null; }
       case 'class': { if(!inR(p,bb(it))) return null; const G=classGeom(it); if(p.y<G.attrs.y) return {it,f:'name'};
         const f=p.y<G.ops.y?'attrs':'ops', L=f==='attrs'?G.aL:G.oL, n=Math.floor((p.y-G[f].y-5)/G.LH); return {it,f,n:L.length?clamp(n,0,L.length-1):null}; }
       case 'lifeline': { const G=lifeGeom(it); if(inR(p,G.head)) return {it};
@@ -1751,7 +1789,7 @@ const SK=(()=>{
     return null; }
   const solid=it=>it.type!=='arrow'&&it.type!=='stroke'&&it.type!=='ptr';
   const BOXY=new Set(['rect','ellipse','note']);                                // resizable, centered text
-  const TEXTY=new Set(['text','rect','ellipse','note','actor','lifeline']);      // main text lives in it.text
+  const TEXTY=new Set(['text','rect','ellipse','note','actor','lifeline','frame']);      // main text lives in it.text
 
   /* drawing */
   function txt(t,x,y,font,color,align='center',base='middle'){ ctx.font=font; ctx.fillStyle=color; ctx.textAlign=align; ctx.textBaseline=base; ctx.fillText(String(t),x,y); }
@@ -1800,6 +1838,8 @@ const SK=(()=>{
         G.oL.forEach((l,i)=>txt(l,it.x+10,G.ops.y+5+i*G.LH+G.LH/2,`500 13px ${FM}`,T.fg,'left'));
         break; }
       case 'lifeline': { const G=lifeGeom(it); ctx.strokeStyle=c; ctx.lineWidth=1.5; ctx.setLineDash([6,5]); ctx.beginPath(); ctx.moveTo(G.cx,it.y+40); ctx.lineTo(G.cx,it.y+it.h); ctx.stroke(); ctx.setLineDash([]);
+        for(const a of it.acts||[]){ const x=G.cx-ACT_W/2+(a[2]||0)*ACT_STEP, y0=it.y+Math.max(40,a[0]), hh=Math.max(6,Math.min(it.h,a[1])-Math.max(40,a[0])); ctx.fillStyle=T['surface-2']; ctx.fillRect(x,y0,ACT_W,hh); ctx.strokeRect(x,y0,ACT_W,hh); }
+       
         ctx.fillStyle=markFill(it.m)||T.surface; ctx.fillRect(it.x,it.y,G.w,40); ctx.strokeRect(it.x,it.y,G.w,40); txt(it.text||'',G.cx,it.y+20.5,`600 14px ${FU}`,T.fg); break; }
       case 'actor': { const cx=it.x+30, y=it.y; ctx.strokeStyle=c; ctx.lineWidth=2; ctx.lineCap='round'; ctx.beginPath();
         ctx.arc(cx,y+10,9,0,Math.PI*2); ctx.moveTo(cx,y+19); ctx.lineTo(cx,y+42); ctx.moveTo(cx-16,y+27); ctx.lineTo(cx+16,y+27);
@@ -1832,7 +1872,20 @@ const SK=(()=>{
         if(G.rank===0){ const from=G.dir==='left'?{x:G.lx-ptrLabel(it,G).w/2-2,y:G.ly}:{x:G.lx,y:G.ly-10};
           ctx.strokeStyle=c; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(from.x,from.y); ctx.lineTo(G.tip.x,G.tip.y); ctx.stroke(); head(from,G.tip,9,c); }
         break; }
-      case 'arrow': { const P=arrowPts(it), [a0,b0]=P, L=Math.hypot(b0.x-a0.x,b0.y-a0.y)||1, ux=(b0.x-a0.x)/L, uy=(b0.y-a0.y)/L, S=styleOf(it);
+      case 'frame': { const H=fragHead(it), t=H.tag; ctx.strokeStyle=c; ctx.lineWidth=1.5; ctx.strokeRect(it.x,it.y,it.w,it.h);
+        ctx.beginPath(); ctx.moveTo(t.x,t.y); ctx.lineTo(t.x+t.w,t.y); ctx.lineTo(t.x+t.w,t.y+t.h-7); ctx.lineTo(t.x+t.w-7,t.y+t.h); ctx.lineTo(t.x,t.y+t.h); ctx.closePath();
+        ctx.fillStyle=T['surface-2']; ctx.fill(); ctx.stroke(); txt(it.op||'alt',t.x+9,t.y+11.5,`700 12px ${FU}`,T.fg,'left');
+        const guard=(g,x,y)=>{ const w=measure(g,`500 12.5px ${FU}`)+8; ctx.fillStyle=T.surface; ctx.fillRect(x-4,y-9,w,18); txt(g,x,y,`500 12.5px ${FU}`,T.fg,'left'); };
+        if(it.text) guard(guardText(it.text,it.op),H.guard.x,t.y+11.5);
+        for(const sec of it.secs||[]){ if(sec.dy<=22||sec.dy>=it.h) continue; const y=it.y+sec.dy; ctx.setLineDash([7,5]); ctx.beginPath(); ctx.moveTo(it.x,y); ctx.lineTo(it.x+it.w,y); ctx.stroke(); ctx.setLineDash([]);
+          if(sec.text) guard(guardText(sec.text,it.op),it.x+9,y+12); }
+        break; }
+      case 'arrow': { if(isSelf(it)){ const Q=selfPts(it), S=styleOf(it); ctx.strokeStyle=c; ctx.lineWidth=2; ctx.lineCap='round'; ctx.lineJoin='round'; if(S.line==='dashed') ctx.setLineDash([7,5]);
+          ctx.beginPath(); ctx.moveTo(Q[0].x,Q[0].y); ctx.lineTo(Q[1].x,Q[1].y); ctx.lineTo(Q[2].x,Q[2].y); ctx.lineTo(Q[3].x+(INS[S.head]||0),Q[3].y); ctx.stroke(); ctx.setLineDash([]);
+          endMark(S.head,{x:Q[3].x+20,y:Q[3].y},Q[3],c);
+          if(it.label){ const r=labelRect(it); ctx.fillStyle=T.surface; rr(r.x,r.y,r.w,r.h,5); ctx.fill(); txt(it.label,r.x+r.w/2,r.y+r.h/2+.5,`500 13px ${FU}`,T.fg); }
+          break; }
+        const P=arrowPts(it), [a0,b0]=P, L=Math.hypot(b0.x-a0.x,b0.y-a0.y)||1, ux=(b0.x-a0.x)/L, uy=(b0.y-a0.y)/L, S=styleOf(it);
         const b={x:b0.x-ux*2,y:b0.y-uy*2}, a=S.tail==='none'?a0:{x:a0.x+ux*2,y:a0.y+uy*2}, ih=Math.min(INS[S.head]||0,L*.45), it2=Math.min(INS[S.tail]||0,L*.45);
         ctx.strokeStyle=c; ctx.lineWidth=2; ctx.lineCap='round'; if(S.line==='dashed') ctx.setLineDash([7,5]);
         ctx.beginPath(); ctx.moveTo(a.x+ux*it2,a.y+uy*it2); ctx.lineTo(b.x-ux*ih,b.y-uy*ih); ctx.stroke(); ctx.setLineDash([]);
@@ -1897,7 +1950,7 @@ const SK=(()=>{
     const old=D().items.find(x=>x.type==='arrow'&&x.a&&x.a.id===it.id&&x.a.port==='next');
     if(old){ old.a={id:n.id,port:'next'}; n.y=it.y+70; } nudge(n,'right');
     D().items.push(n,{id:nid(),type:'arrow',a:{id:it.id,port:'next'},b:{id:n.id},color:'fg'}); sel=new Set([n.id]); selCell=null; changed(); openEdit({id:n.id,f:'v',newNode:true},''); }
-  function resizeHandle(it){ if(BOXY.has(it.type)) return {x:it.x+it.w,y:it.y+it.h}; if(it.type==='lifeline') return {x:lifeGeom(it).cx,y:it.y+it.h}; return null; }
+  function resizeHandle(it){ if(BOXY.has(it.type)||it.type==='frame') return {x:it.x+it.w,y:it.y+it.h}; if(it.type==='lifeline') return {x:lifeGeom(it).cx,y:it.y+it.h}; return null; }
   function render(){
     if(!W) return; const f=curFrame(), live=!f||!!f.live, v=V();
     ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle=T.surface; ctx.fillRect(0,0,W,H);
@@ -1930,6 +1983,7 @@ const SK=(()=>{
       case 'class': { if(isMem(t)) return memberRect(it,t.f,t.n); const G=classGeom(it); return t.f==='attrs'?G.attrs:t.f==='ops'?G.ops:{x:it.x,y:it.y+(G.st?23:6),w:G.w,h:20}; }
       case 'actor': { const w=Math.max(120,measure(it.text||'',`600 14px ${FU}`)+24); return {x:it.x+30-w/2,y:it.y+62,w,h:20}; }
       case 'lifeline': return lifeGeom(it).head;
+      case 'frame': return fragHead(it).guard;
       case 'arrow': { const r=labelRect(it), w=Math.max(100,r.w); return {x:r.x+r.w/2-w/2,y:r.y,w,h:r.h}; }
       case 'ptr': return ptrLabel(it); case 'array': case 'matrix': return gripRect(it);
       case 'text': { const b=textBox(it); return {x:b.x,y:b.y,w:Math.max(180,b.w+40),h:Math.max(b.h,(it.size||18)*1.3)}; }
@@ -1949,6 +2003,7 @@ const SK=(()=>{
       case 'note': return {r,fs:14,ff:FU,fw:500,al:'center'};
       case 'class': return t.f==='name'?{r,fs:14,ff:FU,fw:700,al:'center',italic:it.abstract}:isMem(t)?{r,fs:13,ff:FM,fw:500,al:'left',lh:19,top:true,ix:10}:{r,fs:13,ff:FM,fw:500,al:'left',lh:19,top:true,ix:10,iy:5};
       case 'actor': case 'lifeline': return {r,fs:14,ff:FU,fw:600,al:'center'};
+      case 'frame': return {r,fs:12.5,ff:FU,fw:500,al:'left',ix:8};
       case 'arrow': return {r,fs:13,ff:FU,fw:500,al:'center'};
       case 'var': return t.f==='name'?{r,fs:14,ff:FM,fw:600,al:'left',color:col(it.color)}:{r,fs:15,ff:FM,fw:600,al:'center'};
       case 'ptr': return {r,fs:13,ff:FM,fw:700,al:'center',color:col(it.color)};
@@ -2210,7 +2265,7 @@ const SK=(()=>{
     let h='';
     if(ids.length>1){ h=`<div class="prop-title">${ids.length} items</div>`+colorRow('')+'<div class="row"><button class="btn" data-act="dup">Duplicate</button><button class="btn" data-act="del">Delete</button></div>'; el.innerHTML=h; return; }
     const it=ITEM(ids[0]), NAMES={array:it.vertical?'Stack (vertical array)':'Array',matrix:'Table',node:'List node',var:'Variable',ptr:'Pointer',rect:'Box',ellipse:skind(it)==='tnode'?'Tree node':'Circle / use case',text:'Text',stroke:'Drawing',arrow:'Arrow',
-      class:it.stereo?`Class «${it.stereo}»`:'Class',note:'Note',actor:'Actor',lifeline:'Lifeline'};
+      class:it.stereo?`Class «${it.stereo}»`:'Class',note:'Note',actor:'Actor',lifeline:'Lifeline',frame:'Fragment'};
     h=`<div class="prop-title">${NAMES[it.type]||it.type}</div>`;
     if(it.type==='array'){ const k=selCell&&selCell.id===it.id?selCell.k:null;
       h+=field('Name','label',it.label||'')+field('Values','values',it.cells.map(c=>c.v).join(', '),true);
@@ -2231,7 +2286,12 @@ const SK=(()=>{
       h+=`<label class="check"><input type="checkbox" data-prop="abstract"${it.abstract?' checked':''}> Abstract (italic name)</label>`;
       h+=memList(it,'attrs','Fields','Add field')+memList(it,'ops','Methods','Add method')+markRow(it.m);
       h+='<p class="small muted" style="margin:0">Click <b>+</b> on the class or here, type <code>name: Type</code> and press Enter to add the next one. Double-click a line on the board to edit it; clear it to delete it. Visibility: <code>+</code> public, <code>-</code> private, <code>#</code> protected, <code>~</code> package. Stereotype: e.g. <code>interface</code>, <code>enumeration</code>.</p>';
-    } else if(it.type==='actor'||it.type==='lifeline'){ h+=field('Name','text',it.text||'')+(it.type==='lifeline'?markRow(it.m)+'<p class="small muted" style="margin:0">Drag the square at the bottom to make it longer. Arrows dropped on the dashed line become messages at that height.</p>':'');
+    } else if(it.type==='frame'){ const op=it.op||'alt';
+      h+=pick('Operator','op',(FRAG_OPS.includes(op)?FRAG_OPS:[op,...FRAG_OPS]).map(o=>[o,o]),op)+field(op==='group'?'Label':'Guard','text',it.text||'');
+      (it.secs||[]).forEach((sec,k)=>{ h+=field('Else '+(k+1),'sec'+k,sec.text||''); });
+      h+=`<div class="row"><button class="btn" data-act="addSec">+ Else branch</button>${(it.secs||[]).length?'<button class="btn" data-act="delSec">− Else branch</button>':''}</div>`;
+      h+='<p class="small muted" style="margin:0">Drag the square in the corner to resize it. Double-click the guard to edit it on the board. Clicks inside the fragment go to what is in it; grab the border or the tag to move it.</p>';
+    } else if(it.type==='actor'||it.type==='lifeline'){ h+=field('Name','text',it.text||'')+(it.type==='lifeline'?markRow(it.m)+(it.acts&&it.acts.length?'<div class="row"><button class="btn" data-act="clearActs">Remove activation bars</button></div>':'')+'<p class="small muted" style="margin:0">Drag the square at the bottom to make it longer. Arrows dropped on the dashed line become messages at that height.</p>':'');
     } else if(it.type==='ptr'){ h+=field('Name','name',it.name||'')+'<p class="small muted" style="margin:0">Drag it under an array cell to attach it. While it is selected, the arrow keys move it along the array.</p>';
     } else if(it.type==='arrow'){ const S=styleOf(it);
       h+=pick('Kind','preset',[...APRE.map(([k,l])=>[k,l]),['custom','Custom']],presetOf(it));
@@ -2246,6 +2306,9 @@ const SK=(()=>{
     switch(a){
       case 'del': commit(); removeItems(ids); break;
       case 'dup': duplicate(); return;
+      case 'addSec': { if(!it||it.type!=='frame') return; commit(); const S=it.secs||(it.secs=[]), last=S.length?S[S.length-1].dy:22; if(it.h-last<70) it.h=last+120; S.push({dy:Math.round((last+it.h)/2),text:'else'}); props(); break; }
+      case 'delSec': { if(!it||it.type!=='frame'||!(it.secs||[]).length) return; commit(); it.secs.pop(); props(); break; }
+      case 'clearActs': { if(!it) return; commit(); delete it.acts; props(); break; }
       case 'addMember': if(it&&it.type==='class') addMember(it,v); return;
       case 'delMember': { if(!it||it.type!=='class') return; const [f,n]=v.split(':'); const a=lines(it[f]); commit(); a.splice(+n,1); it[f]=a.join('\n'); break; }
       case 'color': commit(); color=v; ids.forEach(id=>ITEM(id).color=v); syncColor(); break;
@@ -2294,6 +2357,8 @@ const SK=(()=>{
     else if(p==='values'){ const vals=el.value.trim()===''?[]:el.value.split(',').map(s=>s.trim()); it.cells=vals.map((v,i)=>({v,m:it.cells[i]?it.cells[i].m:null})); clean(); }
     else if(p==='vertical'){ const n=Math.max(1,it.cells.length); if(el.checked&&!it.vertical) it.y+=n*it.ch; else if(!el.checked&&it.vertical) it.y-=n*it.ch; it.vertical=el.checked; }
     else if(p==='idx') it.idx=el.checked;
+    else if(p==='op') it.op=el.value;
+    else if(/^sec\d+$/.test(p)){ const sec=(it.secs||[])[+p.slice(3)]; if(sec) sec.text=el.value.trim(); }
     save(); render(); if(p==='vertical') props(); }
   function duplicate(){ if(!isLive()) return; const ids=[...sel].filter(id=>ITEM(id)); if(!ids.length) return; commit(); const map=new Map(), out=[];
     for(const id of ids){ const c=JSON.parse(JSON.stringify(ITEM(id))); c.id=nid(); map.set(id,c.id); out.push(c); }
@@ -2412,7 +2477,7 @@ const SK=(()=>{
   function runOp(id,a,v){ const it=ITEM(id); if(!it||!isLive()) return; if(!sel.has(id)||sel.size>1){ if(!(selCell&&selCell.id===id)) selCell=null; sel=new Set([id]); }
     doAct(a,v); }
   /* right-click / two-finger click menu */
-  const INSERTABLE=[['array','Array'],['stack','Stack'],['queue','Queue'],['matrix','Table / DP'],['list','Linked list'],['tree','Binary tree'],['hash','Hash table'],['var','Variable'],['ptr','Pointer'],['box','Box'],['class','Class'],['interface','Interface'],['note','Note'],['actor','Actor'],['usecase','Use case'],['lifeline','Lifeline']];
+  const INSERTABLE=[['array','Array'],['stack','Stack'],['queue','Queue'],['matrix','Table / DP'],['list','Linked list'],['tree','Binary tree'],['hash','Hash table'],['var','Variable'],['ptr','Pointer'],['box','Box'],['class','Class'],['interface','Interface'],['note','Note'],['actor','Actor'],['usecase','Use case'],['lifeline','Lifeline'],['frame','Fragment (alt)']];
   let menuAt=null;
   let lastPt=null;   // last pointer position over the board, so keyboard-opened menus appear where you are looking
   const openMenu=e=>openMenuAt(pt(e));
@@ -2481,6 +2546,7 @@ const SK=(()=>{
         const own=cls(c.x+300,c.y-200,'Owner','- name: String','+ adopt(a: Animal): void');
         out.push(an,dog,cat,own,sty(arrow({id:dog.id},{id:an.id}),'inherit'),sty(arrow({id:cat.id},{id:an.id}),'inherit'),
           sty(arrow({id:own.id},{id:an.id}),'aggr',{label:'owns',ta:'1',tb:'0..*'})); break; }
+      case 'frame': out.push({id:nid(),type:'frame',x:c.x-170,y:c.y-110,w:340,h:220,op:'alt',text:E?'':'x > 0',secs:[{dy:120,text:E?'':'else'}],color:'fg'}); break;
       case 'umlseq': {
         const L=['client : App','api : Server','db : Database'].map((t,k)=>({id:nid(),type:'lifeline',x:c.x-340+k*240,y:c.y-170,h:340,text:t,color:'fg',m:null}));
         const msg=(i,j,dy,label,kind)=>sty(arrow({id:L[i].id,dy},{id:L[j].id,dy}),kind,{label});
@@ -2491,6 +2557,61 @@ const SK=(()=>{
     if(kind==='class'||kind==='interface') openEdit({id:out[0].id,f:'name'});
     else if(E&&(kind==='var'||kind==='list')) openEdit({id:out.find(o=>o.type==='var'||o.type==='node').id,f:'v'});
     else if(E&&kind==='tree') openEdit({id:out[0].id,f:'text'}); }
+  /* a sequence diagram from seqmap (Sequence diagram from code card) as ordinary, editable board items */
+  function seqItems(d){
+    const out=[], P=d.participants, idx=new Map(P.map((p,i)=>[p.key,i])), LBL=`500 13px ${FU}`;
+    const stereo={interface:'«interface» ',external:'«library» ',framework:''};
+    const L=P.map(p=>({id:nid(),type:'lifeline',x:0,y:0,h:100,text:(stereo[p.kind]||'')+p.label,color:'fg',m:null,acts:[]}));
+    const half=L.map(l=>lifeGeom(l).w/2);
+    // room between neighbouring lifelines: their headers, and the longest message label that has to fit between them
+    const gap=P.map(()=>0);
+    for(const e of d.events){ if((e.t!=='call'&&e.t!=='return')||e.from==null||e.to==null) continue;
+      const a=idx.get(e.from), b=idx.get(e.to), w=measure(e.label||'',LBL)+40;
+      if(a===b){ gap[a]=Math.max(gap[a],w+30); continue; }
+      const lo=Math.min(a,b), hi=Math.max(a,b); for(let k=lo;k<hi;k++) gap[k]=Math.max(gap[k],w/(hi-lo)); }
+    const cx=[]; L.forEach((l,i)=>{ cx[i]=i?cx[i-1]+Math.max(half[i-1]+half[i]+60,gap[i-1],180):0; l.x=cx[i]-half[i]; });
+    const ROW=44, msgColor=s=>s==='confirmed'?'done':s==='unconfirmed'?'muted':'fg';
+    const arrow=(a,b,label,kind,status)=>{ const ar=Object.assign({id:nid(),type:'arrow',a,b,color:msgColor(status),label},APRE.find(x=>x[0]===kind)[2]); out.push(ar); return ar; };
+    const stacks=L.map(()=>[]), frames=[], done=[], notes=[];
+    const touch=i=>{ for(const f of frames) f.parts.add(i); };
+    let y=84, actAt=y, lastY=y, lastRetFrom=-1;
+    for(const e of d.events){
+      switch(e.t){
+        case 'call': { const b=idx.get(e.to); touch(b);
+          if(e.from==null){ arrow({x:cx[b]-170,y},{id:L[b].id,dy:y},e.label,'arrow',e.status); actAt=lastY=y; y+=ROW; break; }
+          const a=idx.get(e.from); touch(a);
+          if(a===b){ arrow({id:L[a].id,dy:y},{id:L[a].id,dy:y+24},e.label,'arrow',e.status); actAt=lastY=y+24; y+=24+ROW; }
+          else { arrow({id:L[a].id,dy:y},{id:L[b].id,dy:y},e.label,'arrow',e.status); actAt=lastY=y; y+=ROW; }
+          lastRetFrom=-1; break; }
+        case 'return': { const a=idx.get(e.from); touch(a);
+          if(e.to==null){ arrow({id:L[a].id,dy:y},{x:cx[a]-170,y},e.label||'','ret',e.status); lastY=y; y+=ROW-6; lastRetFrom=a; break; }
+          const b=idx.get(e.to); if(a===b){ lastRetFrom=-1; break; }   // a self call returns to itself: no arrow needed
+          touch(b); arrow({id:L[a].id,dy:y},{id:L[b].id,dy:y},e.label||'','ret',e.status); lastY=y; y+=ROW-6; lastRetFrom=a; break; }
+        case 'activate': { const i=idx.get(e.p); stacks[i].push(actAt); break; }
+        case 'deactivate': { const i=idx.get(e.p), st=stacks[i], y0=st.pop(); if(y0==null) break;
+          const y1=Math.max(y0+18,lastRetFrom===i?lastY:lastY+12); L[i].acts.push([y0,y1,st.length]); if(lastRetFrom!==i) { lastY=y1; } break; }
+        case 'altStart': case 'groupStart': frames.push({op:e.t==='altStart'?'alt':'group',text:e.label,y0:y-10,secs:[],parts:new Set(),level:frames.length}); y+=30; break;
+        case 'else': { const f=frames[frames.length-1]; f.secs.push({y:y-8,text:e.label}); y+=30; break; }
+        case 'altEnd': case 'groupEnd': { const f=frames.pop(); f.y1=y-6; done.push(f); y+=14; break; }
+        case 'note': { const i=idx.get(e.over), ls=String(e.text).split('\n'), w=Math.max(...ls.map(l=>measure(l,`500 14px ${FU}`)))+30, h=ls.length*19+16;
+          notes.push({id:nid(),type:'note',x:cx[i]+26,y:y-8,w,h,text:e.text,color:'muted',m:null}); y+=h+6; break; }
+      }
+    }
+    // fragments wrap every lifeline used inside them, nested ones a little tighter
+    const fr=done.map(f=>{ const ps=[...f.parts]; const lo=ps.length?Math.min(...ps):0, hi=ps.length?Math.max(...ps):0, pad=Math.max(24,70-f.level*14);
+      const x0=cx[lo]-half[lo]-pad+30, x1=Math.max(cx[hi]+half[hi]+pad-30+(gap[hi]&&lo===hi?gap[hi]:0), x0+fragHead({op:f.op,text:f.text,x:0,y:0}).guard.x+fragHead({op:f.op,text:f.text,x:0,y:0}).guard.w+12);
+      const guardW=Math.max(0,...f.secs.map(s=>measure(guardText(s.text,f.op),`500 12.5px ${FU}`)+30));
+      const color=/^confirmed/.test(f.text)?'done':/unconfirmed/.test(f.text)?'muted':f.op==='group'?'muted':'fg';
+      return {id:nid(),type:'frame',x:x0,y:f.y0,w:Math.max(x1-x0,guardW),h:f.y1-f.y0,op:f.op,text:f.text,secs:f.secs.map(s=>({dy:s.y-f.y0,text:s.text})),color}; });
+    const H=y+20; L.forEach(l=>{ l.h=H; if(!l.acts.length) delete l.acts; });
+    const title=d.title?[{id:nid(),type:'text',x:cx[0]-170,y:-48,text:d.title,color:'fg',size:18}]:[];
+    return [...title,...L,...fr,...out,...notes];   // fragments after lifelines so their guards are drawn on top
+  }
+  function insertSeq(d){ if(!isLive()){ stopPlay(); go(1e9); } if(edT) closeEdit(true); commit();
+    const out=seqItems(d), c=toW(W/2,H/2);
+    const prev=scene; scene=D().items.concat(out); const b=boardBox(out); scene=prev;
+    shiftOut(out,c.x-b.x-b.w/2,c.y-b.y-Math.min(b.h,H/V().z)/2+40); place(out);
+    D().items.push(...out); sel=new Set(); selCell=null; setTool('select'); changed(); fitTop(out); toast('Drawn on the board: everything in it can be moved and edited'); }
   function shiftOut(out,dx,dy){ for(const it of out){ if(it.type==='stroke') it.pts.forEach(q=>{q[0]+=dx;q[1]+=dy;}); else if(it.type==='arrow'){ for(const e of ['a','b']) if(it[e]&&it[e].id==null){ it[e].x+=dx; it[e].y+=dy; } } else if(!(it.type==='ptr'&&it.at)){ it.x+=dx; it.y+=dy; } } }
   function place(out){ const prev=scene; scene=D().items.concat(out); const box=boardBox(out); scene=prev; const others=D().items.map(bb), pad=36;
     const clash=(dx,dy)=>others.some(o=>!(box.x+dx>o.x+o.w+pad||box.x+dx+box.w+pad<o.x||box.y+dy>o.y+o.h+pad||box.y+dy+box.h+pad<o.y));
@@ -2502,6 +2623,9 @@ const SK=(()=>{
     if(box.x+dx<v.x||box.y+dy<v.y||box.x+dx+box.w>v.x+vw||box.y+dy+box.h>v.y+vh){ v.x=cx-vw/2; v.y=cy-vh/2; } }
 
   function boardBox(L){ let b=bb(L[0]); for(const it of L) b=union(b,bb(it)); return b; }
+  // show a freshly drawn sequence diagram: readable size, top first (scroll down for the rest)
+  function fitTop(L){ const b=boardBox(L), z=clamp(Math.min((W-60)/Math.max(1,b.w),Math.max((H-60)/Math.max(1,b.h),.75)),.4,1.2);
+    Object.assign(V(),{z,x:b.x+b.w/2-W/2/z,y:b.y-30/z}); render(); save(); }
   function fit(){ const L=D().items; if(!L.length){ Object.assign(V(),{x:-40,y:-40,z:1}); render(); return; }
     const b=boardBox(L), z=clamp(Math.min((W-60)/Math.max(1,b.w),(H-60)/Math.max(1,b.h)),.25,1.5);
     Object.assign(V(),{z,x:b.x+b.w/2-W/2/z,y:b.y+b.h/2-H/2/z}); render(); save(); }
@@ -2530,6 +2654,50 @@ const SK=(()=>{
     $('#skLive').addEventListener('click',()=>{ stopPlay(); go(1e9); });
     $('#skRestore').addEventListener('click',()=>{ const f=curFrame(); if(!f||f.live) return; commit(); D().items=JSON.parse(JSON.stringify(f.items)); sel.clear(); selCell=null; stopPlay(); go(1e9); changed(); toast('That step is now on the live board'); });
     $$('[data-ins]').forEach(b=>b.addEventListener('click',()=>insert(b.dataset.ins)));
+    /* Sequence diagram from code: the analysis lives in seqmap/ (also used by the ./seqmap command) and loads on first use */
+    const SQ={graph:null,trace:null,last:null,mod:null};
+    const seqMod=()=>SQ.mod||(SQ.mod=import('./seqmap/seqmap.js'));
+    const vendorUrl=n=>new URL('seqmap/vendor/'+n,location.href).href;
+    const seqMsg=(t,bad)=>{ const m=$('#seqMsg'); m.textContent=t; m.style.color=bad?'var(--swap)':''; };
+    const ui=S.ui||(S.ui={});
+    for(const [sel_,key] of [['#seqStart','seqStart'],['#seqEnd','seqEnd'],['#seqDepth','seqDepth']]){ const el=$(sel_); if(ui[key]!=null) el.value=ui[key]; el.addEventListener('change',()=>{ ui[key]=el.value; save(); SQ.last=null; }); }
+    $('#seqReturns').checked=ui.seqReturns!==false; $('#seqReturns').addEventListener('change',e=>{ ui.seqReturns=e.target.checked; save(); SQ.last=null; });
+    $('#seqDir').addEventListener('change',async e=>{ const all=[...e.target.files]; e.target.value=''; if(!all.length) return;
+      try{
+        const M=await seqMod(); const root=(all[0].webkitRelativePath||all[0].name).split('/')[0];
+        const relOf=f=>f.webkitRelativePath?f.webkitRelativePath.split('/').slice(1).join('/'):f.name;
+        const picked=all.filter(f=>{ const rel=relOf(f); return M.langOf(rel)&&!rel.split('/').slice(0,-1).some(d=>M.SKIP_DIR.test(d))&&!M.isTestPath(rel); });
+        if(!picked.length){ seqMsg(`No .java or .kt files in ${root} (outside build and test folders).`,true); return; }
+        seqMsg(`Reading ${picked.length} files...`);
+        const files=await Promise.all(picked.map(async f=>({path:relOf(f),text:await f.text()})));
+        seqMsg(`Parsing ${files.length} files...`);
+        SQ.graph=await M.analyze(files,vendorUrl,{onProgress:(i,n)=>seqMsg(`Parsing ${i} / ${n} files...`)}); SQ.last=null;
+        const g=SQ.graph, st=g.stats, syms=M.symbolList(g), dl=$('#seqSyms'), seen=new Set(); dl.innerHTML='';
+        for(const m of syms){ for(const v of [m.label, m.label+m.sig.slice(m.sig.indexOf('('))]){ if(seen.has(v)||seen.size>4000) continue; seen.add(v); const o=document.createElement('option'); o.value=v; dl.appendChild(o); } }
+        $('#seqRepo').textContent=`${root}: ${st.files} files (${g.lang.join(', ')}), ${st.types} types, ${st.methods} methods. ${st.resolved} calls resolved inside the project, ${st.unresolved} not resolved.`+(st.parseErrors.length?` ${st.parseErrors.length} files had syntax the parser did not fully follow.`:'');
+        seqMsg('Now name the start and end methods, e.g. OrdersController.finalizeOrder.');
+      }catch(err){ seqMsg('Could not read the project: '+err.message,true); }
+    });
+    $('#seqTrace').addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
+      try{ const M=await seqMod(); SQ.trace=M.parseTrace(JSON.parse(await f.text())); SQ.last=null;
+        $('#seqTraceName').textContent=`${f.name} (${SQ.trace.length} spans)`; $('#seqTraceClear').hidden=false; }
+      catch(err){ SQ.trace=null; $('#seqTraceName').textContent=''; seqMsg('Could not read the trace: '+err.message,true); } });
+    $('#seqTraceClear').addEventListener('click',()=>{ SQ.trace=null; SQ.last=null; $('#seqTraceName').textContent=''; $('#seqTraceClear').hidden=true; });
+    async function seqRun(){
+      if(!SQ.graph){ seqMsg('Choose a project folder first.',true); return null; }
+      const a=$('#seqStart').value.trim(), b=$('#seqEnd').value.trim();
+      if(!a||!b){ seqMsg('Name both the start and the end method, like Class.method.',true); return null; }
+      if(SQ.last) return SQ.last;
+      const M=await seqMod(), r=M.sequence(SQ.graph,a,b,{maxDepth:Math.max(1,+$('#seqDepth').value||12),trace:SQ.trace,returns:$('#seqReturns').checked});
+      if(!r.ok){ seqMsg(r.message,true); return null; }
+      seqMsg(r.message+(r.trace?'\n'+r.trace:'')); SQ.last=r; return r; }
+    $('#seqDraw').addEventListener('click',async()=>{ SQ.last=null; const r=await seqRun(); if(r) insertSeq(r.diagram); });
+    $('#seqCopy').addEventListener('click',async()=>{ const r=await seqRun(); if(!r) return;
+      try{ await navigator.clipboard.writeText(r.plantuml); toast('PlantUML copied'); }catch(_){ seqMsg('The browser did not allow copying; use Save .puml instead.',true); } });
+    $('#seqSave').addEventListener('click',async()=>{ const r=await seqRun(); if(!r) return;
+      const name=(r.diagram.title||'sequence').replace(/[^\w.-]+/g,'-').replace(/^-+|-+$/g,'')+'.puml';
+      const url=URL.createObjectURL(new Blob([r.plantuml],{type:'text/plain'})), a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000); });
+
     if(!MAC){ const k=$('#skOpKeys'); if(k) k.innerHTML=k.innerHTML.replace('<b>⌥ Option</b> (Alt)','<b>Alt</b>').replace('<b>⇧I</b>','<b>Shift+I</b>'); }
     $$('#skInsMode button').forEach(b=>b.addEventListener('click',()=>{ S.ui.skEmpty=b.dataset.v==='1'; syncInsMode(); save(); })); syncInsMode();
     opsEl.addEventListener('pointerdown',e=>e.stopPropagation());

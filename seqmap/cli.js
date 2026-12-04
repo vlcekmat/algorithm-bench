@@ -1,0 +1,98 @@
+#!/usr/bin/env node
+// seqmap CLI: sequence diagram of the call path between two methods of a Java/Kotlin codebase.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { analyze, sequence, langOf, SKIP_DIR, isTestPath, symbolList, parseTrace } from './seqmap.js';
+
+const HELP = `seqmap - sequence diagram of the call path between two methods (Java and Kotlin)
+
+usage:
+  seqmap --start <[file:]Class.method> --end <[file:]Class.method> [options]
+  seqmap --list [filter] [--repo <path>]
+
+options:
+  --repo <path>        codebase root (default: current directory)
+  --trace <file>       runtime trace (OpenTelemetry/OTLP JSON, Jaeger JSON or a plain span list);
+                       marks calls the trace saw as confirmed and the rest as possible
+  --format plantuml    output format (only PlantUML for now)
+  --max-depth N        longest call chain to consider (default 12)
+  --max-paths N        stop after N distinct paths (default 200)
+  --no-returns         leave out return arrows
+  --include-tests      also read src/test/...
+  --out <file>         write the diagram here instead of standard output
+  --stats              print what was parsed and resolved to standard error
+
+methods:
+  OrderService.finalizeOrder            by class and name
+  OrderServiceImpl.java:finalizeOrder   by file (path suffix) and name
+  OrderArchiveService.callGet(int,String)  pick one overload; or callGet/2 by argument count
+`;
+
+function args(argv) {
+  const o = { repo: '.', format: 'plantuml', maxDepth: 12, maxPaths: 200, returns: true };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i], v = () => { if (i + 1 >= argv.length) die(`${a} needs a value`); return argv[++i]; };
+    switch (a) {
+      case '--start': case '-s': o.start = v(); break;
+      case '--end': case '-e': o.end = v(); break;
+      case '--repo': case '-r': o.repo = v(); break;
+      case '--trace': case '-t': o.trace = v(); break;
+      case '--format': case '-f': o.format = v(); break;
+      case '--max-depth': o.maxDepth = +v(); break;
+      case '--max-paths': o.maxPaths = +v(); break;
+      case '--out': case '-o': o.out = v(); break;
+      case '--no-returns': o.returns = false; break;
+      case '--include-tests': o.tests = true; break;
+      case '--stats': o.stats = true; break;
+      case '--list': o.list = true; if (argv[i + 1] && !argv[i + 1].startsWith('-')) o.filter = argv[++i]; break;
+      case '-h': case '--help': process.stdout.write(HELP); process.exit(0);
+      default: die(`unknown option ${a} (see seqmap --help)`);
+    }
+  }
+  return o;
+}
+function die(msg) { process.stderr.write('seqmap: ' + msg + '\n'); process.exit(2); }
+
+function collect(root, tests) {
+  const out = [];
+  (function walk(d) {
+    let entries; try { entries = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
+    for (const e of entries) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) { if (!SKIP_DIR.test(e.name)) walk(p); }
+      else if (langOf(p)) { const rel = path.relative(root, p).split(path.sep).join('/'); if (tests || !isTestPath(rel)) out.push({ path: rel, text: fs.readFileSync(p, 'utf8') }); }
+    }
+  })(root);
+  return out;
+}
+
+const o = args(process.argv.slice(2));
+if (!o.list && (!o.start || !o.end)) { process.stderr.write(HELP); process.exit(2); }
+if (o.format !== 'plantuml') die(`format "${o.format}" is not supported yet (use plantuml)`);
+const root = path.resolve(o.repo);
+if (!fs.existsSync(root)) die(`no such directory: ${root}`);
+const files = collect(root, o.tests);
+if (!files.length) die(`no .java or .kt files under ${root}`);
+const vendor = path.join(path.dirname(fileURLToPath(import.meta.url)), 'vendor');
+const graph = await analyze(files, name => path.join(vendor, name));
+
+if (o.stats || o.list) {
+  const s = graph.stats;
+  process.stderr.write(`parsed ${s.files} files (${graph.lang.join(', ')}): ${s.types} types, ${s.methods} methods, ${s.calls} calls ` +
+    `(${s.resolved} in the codebase, ${s.external} to libraries, ${s.unresolved} unresolved)\n`);
+  if (s.parseErrors.length) process.stderr.write(`files with syntax the parser did not fully understand: ${s.parseErrors.join(', ')}\n`);
+}
+if (o.list) {
+  const f = (o.filter || '').toLowerCase();
+  for (const m of symbolList(graph)) if (!f || (m.label + ' ' + m.file).toLowerCase().includes(f)) process.stdout.write(`${m.label}(${m.sig.replace(/^[^(]*\(/, '')}  ${m.file}:${m.line}\n`);
+  process.exit(0);
+}
+
+let trace = null;
+if (o.trace) { try { trace = parseTrace(JSON.parse(fs.readFileSync(o.trace, 'utf8'))); } catch (e) { die(`could not read the trace ${o.trace}: ${e.message}`); } }
+const r = sequence(graph, o.start, o.end, { maxDepth: o.maxDepth, maxPaths: o.maxPaths, trace, returns: o.returns });
+if (!r.ok) die(r.message);
+if (o.out) { fs.writeFileSync(o.out, r.plantuml); process.stderr.write(`wrote ${o.out}: ${r.message}\n`); }
+else { process.stdout.write(r.plantuml); process.stderr.write(r.message + '\n'); }
+if (r.trace) process.stderr.write(r.trace + '\n');
