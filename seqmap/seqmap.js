@@ -7,6 +7,7 @@
 import { loadParsers, langOf } from './parsers.js';
 import * as java from './lang/java.js';
 import * as kotlin from './lang/kotlin.js';
+import * as python from './lang/python.js';
 import { buildGraph } from './resolve.js';
 import { findMethods, findPaths, buildTree, buildCallTree, toDiagram, toPlantUML, toMermaid, parseSpec, symbolList, collectData, changedData, toDataPlantUML, toDataMermaid, pruneUnchanged, roleOf, ROLES, ROLE_STYLE } from './core.js';
 import { parseDiff, diffChanges, affectedEntries } from './diff.js';
@@ -14,14 +15,15 @@ import { parseTrace, traceStatus } from './trace.js';
 export { parseReviewUrl, fetchReviewDiff, fetchReviewSource, fetchReviewComments } from './remote.js';
 import { flowOf, annotateFlow, flowPlantUML, flowMermaid, flowPseudo, flowSteps } from './flow.js';
 
-const FRONTENDS = { java, kotlin };
+const FRONTENDS = { java, kotlin, python };
 // what the page can rely on; bump when the page starts using something new (2: an empty end draws the whole call tree)
-export const API = 4;   // 3: participant roles, data types (diagram.data); 4: diffs (review), argument labels, data depth
-export { langOf, findMethods, symbolList, toPlantUML, toMermaid, parseTrace, ROLES, ROLE_STYLE };
+export const API = 5;   // 3: participant roles, data types (diagram.data); 4: diffs (review), argument labels, data depth; 5: explore, Python
+export { langOf, findMethods, symbolList, toPlantUML, toMermaid, parseTrace, ROLES, ROLE_STYLE, roleOf };
+export { exploreIndex, methodInfo, typeInfo, overview } from './explore.js';
 
 // directories that never hold the code you want to trace
-export const SKIP_DIR = /^(\.git|\.gradle|\.idea|build|out|target|node_modules|bin|generated|\.kotlin)$/;
-export const isTestPath = p => /(^|\/)src\/(test|androidTest|testFixtures|integrationTest)\//.test(p);
+export const SKIP_DIR = /^(\.git|\.gradle|\.idea|build|out|target|node_modules|bin|generated|\.kotlin|__pycache__|\.venv|venv|\.env|env|\.tox|\.nox|\.mypy_cache|\.pytest_cache|site-packages|dist|\.eggs|[\w.-]+\.egg-info|migrations)$/;
+export const isTestPath = p => /(^|\/)src\/(test|androidTest|testFixtures|integrationTest)\//.test(p) || (/\.py$/.test(p) && (/(^|\/)tests?\//.test(p) || /(^|\/)(test_[^/]*|[^/]*_test|conftest)\.py$/.test(p)));
 
 // files: [{ path, text }]; where: vendor file name -> URL or path
 export async function analyze(files, where, { onProgress } = {}) {
@@ -29,11 +31,13 @@ export async function analyze(files, where, { onProgress } = {}) {
   const parsers = await loadParsers(where, langs);
   const models = [], errors = [];
   let i = 0;
+  // Python imports are matched against the project's own modules (the frontend rewrites them to full names)
+  const ctx = { modules: new Set(files.filter(f => langOf(f.path) === 'python').map(f => python.moduleOf(f.path))) };
   for (const f of files) {
     const l = langOf(f.path); if (!l) continue;
     const tree = parsers[l].parse(f.text);
     if (tree.rootNode.hasError) errors.push(f.path);
-    try { models.push(FRONTENDS[l].extract(tree, f.path)); } catch (e) { errors.push(f.path + ' (' + e.message + ')'); }
+    try { models.push(FRONTENDS[l].extract(tree, f.path, ctx)); } catch (e) { errors.push(f.path + ' (' + e.message + ')'); }
     tree.delete();
     if (onProgress && ++i % 50 === 0) onProgress(i, files.length);
   }

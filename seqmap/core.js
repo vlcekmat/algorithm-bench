@@ -6,7 +6,7 @@ import { typeChange } from './diff.js';
 export function parseSpec(spec) {
   let s = String(spec || '').trim(), file = null, arity = null, params = null;
   const colon = s.lastIndexOf(':');
-  if (colon > 0 && /[\/\\.]\w+$/.test(s.slice(0, colon)) && /\.(java|kt|kts)$/.test(s.slice(0, colon))) { file = s.slice(0, colon); s = s.slice(colon + 1); }
+  if (colon > 0 && /[\/\\.]\w+$/.test(s.slice(0, colon)) && /\.(java|kt|kts|py)$/.test(s.slice(0, colon))) { file = s.slice(0, colon); s = s.slice(colon + 1); }
   else if (colon > 0 && !s.includes('(')) { file = s.slice(0, colon); s = s.slice(colon + 1); }
   const pm = /\(([^)]*)\)$/.exec(s); if (pm) { params = pm[1].split(',').map(x => x.trim()).filter(Boolean); s = s.slice(0, pm.index); }
   const am = /\/(\d+)$/.exec(s); if (am) { arity = +am[1]; s = s.slice(0, am.index); }

@@ -164,7 +164,86 @@ function inferKt(v) {
   return null;
 }
 
-const FRONT = { java, kotlin };
+// ---------------- Python ----------------
+const pyHead = (n, body) => clip(n.text.slice(0, body ? body.startIndex - n.startIndex : undefined).replace(/:\s*$/, ''));
+const isDoc = c => c.type === 'expression_statement' && kids(c)[0] && kids(c)[0].type === 'string';
+const python = {
+  method: n => n.type === 'function_definition',
+  params(m) { const out = [];
+    for (const p of kids(field(m, 'parameters'))) {
+      const id = p.type === 'identifier' ? p : field(p, 'name') || kids(p).find(c => c.type === 'identifier' || /splat_pattern/.test(c.type));
+      if (!id) continue; const nm = /splat_pattern/.test(id.type) ? (kids(id)[0] || id).text : id.text;
+      if (/^(self|cls)$/.test(nm) && !out.length) continue;
+      const ty = field(p, 'type'); out.push({ n: nm, t: ty ? ty.text : p.type === 'default_parameter' || p.type === 'typed_default_parameter' ? (ty ? ty.text : 'value') : '?' }); }
+    return out; },
+  body: m => field(m, 'body'),
+  stmts(n, V) { if (!n) return []; if (n.type === 'block') return kids(n).flatMap(c => python.stmt(c, V)); return python.stmt(n, V); },
+  stmt(n, V) { return withEnd(n, python.stmt0(n, V)); },
+  stmt0(n, V) {
+    const L = line(n);
+    const seen = nm => V.some(v => v.n === nm);
+    switch (n.type) {
+      case 'comment': case 'pass_statement': case 'global_statement': case 'nonlocal_statement': return [];
+      case 'block': return python.stmts(n, V);
+      case 'expression_statement': {
+        if (isDoc(n)) return [];
+        const e = kids(n)[0];
+        if (e && (e.type === 'assignment' || e.type === 'augmented_assignment')) {
+          const left = field(e, 'left'), ty = field(e, 'type'), right = field(e, 'right');
+          const names = left ? (left.type === 'identifier' ? [left.text] : /pattern_list|tuple|list_pattern/.test(left.type) ? kids(left).filter(c => c.type === 'identifier').map(c => c.text) : []) : [];
+          for (const nm of names) if (!seen(nm)) V.push({ n: nm, t: ty ? ty.text : right ? inferPy(right) || 'value' : 'value', line: L });
+          return [{ k: 'stmt', text: bodyless(n), line: L, assign: left ? left.text : null }]; }
+        return [{ k: 'stmt', text: bodyless(n), line: L }]; }
+      case 'if_statement': {
+        // elif chains become nested ifs in the else branch
+        const alts = kids(n).filter(c => c.type === 'elif_clause' || c.type === 'else_clause');
+        const build = (cond, cons, rest) => ({ k: 'if', cond: clip(cond.text), then: python.stmts(cons, V), line: line(cond), else: rest.length ? rest[0].type === 'else_clause' ? python.stmts(field(rest[0], 'body') || kids(rest[0]).at(-1), V) : [build(field(rest[0], 'condition'), field(rest[0], 'consequence'), rest.slice(1))] : null });
+        const r = build(field(n, 'condition'), field(n, 'consequence'), alts); r.line = L; return [r]; }
+      case 'for_statement': { const left = field(n, 'left'), right = field(n, 'right');
+        for (const nm of left.type === 'identifier' ? [left.text] : kids(left).filter(c => c.type === 'identifier').map(c => c.text)) if (!seen(nm)) V.push({ n: nm, t: 'element', line: L });
+        return [{ k: 'loop', kind: 'foreach', head: clip(`for ${left.text} in ${right.text}`), var: left.text, body: python.stmts(field(n, 'body'), V), line: L }]; }
+      case 'while_statement': return [{ k: 'loop', kind: 'while', head: 'while ' + clip(field(n, 'condition').text), body: python.stmts(field(n, 'body'), V), line: L }];
+      case 'try_statement': {
+        const ks = kids(n), body = field(n, 'body') || ks.find(c => c.type === 'block');
+        const catches = ks.filter(c => c.type === 'except_clause' || c.type === 'except_group_clause').map(c => {
+          const v = kids(c).find(x => x.type !== 'block'), blk = kids(c).find(x => x.type === 'block');
+          if (v && v.type === 'as_pattern') { const tgt = kids(v).find(x => x.type === 'as_pattern_target'); if (tgt && !seen(tgt.text)) V.push({ n: tgt.text, t: kids(v)[0].text, line: line(c) }); }
+          return { head: 'except' + (v ? ' ' + clip(v.text) : ''), body: python.stmts(blk, V) }; });
+        const els = ks.find(c => c.type === 'else_clause'), fin = ks.find(c => c.type === 'finally_clause');
+        // try ... else: the else part runs when nothing failed, so it continues the try body
+        const tb = python.stmts(body, V).concat(els ? python.stmts(field(els, 'body') || kids(els).at(-1), V) : []);
+        return [{ k: 'try', head: 'try', body: tb, catches, fin: fin ? python.stmts(kids(fin).find(x => x.type === 'block'), V) : null, line: L }]; }
+      case 'with_statement': {
+        for (const it of kids(kids(n).find(c => c.type === 'with_clause'))) { const v = field(it, 'value'); if (v && v.type === 'as_pattern') { const tgt = kids(v).find(x => x.type === 'as_pattern_target'); if (tgt && !seen(tgt.text)) V.push({ n: tgt.text, t: inferPy(kids(v)[0]) || 'value', line: L }); } }
+        return [{ k: 'block', head: pyHead(n, field(n, 'body')), body: python.stmts(field(n, 'body'), V), line: L }]; }
+      case 'match_statement': {
+        const cases = kids(field(n, 'body')).filter(c => c.type === 'case_clause').map(c => { const pats = kids(c).filter(x => x.type !== 'block'), blk = field(c, 'consequence') || kids(c).find(x => x.type === 'block');
+          const lab = pats.map(x => x.text).join(', '); return { label: lab === '_' ? 'else' : clip(lab), body: python.stmts(blk, V) }; });
+        return [{ k: 'switch', subject: clip(field(n, 'subject').text), cases, line: L }]; }
+      case 'return_statement': return [{ k: 'return', text: bodyless(n), line: L }];
+      case 'raise_statement': return [{ k: 'throw', text: bodyless(n), line: L }];
+      case 'break_statement': return [{ k: 'break', text: 'break', line: L }];
+      case 'continue_statement': return [{ k: 'continue', text: 'continue', line: L }];
+      case 'function_definition': case 'class_definition': case 'decorated_definition': { const d = n.type === 'decorated_definition' ? field(n, 'definition') : n;
+        return [{ k: 'stmt', text: clip(pyHead(d, field(d, 'body'))), line: L }]; }
+    }
+    return [{ k: 'stmt', text: bodyless(n), line: L }];
+  },
+};
+function inferPy(v) {
+  if (!v) return null;
+  if (v.type === 'await') return inferPy(kids(v)[0]);
+  if (v.type === 'call') { const f = field(v, 'function'), nm = f ? f.text.split('.').pop() : '';
+    if (/^(list|dict|set|tuple)$/.test(nm)) return nm; if (/^[A-Z]/.test(nm)) return nm; return null; }
+  if (v.type === 'string') return 'str'; if (v.type === 'integer') return 'int'; if (v.type === 'float') return 'float';
+  if (v.type === 'true' || v.type === 'false') return 'bool';
+  if (v.type === 'list' || v.type === 'list_comprehension') return 'list';
+  if (v.type === 'dictionary' || v.type === 'dictionary_comprehension') return 'dict';
+  if (v.type === 'set' || v.type === 'set_comprehension') return 'set';
+  return null;
+}
+
+const FRONT = { java, kotlin, python };
 
 // tree: a parsed file; fn: the method's model (line, endLine); lang: 'java' | 'kotlin'
 export function flowOf(tree, lang, fn) {
@@ -183,7 +262,7 @@ export function annotateFlow(flow, graph, m, changes) {
   const own = s => s.k === 'if' || s.k === 'loop' || s.k === 'switch' || s.k === 'try' || s.k === 'block' ? [s.line, s.line] : [s.line, (s.endLine || s.line)];
   (function visit(list) { for (const s of list) {
     const [a, b] = own(s);
-    const cs = edges.filter(e => e.line >= a && e.line <= b && e.targets.length).map(e => { const t = graph.methods.get(e.targets[0].id); return t && !t.external ? { id: t.id, label: t.display + '()', alts: e.targets.length } : null; }).filter(Boolean);
+    const cs = edges.filter(e => e.line >= a && e.line <= b && e.targets.length).map(e => { const t = graph.methods.get(e.targets[0].id); return t && !t.external ? { id: t.id, label: t.ctor ? 'new ' + t.owner.name + '()' : t.display + '()', alts: e.targets.length } : null; }).filter(Boolean);
     if (cs.length) s.calls = cs.filter((c, i) => cs.findIndex(x => x.id === c.id) === i);
     if (lines && (lines.added.has(s.line))) s.diff = 'changed';
     for (const k of ['then', 'else', 'body', 'fin']) if (Array.isArray(s[k])) visit(s[k]);
@@ -272,6 +351,7 @@ export function flowPseudo(f) {
     m = /^for\s*\(\s*\(?([\w, ]+?)\)?\s+in\s+(.+)\)$/s.exec(h); if (m) return `for each ${m[1]} in ${m[2]} do`;
     m = /^(.+?)\.forEach(?:Indexed)?\s*\{\s*(.+?)\s*->\s*\}$/s.exec(h); if (m) return `for each ${m[2]} in ${m[1]} do`;
     m = /^repeat\s*\((.+)\)/.exec(h); if (m) return `repeat ${m[1]} times`;
+    m = /^for\s+(.+?)\s+in\s+(.+)$/s.exec(h); if (m) return `for each ${m[1]} in ${m[2]} do`;
     m = /^for\s*\((.*?);(.*?);(.*)\)$/s.exec(h); if (m) return `${m[1].trim() ? pseudoStmt(m[1]) + '; ' : ''}while ${cond(m[2] || 'true')} do   (then ${pseudoStmt(m[3]) || 'nothing'})`;
     m = /^while\s*(.+)$/s.exec(h); if (m) return `while ${cond(m[1])} do`;
     return h + ' do'; };
@@ -283,7 +363,7 @@ export function flowPseudo(f) {
     switch (s.k) {
       case 'stmt': w(d, pseudoStmt(s.text)); break;
       case 'return': w(d, s.text.replace(/^return\b\s*/, 'return ').trim()); break;
-      case 'throw': w(d, 'fail with ' + s.text.replace(/^throw\s+(new\s+)?/, '')); break;
+      case 'throw': w(d, /^raise$/.test(s.text.trim()) ? 'fail again with the same error' : 'fail with ' + s.text.replace(/^(throw|raise)\s+(new\s+)?/, '')); break;
       case 'break': w(d, 'exit the loop'); break;
       case 'continue': w(d, 'go to the next iteration'); break;
       case 'if': { w(d, `if ${cond(s.cond)} then`); block(s.then, d + 1);
@@ -315,7 +395,7 @@ export function flowSteps(f) {
       switch (s.k) {
         case 'stmt': add(s, L + P(s.text) + (s.calls ? `   (calls ${s.calls.map(c => c.label).join(', ')})` : '')); break;
         case 'return': add(s, L + s.text.replace(/^return\b/, 'return') + ': the method ends here'); break;
-        case 'throw': add(s, L + 'fails with ' + s.text.replace(/^throw\s+(new\s+)?/, '') + ': the method stops here'); break;
+        case 'throw': add(s, L + 'fails with ' + s.text.replace(/^(throw|raise)\s+(new\s+)?/, '') + ': the method stops here'); break;
         case 'break': add(s, L + 'leaves the loop'); break;
         case 'continue': add(s, L + 'skips to the next round of the loop'); break;
         case 'if': add(s, L + `checks ${cond(s.cond)}`);

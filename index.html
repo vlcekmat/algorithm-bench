@@ -214,6 +214,64 @@ ol.steps li.on{background:var(--accent-soft)}
 
 /* todo lists: full view in the Todo tab, compact card beside the other workspaces */
 .todo-view{flex:1;min-height:280px;overflow:auto;padding:22px 24px}
+.ex-view{flex:1;min-height:320px;display:flex;flex-direction:column;overflow:hidden;font:13px var(--f-ui)}
+.ex-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ex-bar .ib-s{width:30px;height:30px}.ex-bar .ib-s:disabled{opacity:.35}
+.ex-crumbs{display:flex;align-items:center;gap:4px;min-width:0;flex:1 1 200px;overflow:hidden;white-space:nowrap}
+.ex-crumbs button{border:0;background:none;color:var(--muted);font:500 12.5px var(--f-ui);cursor:pointer;padding:3px 5px;border-radius:5px;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+.ex-crumbs button:hover{background:var(--surface-2);color:var(--fg)}.ex-crumbs button.on{color:var(--fg);font-weight:600}.ex-crumbs i{color:var(--muted);font-style:normal}
+.ex-bar input[type=search]{width:260px;max-width:40vw;font:13px var(--f-ui);padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg)}
+.ex-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(170px,240px) minmax(0,1fr) minmax(190px,270px);gap:14px;padding:12px 14px;overflow:hidden}
+.ex-col{min-width:0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.ex-col h4{font:600 11px var(--f-ui);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:4px 0 0}
+.ex-list{display:flex;flex-direction:column;gap:2px}
+.ex-m,.ex-t{display:inline-flex;align-items:center;gap:6px;max-width:100%;border:0;background:none;color:var(--fg);font:500 13px var(--f-ui);cursor:pointer;padding:3px 6px;border-radius:6px;text-align:left;min-width:0}
+.ex-m>span,.ex-t>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ex-m:hover,.ex-t:hover{background:var(--accent-soft);color:var(--accent)}.ex-m.ext{color:var(--muted);cursor:default}.ex-m.ext:hover{background:none;color:var(--muted)}
+.ex-t{font-family:var(--f-mono);font-size:12.5px;padding:1px 4px;color:var(--accent)}
+.ex-dot{flex:none;width:8px;height:8px;border-radius:50%}
+.ex-sub{color:var(--muted);font-size:12px;padding-left:20px;margin-top:-2px}
+.ex-tag{flex:none;font:700 10px var(--f-ui);letter-spacing:.04em;padding:1px 5px;border-radius:4px}.ex-tag.added{background:var(--done-soft);color:var(--done)}.ex-tag.changed{background:var(--cmp-soft);color:var(--cmp)}.ex-tag.removed{background:var(--swap-soft);color:var(--swap)}
+.ex-head{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.ex-head .btn{font-size:12px;padding:3px 9px}
+.ex-head h2{margin:0;font:600 18px var(--f-display);overflow-wrap:anywhere}.ex-head .meta{color:var(--muted);font-size:12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.ex-chip{font:600 11px var(--f-ui);padding:2px 7px;border-radius:20px;border:1px solid var(--line);color:var(--muted)}
+.ex-tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center}
+.ex-tabs button{border:0;background:none;font:600 12.5px var(--f-ui);color:var(--muted);padding:7px 12px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.ex-tabs button[aria-selected=true]{color:var(--fg);border-bottom-color:var(--accent)}
+.ex-tabs .sp{flex:1}.ex-tabs .btn{font-size:12px;padding:3px 9px;margin:3px 0}
+.ex-row{display:flex;align-items:center;gap:4px;padding:1px 0 1px calc(var(--d,0)*20px);min-width:0}
+.ex-row:hover{background:var(--surface-2);border-radius:6px}
+.ex-tog{flex:none;width:20px;height:20px;border:0;background:none;color:var(--muted);cursor:pointer;font-size:11px;border-radius:4px;padding:0}.ex-tog:hover:not(:disabled){background:var(--line);color:var(--fg)}.ex-tog:disabled{cursor:default}
+.ex-ln{flex:none;min-width:34px;border:0;background:none;color:var(--muted);font:11.5px var(--f-mono);cursor:pointer;text-align:right;padding:1px 5px;border-radius:4px}.ex-ln:hover{background:var(--line);color:var(--fg)}
+.ex-args{color:var(--muted);font:12px var(--f-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1 1 40px}
+.ex-via{flex:none;color:var(--muted);font-size:11.5px;font-style:italic;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ex-disp{font-size:12px;color:var(--muted)}
+.ex-empty{color:var(--muted);padding:8px 2px;line-height:1.5}
+.ex-kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:baseline;font-size:12.5px}.ex-kv .k{font:12.5px var(--f-mono);color:var(--fg);overflow-wrap:anywhere}.ex-kv .v{font:12.5px var(--f-mono);color:var(--muted);overflow-wrap:anywhere}
+.ex-code{font:12.5px/1.55 var(--f-mono);border:1px solid var(--line);border-radius:10px;overflow:auto;background:var(--surface)}
+.ex-code .l{display:flex;white-space:pre;min-width:max-content}.ex-code .n{flex:none;width:52px;text-align:right;padding-right:10px;color:var(--muted);user-select:none;cursor:pointer}.ex-code .g{flex:none;width:14px;color:var(--muted);user-select:none}
+.ex-code .l.added{background:var(--done-soft)}.ex-code .l.changed{background:var(--cmp-soft)}.ex-code .l.rm{background:var(--swap-soft);color:var(--swap)}.ex-code .l.hl{outline:2px solid var(--accent);outline-offset:-2px}
+.ex-cl{border:0;background:none;padding:0;font:inherit;color:var(--accent);cursor:pointer;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 40%,transparent);text-underline-offset:2px}.ex-cl:hover{background:var(--accent-soft)}
+.ex-flow{display:flex;flex-direction:column;gap:2px;font-size:12.5px}
+.ex-st{display:flex;align-items:flex-start;gap:6px;padding:2px 4px;border-radius:6px;min-width:0}.ex-st:hover{background:var(--surface-2)}
+.ex-st .tx{font:12.5px var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;flex:1}
+.ex-st.added{background:var(--done-soft)}.ex-st.changed{background:var(--cmp-soft)}.ex-st.hl{outline:2px solid var(--accent);outline-offset:-2px}
+.ex-st .calls{display:flex;flex-wrap:wrap;gap:2px;flex:0 1 auto;max-width:45%}
+.ex-st .calls .ex-m{font-size:12px;padding:1px 5px;background:var(--accent-soft);color:var(--accent)}
+.ex-st.ret .tx{color:var(--done)}.ex-st.thr .tx{color:var(--swap)}
+.ex-blk{border-left:2px solid var(--line);margin:2px 0 2px 10px;padding-left:8px;display:flex;flex-direction:column;gap:2px}
+.ex-blk.if{border-color:var(--accent)}.ex-blk.loop{border-color:var(--done)}.ex-blk.try{border-color:var(--swap)}.ex-blk.switch{border-color:var(--ink)}
+.ex-bh{font:600 12px var(--f-ui);color:var(--muted);display:flex;gap:6px;align-items:center;padding:2px 0}.ex-bh b{color:var(--fg)}.ex-bh code{font:12.5px var(--f-mono);color:var(--fg);font-weight:400;overflow-wrap:anywhere}
+.ex-was{font:12px var(--f-mono);color:var(--swap);background:var(--swap-soft);border-radius:6px;padding:3px 8px;white-space:pre-wrap;margin-left:40px}
+.ex-vars{display:flex;flex-wrap:wrap;gap:4px}.ex-var{font:12px var(--f-mono);border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:var(--muted)}.ex-var b{color:var(--fg);font-weight:500}
+.ex-ov{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.ex-ov section{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ex-ov h4{display:flex;align-items:center;gap:6px}
+.ex-hero{max-width:560px;margin:40px auto;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;color:var(--muted);line-height:1.55}.ex-hero h2{color:var(--fg);font:600 20px var(--f-display);margin:0}
+.ex-starts{display:flex;flex-direction:column;gap:2px;max-height:46vh;overflow:auto}
+.ex-starts details>summary{font:600 11px var(--f-ui);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);cursor:pointer;padding:4px 0}
+@media (max-width:1100px){.ex-body{grid-template-columns:1fr;overflow:auto}.ex-col{overflow:visible}}
 .td-wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 .td-title{font:700 24px/1.2 var(--f-display);letter-spacing:-.01em;color:var(--fg);background:transparent;border:1px solid transparent;border-radius:8px;padding:4px 8px;margin-left:-9px;width:100%}
 .td-title:hover,.td-title:focus{border-color:var(--line);background:var(--surface-2)}
@@ -375,6 +433,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
       <button role="tab" data-mode="custom" id="tab-custom"><span class="long">Your code</span><span class="short">Code</span> <kbd>4</kbd></button>
       <button role="tab" data-mode="sketch" id="tab-sketch">Sketch <kbd>5</kbd></button>
       <button role="tab" data-mode="todo" id="tab-todo">Todo <kbd>6</kbd></button>
+      <button role="tab" data-mode="explore" id="tab-explore">Explore <kbd>7</kbd></button>
     </nav>
     <div class="spacer"></div>
     <button class="btn primary" id="installBtn" hidden title="Install as an app on this device">Install app</button>
@@ -465,6 +524,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
           <button class="ib-s" id="skClearTb" title="Clear the board (⌘Z brings it back)" aria-label="Clear board"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5"/></svg></button>
         </div>
         <div data-for="custom"><span class="hint">Write <code>run(data, step)</code>, press <b>Run</b>. Every <code>step()</code> call becomes a frame.</span></div>
+        <div data-for="explore"><span class="hint">Click any method or type to go to it. <b>Alt + ←</b> / <b>→</b> go back and forward. Nothing here is drawn; <b>Sketch it</b> puts the current view on a board.</span></div>
         <div data-for="todo"><span class="hint"><b>Enter</b> adds the next task, <b>Backspace</b> on an empty one removes it, <b>Alt + ↑/↓</b> or the handle moves it.</span></div>
       </div>
       <div class="todo-view" data-for="todo">
@@ -479,6 +539,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
           </div>
         </div>
       </div>
+      <div class="ex-view" data-for="explore" id="exView" aria-live="polite"></div>
       <div data-for="sketch" class="sk-tabs-wrap"><div class="sk-tabs" id="skTabs" role="tablist" aria-label="Sketches"></div></div>
       <div class="stage" id="stage"><canvas id="cv" aria-label="Visualization canvas"></canvas><div class="sk-all" id="skAll" hidden></div><input id="inlineEdit" class="inline-edit" hidden></div>
       <div class="caption"><span class="stepno" id="stepno"></span><span id="msg"></span><span class="cap-actions" id="capActions" hidden><button class="btn" id="skLive">Back to live board</button><button class="btn" id="skRestore">Restore this step</button></span></div>
@@ -491,7 +552,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
         <input type="range" id="pScrub" min="0" max="0" value="0" aria-label="Timeline">
         <span class="count" id="pCount">0 / 0</span>
         <label class="speed" for="pSpeed">Speed <input type="range" id="pSpeed" min="0" max="7" step="1"><output id="pSpeedLbl"></output></label>
-        <div class="keys"><span><kbd>Space</kbd> play</span><span><kbd>←</kbd> <kbd>→</kbd> step</span><span><kbd>Home</kbd> <kbd>End</kbd> jump</span><span><kbd>P</kbd> annotate</span><span><kbd>1</kbd>–<kbd>6</kbd> switch workspace</span></div>
+        <div class="keys"><span><kbd>Space</kbd> play</span><span><kbd>←</kbd> <kbd>→</kbd> step</span><span><kbd>Home</kbd> <kbd>End</kbd> jump</span><span><kbd>P</kbd> annotate</span><span><kbd>1</kbd>–<kbd>7</kbd> switch workspace</span></div>
       </div>
     </section>
 
@@ -650,7 +711,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
       </div>
       <div class="card" data-for="sketch" data-ptab="code" id="seqCard">
         <h3>Diagrams from code</h3>
-        <p class="small muted" style="margin:0">Java or Kotlin: call sequences, a method in detail, and merge request reviews.</p>
+        <p class="small muted" style="margin:0">Java, Kotlin or Python: call sequences, a method in detail, and merge request reviews.</p>
         <div class="seq-step"><b>1</b><span>Open the code</span></div>
         <div class="row" style="align-items:center"><label class="btn" id="seqPick">Project folder<input type="file" id="seqDir" webkitdirectory multiple hidden></label><span class="small muted">or a merge request:</span></div>
         <div class="joined"><input type="url" id="seqMrUrl" placeholder="Merge request or pull request link" aria-label="Merge request link" spellcheck="false"><button class="btn" id="seqMrLoad">Load</button></div>
@@ -741,6 +802,24 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
       </div>
 
       <!-- SHARED -->
+      <div class="card" data-for="explore" id="exProj">
+        <h3>Project</h3>
+        <p class="small muted" id="exRepo" style="margin:0">No project loaded. Java, Kotlin or Python.</p>
+        <div class="row" style="align-items:center"><button class="btn primary" id="exPick">Project folder</button><span class="small muted">or a merge request:</span></div>
+        <div class="joined"><input type="url" id="exMr" placeholder="Merge request or pull request link" aria-label="Merge request link"><button class="btn" id="exMrLoad">Load</button></div>
+        <p class="small muted" id="exMsg" style="margin:0;white-space:pre-wrap"></p>
+        <p class="small muted" style="margin:0">Shared with Sketch: the project and merge request loaded here are the ones Sketch draws from.</p>
+      </div>
+      <div class="card" data-for="explore">
+        <h3>Where to start</h3>
+        <input type="search" id="exFind" placeholder="Filter entry points and types" aria-label="Filter">
+        <div class="ex-starts" id="exStarts"><p class="small muted" style="margin:0">Load a project to see its entry points.</p></div>
+      </div>
+      <div class="card" data-for="explore">
+        <h3>Options</h3>
+        <label class="small"><input type="checkbox" id="exLibs"> Library calls in the call tree</label>
+        <label class="small">Expand all opens <select id="exDepth" aria-label="Levels"><option value="2">2 levels</option><option value="3" selected>3 levels</option><option value="4">4 levels</option><option value="6">6 levels</option></select></label>
+      </div>
       <div class="card" id="pcCard"><h3>Pseudocode</h3><ol class="pc" id="pc"></ol></div>
       <div class="card" id="stateCard"><h3>State</h3><div id="state"></div></div>
     </aside>
@@ -894,7 +973,7 @@ function defaultSketch(){
 /* new todo lists are named after the day they were made, e.g. "Tue 24 Nov 2026" */
 function todayName(){ return new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'}); }
 function defaultTodo(){ return {lists:[{id:1,name:todayName(),cat:'',items:[]}],active:1,nextId:2,hideDone:false,panel:{collapsed:false},closedCats:[]}; }
-const MODES=['array','graph','grid','custom','sketch','todo'];
+const MODES=['array','graph','grid','custom','sketch','todo','explore'];
 const DEF = {
   mode:'array', speed:3,
   todo:defaultTodo(),
@@ -957,7 +1036,7 @@ function text(t,x,y,{font=`500 12px ${FM}`,color=T.fg,align='center',base='middl
 function pill(t,x,y,fg,bg,border){ ctx.font=`500 11px ${FM}`; const w=ctx.measureText(t).width+10,h=17; rr(x-w/2,y-h/2,w,h,8); ctx.fillStyle=bg; ctx.fill(); if(border){ctx.strokeStyle=border;ctx.lineWidth=1;ctx.stroke();} text(t,x,y+.5,{font:`500 11px ${FM}`,color:fg}); }
 
 /* ---------------- runs & player ---------------- */
-const runs={array:{frames:null,fi:0},graph:{frames:null,fi:0},grid:{frames:null,fi:0},custom:{frames:null,fi:0,logs:[]},sketch:{frames:null,fi:0},todo:{frames:null,fi:0}};
+const runs={array:{frames:null,fi:0},graph:{frames:null,fi:0},grid:{frames:null,fi:0},custom:{frames:null,fi:0,logs:[]},sketch:{frames:null,fi:0},todo:{frames:null,fi:0},explore:{frames:null,fi:0}};
 const cur=()=>runs[S.mode];
 const curFrame=()=>{ const R=cur(); return R.frames?R.frames[R.fi]:null; };
 let playing=false, raf=0, lastT=0, acc=0;
@@ -1273,7 +1352,7 @@ function rebuild(){
 
 /* ---------------- DRAW ---------------- */
 function draw(){
-  if(!W||S.mode==='todo') return;
+  if(!W||S.mode==='todo'||S.mode==='explore') return;
   if(S.mode==='sketch'){ SK.render(); return; }
   ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
   ctx.fillStyle=T.surface; ctx.fillRect(0,0,W,H);
@@ -1464,7 +1543,7 @@ let pcKey='';
 function pcLines(){ if(S.mode==='array') return (ARR[S.array.algo]||ARR.bubble).pc; if(S.mode==='graph') return GPC[S.graph.algo]; if(S.mode==='grid') return gridPC(S.grid.algo); return []; }
 function fmtVal(v){ if(typeof v==='number') return isFinite(v)?String(Math.round(v*1000)/1000):(v>0?'∞':'−∞'); if(typeof v==='string') return v; const s=JSON.stringify(v); return s&&s.length>120?s.slice(0,118)+'…':String(s); }
 function renderSide(){
-  if(S.mode==='todo') return;
+  if(S.mode==='todo'||S.mode==='explore') return;
   if(S.mode==='sketch'){ SK.side(); return; }
   const R=cur(), f=curFrame();
   $('#msg').textContent = f? f.msg : (S.mode==='custom'?'Not run yet.':'Editing…');
@@ -1579,15 +1658,17 @@ function setMode(m){
   stopPlay(); hideInline(); S.mode=m;
   $$('.modes button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.mode===m)));
   $$('[data-for]').forEach(el=>el.hidden=el.dataset.for!==m);
-  $('#pcCard').hidden= m==='custom'||m==='sketch'||m==='todo';
-  $('#stateCard').hidden= m==='sketch'||m==='todo';
-  $('#penBtn').hidden=$('#inkClear').hidden= m==='sketch'||m==='todo';
-  $('#stage').hidden=$('.caption').hidden=$('.player').hidden= m==='todo';
+  const flat=m==='todo'||m==='explore';   // no canvas, no player
+  $('#pcCard').hidden= m==='custom'||m==='sketch'||flat;
+  $('#stateCard').hidden= m==='sketch'||flat;
+  $('#penBtn').hidden=$('#inkClear').hidden= m==='sketch'||flat;
+  $('#stage').hidden=$('.caption').hidden=$('.player').hidden= flat;
   $('#todoSide').hidden= m==='todo';
   if(m!=='sketch'){ SK.closeEdit(true); SK.hideOverlays(); }
-  if(m==='sketch'||m==='todo') setPen(false);
+  if(m==='sketch'||flat) setPen(false);
   resize(); TD.render();
   if(m==='todo'){ /* nothing to run */ }
+  else if(m==='explore'){ SK.explore(); }
   else if(m==='sketch'){ SK.syncRuns(false); SK.props(); if(!S.sketch.fitted){ S.sketch.fitted=true; SK.fit(); } }
   else if(m==='custom'){ if(!runs.custom.frames) runCustom(); }
   else if(!runs[m].frames) rebuild();
@@ -3301,7 +3382,7 @@ const SK=(()=>{
   const itemText=it=>it.type==='class'?[(it.stereo?'«'+it.stereo+'» ':'')+it.name,it.attrs,it.ops].filter(Boolean).join('\n'):it.type==='arrow'?it.label||'':it.type==='var'?`${it.name} = ${it.v??''}`:it.type==='lifeline'||['text','rect','ellipse','note','actor'].includes(it.type)?it.full||it.text||'':it.type==='frame'?it.text||'':'';
   let jumpBack=null, seqDetailFn=null;
   /* RV: the merge request being reviewed, set by the card: { info, threads (null: not readable), range(methodId) -> {path, from, to} } */
-  let RV=null;
+  let RV=null, EXR=null, EXK=null;   // EXR / EXK: the Explore workspace's render and keys (set by the code card)
   // long strings: clamp keeps the start and marks the cut; brk splits tokens longer than a line (URLs, long identifiers)
   const clampS=(t,n)=>{ t=String(t??''); return t.length>n?t.slice(0,n-1)+'…':t; };
   const brk=(para,n)=>para.split(/(\s+)/).flatMap(w=>w.length>n&&!/^\s+$/.test(w)?w.match(new RegExp(`.{1,${n}}`,'g')).flatMap((c,i,a)=>i<a.length-1?[c,' ']:[c]):[w]);
@@ -3410,7 +3491,7 @@ const SK=(()=>{
     const SQ={graph:null,trace:null,last:null,mod:null,files:null,diff:null,changes:null};
     const seqMod=()=>SQ.mod||(SQ.mod=import('./seqmap/seqmap.js'));
     const vendorUrl=n=>new URL('seqmap/vendor/'+n,location.href).href;
-    const seqMsg=(t,bad)=>{ const m=$('#seqMsg'); m.textContent=t; m.style.color=bad?'var(--swap)':''; };
+    const seqMsg=(t,bad)=>{ for(const m of [$('#seqMsg'),$('#exMsg')]){ if(!m) continue; m.textContent=t; m.style.color=bad?'var(--swap)':''; } };
     const ui=S.ui||(S.ui={});
     for(const [sel_,key] of [['#seqStart','seqStart'],['#seqEnd','seqEnd'],['#seqDepth','seqDepth']]){ const el=$(sel_); if(ui[key]!=null) el.value=ui[key]; el.addEventListener('change',()=>{ ui[key]=el.value; save(); SQ.last=null; }); }
     const seqText=(r,F)=>{ const x=$('#seqData').checked?r[F.key==='mermaid'?'dataMermaid':'dataPlantuml']:''; return r[F.key]+(x?'\n'+x:''); };
@@ -3432,7 +3513,7 @@ const SK=(()=>{
         const M=await seqMod(); const root=(all[0].webkitRelativePath||all[0].name).split('/')[0]; SQ.root=all[0].webkitRelativePath?root:'';
         const relOf=f=>f.webkitRelativePath?f.webkitRelativePath.split('/').slice(1).join('/'):f.name;
         const picked=all.filter(f=>{ const rel=relOf(f); return M.langOf(rel)&&!rel.split('/').slice(0,-1).some(d=>M.SKIP_DIR.test(d))&&!M.isTestPath(rel); });
-        if(!picked.length){ seqMsg(`No .java or .kt files in ${root} (outside build and test folders).`,true); return; }
+        if(!picked.length){ seqMsg(`No .java, .kt or .py files in ${root} (outside build and test folders).`,true); return; }
         seqMsg(`Reading ${picked.length} files...`);
         const files=await Promise.all(picked.map(async f=>({path:relOf(f),text:await f.text()})));
         await useProject(M,files,root); SQ.root=all[0].webkitRelativePath?root:''; SQ.src=null;
@@ -3444,8 +3525,10 @@ const SK=(()=>{
         const g=SQ.graph, st=g.stats, syms=M.symbolList(g), dl=$('#seqSyms'), seen=new Set(); dl.innerHTML='';
         for(const m of syms){ for(const v of [m.label, m.label+m.sig.slice(m.sig.indexOf('('))]){ if(seen.has(v)||seen.size>4000) continue; seen.add(v); const o=document.createElement('option'); o.value=v; dl.appendChild(o); } }
         $('#seqRepo').textContent=`${root}${via?` (${via})`:''}: ${st.files} files (${g.lang.join(', ')}), ${st.types} types, ${st.methods} methods. ${st.resolved} calls resolved inside the project, ${st.unresolved} not resolved.`+(st.parseErrors.length?` ${st.parseErrors.length} files had syntax the parser did not fully follow.`:'');
-        seqMsg('Now name the start method, e.g. OrdersController.finalizeOrder, and an end method or leave it empty for every call it makes.');
+        seqMsg(S.mode==='explore'?'Loaded. Pick an entry point to start exploring.':'Now name the start method, e.g. OrdersController.finalizeOrder, and an end method or leave it empty for every call it makes.');
+        $('#exRepo').textContent=$('#seqRepo').textContent;
         if(SQ.diff) await seqReviewRun();   // a diff loaded before the project: map it now
+        if(EXR) EXR('loaded');
     }
     $('#seqTrace').addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
       try{ const M=await seqMod(); SQ.trace=M.parseTrace(JSON.parse(await f.text())); SQ.last=null;
@@ -3463,7 +3546,7 @@ const SK=(()=>{
       if(!SQ.graph){ dm('Diff loaded. Now choose the project folder (on the merge request\'s source branch).'); return; }
       const M=await seqMod(); if(!(M.API>=4)){ dm('The app was updated but this page still has the old analyzer loaded. Reload the page.',true); return; }
       const r=M.review(SQ.graph,SQ.files,SQ.diff); if(!r.ok){ dm(r.message,true); return; }
-      SQ.changes=r.changes; $('#seqModel').disabled=false;
+      SQ.changes=r.changes; $('#seqModel').disabled=false; if(EXR) EXR();
       // what changed, then where to look: whole flows that reach a change, and each changed method on its own
       const C=r.changes, meth=[...C.methods].filter(([id])=>SQ.graph.methods.has(id)), nCh=meth.filter(x=>x[1]==='changed').length, nNew=meth.length-nCh, nRm=(C.removedMethods||[]).length;
       dm(r.message.split('\n').slice(1).join('\n'));   // warnings only; the counts are the chips below
@@ -3513,7 +3596,7 @@ const SK=(()=>{
           let src=SQ.src&&SQ.src.key===key?SQ.src:null;
           if(!src){ const want=p=>M.langOf(p)&&!p.split('/').slice(0,-1).some(d=>M.SKIP_DIR.test(d))&&!M.isTestPath(p);
             const got=await M.fetchReviewSource(url,{token:tok,sha:mr.headSha,want,onProgress:t=>dm(`${mr.label}\n${t}`)});
-            if(!got.files.length) throw new Error(`No .java or .kt files at commit ${mr.headSha.slice(0,8)} (outside build and test folders).`);
+            if(!got.files.length) throw new Error(`No .java, .kt or .py files at commit ${mr.headSha.slice(0,8)} (outside build and test folders).`);
             src={key,...got}; }
           SQ.src=src; dm(`${mr.label}\nParsing ${src.files.length} files...`);
           await useProject(M,src.files,src.root,`${mr.sourceBranch} @ ${mr.headSha.slice(0,8)}, from the server`);
@@ -3530,7 +3613,7 @@ const SK=(()=>{
     $('#seqDiff').addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(f) loadDiff(await f.text(),f.name); });
     $('#seqDiffPaste').addEventListener('click',()=>{ const t=$('#seqDiffText'); t.hidden=!t.hidden; $('#seqDiffUseRow').hidden=t.hidden; if(!t.hidden) t.focus(); });
     $('#seqDiffUse').addEventListener('click',()=>{ const v=$('#seqDiffText').value; if(v.trim()) loadDiff(v,'pasted diff'); });
-    $('#seqDiffClear').addEventListener('click',()=>{ SQ.mrMeta=null; setRV(); SQ.diff=null; SQ.changes=null; SQ.last=null; $('#seqDiffName').textContent=''; $('#seqDiffClear').hidden=true; seqReviewRun(); });
+    $('#seqDiffClear').addEventListener('click',()=>{ SQ.mrMeta=null; setRV(); SQ.diff=null; SQ.changes=null; SQ.last=null; if(EXR) EXR(); $('#seqDiffName').textContent=''; $('#seqDiffClear').hidden=true; seqReviewRun(); });
     $('#seqModel').addEventListener('click',async()=>{ if(!SQ.changes) return; const M=await seqMod(); const r=M.changedModel(SQ.graph,SQ.changes,{depth:+$('#seqDataDepth').value});
       if(!r.ok){ toast(r.message); return; } sketchFor('Review: changed data model'); insertData(r.data,r.diagram.title); $('#seqDiffMsg').textContent+='\n'+r.message; });
     const drawOpts=()=>({colors:$('#seqColors').checked,data:$('#seqData').checked,levels:+$('#seqLevels').value||0,argTypes:$('#seqArgTypes').checked,collapseUnchanged:!!SQ.changes&&$('#seqCollapse').checked});
@@ -3543,7 +3626,7 @@ const SK=(()=>{
       SQ.flow=r; SQ.mode='detail'; const as=asO||$('#seqDetailAs').value;
       sketchFor(`${as==='flow'?'Detail':as==='code'?'Code':as==='split'?'Before / after':'Pseudocode'}: ${r.flow.title}`);
       const out=as==='flow'?insertFlow(r.flow):insertCode(r,as);
-      let msg=r.message; if($('#seqSteps').checked&&out&&r.steps.length){ const n=recordDetail(r,as,out); msg+=` ${n} steps recorded: press play under the board to walk through it.`; }
+      let msg=r.message; if($('#seqSteps').checked&&out&&r.steps.length){ const n=recordDetail(r,as,out); msg+=` ${n} step${n===1?'':'s'} recorded: press play under the board to walk through it.`; }
       seqMsg(msg); }
     // with "New sketch per drawing": a fresh sketch named after the drawing, in a folder named after the project
     const sketchFor=name=>{ if($('#seqNewSketch').checked) newSketch(name,SQ.root||''); };
@@ -3575,6 +3658,200 @@ const SK=(()=>{
       else { const r=await seqRun(); if(!r) return; const F=seqFmt(); text=seqText(r,F); name=(r.diagram.title||'sequence').replace(/[^\w.-]+/g,'-').replace(/^-+|-+$/g,'')+F.ext; }
       const url=URL.createObjectURL(new Blob([text],{type:'text/plain'})), a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000); });
 
+    /* Explore (its own workspace): click through the loaded code without drawing anything.
+       A method: who calls it, what it calls (a tree you open level by level), its statements, its code with every call a link.
+       A type: its fields, methods, super and sub types, and where it is used. Back / forward like a browser. */
+    {
+      const EX={focus:null,hist:[],hi:-1,tab:ui.exTab||'calls',open:new Set(),hl:null,M:null,find:new Map(),scroll:0};
+      const view=$('#exView');
+      const RC={controller:'var(--accent)',service:'var(--done)',repository:'var(--cmp)',integration:'var(--swap)',data:'var(--ink)',library:'var(--muted)',other:'var(--fg)'};
+      const RN={controller:'Controllers / API',service:'Services',repository:'Repositories',integration:'Messaging / HTTP clients',data:'Data types',other:'Other classes',library:'Libraries'};
+      const cut=(t,n)=>{ t=String(t??''); return t.length>n?t.slice(0,n-1)+'…':t; }, pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+      const tag=d=>d?`<span class="ex-tag ${d}">${d==='added'?'NEW':d==='removed'?'REMOVED':'CHANGED'}</span>`:'';
+      const where=r=>r.file?`${r.file}${r.line?':'+r.line:''}`:'';
+      const mLink=(r,extra='')=>r.external?`<span class="ex-m ext" title="library"><i class="ex-dot" style="background:var(--muted)"></i><span>${esc(cut(r.display,90))}</span></span>`
+        :`<button class="ex-m" data-m="${esc(r.id)}" title="${esc(r.display+'  '+where(r))}"><i class="ex-dot" style="background:${RC[r.role]||RC.other}"></i><span>${esc(cut(r.display,90))}</span>${tag(r.diff)}${extra}</button>`;
+      const tLink=(id,name)=>`<button class="ex-t" data-t="${esc(id)}" title="${esc(id)}">${esc(cut(name,60))}</button>`;
+      // a type written out with the project's own types as links: List<OrderDetail> -> List<[OrderDetail]>
+      const typeHtml=(text,ids)=>{ const g=SQ.graph, map=new Map(); for(const id of ids||[]){ const t=g.types.get(id); if(t) map.set(t.simple,id); }
+        return String(text||'?').split(/([A-Za-z_][\w]*)/).map(tok=>map.has(tok)?tLink(map.get(tok),tok):esc(tok)).join(''); };
+      const infoCache=new Map();
+      const minfo=id=>{ const k=id+'|'+(EX.libs?1:0); if(!infoCache.has(k)) infoCache.set(k,EX.M.methodInfo(SQ.graph,id,{libraries:EX.libs,changes:SQ.changes})); return infoCache.get(k); };
+      EX.libs=!!ui.exLibs; $('#exLibs').checked=EX.libs; $('#exLibs').addEventListener('change',e=>{ EX.libs=ui.exLibs=e.target.checked; save(); infoCache.clear(); render(); });
+      $('#exDepth').value=String(ui.exDepth||3); $('#exDepth').addEventListener('change',e=>{ ui.exDepth=+e.target.value; save(); });
+
+      function go(f,push=true){ if(!f) return; EX.focus=f; EX.open=new Set(); EX.hl=f.line||null;
+        if(push){ EX.hist=EX.hist.slice(0,EX.hi+1); const last=EX.hist[EX.hist.length-1]; if(!last||last.k!==f.k||last.id!==f.id){ EX.hist.push({k:f.k,id:f.id}); if(EX.hist.length>200) EX.hist.shift(); } EX.hi=EX.hist.length-1; }
+        if(f.tab) EX.tab=f.tab; render(true); }
+      const back=()=>{ if(EX.hi>0){ EX.hi--; go(EX.hist[EX.hi],false); } };
+      const fwd=()=>{ if(EX.hi<EX.hist.length-1){ EX.hi++; go(EX.hist[EX.hi],false); } };
+      const nameOf=f=>{ const g=SQ.graph; if(!g) return ''; if(f.k==='m'){ const m=g.methods.get(f.id); return m?m.display:'?'; } const t=g.types.get(f.id); return t?t.name:'?'; };
+
+      // ---- the call tree: every call of the method, each opening into the calls it makes ----
+      function callRows(id,depth,path,key,out,limit){
+        const inf=minfo(id); if(!inf) return;
+        inf.calls.forEach((c,i)=>{
+          if(out.length>=limit){ if(out[out.length-1]!=='MORE') out.push('MORE'); return; }
+          const k=key+'/'+i, open=EX.open.has(k);
+          const ln=`<button class="ex-ln" data-line="${c.line}" data-in="${esc(id)}" title="Line ${c.line} of ${esc(inf.display)}">${c.line}</button>`;
+          const via=c.via?`<span class="ex-via" title="${esc(c.via)}">${esc(cut(c.via,50))}</span>`:'';
+          if(c.targets.length>1){
+            out.push(`<div class="ex-row" style="--d:${depth}"><button class="ex-tog" data-k="${esc(k)}" aria-expanded="${open}">${open?'▾':'▸'}</button>${ln}<span class="ex-disp"><b style="color:var(--fg)">${esc(cut(c.name,40))}(…)</b> on ${c.declared?esc(cut(c.declared.ownerName||'',40)):'an interface'}: one of ${c.targets.length} implementations</span>${via}</div>`);
+            if(open) c.targets.forEach((t,j)=>{ const k2=k+'.'+j, o2=EX.open.has(k2), cyc=path.includes(t.id), can=t.hasCalls&&!cyc&&!t.external;
+              out.push(`<div class="ex-row" style="--d:${depth+1}"><button class="ex-tog" data-k="${esc(k2)}" ${can?'':'disabled'} aria-expanded="${o2}">${can?(o2?'▾':'▸'):''}</button><span class="ex-ln"></span>${mLink(t)}${cyc?'<span class="ex-via">already above</span>':''}</div>`);
+              if(o2&&can) callRows(t.id,depth+2,[...path,t.id],k2,out,limit); });
+            return; }
+          const t=c.targets[0], cyc=path.includes(t.id), can=(t.hasCalls||(EX.libs&&t.hasLib))&&!cyc&&!t.external;
+          out.push(`<div class="ex-row" style="--d:${depth}"><button class="ex-tog" data-k="${esc(k)}" ${can?'':'disabled'} aria-expanded="${open}" title="${can?'Show what it calls':''}">${can?(open?'▾':'▸'):''}</button>${ln}${mLink(t)}<span class="ex-args" title="${esc(c.args)}">(${esc(cut(c.args,80))})</span>${via}${cyc?'<span class="ex-via">already above (recursion)</span>':''}</div>`);
+          if(open&&can) callRows(t.id,depth+1,[...path,t.id],k,out,limit);
+        }); }
+      function expandAll(levels){ let n=0;
+        (function walk(id,depth,path,key){ if(depth>=levels||n>500) return; const inf=minfo(id); if(!inf) return;
+          inf.calls.forEach((c,i)=>{ const k=key+'/'+i;
+            if(c.targets.length>1){ EX.open.add(k); n++; c.targets.forEach((t,j)=>{ if(t.hasCalls&&!t.external&&!path.includes(t.id)&&depth+1<levels){ EX.open.add(k+'.'+j); walk(t.id,depth+2,[...path,t.id],k+'.'+j); } }); }
+            else { const t=c.targets[0]; if(t.hasCalls&&!t.external&&!path.includes(t.id)){ EX.open.add(k); n++; walk(t.id,depth+1,[...path,t.id],k); } } }); })(EX.focus.id,0,[EX.focus.id],'');
+        render(); }
+
+      // ---- the statements of the method, nested like the code, calls as links ----
+      function flowHtml(id){
+        const r=EX.M.detail(SQ.graph,null,{id,changes:SQ.changes}); if(!r.ok) return `<p class="ex-empty">${esc(r.message)}</p>`;
+        const ln=s=>`<button class="ex-ln" data-line="${s.line}" data-in="${esc(id)}">${s.line}</button>`;
+        const calls=s=>s.calls&&s.calls.length?`<span class="calls">${s.calls.map(c=>`<button class="ex-m" data-m="${esc(c.id)}" title="${esc(c.label)}">${esc(cut(c.label,40))}${c.alts>1?' +'+(c.alts-1):''}</button>`).join('')}</span>`:'';
+        const was=s=>s.was&&s.was.length?`<div class="ex-was">${s.wasBefore?'before: ':'removed here: '}${esc(s.was.slice(0,8).join('\n'))}</div>`:'';
+        const st=(s,cls,txt)=>`<div class="ex-st ${s.diff||''} ${cls||''}${EX.hl===s.line?' hl':''}" data-sl="${s.line}">${ln(s)}<span class="tx">${esc(txt)}</span>${calls(s)}</div>${was(s)}`;
+        const list=l=>l&&l.length?l.map(one).join(''):'<div class="ex-st"><span class="ex-ln"></span><span class="tx" style="color:var(--muted)">(nothing)</span></div>';
+        function one(s){ switch(s.k){
+          case 'stmt': return st(s,'',s.text);
+          case 'return': return st(s,'ret',s.text);
+          case 'throw': return st(s,'thr',s.text);
+          case 'break': case 'continue': return st(s,'',s.text);
+          case 'if': { let h=`<div class="ex-blk if"><div class="ex-bh">${ln(s)}<b>if</b> <code>${esc(s.cond)}</code>${calls(s)}</div>${list(s.then)}`;
+            let e=s.else; while(e&&e.length===1&&e[0].k==='if'){ h+=`<div class="ex-bh">${ln(e[0])}<b>else if</b> <code>${esc(e[0].cond)}</code>${calls(e[0])}</div>${list(e[0].then)}`; e=e[0].else; }
+            if(e) h+=`<div class="ex-bh"><span class="ex-ln"></span><b>else</b></div>${list(e)}`; return h+'</div>'+was(s); }
+          case 'loop': return `<div class="ex-blk loop"><div class="ex-bh">${ln(s)}<b>loop</b> <code>${esc(s.head)}</code>${calls(s)}</div>${list(s.body)}</div>${was(s)}`;
+          case 'try': return `<div class="ex-blk try"><div class="ex-bh">${ln(s)}<b>${esc(s.head==='try'?'try':s.head)}</b></div>${list(s.body)}${s.catches.map(c=>`<div class="ex-bh"><span class="ex-ln"></span><b>on error</b> <code>${esc(c.head)}</code></div>${list(c.body)}`).join('')}${s.fin?`<div class="ex-bh"><span class="ex-ln"></span><b>always (finally)</b></div>${list(s.fin)}`:''}</div>`;
+          case 'switch': return `<div class="ex-blk switch"><div class="ex-bh">${ln(s)}<b>depending on</b> <code>${esc(s.subject||'the first condition that holds')}</code></div>${s.cases.map(c=>`<div class="ex-bh"><span class="ex-ln"></span><code>${esc(c.label||'else')}</code></div>${list(c.body)}`).join('')}</div>`;
+          case 'block': return `<div class="ex-blk"><div class="ex-bh">${ln(s)}<code>${esc(s.head)}</code></div>${list(s.body)}</div>`;
+        } return ''; }
+        const vars=[...r.flow.params.map(v=>({...v,p:1})),...r.flow.locals];
+        return (vars.length?`<div class="ex-vars">${vars.map(v=>`<span class="ex-var" title="${v.p?'parameter':'local variable, line '+v.line}"><b>${esc(v.n)}</b>: ${esc(cut(v.t,40))}</span>`).join('')}</div>`:'')+`<div class="ex-flow">${list(r.flow.body)}</div>`; }
+
+      // ---- the code, each call on a line a link to what it calls ----
+      function codeHtml(id){
+        const r=EX.M.detail(SQ.graph,null,{id,changes:SQ.changes}); if(!r.ok) return `<p class="ex-empty">${esc(r.message)}</p>`;
+        const C=r.code, inf=minfo(id), rows=[];
+        const byLine=new Map(); for(const c of inf.calls) if(c.targets.length&&!c.external){ if(!byLine.has(c.line)) byLine.set(c.line,[]); byLine.get(c.line).push(c); }
+        const linkify=(text,line)=>{ const cs=byLine.get(line); let h=esc(text); if(!cs) return h; const marks=[];
+          for(const c of cs){ const t=c.targets[0], nm=c.name==='<init>'?String(t.ownerName||'').split('.').pop():c.name; if(!nm) continue;
+            const re=new RegExp('\\b'+nm.replace(/[^\w$]/g,'\\$&')+'(?=\\s*\\()'); if(!re.test(h)) continue; h=h.replace(re,()=>{ marks.push(`<button class="ex-cl" data-m="${esc(t.id)}" title="${esc(c.targets.length>1?c.targets.length+' implementations: '+c.targets.map(x=>x.display).join(', '):t.display)}">${esc(nm)}</button>`); return '\u0001'+(marks.length-1)+'\u0002'; }); }
+          return h.replace(/\u0001(\d+)\u0002/g,(_,i)=>marks[+i]); };
+        C.lines.forEach((l,i)=>{ for(const x of C.removed[i]||[]) rows.push(`<div class="l rm"><span class="n"></span><span class="g">-</span>${esc(x)}</div>`);
+          const n=C.start+i, k=C.kinds[i]; rows.push(`<div class="l ${k||''}${EX.hl===n?' hl':''}" data-cl="${n}"><span class="n" data-line="${n}" data-in="${esc(id)}">${n}</span><span class="g">${k==='added'?'+':k==='changed'?'~':''}</span>${linkify(l,n)}</div>`); });
+        return `<div class="ex-code">${rows.join('')}</div>`; }
+
+      function overviewHtml(){
+        const o=EX.M.overview(SQ.graph);
+        const entries=o.entries.slice(0,60).map(e=>`<div>${mLink({...e,diff:SQ.changes?SQ.changes.methods.get(e.id)||null:null})}<div class="ex-sub">${esc(cut(e.file+':'+e.line,70))}</div></div>`).join('')||'<p class="ex-empty">No controllers or other entry points found.</p>';
+        const roles=['controller','service','repository','integration','data','other'].filter(r=>o.byRole[r]&&o.byRole[r].length);
+        return `<div class="ex-head"><h2>${esc(SQ.root||'Project')}</h2><div class="meta">${esc($('#seqRepo').textContent)}</div></div>
+          <h4>Where flows start</h4><div class="ex-list">${entries}</div>
+          <h4>All types</h4><div class="ex-ov">${roles.map(r=>`<section><h4><i class="ex-dot" style="background:${RC[r]}"></i>${RN[r]} (${o.byRole[r].length})</h4>${o.byRole[r].slice(0,80).map(t=>`<div>${tLink(t.id,t.name)}${SQ.changes&&SQ.changes.types.get(t.id)?tag(SQ.changes.types.get(t.id)):''} <span class="small muted">${t.facade?'module':t.kind}${t.methods?', '+pl(t.methods,'method'):''}</span></div>`).join('')}</section>`).join('')}</div>`; }
+
+      function methodView(id){
+        const inf=minfo(id); if(!inf) return {l:'',c:`<p class="ex-empty">This method is not in the loaded project any more.</p>`,r:''};
+        const callers=inf.callers.length?inf.callers.map(c=>`<div>${mLink(c)}<div class="ex-sub">line ${c.atLine}</div></div>`).join(''):`<p class="ex-empty">Nothing in the project calls it. It is an entry point: a route, a job, a listener, a test, or something the framework calls.</p>`;
+        const l=`<h4>Called by (${inf.callers.length})</h4><div class="ex-list">${callers}</div>`
+          +(inf.overrides.length?`<h4>Implements / overrides</h4><div class="ex-list">${inf.overrides.map(x=>mLink(x)).join('')}</div>`:'')
+          +(inf.impls.length?`<h4>Implementations (${inf.impls.length})</h4><div class="ex-list">${inf.impls.map(x=>mLink(x)).join('')}</div>`:'');
+        const head=`<div class="ex-head"><div class="meta"><i class="ex-dot" style="background:${RC[inf.role]||RC.other}"></i>${tLink(inf.owner,inf.ownerName)}<span>${esc(RN[inf.role]||'')}</span>${inf.isStatic&&inf.ownerKind!=='file'?'<span class="ex-chip">static</span>':''}${inf.abstract?'<span class="ex-chip">abstract</span>':''}${inf.annotations.slice(0,4).map(a=>`<span class="ex-chip">@${esc(cut(a,30))}</span>`).join('')}</div>
+          <h2>${esc(cut(inf.name==='<init>'?inf.ownerName+' constructor':inf.name,120))}(${inf.params.map(p=>esc(p.n)).join(', ')}) ${tag(inf.diff)}</h2>
+          <div class="meta"><span>${esc(cut(where(inf),120))}</span>${inf.ret?`<span>returns ${typeHtml(inf.ret.text,inf.ret.ids)}</span>`:''}<span>${pl(inf.calls.length,'call')}, ${pl(inf.callers.length,'caller')}</span></div>
+          <div class="meta"><span>Sketch it:</span><button class="btn" data-act="seq" title="Draw this method's calls as a sequence diagram in Sketch">Sequence diagram</button><button class="btn" data-act="flow" title="Draw this method as a flowchart in Sketch">Flowchart</button></div></div>`;
+        const tabs=`<div class="ex-tabs" role="tablist">${[['calls','Calls'],['flow','Steps'],['code','Code']].map(([k,t])=>`<button role="tab" data-tab="${k}" aria-selected="${EX.tab===k}">${t}</button>`).join('')}<span class="sp"></span>
+          ${EX.tab==='calls'?`<button class="btn" data-act="expand" title="Open the tree a few levels deep (Options)">Expand all</button><button class="btn" data-act="collapse">Collapse</button>`:''}</div>`;
+        let body='';
+        if(EX.tab==='calls'){ const out=[]; callRows(id,0,[id],'',out,700);
+          body=out.length?`<div class="ex-list">${out.map(x=>x==='MORE'?'<p class="ex-empty">More calls than fit; collapse some branches.</p>':x).join('')}</div>`:`<p class="ex-empty">It makes no calls into the project${EX.libs?'':' (library calls are hidden; Options shows them)'}.</p>`; }
+        else if(EX.tab==='flow') body=flowHtml(id);
+        else body=codeHtml(id);
+        const used=new Map(); for(const p of inf.params) for(const t of p.ids) used.set(t,1); if(inf.ret) for(const t of inf.ret.ids) used.set(t,1);
+        const r=`<h4>Takes</h4>${inf.params.length?`<div class="ex-kv">${inf.params.map(p=>`<span class="k">${esc(cut(p.n,30))}</span><span class="v">${typeHtml(cut(p.text,80),p.ids)}</span>`).join('')}</div>`:'<p class="ex-empty">No parameters.</p>'}
+          <h4>Returns</h4>${inf.ret&&inf.ret.text?`<div class="ex-kv"><span class="v" style="grid-column:1/-1">${typeHtml(cut(inf.ret.text,100),inf.ret.ids)}</span></div>`:'<p class="ex-empty">Nothing (or not declared).</p>'}
+          ${used.size?`<h4>Data it handles</h4><div class="ex-list">${[...used.keys()].map(t=>{ const T=SQ.graph.types.get(t); return T?`<div>${tLink(t,T.name)}</div>`:''; }).join('')}</div>`:''}`;
+        return {l,c:head+tabs+body,r}; }
+
+      function typeView(fqn){
+        const t=EX.M.typeInfo(SQ.graph,fqn,{changes:SQ.changes}); if(!t) return {l:'',c:'<p class="ex-empty">This type is not in the loaded project any more.</p>',r:''};
+        const l=`<h4>Used by (${t.usedBy.length})</h4><div class="ex-list">${t.usedBy.map(x=>mLink(x)).join('')||'<p class="ex-empty">No method takes or returns it.</p>'}</div>`
+          +(t.heldBy.length?`<h4>Held by</h4><div class="ex-list">${t.heldBy.map(h=>`<div>${tLink(h.id,h.name)}<span class="small muted">.${esc(h.field)}</span></div>`).join('')}</div>`:'');
+        const head=`<div class="ex-head"><div class="meta"><i class="ex-dot" style="background:${RC[t.role]||RC.other}"></i><span>${esc(RN[t.role]||'')}</span><span class="ex-chip">${esc(t.facade?'module':t.kind)}</span>${t.annotations.slice(0,4).map(a=>`<span class="ex-chip">@${esc(cut(a,30))}</span>`).join('')}</div>
+          <h2>${esc(cut(t.name,120))} ${tag(t.diff)}</h2><div class="meta"><span>${esc(cut(t.file+':'+t.line,140))}</span></div></div>`;
+        const fields=t.fields.length||t.removedFields.length?`<h4>Fields (${t.fields.length})</h4><div class="ex-kv">${t.fields.map(f=>`<span class="k">${esc(cut(f.n,40))}${f.property?' <span class="small muted">(property)</span>':''}</span><span class="v">${typeHtml(cut(f.text,100),f.ids)} ${tag(f.diff)}</span>`).join('')}${t.removedFields.map(f=>`<span class="k" style="text-decoration:line-through">${esc(f.n)}</span><span class="v">${esc(f.type||'')} ${tag('removed')}</span>`).join('')}</div>`:'';
+        const consts=t.constants.length?`<h4>Values</h4><div class="ex-vars">${t.constants.slice(0,60).map(c=>`<span class="ex-var">${esc(cut(typeof c==='string'?c:c.n||c.name||'',40))}</span>`).join('')}</div>`:'';
+        const methods=`<h4>Methods (${t.methods.length})</h4><div class="ex-list">${t.methods.map(m=>`<div>${mLink(m)}</div>`).join('')||'<p class="ex-empty">None.</p>'}</div>`;
+        const r=`<h4>Extends / implements</h4><div class="ex-list">${t.supers.map(s=>s.inProject?`<div>${tLink(s.id,s.name)}</div>`:`<div class="small muted">${esc(cut(s.name,60))} (library)</div>`).join('')||'<p class="ex-empty">Nothing.</p>'}</div>
+          <h4>Subtypes (${t.subs.length})</h4><div class="ex-list">${t.subs.map(s=>`<div>${tLink(s.id,s.name)}</div>`).join('')||'<p class="ex-empty">None.</p>'}</div>`;
+        return {l,c:head+fields+consts+methods,r}; }
+
+      function starts(){ const box=$('#exStarts'); if(!SQ.graph||!EX.M){ box.innerHTML='<p class="small muted" style="margin:0">Load a project to see its entry points.</p>'; return; }
+        const q=$('#exFind').value.trim().toLowerCase(), o=EX.M.overview(SQ.graph), hit=s=>!q||s.toLowerCase().includes(q);
+        const es=o.entries.filter(e=>hit(e.display)).slice(0,80);
+        let h=es.length?`<div class="ex-list">${es.map(e=>`<div>${mLink(e)}</div>`).join('')}</div>`:'';
+        for(const r of ['controller','service','repository','integration','data','other']){ const ts=(o.byRole[r]||[]).filter(t=>hit(t.name)); if(!ts.length) continue;
+          h+=`<details${q?' open':''}><summary>${RN[r]} (${ts.length})</summary><div class="ex-list">${ts.slice(0,150).map(t=>`<div>${tLink(t.id,t.name)}</div>`).join('')}</div></details>`; }
+        box.innerHTML=h||'<p class="small muted" style="margin:0">Nothing matches.</p>'; }
+      $('#exFind').addEventListener('input',starts);
+      $('#exStarts').addEventListener('click',e=>{ const m=e.target.closest('[data-m]'), t=e.target.closest('[data-t]'); if(m) go({k:'m',id:m.dataset.m}); else if(t) go({k:'t',id:t.dataset.t}); });
+
+      // the search box: any method or type by name
+      function indexNames(){ EX.find=new Map(); const dl=document.getElementById('exSyms')||Object.assign(document.createElement('datalist'),{id:'exSyms'}); if(!dl.parentNode) document.body.appendChild(dl); dl.innerHTML='';
+        if(!SQ.graph) return; const add=(label,f)=>{ if(!EX.find.has(label)&&EX.find.size<6000){ EX.find.set(label,f); const o=document.createElement('option'); o.value=label; dl.appendChild(o); } };
+        for(const t of SQ.graph.types.values()) if(t.file) add(t.name,{k:'t',id:t.fqn});
+        for(const m of SQ.graph.methods.values()) if(!m.external&&!m.ctor) add(m.display+(m.params.length?'('+m.params.map(p=>p.n).join(', ')+')':'()'),{k:'m',id:m.id}); }
+
+      function render(top){
+        if(S.mode!=='explore') return;
+        if(!SQ.graph){ view.innerHTML=`<div class="ex-hero"><h2>Explore a codebase</h2><p>Open a Java, Kotlin or Python project (or a merge request) and click through it: who calls a method, what it calls, its steps and code, and the data types it passes around. Nothing is drawn until you ask for it.</p><button class="btn primary" data-act="pick">Project folder</button></div>`; starts(); return; }
+        if(!EX.M){ seqMod().then(M=>{ EX.M=M; if(!(M.API>=5)){ view.innerHTML='<div class="ex-hero"><h2>Reload the page</h2><p>The app was updated, but this page still has the old analyzer loaded.</p></div>'; return; } indexNames(); render(true); }); return; }
+        const prevScroll=top?0:(view.querySelector('.ex-center')||{}).scrollTop||0;
+        const f=EX.focus, crumbs=EX.hist.slice(Math.max(0,EX.hi-5),EX.hi+1).map((h,i,a)=>`<button data-hist="${EX.hi-(a.length-1-i)}" class="${i===a.length-1?'on':''}" title="${esc(nameOf(h))}">${esc(cut(nameOf(h),40))}</button>`).join('<i>›</i>');
+        const bar=`<div class="ex-bar"><button class="ib-s" data-act="back" ${EX.hi>0?'':'disabled'} title="Back (Alt + ←)" aria-label="Back">‹</button><button class="ib-s" data-act="fwd" ${EX.hi<EX.hist.length-1?'':'disabled'} title="Forward (Alt + →)" aria-label="Forward">›</button>
+          <button class="btn" data-act="home" title="The project overview">Overview</button><div class="ex-crumbs">${crumbs}</div>
+          <input type="search" id="exGo" list="exSyms" placeholder="Go to a class or method…" aria-label="Go to a class or method"></div>`;
+        let v;
+        if(!f) v={l:'',c:overviewHtml(),r:''};
+        else if(f.k==='m') v=methodView(f.id);
+        else v=typeView(f.id);
+        view.innerHTML=bar+(f?`<div class="ex-body"><div class="ex-col">${v.l}</div><div class="ex-col ex-center">${v.c}</div><div class="ex-col">${v.r}</div></div>`:`<div class="ex-body" style="grid-template-columns:1fr"><div class="ex-col ex-center">${v.c}</div></div>`);
+        const c=view.querySelector('.ex-center'); if(c){ c.scrollTop=prevScroll; const h=c.querySelector('.hl'); if(h&&top) h.scrollIntoView({block:'center'}); }
+        starts(); }
+      EXR=why=>{ if(why==='loaded'){ EX.M=null; EX.focus=null; EX.hist=[]; EX.hi=-1; infoCache.clear(); } else infoCache.clear(); render(true); };
+      EXK=e=>{ if(e.altKey&&e.key==='ArrowLeft'){ e.preventDefault(); back(); return true; } if(e.altKey&&e.key==='ArrowRight'){ e.preventDefault(); fwd(); return true; }
+        if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)){ const i=$('#exGo'); if(i){ e.preventDefault(); i.focus(); return true; } } return false; };
+      view.addEventListener('click',e=>{
+        const t=e.target.closest('button,[data-line]'); if(!t) return;
+        if(t.dataset.k!=null){ const k=t.dataset.k; EX.open.has(k)?EX.open.delete(k):EX.open.add(k); render(); return; }
+        if(t.dataset.line){ const id=t.dataset.in, line=+t.dataset.line; if(EX.focus&&EX.focus.id===id){ EX.tab='code'; EX.hl=line; render(true); } else go({k:'m',id,tab:'code',line}); return; }
+        if(t.dataset.m){ go({k:'m',id:t.dataset.m}); return; }
+        if(t.dataset.t){ go({k:'t',id:t.dataset.t}); return; }
+        if(t.dataset.tab){ EX.tab=ui.exTab=t.dataset.tab; save(); render(true); return; }
+        if(t.dataset.hist!=null){ EX.hi=+t.dataset.hist; go(EX.hist[EX.hi],false); return; }
+        const a=t.dataset.act; if(!a) return;
+        if(a==='back') back(); else if(a==='fwd') fwd();
+        else if(a==='home'){ EX.focus=null; render(true); }
+        else if(a==='pick') $('#seqDir').click();
+        else if(a==='expand') expandAll(+$('#exDepth').value||3);
+        else if(a==='collapse'){ EX.open.clear(); render(); }
+        else if(a==='seq'||a==='flow'){ const m=SQ.graph.methods.get(EX.focus.id); if(!m) return;
+          setMode('sketch'); setTimeout(()=>{ if(a==='flow') seqDetail(m.id,'flow');
+            else { const spec=m.owner.name+'.'+m.sig; $('#seqStart').value=spec; $('#seqEnd').value=''; ui.seqStart=spec; ui.seqEnd=''; save(); SQ.last=null; $('#seqDraw').click(); } },30); }
+      });
+      view.addEventListener('change',e=>{ if(e.target.id!=='exGo') return; const v=e.target.value.trim(), f=EX.find.get(v)||[...EX.find.entries()].find(([k])=>k.toLowerCase().startsWith(v.toLowerCase()))?.[1]; if(f) go(f); else toast('Nothing called that in the project'); });
+      view.addEventListener('keydown',e=>{ if(e.target.id==='exGo'&&e.key==='Enter') e.target.dispatchEvent(new Event('change',{bubbles:true})); });
+      $('#exPick').addEventListener('click',()=>$('#seqDir').click());
+      $('#exMrLoad').addEventListener('click',()=>{ const v=$('#exMr').value.trim(); if(!v){ $('#exMr').focus(); return; } $('#seqMrUrl').value=v; $('#seqMrUrl').dispatchEvent(new Event('change')); $('#seqMrLoad').click(); });
+      $('#exMr').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#exMrLoad').click(); });
+    }
     if(!MAC){ const k=$('#skOpKeys'); if(k) k.innerHTML=k.innerHTML.replace('<b>⌥ Option</b> (Alt)','<b>Alt</b>').replace('<b>⇧I</b>','<b>Shift+I</b>'); }
     $$('#skInsMode button').forEach(b=>b.addEventListener('click',()=>{ S.ui.skEmpty=b.dataset.v==='1'; syncInsMode(); save(); })); syncInsMode();
     opsEl.addEventListener('pointerdown',e=>e.stopPropagation());
@@ -3601,7 +3878,7 @@ const SK=(()=>{
     setTool('select'); syncColor(); syncRuns(true);
   }
   function hideOverlays(){ opsEl.hidden=true; menuEl.hidden=true; menuAt=null; closeRead(); }
-  return {init,render,down,move,up,dbl,wheel,key,side,props,syncRuns,sbInit,sbRender,closeEdit:k=>closeEdit(k),fit,insert,capture,leave,hideOverlays};
+  return {init,render,down,move,up,dbl,wheel,key,side,props,syncRuns,sbInit,sbRender,closeEdit:k=>closeEdit(k),fit,insert,capture,leave,hideOverlays,explore:()=>EXR&&EXR(),exKey:e=>!!(EXK&&EXK(e))};
 })();
 
 /* keyboard */
@@ -3609,16 +3886,18 @@ document.addEventListener('keydown',e=>{
   const tag=e.target.tagName;
   if((e.metaKey||e.ctrlKey)&&e.key==='Enter'&&S.mode==='custom'){ e.preventDefault(); runCustom(); return; }
   if(S.mode==='sketch'&&SK.key(e)) return;
+  if(S.mode==='explore'&&SK.exKey(e)) return;
   if(['INPUT','TEXTAREA','SELECT'].includes(tag)) return;
   if(e.metaKey||e.ctrlKey||e.altKey) return;
+  if(S.mode==='explore'&&!/^[1-7]$/.test(e.key)) return;
   if(e.key===' '){ if(tag==='BUTTON') return; e.preventDefault(); playing?stopPlay():startPlay(); }
   else if(e.key==='ArrowRight'){ e.preventDefault(); stopPlay(); go(cur().fi+1); }
   else if(e.key==='ArrowLeft'){ e.preventDefault(); stopPlay(); go(cur().fi-1); }
   else if(e.key==='Home'){ e.preventDefault(); stopPlay(); go(0); }
   else if(e.key==='End'){ e.preventDefault(); stopPlay(); go(1e9); }
-  else if((e.key==='p'||e.key==='P')&&S.mode!=='todo'){ setPen(!penOn); }
+  else if((e.key==='p'||e.key==='P')&&S.mode!=='todo'&&S.mode!=='explore'){ setPen(!penOn); }
   else if(e.key==='Escape'&&penOn){ setPen(false); }
-  else if(['1','2','3','4','5','6'].includes(e.key)){ setMode(MODES[+e.key-1]); }
+  else if(['1','2','3','4','5','6','7'].includes(e.key)){ setMode(MODES[+e.key-1]); }
 });
 
 /* ---------------- TODO lists ---------------- */

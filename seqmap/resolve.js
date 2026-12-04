@@ -1,5 +1,5 @@
-// JVM resolver: file models from the Java and Kotlin frontends -> call graph.
-// Knows class-based OO semantics shared by both languages (packages, imports, nested types, inheritance,
+// Resolver: file models from the Java, Kotlin and Python frontends -> call graph.
+// Knows class-based OO semantics shared by these languages (packages, imports, nested types, inheritance,
 // overloads, virtual dispatch). Nothing in here looks at syntax trees.
 //
 // Graph:  { methods: Map<id, Method>, types: Map<fqn, Type>, edges: Map<id, Edge[]>, stats }
@@ -21,8 +21,8 @@ export function buildGraph(files) {
   const stats = { files: files.length, types: 0, methods: 0, calls: 0, resolved: 0, unresolved: 0, external: 0, unresolvedSamples: [] };
 
   // ---- 1. types ----
-  function addType(d, fm, outer) {
-    const fqn = (outer ? outer.fqn + '.' : fm.pkg ? fm.pkg + '.' : '') + d.name;
+  function addType(d, fm, outer, fqnAs) {
+    const fqn = fqnAs || (outer ? outer.fqn + '.' : fm.pkg ? fm.pkg + '.' : '') + d.name;
     const t = { fqn, name: outer ? outer.name + '.' + d.name : d.name, simple: d.name, kind: d.kind, abstract: !!d.abstract, file: fm, outer, decl: d,
       line: d.line, tparams: d.tparams || [], annotations: d.annotations || [], fields: new Map(), methods: [], supers: [], subs: [], nested: new Map() };
     types.set(fqn, t); if (outer) outer.nested.set(d.name, t);
@@ -31,9 +31,11 @@ export function buildGraph(files) {
   }
   for (const fm of files) {
     for (const d of fm.types) addType(d, fm, null);
-    if (fm.fns && fm.fns.length) {
-      const base = fm.path.split('/').pop().replace(/\.\w+$/, '') + 'Kt';
-      addType({ name: base, kind: 'file', line: 1, fields: [], methods: fm.fns, nested: [], supers: [], props: fm.props || [] }, fm, null).facade = true;
+    const py = fm.lang === 'python';
+    if ((fm.fns && fm.fns.length) || (py && fm.props && fm.props.length)) {
+      // Kotlin: top-level functions sit on FileKt; Python: on the module itself (app.orders.create_order)
+      const base = py ? (fm.pkg.split('.').pop() || 'main') : fm.path.split('/').pop().replace(/\.\w+$/, '') + 'Kt';
+      addType({ name: base, kind: 'file', line: 1, fields: [], methods: fm.fns, nested: [], supers: [], props: fm.props || [], annotations: fm.annotations || [] }, fm, null, py ? fm.pkg : null).facade = true;
     }
     if (!byPkg.has(fm.pkg)) byPkg.set(fm.pkg, []);
     byPkg.get(fm.pkg).push(fm);
@@ -128,6 +130,8 @@ export function buildGraph(files) {
       case 'nn': return evalT(e.of, env, d + 1);
       case 'name': {
         if (env.type) { const f = findField(env.type, e.n); if (f) return fieldT(f, d); }
+        // Python: module.variable (an object made in another module)
+        if (e.n.includes('.') && !types.has(e.n)) { const i = e.n.lastIndexOf('.'), mt = types.get(e.n.slice(0, i)); if (mt && mt.facade) { const f = findField(mt, e.n.slice(i + 1)); if (f) return fieldT(f, d); } }
         if (!e.own) {
           if (env.file) for (const p of topProps(env.file, e.n)) return evalT(p.t, { type: null, file: p.file }, d + 1);
           const tn = typeName(e.n, env); if (tn && (types.has(tn) || /^[A-Z]/.test(e.n.split('.').pop()))) { const r = T(tn); r.static = true; return r; }
@@ -245,7 +249,7 @@ export function buildGraph(files) {
       out.isSuper = !!e.recv && e.recv.k === 'super';
       let owner = env.type;
       if (out.isSuper) { const s = evalT(e.recv, env, d + 1); owner = s && types.get(s.id); if (!owner) { out.recvT = s; out.extName = e.n; return out; } }
-      else if (!e.recv) owner = implicitOwner(env, e.n, e.argc) || env.type;
+      else if (!e.recv) owner = env.file && env.file.lang === 'python' ? null : implicitOwner(env, e.n, e.argc) || env.type;   // Python has no implicit self
       if (owner) {
         const found = lookup(owner, e.n, e.argc, e.args, env, d);
         if (found.length) { out.recvT = T(owner.fqn); out.decls = found; out.viaThis = true; return out; }
@@ -347,6 +351,7 @@ export function buildGraph(files) {
     return list;
   }
 
+  const pyRecvName = r => !r ? null : r.k === 'name' ? r.n.split('.').pop() : r.k === 'field' ? r.n : r.k === 'call' ? r.n + '()' : r.k === 'elem' ? pyRecvName(r.of) : null;
   // ---- 5. edges ----
   const edges = new Map();
   function extMethod(ownerId, name, inheritedFrom) {
@@ -380,13 +385,20 @@ export function buildGraph(files) {
           list.push({ ...base, declared: decl.id, ambiguous: R.decls.length > 1, dispatch: tg.dispatch, noImpl: !!tg.noImpl, recvT: tg.dispatch ? R.recvT : null,
             targets: tg.list.map(x => ({ id: x.m.id, obj: objFor(x) })) });
         }
-      } else if (R.extName && R.recvT) {
+      } else if (R.extName && R.recvT && !c.ctor) {
         stats.external++;
         const t = types.get(R.recvT.id), es = t && extSuper(t);
         const id = extMethod(R.recvT.id, R.extName, es ? es.s.id.slice(4) : null);
         const impls = !t && !R.recvT.id.startsWith('prim:') ? extImpls(R.recvT, R.extName, c.argc) : [];
         if (impls.length) list.push({ ...base, declared: id, dispatch: true, external: false, extIface: R.recvT.id.slice(4), targets: impls.map(x => ({ id: x.m.id, obj: x.obj.fqn })) });
         else list.push({ ...base, declared: id, dispatch: false, external: true, targets: [{ id, obj: t ? t.fqn : R.recvT.id }] });
+      } else if (!R.ctor && !c.ctor && c.recv && m.owner.file && m.owner.file.lang === 'python' && pyRecvName(c.recv)) {
+        // Python: an object we cannot type (a logger, a DB session, a parameter without a type hint) is a library object named after the variable
+        stats.external++;
+        const id = extMethod('ext:' + pyRecvName(c.recv), c.n, null);
+        list.push({ ...base, declared: id, dispatch: false, external: true, untyped: true, targets: [{ id, obj: 'ext:' + pyRecvName(c.recv) }] });
+      } else if (c.ctor) {
+        // Python: building an object whose class has no __init__ of its own: nothing to draw
       } else if (!R.ctor) {
         stats.unresolved++;
         if (stats.unresolvedSamples.length < 400) stats.unresolvedSamples.push(`${m.display}:${c.line} ${c.n}()`);

@@ -114,11 +114,11 @@ if (o.mr && !o.repoSet) {
     const src = await fetchReviewSource(o.mr, { token: mrToken(), sha: mrPre.headSha, want: p => !!langOf(p) && !p.split('/').slice(0, -1).some(d => SKIP_DIR.test(d)) && (o.tests || !isTestPath(p)), onProgress: t => process.stderr.write(t + '\n') });
     files = src.files; process.stderr.write(`code of ${mrPre.sourceBranch} at ${mrPre.headSha.slice(0, 8)}, read from the server (${files.length} files)\n`);
   } catch (e) { die(e.message); }
-  if (!files.length) die('no .java or .kt files in the merge request\'s project');
+  if (!files.length) die('no .java, .kt or .py files in the merge request\'s project');
 } else {
   if (!fs.existsSync(root)) die(`no such directory: ${root}`);
   files = collect(root, o.tests);
-  if (!files.length) die(`no .java or .kt files under ${root}`);
+  if (!files.length) die(`no .java, .kt or .py files under ${root}`);
 }
 const vendor = path.join(path.dirname(fileURLToPath(import.meta.url)), 'vendor');
 const graph = await analyze(files, name => path.join(vendor, name));
