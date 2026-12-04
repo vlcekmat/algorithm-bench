@@ -1,0 +1,254 @@
+// Detailed mode: one method's body as a flow of statements (assignments, calls, if / else, loops, try, switch / when,
+// return, throw), its variables, and where each statement calls into the project. Syntax only, per language;
+// the call graph adds which method a statement calls.
+//
+// flow model:
+//   { method, file, line, params: [{ n, t }], locals: [{ n, t, line }], body: [stmt] }
+//   stmt: { k: 'stmt', text, line, assign? }          plain statement (declaration, assignment, call)
+//         { k: 'if', cond, then: [stmt], else: [stmt] | null, line }
+//         { k: 'loop', kind: 'for' | 'foreach' | 'while' | 'do', head, body: [stmt], line }
+//         { k: 'try', body, catches: [{ head, body }], fin: [stmt] | null, line }
+//         { k: 'switch', subject, cases: [{ label, body }], line }
+//         { k: 'block', head, body, line }                 synchronized (x) { ... }
+//         { k: 'return' | 'throw', text, line }   { k: 'break' | 'continue', text, line }
+//   every stmt may get calls: [{ id, label }] (project methods called on its line) and diff: 'added' | 'changed'
+
+const kids = n => n ? n.namedChildren : [];
+// (looked up by position: childForFieldName misses some fields of the Kotlin grammar)
+const field = (n, f) => { if (!n) return null; for (let i = 0; i < n.childCount; i++) if (n.fieldNameForChild(i) === f) return n.child(i); return null; };
+const line = n => n.startPosition.row + 1;
+const MAX = 90;
+export const clip = s => { s = String(s).replace(/\s+/g, ' ').trim(); return s.length > MAX ? s.slice(0, MAX - 3) + '...' : s; };
+const unparen = s => String(s).replace(/^\((.*)\)$/s, '$1');
+const headOf = (n, body) => clip(n.text.slice(0, body ? body.startIndex - n.startIndex : undefined).replace(/\{\s*$/, ''));
+// Java lambdas and Kotlin trailing lambdas with a block shrink to { ... }
+const bodyless = n => { let s = n.text; for (const c of descendants(n, x => (x.type === 'lambda_expression' && field(x, 'body') && field(x, 'body').type === 'block') || x.type === 'annotated_lambda' || x.type === 'lambda_literal' || (x.type === 'class_body' && x.parent && x.parent.type === 'object_creation_expression')))
+  s = s.replace(c.text, c.type === 'class_body' ? '{ ... }' : c.type === 'lambda_expression' ? field(c, 'parameters') ? field(c, 'parameters').text + ' -> { ... }' : '{ ... }' : '{ ... }'); return clip(s); };
+function descendants(n, pred, acc = []) { for (const c of kids(n)) { if (pred(c)) acc.push(c); else descendants(c, pred, acc); } return acc; }
+
+// a plain statement spans its lines (a call inside a multi-line lambda still belongs to it)
+const withEnd = (n, r) => { for (const x of r) if (!x.endLine && (x.k === 'stmt' || x.k === 'return' || x.k === 'throw') && x.line === line(n)) x.endLine = n.endPosition.row + 1; return r; };
+
+// ---------------- Java ----------------
+const java = {
+  method: n => /^(method_declaration|constructor_declaration|compact_constructor_declaration)$/.test(n.type),
+  params(m) { return kids(field(m, 'parameters')).filter(p => /formal_parameter|spread_parameter/.test(p.type)).map(p => ({ n: (field(p, 'name') || kids(p).at(-1)).text, t: (field(p, 'type') || kids(p)[0]).text })); },
+  body: m => field(m, 'body'),
+  stmts(n, V) { return n && n.type === 'block' ? kids(n).flatMap(c => java.stmt(c, V)) : n ? java.stmt(n, V) : []; },
+  stmt(n, V) { return withEnd(n, java.stmt0(n, V)); },
+  stmt0(n, V) {
+    const L = line(n);
+    switch (n.type) {
+      case 'block': return java.stmts(n, V);
+      case 'line_comment': case 'block_comment': case ';': return [];
+      case 'labeled_statement': return java.stmt(kids(n).at(-1), V);
+      case 'local_variable_declaration': {
+        const t = field(n, 'type').text;
+        for (const d of kids(n).filter(c => c.type === 'variable_declarator')) V.push({ n: field(d, 'name').text, t: t === 'var' && field(d, 'value') ? inferJava(field(d, 'value')) || 'var' : t, line: L });
+        return [{ k: 'stmt', text: bodyless(n).replace(/;$/, ''), line: L, assign: kids(n).filter(c => c.type === 'variable_declarator').map(d => field(d, 'name').text).join(', ') }]; }
+      case 'expression_statement': { const e = kids(n)[0]; const a = e && e.type === 'assignment_expression' ? field(e, 'left').text : e && e.type === 'update_expression' ? kids(e)[0].text : null;
+        return [{ k: 'stmt', text: bodyless(n).replace(/;$/, ''), line: L, assign: a }]; }
+      case 'if_statement': return [{ k: 'if', cond: clip(unparen(field(n, 'condition').text)), then: java.stmts(field(n, 'consequence'), V), else: field(n, 'alternative') ? java.stmts(field(n, 'alternative'), V) : null, line: L }];
+      case 'enhanced_for_statement': V.push({ n: field(n, 'name').text, t: field(n, 'type').text, line: L });
+        return [{ k: 'loop', kind: 'foreach', head: headOf(n, field(n, 'body')), body: java.stmts(field(n, 'body'), V), line: L }];
+      case 'for_statement': for (const d of kids(n).filter(c => c.type === 'local_variable_declaration')) { const t = field(d, 'type').text; for (const v of kids(d).filter(c => c.type === 'variable_declarator')) V.push({ n: field(v, 'name').text, t, line: L }); }
+        return [{ k: 'loop', kind: 'for', head: headOf(n, field(n, 'body')), body: java.stmts(field(n, 'body'), V), line: L }];
+      case 'while_statement': return [{ k: 'loop', kind: 'while', head: 'while ' + clip(field(n, 'condition').text), body: java.stmts(field(n, 'body'), V), line: L }];
+      case 'do_statement': return [{ k: 'loop', kind: 'do', head: 'do ... while ' + clip(field(n, 'condition').text), body: java.stmts(field(n, 'body'), V), line: L }];
+      case 'try_statement': case 'try_with_resources_statement': {
+        const res = field(n, 'resources'); if (res) for (const r of kids(res)) if (field(r, 'name')) V.push({ n: field(r, 'name').text, t: field(r, 'type') ? field(r, 'type').text : 'var', line: L });
+        const catches = kids(n).filter(c => c.type === 'catch_clause').map(c => { const p = kids(c).find(x => x.type === 'catch_formal_parameter');
+          if (p) V.push({ n: field(p, 'name') ? field(p, 'name').text : kids(p).at(-1).text, t: (kids(p).find(x => x.type === 'catch_type') || p).text, line: line(c) });
+          return { head: 'catch (' + clip(p ? p.text : '') + ')', body: java.stmts(field(c, 'body') || kids(c).at(-1), V) }; });
+        const fin = kids(n).find(c => c.type === 'finally_clause');
+        return [{ k: 'try', head: res ? 'try ' + clip(res.text) : 'try', body: java.stmts(field(n, 'body'), V), catches, fin: fin ? java.stmts(kids(fin).at(-1), V) : null, line: L }]; }
+      case 'switch_expression': case 'switch_statement': {
+        const cases = [];
+        for (const g of kids(field(n, 'body'))) {
+          if (g.type === 'switch_block_statement_group') { const labels = kids(g).filter(c => c.type === 'switch_label'); cases.push({ label: labels.map(l => clip(l.text)).join(', '), body: kids(g).filter(c => c.type !== 'switch_label').flatMap(c => java.stmt(c, V)) }); }
+          else if (g.type === 'switch_rule') { const lab = kids(g)[0], b = kids(g).at(-1); cases.push({ label: clip(lab.text), body: b.type === 'block' ? java.stmts(b, V) : b.type === 'expression_statement' || b.type === 'throw_statement' ? java.stmt(b, V) : [{ k: 'stmt', text: bodyless(b), line: line(b) }] }); }
+        }
+        return [{ k: 'switch', subject: clip(unparen(field(n, 'condition').text)), cases, line: L }]; }
+      case 'synchronized_statement': return [{ k: 'block', head: headOf(n, field(n, 'body')), body: java.stmts(field(n, 'body'), V), line: L }];
+      case 'return_statement': return [{ k: 'return', text: bodyless(n).replace(/;$/, ''), line: L }];
+      case 'yield_statement': return [{ k: 'return', text: bodyless(n).replace(/;$/, ''), line: L }];
+      case 'throw_statement': return [{ k: 'throw', text: bodyless(n).replace(/;$/, ''), line: L }];
+      case 'break_statement': return [{ k: 'break', text: n.text.replace(/;$/, ''), line: L }];
+      case 'continue_statement': return [{ k: 'continue', text: n.text.replace(/;$/, ''), line: L }];
+      default: return [{ k: 'stmt', text: bodyless(n).replace(/;$/, ''), line: L }];
+    }
+  },
+};
+function inferJava(v) {
+  if (v.type === 'object_creation_expression') return field(v, 'type').text;
+  if (v.type === 'array_creation_expression') return field(v, 'type').text + '[]';
+  if (v.type === 'string_literal') return 'String';
+  if (/integer_literal/.test(v.type)) return 'int';
+  if (/floating_point_literal/.test(v.type)) return 'double';
+  if (v.type === 'true' || v.type === 'false') return 'boolean';
+  return null;
+}
+
+// ---------------- Kotlin ----------------
+const KT_COLL = /^(listOf|mutableListOf|arrayListOf|emptyList|setOf|mutableSetOf|hashSetOf|emptySet|mapOf|mutableMapOf|hashMapOf|linkedMapOf|emptyMap|arrayOf|intArrayOf|ArrayList|HashMap|HashSet|LinkedList|ArrayDeque)$/;
+const kotlin = {
+  method: n => n.type === 'function_declaration' || n.type === 'secondary_constructor' || n.type === 'anonymous_initializer',
+  params(m) { const ps = kids(m).find(c => c.type === 'function_value_parameters'); return kids(ps).filter(p => p.type === 'parameter').map(p => ({ n: kids(p)[0].text, t: (kids(p).find(c => /type$/.test(c.type)) || { text: '?' }).text })); },
+  body(m) { const b = kids(m).find(c => c.type === 'function_body' || c.type === 'block' || c.type === 'statements'); if (!b) return null; const blk = kids(b).find(c => c.type === 'block'); return blk || b; },
+  stmts(n, V) { if (!n) return []; if (n.type === 'block' || n.type === 'statements' || n.type === 'function_body' || n.type === 'control_structure_body') return kids(n).flatMap(c => kotlin.stmt(c, V)); return kotlin.stmt(n, V); },
+  stmt(n, V) { return withEnd(n, kotlin.stmt0(n, V)); },
+  stmt0(n, V) {
+    const L = line(n);
+    switch (n.type) {
+      case 'line_comment': case 'multiline_comment': case 'label': return [];
+      case 'block': case 'statements': case 'control_structure_body': return kotlin.stmts(n, V);
+      case 'function_body': { const k = kids(n); return k.length === 1 && k[0].type !== 'block' ? [{ k: 'return', text: 'return ' + bodyless(k[0]), line: L }] : kotlin.stmts(n, V); }
+      case 'property_declaration': {
+        const vd = kids(n).find(c => c.type === 'variable_declaration'), multi = kids(n).find(c => c.type === 'multi_variable_declaration');
+        const init = kids(n).filter(c => !(vd && c.id === vd.id) && !(multi && c.id === multi.id) && !/modifiers|type_constraints|getter|setter|property_delegate/.test(c.type)).at(-1);
+        if (vd) { const ty = kids(vd).find(c => /type$/.test(c.type)); V.push({ n: kids(vd)[0].text, t: ty ? ty.text : init ? inferKt(init) || 'val' : '?', line: L }); }
+        if (multi) for (const d of kids(multi)) V.push({ n: kids(d)[0].text, t: (kids(d).find(c => /type$/.test(c.type)) || { text: 'val' }).text, line: L });
+        // val x = if (...) a else b / when: keep it one statement (the value is the point)
+        return [{ k: 'stmt', text: bodyless(n), line: L, assign: vd ? kids(vd)[0].text : multi ? kids(multi).map(d => kids(d)[0].text).join(', ') : null }]; }
+      case 'assignment': return [{ k: 'stmt', text: bodyless(n), line: L, assign: (field(n, 'left') || kids(n)[0]).text }];
+      case 'if_expression': { const c = field(n, 'condition'), rest = kids(n).filter(x => !c || x.id !== c.id);
+        return [{ k: 'if', cond: clip(c ? c.text : ''), then: kotlin.stmts(rest[0], V), else: rest[1] ? kotlin.stmts(rest[1], V) : null, line: L }]; }
+      case 'for_statement': { const ks = kids(n), body = ks.at(-1);
+        for (const c of ks) { if (c.type === 'variable_declaration') V.push({ n: kids(c)[0].text, t: (kids(c).find(x => /type$/.test(x.type)) || { text: 'element' }).text, line: L });
+          if (c.type === 'multi_variable_declaration') for (const d of kids(c)) V.push({ n: kids(d)[0].text, t: 'element', line: L }); }
+        return [{ k: 'loop', kind: 'foreach', head: headOf(n, body), body: kotlin.stmts(body, V), line: L }]; }
+      case 'while_statement': { const ks = kids(n), body = ks.length > 1 ? ks.at(-1) : null;
+        return [{ k: 'loop', kind: 'while', head: 'while (' + clip(ks[0].text) + ')', body: body ? kotlin.stmts(body, V) : [], line: L }]; }
+      case 'do_while_statement': { const ks = kids(n), body = ks.find(c => c.type === 'block' || c.type === 'control_structure_body'), cond = ks.filter(c => !body || c.id !== body.id).at(-1);
+        return [{ k: 'loop', kind: 'do', head: 'do ... while (' + clip(cond ? cond.text : '') + ')', body: kotlin.stmts(body, V), line: L }]; }
+      case 'try_expression': { const ks = kids(n);
+        const catches = ks.filter(c => c.type === 'catch_block').map(c => { const id = kids(c).find(x => x.type === 'identifier' || x.type === 'simple_identifier'), ty = kids(c).find(x => /type$/.test(x.type));
+          if (id) V.push({ n: id.text, t: ty ? ty.text : 'Throwable', line: line(c) });
+          return { head: headOf(c, kids(c).find(x => x.type === 'block')), body: kotlin.stmts(kids(c).find(x => x.type === 'block'), V) }; });
+        const fin = ks.find(c => c.type === 'finally_block');
+        return [{ k: 'try', head: 'try', body: kotlin.stmts(ks.find(c => c.type === 'block'), V), catches, fin: fin ? kotlin.stmts(kids(fin).find(x => x.type === 'block'), V) : null, line: L }]; }
+      case 'when_expression': { const subj = kids(n).find(c => c.type === 'when_subject');
+        const cases = kids(n).filter(c => c.type === 'when_entry').map(e => { const ks = kids(e), body = ks.at(-1), isElse = /^else\b/.test(e.text);
+          return { label: isElse ? 'else' : clip(ks.slice(0, -1).map(x => x.text).join(', ')), body: kotlin.stmts(body, V) }; });
+        return [{ k: 'switch', subject: subj ? clip(unparen(subj.text)) : '', cases, line: L, when: true }]; }
+      case 'return_expression': return [{ k: 'return', text: bodyless(n), line: L }];
+      case 'throw_expression': return [{ k: 'throw', text: bodyless(n), line: L }];
+      case 'jump_expression': return [{ k: /^throw/.test(n.text) ? 'throw' : /^return/.test(n.text) ? 'return' : /^break/.test(n.text) ? 'break' : 'continue', text: bodyless(n), line: L }];
+      case 'identifier': case 'simple_identifier': if (/^(break|continue)(@\w+)?$/.test(n.text)) return [{ k: n.text.startsWith('break') ? 'break' : 'continue', text: n.text, line: L }]; break;
+      case 'call_expression': {
+        // xs.forEach { x -> ... } reads as a loop
+        const callee = kids(n)[0], name = callee && callee.type === 'navigation_expression' ? kids(callee).at(-1).text : callee ? callee.text : '';
+        const lam = kids(n).find(c => c.type === 'annotated_lambda'), lit = lam && kids(lam).find(c => c.type === 'lambda_literal');
+        // x?.let { ... } runs only when x is not null
+        if (lit && name === 'let' && callee.type === 'navigation_expression' && /\?\.\s*let$/.test(callee.text)) {
+          const recv = clip(callee.text.replace(/\?\.\s*let$/, '')), ps = kids(lit).find(c => c.type === 'lambda_parameters'), it = ps ? ps.text : 'it';
+          V.push({ n: it, t: 'value of ' + recv, line: L });
+          return [{ k: 'if', cond: recv + ' != null', then: kids(lit).filter(c => c.type !== 'lambda_parameters').flatMap(c => kotlin.stmts(c, V)), else: null, line: L }]; }
+        if (lit && /^(forEach|forEachIndexed|repeat)$/.test(name)) {
+          const ps = kids(lit).find(c => c.type === 'lambda_parameters'), it = ps ? ps.text : 'it';
+          if (name !== 'repeat') V.push({ n: it, t: 'element', line: L });
+          return [{ k: 'loop', kind: 'foreach', head: clip(n.text.slice(0, lam.startIndex - n.startIndex)) + ` { ${it} -> }`, body: kids(lit).filter(c => c.type !== 'lambda_parameters').flatMap(c => kotlin.stmts(c, V)), line: L }]; }
+        break; }
+    }
+    return [{ k: 'stmt', text: bodyless(n), line: L }];
+  },
+};
+function inferKt(v) {
+  if (v.type === 'call_expression') { const c = kids(v)[0]; const name = c ? c.text : ''; const ta = kids(v).find(x => x.type === 'type_arguments');
+    if (KT_COLL.test(name)) return name.replace(/^(mutable|arrayList|hashSet|linkedMap|hash|empty)/i, m => '').replace(/Of$/, '').replace(/^(list|set|map|array)$/i, w => w[0].toUpperCase() + w.slice(1)) + (ta ? ta.text : '');
+    if (/^[A-Z]/.test(name)) return name + (ta ? ta.text : ''); }
+  if (v.type === 'string_literal') return 'String';
+  if (v.type === 'number_literal' || v.type === 'integer_literal') return 'Int';
+  if (v.type === 'boolean_literal') return 'Boolean';
+  return null;
+}
+
+const FRONT = { java, kotlin };
+
+// tree: a parsed file; fn: the method's model (line, endLine); lang: 'java' | 'kotlin'
+export function flowOf(tree, lang, fn) {
+  const F = FRONT[lang]; let found = null;
+  (function find(n) { if (found) return; if (F.method(n) && n.startPosition.row + 1 <= fn.line && n.endPosition.row + 1 >= (fn.endLine || fn.line) && n.endPosition.row + 1 <= (fn.endLine || fn.line) + 1) { found = n; return; } for (const c of kids(n)) find(c); })(tree.rootNode);
+  if (!found) return null;
+  const V = [], params = F.params(found), body = F.body(found);
+  const stmts = body ? (lang === 'kotlin' && body.type === 'function_body' ? kotlin.stmt(body, V) : F.stmts(body, V)) : [];
+  return { params, locals: V, body: stmts };
+}
+
+// ---- marks from the call graph and a diff ----
+// calls: project methods called on a statement's own lines (the header of an if / loop counts for the decision)
+export function annotateFlow(flow, graph, m, changes) {
+  const edges = graph.edges.get(m.id) || [], lines = changes && m.owner.file ? changes.lines.get(m.owner.file.path) : null;
+  const own = s => s.k === 'if' || s.k === 'loop' || s.k === 'switch' || s.k === 'try' || s.k === 'block' ? [s.line, s.line] : [s.line, (s.endLine || s.line)];
+  (function visit(list) { for (const s of list) {
+    const [a, b] = own(s);
+    const cs = edges.filter(e => e.line >= a && e.line <= b && e.targets.length).map(e => { const t = graph.methods.get(e.targets[0].id); return t && !t.external ? { id: t.id, label: t.display + '()', alts: e.targets.length } : null; }).filter(Boolean);
+    if (cs.length) s.calls = cs.filter((c, i) => cs.findIndex(x => x.id === c.id) === i);
+    if (lines && (lines.added.has(s.line))) s.diff = 'changed';
+    for (const k of ['then', 'else', 'body', 'fin']) if (Array.isArray(s[k])) visit(s[k]);
+    for (const c of s.catches || []) visit(c.body);
+    for (const c of s.cases || []) visit(c.body);
+  } })(flow.body);
+  return flow;
+}
+
+// ---- text forms ----
+const pq = s => String(s).replace(/;/g, ',').replace(/[|]/g, '¦');
+export function flowPlantUML(f) {
+  const L = ['@startuml', 'title ' + f.title, 'start'];
+  if (f.params.length) L.push(`:${pq(f.params.map(p => p.n + ': ' + p.t).join('\\n'))}]`);
+  let ind = 0; const push = s => L.push('  '.repeat(ind) + s);
+  const color = s => s.diff ? '#FBE8C2' : '';
+  const block = list => { for (const s of list) one(s); };
+  function one(s) {
+    switch (s.k) {
+      case 'stmt': push(`${color(s)}:${pq(s.text)};`); break;
+      case 'return': case 'throw': push(`${color(s)}:${pq(s.text)};`); push(s.k === 'throw' ? 'end' : 'stop'); break;
+      case 'break': push('break'); break;
+      case 'continue': push(`:continue;`); break;
+      case 'if': push(`if (${pq(s.cond)}) then (yes)`); ind++; block(s.then); ind--;
+        if (s.else) { push('else (no)'); ind++; block(s.else); ind--; } push('endif'); break;
+      case 'loop': if (s.kind === 'do') { push('repeat'); ind++; block(s.body); ind--; push(`repeat while (${pq(unparen(s.head.replace(/^do \.\.\. while /, '')))})`); }
+        else { push(`while (${pq(s.head.replace(/^(for|while)\s*\((.*)\)$/s, '$2'))})`); ind++; block(s.body); ind--; push('endwhile'); } break;
+      case 'try': push(`group ${pq(s.head)}`); ind++; block(s.body); ind--; push('end group');
+        for (const c of s.catches) { push(`group ${pq(c.head)}`); ind++; block(c.body); ind--; push('end group'); }
+        if (s.fin) { push('group finally'); ind++; block(s.fin); ind--; push('end group'); } break;
+      case 'switch': push(`switch (${pq(s.subject || 'when')})`); for (const c of s.cases) { push(`case (${pq(c.label)})`); ind++; block(c.body); ind--; } push('endswitch'); break;
+      case 'block': push(`group ${pq(s.head)}`); ind++; block(s.body); ind--; push('end group'); break;
+    }
+  }
+  ind = 0; block(f.body); const last = f.body.at(-1);
+  if (!last || (last.k !== 'return' && last.k !== 'throw')) L.push('stop'); L.push('@enduml');
+  return L.join('\n') + '\n';
+}
+export function flowMermaid(f) {
+  const L = ['flowchart TD'], q = s => '"' + String(s).replace(/"/g, '#quot;') + '"';
+  let n = 0; const id = () => 'n' + (++n);
+  const S = id(); L.push(`  ${S}([${q('start ' + f.method)}])`);
+  const edge = (from, to, label) => { for (const x of from) L.push(`  ${x.id} -->${x.label || label ? '|' + q(x.label || label) + '|' : ''} ${to}`); };
+  // returns the open ends of a list of statements
+  function seq(list, ins, ctx) { let open = ins; for (const s of list) open = one(s, open, ctx); return open; }
+  function one(s, ins, ctx) {
+    const node = (shape, text) => { const k = id(); L.push(`  ${k}${shape[0]}${q(text)}${shape[1]}`); if (s.diff) L.push(`  style ${k} fill:#FBE8C2`); edge(ins, k); return k; };
+    switch (s.k) {
+      case 'stmt': return [{ id: node(['[', ']'], s.text) }];
+      case 'return': case 'throw': node(['([', '])'], s.text); return [];
+      case 'break': ctx.brk.push(...ins); return [];
+      case 'continue': edge(ins, ctx.head); return [];
+      case 'if': { const k = node(['{', '}'], s.cond); const a = seq(s.then, [{ id: k, label: 'yes' }], ctx);
+        const b = s.else ? seq(s.else, [{ id: k, label: 'no' }], ctx) : [{ id: k, label: 'no' }]; return [...a, ...b]; }
+      case 'loop': { const k = node(['{', '}'], s.head), inner = { head: k, brk: [] };
+        const out = seq(s.body, [{ id: k, label: s.kind === 'foreach' ? 'next' : 'true' }], inner); edge(out, k);
+        return [{ id: k, label: s.kind === 'foreach' ? 'done' : 'false' }, ...inner.brk]; }
+      case 'switch': { const k = node(['{', '}'], s.subject || 'when'); return s.cases.flatMap(c => seq(c.body, [{ id: k, label: c.label }], ctx)); }
+      case 'try': case 'block': { const k = node(['[/', '/]'], s.head || 'try'); let out = seq(s.body, [{ id: k }], ctx);
+        for (const c of s.catches || []) { const h = id(); L.push(`  ${h}[/${q(c.head)}/]`); L.push(`  ${k} -.->|${q('on error')}| ${h}`); out = [...out, ...seq(c.body, [{ id: h }], ctx)]; }
+        if (s.fin) { const h = id(); L.push(`  ${h}[/${q('finally')}/]`); edge(out, h); out = seq(s.fin, [{ id: h }], ctx); }
+        return out; }
+    }
+    return ins;
+  }
+  const out = seq(f.body, [{ id: S }], { head: S, brk: [] });
+  if (out.length) { const E = id(); L.push(`  ${E}([${q('end')}])`); edge(out, E); }
+  return L.join('\n') + '\n';
+}

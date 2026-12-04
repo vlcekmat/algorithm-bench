@@ -12,7 +12,7 @@ const FILES = [
   "./fonts/SpaceGrotesk-latin-ext-V8mDoQDjQSkFtoMM3T6r8E7mPb94C_k3HqUtEw.woff2",
   "./fonts/SpaceGrotesk-latin-V8mDoQDjQSkFtoMM3T6r8E7mPbF4C_k3HqU.woff2",
   // Sequence diagram from code (Sketch): the analyzer and its parsers, so it works offline too
-  './seqmap/seqmap.js', './seqmap/parsers.js', './seqmap/resolve.js', './seqmap/core.js', './seqmap/trace.js',
+  './seqmap/seqmap.js', './seqmap/parsers.js', './seqmap/resolve.js', './seqmap/core.js', './seqmap/trace.js', './seqmap/diff.js', './seqmap/flow.js',
   './seqmap/lang/java.js', './seqmap/lang/kotlin.js',
   './seqmap/vendor/tree-sitter.js', './seqmap/vendor/tree-sitter.wasm',
   './seqmap/vendor/tree-sitter-java.wasm', './seqmap/vendor/tree-sitter-kotlin.wasm',

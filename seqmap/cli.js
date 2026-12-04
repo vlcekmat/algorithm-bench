@@ -3,7 +3,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { analyze, sequence, langOf, SKIP_DIR, isTestPath, symbolList, parseTrace } from './seqmap.js';
+import { execFileSync } from 'node:child_process';
+import { analyze, sequence, review, changedModel, detail, langOf, SKIP_DIR, isTestPath, symbolList, parseTrace } from './seqmap.js';
 
 const HELP = `seqmap - sequence diagram of the call path between two methods (Java and Kotlin), as PlantUML or Mermaid
 
@@ -11,6 +12,8 @@ usage:
   seqmap --start <[file:]Class.method> --end <[file:]Class.method> [options]
   seqmap --start <[file:]Class.method> [options]      (no end: every call the method makes)
   seqmap --list [filter] [--repo <path>]
+  seqmap --detail <[file:]Class.method> [--repo <path>]   (one method's statements as a flowchart: loops, branches, assignments)
+  seqmap --diff <file> | --diff-git <base>   [--repo <path>]   (review: what changed, and the entry points that reach it)
 
 options:
   --repo <path>        codebase root (default: current directory)
@@ -24,6 +27,15 @@ options:
   --no-returns         leave out return arrows
   --no-colors          PlantUML: do not colour participants by role (controller, service, repository...)
   --data               also print a class diagram of the data types that flow through the calls
+  --data-depth N       how many levels of field references to follow from those types (default 1)
+  --full-args          whole argument lists in call labels (default: shortened, e.g. f(a, b, …+3))
+  --arg-types          put the parameter type after each argument: f(order: Order)
+review:
+  --diff <file>        a unified diff (GitLab merge request: Code > Plain diff; or git diff > x.diff); '-' reads stdin
+  --diff-git <base>    the same, from git: changes of this branch since it left <base> (git diff <base>...HEAD)
+  --changed-only       with --start: keep only the calls that lead to a change
+                       without --start: list the changes and the entry points whose flows reach them;
+                       with --data, also print a class diagram of the changed data model
   --include-tests      also read src/test/...
   --out <file>         write the diagram here instead of standard output
   --stats              print what was parsed and resolved to standard error
@@ -52,6 +64,13 @@ function args(argv) {
       case '--no-returns': o.returns = false; break;
       case '--no-colors': o.colors = false; break;
       case '--data': o.data = true; break;
+      case '--data-depth': o.dataDepth = +v(); break;
+      case '--full-args': o.fullArgs = true; break;
+      case '--arg-types': o.argTypes = true; break;
+      case '--diff': o.diff = v(); break;
+      case '--diff-git': o.diffGit = v(); break;
+      case '--changed-only': o.changedOnly = true; break;
+      case '--detail': case '-d': o.detail = v(); break;
       case '--include-tests': o.tests = true; break;
       case '--stats': o.stats = true; break;
       case '--list': o.list = true; if (argv[i + 1] && !argv[i + 1].startsWith('-')) o.filter = argv[++i]; break;
@@ -77,7 +96,7 @@ function collect(root, tests) {
 }
 
 const o = args(process.argv.slice(2));
-if (!o.list && !o.start) { process.stderr.write(HELP); process.exit(2); }
+if (!o.list && !o.start && !o.diff && !o.diffGit && !o.detail) { process.stderr.write(HELP); process.exit(2); }
 if (o.out && /\.(mmd|mermaid)$/i.test(o.out) && !process.argv.includes('--format') && !process.argv.includes('-f')) o.format = 'mermaid';
 if (!['plantuml', 'mermaid'].includes(o.format)) die(`unknown format "${o.format}" (use plantuml or mermaid)`);
 const root = path.resolve(o.repo);
@@ -99,9 +118,39 @@ if (o.list) {
   process.exit(0);
 }
 
+let changes = null;
+if (o.diff || o.diffGit) {
+  let text;
+  try {
+    if (o.diffGit) text = execFileSync('git', ['-C', root, 'diff', '--no-color', '--no-ext-diff', `${o.diffGit}...HEAD`], { encoding: 'utf8', maxBuffer: 1 << 28 });
+    else text = fs.readFileSync(o.diff === '-' ? 0 : o.diff, 'utf8');
+  } catch (e) { die(`could not get the diff: ${e.message.split('\n')[0]}`); }
+  const rv = review(graph, files, text);
+  if (!rv.ok) die(rv.message);
+  changes = rv.changes;
+  process.stderr.write(rv.message + '\n');
+  if (!o.start && !o.detail) {
+    const out = [];
+    const list = (title, m, v) => { const xs = [...m].filter(([, x]) => x === v).map(([id]) => graph.methods.get(id).display + '(' + graph.methods.get(id).sig.replace(/^[^(]*\(/, '')); if (xs.length) out.push(title, ...xs.map(x => '  ' + x), ''); };
+    list('changed methods:', changes.methods, 'changed'); list('new methods:', changes.methods, 'added');
+    if (rv.entries.length) { out.push('entry points whose flows reach a change (draw one with --start <name> --changed-only):');
+      for (const e of rv.entries) out.push(`  ${e.display}(${e.sig.replace(/^[^(]*\(/, '')}   [${e.role}] reaches ${e.reaches} change${e.reaches === 1 ? '' : 's'}${e.changed ? `, itself ${e.changed === 'added' ? 'new' : 'changed'}` : ''}`); out.push(''); }
+    if (o.data) { const cm = changedModel(graph, changes, { depth: o.dataDepth ?? 1 }); if (cm.ok) out.push(o.format === 'mermaid' ? cm.dataMermaid : cm.dataPlantuml); else process.stderr.write(cm.message + '\n'); }
+    process.stdout.write(out.join('\n') + (out.length ? '\n' : ''));
+    process.exit(0);
+  }
+}
+if (o.detail) {
+  const r = detail(graph, o.detail, { changes });
+  if (!r.ok) die(r.message);
+  const text = o.format === 'mermaid' ? r.mermaid : r.plantuml;
+  if (o.out) fs.writeFileSync(o.out, text); else process.stdout.write(text);
+  process.stderr.write(r.message + '\n');
+  process.exit(0);
+}
 let trace = null;
 if (o.trace) { try { trace = parseTrace(JSON.parse(fs.readFileSync(o.trace, 'utf8'))); } catch (e) { die(`could not read the trace ${o.trace}: ${e.message}`); } }
-const r = sequence(graph, o.start, o.end, { maxDepth: o.maxDepth, maxPaths: o.maxPaths, maxCalls: o.maxCalls || 300, libraries: !!o.libraries, trace, returns: o.returns, colors: o.colors !== false });
+const r = sequence(graph, o.start, o.end, { maxDepth: o.maxDepth, maxPaths: o.maxPaths, maxCalls: o.maxCalls || 300, libraries: !!o.libraries, trace, returns: o.returns, colors: o.colors !== false, changes, changedOnly: !!o.changedOnly, dataDepth: o.dataDepth ?? 1, fullArgs: !!o.fullArgs, argTypes: !!o.argTypes });
 if (!r.ok) die(r.message);
 const extra = o.data ? (o.format === 'mermaid' ? r.dataMermaid : r.dataPlantuml) : '';
 const text = (o.format === 'mermaid' ? r.mermaid : r.plantuml) + (extra ? '\n' + extra : '');

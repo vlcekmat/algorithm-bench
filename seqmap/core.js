@@ -1,3 +1,4 @@
+import { typeChange } from './diff.js';
 // Language-agnostic half of seqmap: symbol lookup, path search, call tree, diagram model.
 // Input is the graph built by a language frontend + resolver (see resolve.js for its shape).
 
@@ -164,7 +165,28 @@ export function buildTree(graph, paths, rootObj = null) {
 //   altStart { label }  else { label }  altEnd    groupStart { label }  groupEnd    note { over, text }
 //   activate { p }  deactivate { p }
 // status: null (no trace given) | 'confirmed' | 'unconfirmed'
-export function toDiagram(graph, tree, { returns = true, title = null, status = null } = {}) {
+// long argument lists: the first few, then how many more (the whole text stays in event.full)
+function splitArgs(s) { const out = []; let depth = 0, q = null, cur = '';
+  for (const ch of String(s)) { if (q) { cur += ch; if (ch === q) q = null; continue; }
+    if (ch === '"' || ch === "'") q = ch; else if ('([{<'.includes(ch)) depth++; else if (')]}>'.includes(ch)) depth--;
+    if (ch === ',' && depth <= 0) { out.push(cur.trim()); cur = ''; } else cur += ch; }
+  if (cur.trim()) out.push(cur.trim()); return out; }
+const refText = r => !r ? '' : String(r.n).split('.').pop() + (r.args && r.args.length ? '<' + r.args.map(refText).join(', ') + '>' : '') + (r.array && !r.args ? '[]' : '');
+// "a, b" + the callee's parameters -> "a: String, b: List<Order>"
+export function typedArgs(args, m) {
+  if (!m || !m.params || !m.params.length || !args) return args;
+  return splitArgs(args).map((a, i) => { const p = m.params[Math.min(i, m.params.length - 1)], t = p && p.t && p.t.n ? refText(p.t) : '';
+    return t && t !== '?' ? `${a}: ${t}${p.vararg ? '...' : ''}` : a; }).join(', ');
+}
+export function shortArgs(s) {
+  if (!s || s.length <= 40) return s || '';
+  const parts = splitArgs(s), clip = x => x.length > 24 ? x.slice(0, 21) + '...' : x;
+  let out = '', k = 0;
+  for (; k < parts.length; k++) { const next = (k ? out + ', ' : '') + clip(parts[k]); if (next.length > 40 && k) break; out = next; }
+  return k < parts.length ? out + `, …+${parts.length - k}` : out;
+}
+
+export function toDiagram(graph, tree, { returns = true, title = null, status = null, changes = null } = {}) {
   const parts = new Map(), events = [], noted = new Set();
   const typeOf = fqn => graph.types.get(fqn);
   function part(fqn, id) {
@@ -172,7 +194,7 @@ export function toDiagram(graph, tree, { returns = true, title = null, status = 
       const t = typeOf(fqn), m = id && graph.methods.get(id);
       const label = t ? t.name : fqn.replace(/^(ext|prim):/, '');
       const kind = !t ? 'external' : t.kind === 'interface' ? 'interface' : (m && m.external) ? 'framework' : t.kind === 'file' ? 'file' : 'class';
-      parts.set(fqn, { key: fqn, label, kind, role: roleOf(graph, fqn), annotations: t ? t.annotations : [] });
+      parts.set(fqn, { key: fqn, label, kind, role: roleOf(graph, fqn), annotations: t ? t.annotations : [], diff: typeChange(changes, graph, fqn) });
     }
     return fqn;
   }
@@ -184,9 +206,11 @@ export function toDiagram(graph, tree, { returns = true, title = null, status = 
     const r = m.fn.ret; if (/^(void|Unit)$/.test(r.n)) return '';
     return r.n.split('.').pop() + (r.args && r.args.length ? '<' + r.args.map(a => a.n.split('.').pop()).join(', ') + '>' : '');
   };
-  const callLabel = (step, tgt) => {
+  // mode: 'short' | 'full' | 'typed' (every argument with the parameter type it goes to) | 'typedShort'
+  const callLabel = (step, tgt, mode = 'short') => {
     const m = graph.methods.get(tgt.id), e = step.edge;
-    let l = e.name + '(' + (e.args || '') + ')';
+    const typed = /typed/.test(mode) ? typedArgs(e.args || '', m) : e.args || '';
+    let l = e.name + '(' + (mode === 'full' || mode === 'typed' ? typed : shortArgs(typed)) + ')';
     const objT = typeOf(tgt.obj);
     if (m && !m.external && objT && m.owner.fqn !== tgt.obj) l += ' [' + m.owner.name + ']';
     if (m && m.external && m.inheritedFrom) l += ' [' + m.inheritedFrom + ']';
@@ -203,7 +227,9 @@ export function toDiagram(graph, tree, { returns = true, title = null, status = 
   function call(fromObj, step, tgt, parentStatus) {
     // nothing under a call the trace did not see can count as confirmed
     const m = graph.methods.get(tgt.id), to = part(tgt.obj, tgt.id), s = parentStatus === 'unconfirmed' ? 'unconfirmed' : st(step, tgt, fromObj);
-    events.push({ t: 'call', from: fromObj, to, label: callLabel(step, tgt), status: s, line: step.edge.line, target: tgt.id });
+    const types = methodTypes(graph, m), at = events.length;
+    const short = callLabel(step, tgt), whole = callLabel(step, tgt, 'full'), typed = callLabel(step, tgt, 'typed'), typedShort = callLabel(step, tgt, 'typedShort');
+    events.push({ t: 'call', from: fromObj, to, label: short, full: whole !== short ? whole : undefined, typed: typed !== whole ? typed : undefined, typedShort: typedShort !== short ? typedShort : undefined, status: s, line: step.edge.line, target: tgt.id, diff: changes ? changes.methods.get(tgt.id) || null : null, types: [...types.params, ...types.ret] });
     // explain an unusual participant once, at its first message
     const note = tgt.recursive ? 'recursive call: already running higher up,\nnot expanded again' : step.edge.noImpl ? 'no implementation in this codebase\n(generated code or a framework proxy, e.g. Spring Data)'
       : m && m.external && m.inheritedFrom ? `provided by ${m.inheritedFrom} (framework)` : null;
@@ -211,8 +237,10 @@ export function toDiagram(graph, tree, { returns = true, title = null, status = 
     events.push({ t: 'activate', p: to });
     // a this./super. call never gets a span of its own (proxies do not see it), so it does not hide what happens inside it
     if (tgt.node) node(tgt.node, step.edge.viaThis && s === 'unconfirmed' ? parentStatus : s);
-    if (returns) events.push({ t: 'return', from: to, to: fromObj, label: retLabel(m), status: s });
+    if (returns) events.push({ t: 'return', from: to, to: fromObj, label: retLabel(m), status: s, types: types.ret });
     events.push({ t: 'deactivate', p: to });
+    // hot: this call or something under it is changed by the diff
+    if (changes) events[at].hot = events.slice(at).some(e => e.t === 'call' && e.diff);
   }
   function node(n, parentStatus = null) {
     for (const step of n.steps) {
@@ -229,16 +257,19 @@ export function toDiagram(graph, tree, { returns = true, title = null, status = 
   }
   const start = graph.methods.get(tree.id);
   const p0 = part(tree.obj, tree.id);
-  events.push({ t: 'call', from: null, to: p0, label: start.name + '(' + start.params.map(p => p.n).join(', ') + ')', status: st(null, { id: tree.id, obj: tree.obj }, null), target: tree.id });
+  const t0 = methodTypes(graph, start);
+  events.push({ t: 'call', from: null, to: p0, label: start.name + '(' + start.params.map(p => p.n).join(', ') + ')', status: st(null, { id: tree.id, obj: tree.obj }, null), target: tree.id,
+    diff: changes ? changes.methods.get(tree.id) || null : null, types: [...t0.params, ...t0.ret] });
   events.push({ t: 'activate', p: p0 });
   node(tree, events[0].status);
-  if (returns) events.push({ t: 'return', from: p0, to: null, label: retLabel(start) });
+  if (returns) events.push({ t: 'return', from: p0, to: null, label: retLabel(start), types: t0.ret });
   events.push({ t: 'deactivate', p: p0 });
+  if (changes) events[0].hot = events.some(e => e.t === 'call' && e.diff);
   return { title, participants: [...parts.values()], events };
 }
 
 // ---- PlantUML ----
-export function toPlantUML(d, { colors = true } = {}) {
+export function toPlantUML(d, { colors = true, fullArgs = false, argTypes = false } = {}) {
   const alias = new Map(); d.participants.forEach((p, i) => alias.set(p.key, 'P' + (i + 1)));
   const q = s => String(s).replace(/\n/g, '\\n');
   const L = ['@startuml', 'skinparam sequenceMessageAlign left', 'skinparam responseMessageBelowArrow true', 'autoactivate off'];
@@ -246,20 +277,27 @@ export function toPlantUML(d, { colors = true } = {}) {
   for (const p of d.participants) {
     const kw = p.kind === 'interface' ? 'participant' : p.kind === 'external' || p.kind === 'framework' ? 'participant' : 'participant';
     const st = p.kind === 'interface' ? ' <<interface>>' : p.kind === 'external' ? ' <<external>>' : p.kind === 'framework' ? ' <<framework>>' : '';
-    L.push(`${kw} "${p.label}" as ${alias.get(p.key)}${st}${colors && ROLE_STYLE[p.role] ? ' ' + ROLE_STYLE[p.role].puml : ''}`);
+    const ds = p.diff ? ` <<${p.diff === 'added' ? 'new' : 'changed'}>>` : '';
+    L.push(`${kw} "${p.label}" as ${alias.get(p.key)}${st}${ds}${colors && ROLE_STYLE[p.role] ? ' ' + ROLE_STYLE[p.role].puml : ''}`);
   }
   const used = colors ? ROLES.filter(r => d.participants.some(p => p.role === r) && ROLE_STYLE[r]) : [];
-  if (used.length) L.push('legend top right', used.map(r => `<back:${ROLE_STYLE[r].puml}> ${r} </back>`).join(' '), 'endlegend');
+  // one legend (PlantUML allows one): layers, and with a diff what the arrow colours mean
+  const leg = [];
+  if (used.length) leg.push(used.map(r => `<back:${ROLE_STYLE[r].puml}> ${r} </back>`).join(' '));
+  if (d.diffMode) leg.push('<color:#13937A>new</color>  <color:#D98E0B>changed</color>  leads to a change  <color:#9E9E9E>unchanged</color>');
+  if (leg.length) L.push('legend top right', ...leg, 'endlegend');
   let ind = 0; const push = s => L.push('  '.repeat(ind) + s);
-  const arrow = (dashed, status) => {
-    const c = status === 'confirmed' ? '[#2E7D32]' : status === 'unconfirmed' ? '[#9E9E9E]' : '';
+  // with a diff: new calls green, changed orange, calls leading to a change black, the rest grey (the trace stays in the text)
+  const arrow = (dashed, status, e) => {
+    const c = d.diffMode ? (e.diff === 'added' ? '[#13937A]' : e.diff === 'changed' ? '[#D98E0B]' : e.hot ? '' : '[#9E9E9E]')
+      : status === 'confirmed' ? '[#2E7D32]' : status === 'unconfirmed' ? '[#9E9E9E]' : '';
     return dashed ? `-${c}->` : `-${c}>`;
   };
-  const tag = s => s === 'confirmed' ? ' <<confirmed>>' : s === 'unconfirmed' ? ' <<possible>>' : '';
+  const tag = (s, e) => (s === 'confirmed' ? ' <<confirmed>>' : s === 'unconfirmed' ? ' <<possible>>' : '') + (e && e.diff ? ` <<${e.diff === 'added' ? 'new' : 'changed'}>>` : '');
   for (const e of d.events) {
     switch (e.t) {
-      case 'call': push(e.from == null ? `[${arrow(false, e.status)} ${alias.get(e.to)} : ${q(e.label)}${tag(e.status)}` : `${alias.get(e.from)} ${arrow(false, e.status)} ${alias.get(e.to)} : ${q(e.label)}${tag(e.status)}`); break;
-      case 'return': push(e.to == null ? `[<-- ${alias.get(e.from)}${e.label ? ' : ' + q(e.label) : ''}` : `${alias.get(e.from)} ${arrow(true, e.status)} ${alias.get(e.to)}${e.label ? ' : ' + q(e.label) : ''}`); break;
+      case 'call': { const lb = callText(e, fullArgs, argTypes); push(e.from == null ? `[${arrow(false, e.status, e)} ${alias.get(e.to)} : ${q(lb)}${tag(e.status, e)}` : `${alias.get(e.from)} ${arrow(false, e.status, e)} ${alias.get(e.to)} : ${q(lb)}${tag(e.status, e)}`); break; }
+      case 'return': push(e.to == null ? `[<-- ${alias.get(e.from)}${e.label ? ' : ' + q(e.label) : ''}` : `${alias.get(e.from)} ${arrow(true, e.status, { diff: null, hot: true })} ${alias.get(e.to)}${e.label ? ' : ' + q(e.label) : ''}`); break;
       case 'activate': push('activate ' + alias.get(e.p)); break;
       case 'deactivate': push('deactivate ' + alias.get(e.p)); break;
       case 'altStart': push('alt ' + q(e.label)); ind++; break;
@@ -277,7 +315,7 @@ export function toPlantUML(d, { colors = true } = {}) {
 // ---- Mermaid (sequenceDiagram) ----
 // Mermaid cannot color single arrows, so trace results go into the label: "(confirmed)" / "(possible)".
 // It has no found messages either: the first call comes from a "caller" participant.
-export function toMermaid(d) {
+export function toMermaid(d, { fullArgs = false, argTypes = false } = {}) {
   const alias = new Map(); d.participants.forEach((p, i) => alias.set(p.key, 'P' + (i + 1)));
   // text inside a message or note: entity codes for what Mermaid would read as syntax or HTML
   const ENT = { '#': '#35;', ';': '#59;', '<': '#lt;', '>': '#gt;', '\n': '<br/>' };
@@ -289,14 +327,14 @@ export function toMermaid(d) {
   if (needsCaller) L.push('  participant caller as (caller)');
   for (const p of d.participants) {
     const st = p.kind === 'interface' ? ' (interface)' : p.kind === 'external' ? ' (library)' : '';
-    L.push(`  participant ${alias.get(p.key)} as ${name(p.label + st)}`);
+    L.push(`  participant ${alias.get(p.key)} as ${name(p.label + st + (p.diff ? (p.diff === 'added' ? ' (new)' : ' (changed)') : ''))}`);
   }
   const who = k => k == null ? 'caller' : alias.get(k);
   const tag = s => s === 'confirmed' ? ' (confirmed)' : s === 'unconfirmed' ? ' (possible)' : '';
   let ind = 1; const push = s => L.push('  '.repeat(ind) + s);
   d.events.forEach((e, i) => {
     switch (e.t) {
-      case 'call': push(`${who(e.from)}->>${who(e.to)}: ${q(e.label)}${tag(e.status)}`); break;
+      case 'call': push(`${who(e.from)}->>${who(e.to)}: ${q(callText(e, fullArgs, argTypes))}${tag(e.status)}${e.diff ? (e.diff === 'added' ? ' (new)' : ' (changed)') : ''}`); break;
       case 'return': push(`${who(e.from)}-->>${who(e.to)}: ${q(e.label || 'void')}`); break;   // a message needs text after the colon
       case 'activate': push('activate ' + who(e.p)); break;
       case 'deactivate': push('deactivate ' + who(e.p)); break;
@@ -351,46 +389,72 @@ export function roleOf(graph, key) {
 // ---- data types that flow through the diagram: parameters and results of its calls, and what their fields hold ----
 // -> [{ key, name, stereo, fields: [{ n, type, ref, many }], constants, usedIn, viaField }]
 const WRAP = /^(List|MutableList|ArrayList|LinkedList|Set|MutableSet|HashSet|TreeSet|Collection|Iterable|Sequence|Stream|Optional|Flux|Mono|Page|Slice|Array|Map|MutableMap|HashMap|LinkedHashMap|ResponseEntity|CompletableFuture|Future|Deque|Queue)$/;
-export function collectData(graph, d, { max = 14 } = {}) {
-  const out = new Map(), simple = id => String(id).replace(/^(ext|prim|tvar):/, '').split('.').pop();
-  const isData = id => graph.types.has(id) && graph.types.get(id).kind !== 'interface' && roleOf(graph, id) === 'data';
-  const label = r => !r ? '?' : simple(r.id) + (r.args && r.args.length ? '<' + r.args.map(label).join(', ') + '>' : '');
+// the data types (entities, DTOs, records, data classes, enums) inside a declared type: List<OrderDetail> -> OrderDetail, many
+const simpleId = id => String(id).replace(/^(ext|prim|tvar):/, '').split('.').pop();
+const isDataType = (graph, id) => graph.types.has(id) && graph.types.get(id).kind !== 'interface' && roleOf(graph, id) === 'data';
+function dataIn(graph, r, many = false, acc = []) { if (!r) return acc; const w = WRAP.test(simpleId(r.id));
+  if (isDataType(graph, r.id)) acc.push({ id: r.id, many }); for (const a of r.args || []) dataIn(graph, a, many || w, acc); return acc; }
+// every project type a method takes or returns (for links from a message to the data boxes)
+export function methodTypes(graph, m) {
+  if (!m || m.external || !m.fn) return { params: [], ret: [] };
+  const all = (r, acc = []) => { if (!r) return acc; if (graph.types.has(r.id)) acc.push(r.id); for (const a of r.args || []) all(a, acc); return acc; };
+  const params = m.params.flatMap(p => p.t && p.t.n ? all(graph.resolveRef(p.t, m.owner, m.fn)) : []);
+  const ret = m.fn.ret && !m.fn.ret.k && m.fn.ret.n ? all(graph.resolveRef(m.fn.ret, m.owner, m.fn)) : [];
+  return { params: [...new Set(params)], ret: [...new Set(ret)] };
+}
+
+// data types that flow through the diagram: parameters and results of its calls, and (depth levels of) what their fields hold
+export function collectData(graph, d, opts = {}) {
+  const seeds = new Map(), seen = new Set();
+  const seed = (id, why) => { if (!seeds.has(id)) seeds.set(id, []); seeds.get(id).push(why); };
+  for (const e of d.events) {
+    if (e.t !== 'call' || !e.target || seen.has(e.target)) continue; seen.add(e.target);
+    const m = graph.methods.get(e.target); if (!m || m.external || !m.fn) continue;
+    for (const p of m.params) for (const x of dataIn(graph, p.t && p.t.n ? graph.resolveRef(p.t, m.owner, m.fn) : null)) seed(x.id, `${p.n} of ${m.display}()`);
+    const r = m.fn.ret && !m.fn.ret.k && m.fn.ret.n ? graph.resolveRef(m.fn.ret, m.owner, m.fn) : null;
+    for (const x of dataIn(graph, r)) seed(x.id, `returned by ${m.display}()`);
+  }
+  return dataFrom(graph, seeds, opts);
+}
+// the data model a diff touches: changed data types, what they reference, and the data types that reference them
+export function changedData(graph, changes, opts = {}) {
+  const seeds = new Map();
+  for (const t of graph.types.values()) if (isDataType(graph, t.fqn) && (changes.types.has(t.fqn) || changes.fields.has(t.fqn) || changes.removedFields.has(t.fqn) || t.methods.some(m => changes.methods.has(m.id)))) seeds.set(t.fqn, []);
+  return dataFrom(graph, seeds, { ...opts, incoming: true, max: opts.max || 24 });
+}
+// seeds: Map(id -> usedIn texts) -> [{ key, name, stereo, fields: [{ n, type, ref, many, diff }], constants, usedIn, viaField, diff }]
+function dataFrom(graph, seeds, { max = 14, depth = 1, changes = null, incoming = false } = {}) {
+  const out = new Map();
+  const label = r => !r ? '?' : simpleId(r.id) + (r.args && r.args.length ? '<' + r.args.map(label).join(', ') + '>' : '');
   const entry = (id, viaField) => {
     if (!out.has(id)) { if (out.size >= max) return null; const t = graph.types.get(id);
       const st = t.kind === 'enum' ? 'enumeration' : t.kind === 'record' ? 'record' : t.decl.data ? 'data class'
         : (t.annotations || []).some(a => /^(Entity|Document|Table)$/.test(a)) ? 'entity' : (t.annotations || []).includes('Embeddable') ? 'embeddable' : '';
-      out.set(id, { key: id, name: t.name, stereo: st, fields: [], constants: t.decl.constants || [], usedIn: [], viaField, t }); }
+      out.set(id, { key: id, name: t.name, stereo: st, fields: [], constants: t.decl.constants || [], usedIn: [], viaField, t, diff: typeChange(changes, graph, id), lvl: 0 }); }
     return out.get(id); };
-  // every data type inside a declared type: List<OrderDetail> -> OrderDetail (many)
-  const dataIn = (r, many = false, acc = []) => { if (!r) return acc; const w = WRAP.test(simple(r.id));
-    if (isData(r.id)) acc.push({ id: r.id, many }); for (const a of r.args || []) dataIn(a, many || w, acc); return acc; };
-  const seen = new Set();
-  for (const e of d.events) {
-    if (e.t !== 'call' || !e.target || seen.has(e.target)) continue; seen.add(e.target);
-    const m = graph.methods.get(e.target); if (!m || m.external || !m.fn) continue;
-    const where = m.display;
-    for (const p of m.params) for (const x of dataIn(p.t && p.t.n ? graph.resolveRef(p.t, m.owner, m.fn) : null)) { const en = entry(x.id, false); if (en) en.usedIn.push(`${p.n} of ${where}()`); }
-    const r = m.fn.ret && !m.fn.ret.k && m.fn.ret.n ? graph.resolveRef(m.fn.ret, m.owner, m.fn) : null;
-    for (const x of dataIn(r)) { const en = entry(x.id, false); if (en) en.usedIn.push(`returned by ${where}()`); }
-  }
-  // fields, following references to more data types (two levels)
-  const queue = [...out.values()].map(en => [en, 0]);
+  for (const [id, why] of seeds) { const en = entry(id, false); if (en) en.usedIn.push(...why); }
+  // context: data types whose fields point at a seed (what else a changed entity affects)
+  if (incoming) for (const t of graph.types.values()) { if (out.has(t.fqn) || !isDataType(graph, t.fqn)) continue;
+    for (const f of t.fields.values()) { if (!f.t || f.t.k !== 'type' || !f.t.t) continue;
+      const hit = dataIn(graph, graph.resolveRef(f.t.t, t)).find(x => seeds.has(x.id));
+      if (hit) { const en = entry(t.fqn, true); if (en) { en.usedIn.push(`refers to ${graph.types.get(hit.id).name}`); en.lvl = depth; } break; } } }
+  const queue = [...out.values()].map(en => [en, en.lvl]);
   while (queue.length) {
-    const [en, lvl] = queue.shift(), t = en.t;
+    const [en, lvl] = queue.shift(), t = en.t, fc = changes && changes.fields.get(en.key);
     for (const f of t.fields.values()) {
       if (f.isStatic || !f.t || f.t.k !== 'type' || !f.t.t) continue;
-      const r = graph.resolveRef(f.t.t, t), refs = dataIn(r);
-      const field = { n: f.n, type: label(r), ref: null, many: false };
-      const tgt = refs[0];
-      if (tgt && tgt.id !== en.key && (out.has(tgt.id) || lvl < 2)) { const had = out.has(tgt.id), to = entry(tgt.id, true);
-        if (to) { field.ref = tgt.id; field.many = tgt.many; if (!had) queue.push([to, lvl + 1]); } }
+      const r = graph.resolveRef(f.t.t, t), tgt = dataIn(graph, r)[0];
+      const field = { n: f.n, type: label(r), ref: null, many: false, diff: (fc && fc.get(f.n)) || null };
+      if (tgt && tgt.id !== en.key && (out.has(tgt.id) || lvl < depth)) { const had = out.has(tgt.id), to = entry(tgt.id, true);
+        if (to) { field.ref = tgt.id; field.many = tgt.many; if (!had) { to.lvl = lvl + 1; queue.push([to, lvl + 1]); } } }
       en.fields.push(field);
     }
+    for (const rf of (changes && changes.removedFields.get(en.key)) || []) en.fields.push({ n: rf.n, type: rf.type, ref: null, many: false, diff: 'removed' });
   }
   // two types with one name (a model Article and a view Article): add the package they live in
-  const L = [...out.values()], dup = n => L.filter(x => x.name === n).length > 1;
+  const L = [...out.values()], dup = n => L.filter(x => x.t.name === n).length > 1;
   for (const x of L) if (dup(x.t.name)) { const parts = x.key.split('.'); x.name += ` (${parts[parts.length - 2] || 'default'})`; }
-  return L.map(({ t, ...rest }) => rest);
+  return L.map(({ t, lvl, ...rest }) => rest);
 }
 
 export function toDataPlantUML(data, title) {
@@ -399,9 +463,10 @@ export function toDataPlantUML(data, title) {
   if (title) L.push('title ' + title);
   for (const x of data) {
     const enumish = x.stereo === 'enumeration';
-    L.push(`${enumish ? 'enum' : 'class'} "${x.name}" as ${al.get(x.key)}${x.stereo && !enumish ? ` <<${x.stereo}>>` : ''} {`);
+    const st = [x.stereo && !enumish ? x.stereo : '', x.diff || ''].filter(Boolean).map(v => `<<${v}>>`).join(' ');
+    L.push(`${enumish ? 'enum' : 'class'} "${x.name}" as ${al.get(x.key)}${st ? ' ' + st : ''}${x.diff ? (x.diff === 'added' ? ' #CBEEE4' : ' #FBE8C2') : ''} {`);
     for (const c of x.constants) L.push('  ' + c);
-    for (const f of x.fields) L.push(`  ${f.n} : ${f.type}`);
+    for (const f of x.fields) L.push(`  ${f.diff === 'removed' ? '--' : ''}${f.n} : ${f.type}${f.diff ? ` <<${f.diff}>>` : ''}${f.diff === 'removed' ? '--' : ''}`);
     L.push('}');
     if (x.usedIn.length) L.push(`note bottom of ${al.get(x.key)} : ${x.usedIn.slice(0, 3).join('\\n')}${x.usedIn.length > 3 ? `\\n(+${x.usedIn.length - 3} more)` : ''}`);
   }
@@ -414,11 +479,28 @@ export function toDataMermaid(data) {
   const L = ['classDiagram'];
   for (const x of data) {
     L.push(`  class ${al.get(x.key)}["${x.name}"] {`);
-    if (x.stereo) L.push(`    <<${x.stereo}>>`);
+    if (x.stereo || x.diff) L.push(`    <<${[x.stereo, x.diff].filter(Boolean).join(', ')}>>`);
     for (const c of x.constants) L.push('    ' + c);
-    for (const f of x.fields) L.push(`    ${t(f.type)} ${f.n}`);
+    for (const f of x.fields) L.push(`    ${t(f.type)} ${f.n}${f.diff ? ' (' + f.diff + ')' : ''}`);
     L.push('  }');
   }
   for (const x of data) for (const f of x.fields) if (f.ref && al.has(f.ref)) L.push(`  ${al.get(x.key)} --> ${f.many ? '"*" ' : ''}${al.get(f.ref)} : ${f.n}`);
   return L.join('\n') + '\n';
 }
+
+// keep only the branches of a call tree that lead to a change (for text output; the board collapses instead)
+export function pruneUnchanged(node, changes) {
+  let any = false;
+  for (const step of [...node.steps]) {
+    for (const [k, tgt] of [...step.targets]) {
+      const inner = tgt.node ? pruneUnchanged(tgt.node, changes) : false;   // always prune inside, even a changed method
+      const keep = changes.methods.has(tgt.id) || inner;
+      if (keep) any = true; else step.targets.delete(k);
+    }
+    if (!step.targets.size) node.steps.splice(node.steps.indexOf(step), 1);
+  }
+  return any;
+}
+
+// the label of a call event in the chosen form
+export const callText = (e, full, types) => types ? (full ? e.typed || e.full || e.label : e.typedShort || e.label) : full ? e.full || e.label : e.label;

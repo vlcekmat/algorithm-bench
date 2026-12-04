@@ -44,12 +44,12 @@ export function extract(tree, path) {
 function typeDecl(n, outer) {
   const kinds = { class_declaration: 'class', interface_declaration: 'interface', enum_declaration: 'enum', record_declaration: 'record' };
   const kind = kinds[n.type]; if (!kind) return null;
-  const t = { name: field(n, 'name').text, kind, line: line(n), abstract: kind === 'interface' || hasMod(n, 'abstract'),
+  const t = { name: field(n, 'name').text, kind, line: line(n), endLine: n.endPosition.row + 1, abstract: kind === 'interface' || hasMod(n, 'abstract'),
     annotations: annotations(n), supers: [], fields: [], methods: [], nested: [], tparams: tparams(n) };
   const sc = field(n, 'superclass'); if (sc) t.supers.push(typeRef(kids(sc)[0]));
   for (const f of ['interfaces']) { const s = field(n, f); if (s) for (const x of kids(kid(s, 'type_list'))) t.supers.push(typeRef(x)); }
   const ext = kid(n, 'extends_interfaces'); if (ext) for (const x of kids(kid(ext, 'type_list'))) t.supers.push(typeRef(x));
-  if (kind === 'record') for (const p of kids(field(n, 'parameters'))) if (p.type === 'formal_parameter') t.fields.push({ n: field(p, 'name').text, t: { k: 'type', t: typeRef(field(p, 'type')) } });
+  if (kind === 'record') for (const p of kids(field(n, 'parameters'))) if (p.type === 'formal_parameter') t.fields.push({ n: field(p, 'name').text, t: { k: 'type', t: typeRef(field(p, 'type')) }, line: line(p), endLine: p.endPosition.row + 1 });
   let body = field(n, 'body');
   if (kind === 'enum') t.constants = kids(body).filter(c => c.type === 'enum_constant').map(c => (field(c, 'name') || c).text);
   if (kind === 'enum') body = kid(body, 'enum_body_declarations') || body;
@@ -61,7 +61,7 @@ function member(m, t, kind) {
   switch (m.type) {
     case 'field_declaration': case 'constant_declaration': {
       const ty = typeRef(field(m, 'type'));
-      for (const d of kids(m).filter(c => c.type === 'variable_declarator')) t.fields.push({ n: field(d, 'name').text, t: { k: 'type', t: ty }, isStatic: hasMod(m, 'static') });
+      for (const d of kids(m).filter(c => c.type === 'variable_declarator')) t.fields.push({ n: field(d, 'name').text, t: { k: 'type', t: ty }, isStatic: hasMod(m, 'static'), line: line(m), endLine: m.endPosition.row + 1 });
       break; }
     case 'method_declaration': case 'constructor_declaration': {
       const ctor = m.type === 'constructor_declaration', body = field(m, 'body');
@@ -196,6 +196,6 @@ export function argsText(n) {
   if (!n) return '';
   const parts = kids(n).map(a => a.type === 'lambda_expression' ? '{ ... }' : a.text.replace(/\s+/g, ' '));
   let s = parts.join(', ');
-  if (s.length > 40) s = s.slice(0, 37) + '...';
+  if (s.length > 600) s = s.slice(0, 597) + '...';   // shortened for display later (core.js), kept whole here
   return s;
 }

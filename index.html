@@ -299,6 +299,8 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
   .modes button kbd{display:none}
 }
 @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+.seq-entries{display:flex;flex-wrap:wrap;gap:6px}.seq-entries button{font:500 12px ui-monospace,Menlo,monospace;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;text-align:left}.seq-entries button:hover{border-color:var(--accent)}.seq-entries button small{color:var(--muted);margin-left:6px}
+#seqReview summary{cursor:pointer}
 </style>
 
 </head>
@@ -622,7 +624,17 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
         <div class="row" style="align-items:center"><label class="btn" id="seqTracePick">Trace (optional)<input type="file" id="seqTrace" accept=".json,application/json" hidden></label><span class="small muted" id="seqTraceName"></span><button class="btn" id="seqTraceClear" hidden>Remove</button></div>
         <div class="row" style="gap:16px;align-items:center"><label class="check">Max depth <input type="number" id="seqDepth" min="1" max="40" value="12" style="width:56px"></label><label class="check"><input type="checkbox" id="seqReturns" checked> Return arrows</label><label class="check" title="Without an end method: also show calls into libraries such as List.size or JdbcTemplate.query"><input type="checkbox" id="seqLibs"> Library calls</label></div>
         <div class="row" style="gap:16px;align-items:center"><label class="check" title="Controllers, services, repositories, messaging and data each get their own colour"><input type="checkbox" id="seqColors" checked> Colour by layer</label><label class="check" title="Class boxes for the entities, DTOs, records and enums passed into or returned from the calls"><input type="checkbox" id="seqData" checked> Data types</label><label class="check" title="Calls deeper than this start collapsed; expand any of them on the board">Show levels <select id="seqLevels"><option value="0">all</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label></div>
-        <div class="row"><button class="btn primary" id="seqDraw">Draw on board</button></div>
+        <div class="row" style="gap:16px;align-items:center"><label class="check" title="How many levels of field references to follow from the data types the calls pass and return">Data depth <select id="seqDataDepth"><option value="0">0: passed / returned only</option><option value="1">1</option><option value="2">2</option></select></label><label class="check" title="Write the parameter type after each argument: send(msg: FinalizeOrder). Each message can switch it on the board too."><input type="checkbox" id="seqArgTypes"> Argument types</label></div>
+        <details id="seqReview"><summary><b>Review a diff</b> <span class="small muted">GitLab merge request or git diff</span></summary>
+          <p class="small muted" style="margin:6px 0">In the merge request open <b>Code &gt; Plain diff</b> and save it (or run <code>git diff main...HEAD &gt; review.diff</code>), with the project folder above on the merge request's source branch. Changed calls turn orange, new ones green, calls that lead to a change stay black and the rest go grey; unchanged calls can start collapsed.</p>
+          <div class="row" style="align-items:center"><label class="btn" id="seqDiffPick">Diff file<input type="file" id="seqDiff" accept=".diff,.patch,.txt,text/plain,text/x-diff" hidden></label><button class="btn" id="seqDiffPaste">Paste diff</button><span class="small muted" id="seqDiffName"></span><button class="btn" id="seqDiffClear" hidden>Remove</button></div>
+          <textarea id="seqDiffText" rows="5" class="mono" spellcheck="false" hidden placeholder="Paste the diff here, then press Use diff" style="width:100%"></textarea>
+          <div class="row" id="seqDiffUseRow" hidden><button class="btn" id="seqDiffUse">Use diff</button></div>
+          <p class="small" id="seqDiffMsg" style="margin:0;white-space:pre-line" aria-live="polite"></p>
+          <div class="seq-entries" id="seqEntries"></div>
+          <div class="row" style="gap:12px;align-items:center"><label class="check"><input type="checkbox" id="seqCollapse" checked> Collapse unchanged calls</label><button class="btn" id="seqModel" disabled>Draw changed data model</button></div>
+        </details>
+        <div class="row"><button class="btn primary" id="seqDraw">Draw on board</button><button class="btn" id="seqDetailBtn" title="The start method's own statements as a flowchart: assignments, if / else, loops, try, switch, with its variables as boxes, lists and tables">Method detail</button></div>
         <div class="row" style="align-items:center"><select id="seqFmt" aria-label="Text format"><option value="plantuml">PlantUML</option><option value="mermaid">Mermaid</option></select><button class="btn" id="seqCopy">Copy</button><button class="btn" id="seqSave">Save file</button></div>
         <p class="small" id="seqMsg" style="margin:0;white-space:pre-line" aria-live="polite"></p>
         <p class="small muted" style="margin:0">The trace is an OpenTelemetry, Jaeger or Zipkin JSON export of one request along the same path: calls it saw turn green and say <i>confirmed</i>, the rest stay grey as <i>possible</i>. From a terminal: <code>./seqmap.sh --help</code>.</p>
@@ -1730,6 +1742,7 @@ const SK=(()=>{
     if(it.type==='array'&&e.k!=null&&it.cells.length) return {rect:cellRect(it,clamp(e.k,0,it.cells.length-1))};
     if(it.type==='matrix'&&e.i!=null&&it.rows.length){ const i=clamp(e.i,0,it.rows.length-1); return {rect:mCell(it,i,clamp(e.j||0,0,Math.max(0,it.rows[i].length-1)))}; }
     if(it.type==='ellipse') return {rect:bb(it),ell:true};
+    if(it.type==='rect'&&it.shape==='diamond') return {rect:bb(it),dia:true};
     if(it.type==='array') return {rect:arrBody(it)};
     if(it.type==='var') return {rect:varParts(it).box};
     return {rect:bb(it)};
@@ -1737,6 +1750,7 @@ const SK=(()=>{
   const ctrOf=I=>I.pt||{x:I.rect.x+I.rect.w/2,y:I.rect.y+I.rect.h/2};
   function clipTo(I,to){ if(I.pt) return I.pt; const r=I.rect,c=ctrOf(I),dx=to.x-c.x,dy=to.y-c.y; if(!dx&&!dy) return c;
     if(I.ell){ const a=Math.max(1,r.w/2),b=Math.max(1,r.h/2),t=1/Math.sqrt(dx*dx/(a*a)+dy*dy/(b*b)); return {x:c.x+dx*t,y:c.y+dy*t}; }
+    if(I.dia){ const t=1/(Math.abs(dx)/Math.max(1,r.w/2)+Math.abs(dy)/Math.max(1,r.h/2)); return {x:c.x+dx*t,y:c.y+dy*t}; }
     const t=Math.min(dx?r.w/2/Math.abs(dx):Infinity, dy?r.h/2/Math.abs(dy):Infinity); return {x:c.x+dx*t,y:c.y+dy*t}; }
   function arrowPts(it){ if(isSelf(it)){ const Q=selfPts(it); return [Q[0],Q[3]]; }
     const A=endInfo(it.a),B=endInfo(it.b),ca=ctrOf(A),cb=ctrOf(B), P=[clipTo(A,cb),clipTo(B,ca)];
@@ -1811,7 +1825,7 @@ const SK=(()=>{
     ctx.closePath(); ctx.fillStyle=type==='fdiamond'?c:T.surface; ctx.fill(); ctx.stroke(); }
   function halo(t,x,y,font,color,align='center'){ ctx.font=font; ctx.textAlign=align; ctx.textBaseline='middle'; ctx.lineJoin='round';
     ctx.strokeStyle=T.surface; ctx.lineWidth=4; ctx.strokeText(String(t),x,y); ctx.fillStyle=color; ctx.fillText(String(t),x,y); }
-  function centerLines(text,cx,cy,s,w){ const L=String(text||'').split('\n'), lh=s*1.3, y0=cy-(L.length-1)*lh/2; L.forEach((l,i)=>txt(l,cx,y0+i*lh,`${w} ${s}px ${FU}`,T.fg)); }
+  function centerLines(text,cx,cy,s,w,ff=FU){ const L=String(text||'').split('\n'), lh=s*1.3, y0=cy-(L.length-1)*lh/2; L.forEach((l,i)=>txt(l,cx,y0+i*lh,`${w} ${s}px ${ff}`,T.fg)); }
   function grip(it){ const g=gripRect(it); rr(g.x,g.y,g.w,g.h,5); ctx.fillStyle=T['surface-2']; ctx.fill(); ctx.strokeStyle=T.line; ctx.lineWidth=1; ctx.stroke();
     txt(it.label||'',g.x+8,g.y+g.h/2+.5,`600 12px ${FM}`,T.muted,'left'); }
   function cellBox(r,m,c,on){ ctx.fillStyle=markFill(m)||T.surface; ctx.fillRect(r.x,r.y,r.w,r.h); ctx.strokeStyle=c; ctx.lineWidth=1.5; ctx.strokeRect(r.x,r.y,r.w,r.h);
@@ -1823,10 +1837,12 @@ const SK=(()=>{
         for(let i=1;i<P.length-1;i++) ctx.quadraticCurveTo(P[i][0],P[i][1],(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2);
         const L=P[P.length-1]; ctx.lineTo(L[0]+(P.length===1?.1:0),L[1]); ctx.stroke(); break; }
       case 'rect': case 'ellipse': { ctx.beginPath();
-        if(it.type==='rect'){ if(ctx.roundRect) ctx.roundRect(it.x,it.y,it.w,it.h,8); else ctx.rect(it.x,it.y,it.w,it.h); }
+        if(it.type==='rect'&&it.shape==='diamond'){ ctx.moveTo(it.x+it.w/2,it.y); ctx.lineTo(it.x+it.w,it.y+it.h/2); ctx.lineTo(it.x+it.w/2,it.y+it.h); ctx.lineTo(it.x,it.y+it.h/2); ctx.closePath(); }
+        else if(it.type==='rect'){ if(ctx.roundRect) ctx.roundRect(it.x,it.y,it.w,it.h,8); else ctx.rect(it.x,it.y,it.w,it.h); }
         else ctx.ellipse(it.x+it.w/2,it.y+it.h/2,Math.max(1,it.w/2),Math.max(1,it.h/2),0,0,Math.PI*2);
         ctx.fillStyle=markFill(it.m)||T.surface; ctx.fill(); ctx.strokeStyle=c; ctx.lineWidth=2; ctx.stroke();
-        if(it.text) centerLines(it.text,it.x+it.w/2,it.y+it.h/2,15,600);
+        if(it.text) centerLines(it.text,it.x+it.w/2,it.y+it.h/2,it.fs||15,it.fs?500:600,it.mono?FM:FU);
+        if(it.calls) { ctx.fillStyle=col('accent'); ctx.beginPath(); ctx.arc(it.x+it.w-7,it.y+7,3.5,0,Math.PI*2); ctx.fill(); }   // calls into the project: open its detail
         break; }
       case 'note': { const f=Math.min(16,it.w/3,it.h/3), X=it.x, Y=it.y, R=it.x+it.w, B=it.y+it.h;
         ctx.beginPath(); ctx.moveTo(X,Y); ctx.lineTo(R-f,Y); ctx.lineTo(R,Y+f); ctx.lineTo(R,B); ctx.lineTo(X,B); ctx.closePath();
@@ -2004,7 +2020,7 @@ const SK=(()=>{
     if(t.k!=null||t.i!=null) return {r,fs:16,ff:FM,fw:600,al:'center'};
     switch(it.type){
       case 'text': { const s=it.size||18; return {r,fs:s,ff:FU,fw:500,al:'left',lh:s*1.3,top:true,color:col(it.color)}; }
-      case 'rect': case 'ellipse': return {r,fs:15,ff:FU,fw:600,al:'center'};
+      case 'rect': case 'ellipse': return {r,fs:it.fs||15,ff:it.mono?FM:FU,fw:it.fs?500:600,al:'center'};
       case 'note': return {r,fs:14,ff:FU,fw:500,al:'center'};
       case 'class': return t.f==='name'?{r,fs:14,ff:FU,fw:700,al:'center',italic:it.abstract}:isMem(t)?{r,fs:13,ff:FM,fw:500,al:'left',lh:19,top:true,ix:10}:{r,fs:13,ff:FM,fw:500,al:'left',lh:19,top:true,ix:10,iy:5};
       case 'actor': case 'lifeline': return {r,fs:14,ff:FU,fw:600,al:'center'};
@@ -2328,6 +2344,11 @@ const SK=(()=>{
       case 'seqSpace': if(!it||!seqSpace(it,+v)) return; break;
       case 'seqWrap': seqWrap(); return;
       case 'seqFold': { if(!it||!foldable(it)) return; commit(); const was=!!it.fold; if(!(was?unfold(it):fold(it))){ undoS.pop(); toast('Nothing inside to collapse'); return; } toast(was?'Expanded':`Collapsed: ${it.fold.n?it.fold.n+' call'+(it.fold.n>1?'s':''):'its content'} hidden. ${keyLabel('C')} or Expand brings ${it.fold.n===1?'it':'them'} back`); break; }
+      case 'seqArgs': case 'seqTypes': { if(!it||!it.args) return; commit(); if(a==='seqArgs') it.ax=it.ax?0:1; else it.at=it.at?0:1;
+        const A=it.args; it.label=(it.ax?(it.at?A.tf:A.f):(it.at?A.ts:A.s))+(it.sfx||''); break; }
+      case 'goLink': { const t=ITEM(+v)||ITEM(v); if(!t){ toast('That box is no longer on the board'); return; } if(it) jumpBack={from:it.id,to:t.id};
+        const b=bb(t), vw=V(); vw.x=b.x+b.w/2-W/2/vw.z; vw.y=b.y+b.h/2-H/2/vw.z; sel=new Set([t.id]); selCell=null; render(); save(); return; }
+      case 'seqDetail': if(seqDetailFn) seqDetailFn(v); return;
       case 'seqUnfoldAll': { if(!D().items.some(x=>x.fold)) return; commit(); toast(`Expanded ${unfoldAll()} collapsed item(s)`); break; }
       case 'seqAddLife': if(it&&isLife(it)) seqAddLife(it); return;
       case 'seqSwap': if(!it||!seqSwapLife(it,+v)) return; break;
@@ -2568,6 +2589,11 @@ const SK=(()=>{
     if(kd==='lifeline'){ const G=seqGroup(it), k=G.indexOf(it); o.push(['seqAddLife','+ Lifeline',null,'New lifeline to the right'],['seqMsgNext','+ Message',null,'New message to the next lifeline, below the others',G.length<2],['seqSwap','◀',-1,'Swap with the lifeline on the left',k<=0],['seqSwap','▶',1,'Swap with the lifeline on the right',k>=G.length-1]); }
     if(['rect','ellipse','note','text','actor','lifeline'].includes(kd)) o.push(['edit',kd==='lifeline'?'Rename':'Edit text']);
     if(['rect','ellipse','note','lifeline'].includes(kd)) o.push('|','marks');
+    if(kd==='arrow'&&it.args) o.push(['seqArgs',it.ax?'Short arguments':'All arguments',null,it.ax?'Shorten the argument list again':'Show every argument of this call'],['seqTypes',it.at?'Hide types':'Show types',null,'The parameter type next to each argument']);
+    if(it.links) for(const l of it.links){ const t=ITEM(l); if(t) o.push(['goLink','Go to '+(t.name||t.text||'type'),l,'Jump to the class box of this data type']); }
+    if(kd==='class'&&jumpBack&&jumpBack.to===it.id&&ITEM(jumpBack.from)) o.push(['goLink','◀ Back to the flow',jumpBack.from,'Jump back to where you came from']);
+    if((kd==='arrow'&&it.mid)||(kd==='rect'&&it.calls)) for(const c of (it.calls||[{id:it.mid,label:'this method'}]).slice(0,3)) o.push(['seqDetail',it.calls?'Detail: '+c.label:'Detail',c.id,'Draw the statements of '+c.label+' as a flowchart']);
+    if(it.links||it.args||it.mid||it.calls) o.push('|');
     if(kd==='arrow'&&isSeqArrow(it)){ const L=groupArrows(seqGroup(lifeOf(it))).sort((p,q)=>msgTop(p)-msgTop(q)), k=L.indexOf(it);
       o.push(['seqFold',it.fold?'Expand':'Collapse',null,it.fold?'Show the calls hidden inside':'Hide the calls inside this one',!foldable(it)],
         ['seqReply','+ Reply',null,'Dashed return message back to the caller',!isMsg(it)||isSelf(it)],['seqAfter','+ Message',null,'New message below this one'],['seqAct','Activation',null,'Add or remove the activation bar on the receiver',!isMsg(it)],
@@ -2594,6 +2620,7 @@ const SK=(()=>{
     case 'addRow': return 'ArrowDown'; case 'delRow': return 'ArrowUp'; case 'addCol': return 'ArrowRight'; case 'delCol': return 'ArrowLeft';
     case 'child': return v==='L'?'ArrowLeft':'ArrowRight';
     case 'inc': return 'ArrowUp'; case 'dec': return 'ArrowDown';
+    case 'seqArgs': return 'R'; case 'seqTypes': return 'P'; case 'goLink': return 'G'; case 'seqDetail': return 'O';
     case 'seqFold': return 'C'; case 'seqAddLife': return 'A'; case 'seqMsgNext': return 'M'; case 'seqReply': return 'Y'; case 'seqAfter': return 'I'; case 'seqAct': return 'T';
     case 'seqSwap': return v<0?'ArrowLeft':'ArrowRight'; case 'seqMove': return v<0?'ArrowUp':'ArrowDown';
     case 'dup': return 'mod+D'; case 'del': return 'Delete';
@@ -2725,29 +2752,36 @@ const SK=(()=>{
     // room between neighbouring lifelines: their headers, and the longest message label that has to fit between them
     const gap=P.map(()=>0);
     for(const e of d.events){ if((e.t!=='call'&&e.t!=='return')||e.from==null||e.to==null) continue;
-      const a=idx.get(e.from), b=idx.get(e.to), w=measure(e.label||'',LBL)+40;
+      const a=idx.get(e.from), b=idx.get(e.to), w=measure((opt.argTypes&&e.typedShort||e.label||'')+(d.diffMode&&e.diff?'  [changed]':''),LBL)+40;
       if(a===b){ gap[a]=Math.max(gap[a],w+30); continue; }
       const lo=Math.min(a,b), hi=Math.max(a,b); for(let k=lo;k<hi;k++) gap[k]=Math.max(gap[k],w/(hi-lo)); }
     const cx=[]; L.forEach((l,i)=>{ cx[i]=i?cx[i-1]+Math.max(half[i-1]+half[i]+60,gap[i-1],180):0; l.x=cx[i]-half[i]; });
     // with a trace, green / grey say confirmed or not; otherwise a message takes the colour of the layer it goes to
     const ROW=44, msgColor=(s,pi)=>s==='confirmed'?'done':s==='unconfirmed'?'muted':pi!=null?rs(P[pi]).c:'fg';
+    // a review: what the diff did decides the colour (new green, changed amber, leads to a change black, untouched grey)
+    const diffColor=e=>e.diff==='added'?'done':e.diff==='changed'?'cmp':e.hot?'fg':'muted', SFX={added:'  [new]',changed:'  [changed]'};
+    const lab0=e=>opt.argTypes?(e.typedShort||e.label):e.label;
     let depth=0;
-    const arrow=(a,b,label,kind,status,pi)=>{ const ar=Object.assign({id:nid(),type:'arrow',a,b,color:msgColor(status,pi),label},APRE.find(x=>x[0]===kind)[2]); if(kind==='arrow') ar.lv=depth+1; out.push(ar); return ar; };
+    const arrow=(a,b,label,kind,status,pi,e)=>{ const ar=Object.assign({id:nid(),type:'arrow',a,b,color:msgColor(status,pi),label},APRE.find(x=>x[0]===kind)[2]); if(kind==='arrow') ar.lv=depth+1;
+      if(e&&e.t==='call'){ ar.mid=e.target; if(e.full||e.typed||e.typedShort) ar.args={s:e.label,f:e.full||e.label,ts:e.typedShort||e.label,tf:e.typed||e.typedShort||e.full||e.label}; if(opt.argTypes) ar.at=1; }
+      if(e&&e.types&&e.types.length) ar.tys=e.types;
+      if(d.diffMode&&e){ if(e.t==='call'){ ar.color=diffColor(e); ar.dk=e.diff||null; ar.hot=e.hot?1:0; if(e.diff){ ar.sfx=SFX[e.diff]; ar.label+=ar.sfx; } } else ar.color='muted'; }
+      out.push(ar); return ar; };
     const stacks=L.map(()=>[]), frames=[], done=[], notes=[];
     const touch=i=>{ for(const f of frames) f.parts.add(i); };
     let y=84, actAt=y, lastY=y, lastRetFrom=-1;
     for(const e of d.events){
       switch(e.t){
         case 'call': { const b=idx.get(e.to); touch(b);
-          if(e.from==null){ arrow({x:cx[b]-170,y},{id:L[b].id,dy:y},e.label,'arrow',e.status,b); actAt=lastY=y; y+=ROW; break; }
+          if(e.from==null){ arrow({x:cx[b]-170,y},{id:L[b].id,dy:y},lab0(e),'arrow',e.status,b,e); actAt=lastY=y; y+=ROW; break; }
           const a=idx.get(e.from); touch(a);
-          if(a===b){ arrow({id:L[a].id,dy:y},{id:L[a].id,dy:y+24},e.label,'arrow',e.status,b); actAt=lastY=y+24; y+=24+ROW; }
-          else { arrow({id:L[a].id,dy:y},{id:L[b].id,dy:y},e.label,'arrow',e.status,b); actAt=lastY=y; y+=ROW; }
+          if(a===b){ arrow({id:L[a].id,dy:y},{id:L[a].id,dy:y+24},lab0(e),'arrow',e.status,b,e); actAt=lastY=y+24; y+=24+ROW; }
+          else { arrow({id:L[a].id,dy:y},{id:L[b].id,dy:y},lab0(e),'arrow',e.status,b,e); actAt=lastY=y; y+=ROW; }
           lastRetFrom=-1; break; }
         case 'return': { const a=idx.get(e.from); touch(a);
-          if(e.to==null){ arrow({id:L[a].id,dy:y},{x:cx[a]-170,y},e.label||'','ret',e.status,a); lastY=y; y+=ROW-6; lastRetFrom=a; break; }
+          if(e.to==null){ arrow({id:L[a].id,dy:y},{x:cx[a]-170,y},e.label||'','ret',e.status,a,e); lastY=y; y+=ROW-6; lastRetFrom=a; break; }
           const b=idx.get(e.to); if(a===b){ lastRetFrom=-1; break; }   // a self call returns to itself: no arrow needed
-          touch(b); arrow({id:L[a].id,dy:y},{id:L[b].id,dy:y},e.label||'','ret',e.status,a); lastY=y; y+=ROW-6; lastRetFrom=a; break; }
+          touch(b); arrow({id:L[a].id,dy:y},{id:L[b].id,dy:y},e.label||'','ret',e.status,a,e); lastY=y; y+=ROW-6; lastRetFrom=a; break; }
         case 'activate': { const i=idx.get(e.p); stacks[i].push(actAt); depth++; break; }
         case 'deactivate': { depth=Math.max(0,depth-1); const i=idx.get(e.p), st=stacks[i], y0=st.pop(); if(y0==null) break;
           const y1=Math.max(y0+18,lastRetFrom===i?lastY:lastY+12); L[i].acts.push([y0,y1,st.length]); if(lastRetFrom!==i) { lastY=y1; } break; }
@@ -2765,32 +2799,166 @@ const SK=(()=>{
       const color=/^confirmed/.test(f.text)?'done':/unconfirmed/.test(f.text)?'muted':f.op==='group'?'muted':'fg';
       return {id:nid(),type:'frame',x:x0,y:f.y0,w:Math.max(x1-x0,guardW),h:f.y1-f.y0,op:f.op,text:f.text,secs:f.secs.map(s=>({dy:s.y-f.y0,text:s.text})),color}; });
     const H=y+20; L.forEach(l=>{ l.h=H; if(!l.acts.length) delete l.acts; });
-    const title=d.title?[{id:nid(),type:'text',x:cx[0]-170,y:-48,text:d.title,color:'fg',size:18}]:[];
-    // legend: one coloured word per layer in the diagram
-    const legend=[]; if(opt.colors){ let lx=cx[0]-170;
-      for(const r of Object.keys(ROLE_NAMES)) if(P.some(p=>p.role===r)){ const t='■ '+ROLE_NAMES[r]; legend.push({id:nid(),type:'text',x:lx,y:-18,text:t,color:ROLE_SK[r].c,size:13}); lx+=measure(t,`500 13px ${FU}`)+26; } }
+    // title, then one legend row per kind of colour, with clear room above the lifeline heads
+    const rows=[]; const legRow=pairs=>{ if(pairs.length) rows.push(pairs); };
+    if(opt.colors&&!d.diffMode) legRow(Object.keys(ROLE_NAMES).filter(r=>P.some(p=>p.role===r)).map(r=>['■ '+ROLE_NAMES[r],ROLE_SK[r].c]));
+    if(d.diffMode) legRow([['— new call','done'],['— changed','cmp'],['— leads to a change','fg'],['— unchanged','muted']]);
+    const legend=[]; rows.forEach((pr,k)=>{ let lx=cx[0]-170; const ly=-30-(rows.length-1-k)*22;
+      for(const [t,c] of pr){ legend.push({id:nid(),type:'text',x:lx,y:ly,text:t,color:c,size:13}); lx+=measure(t,`500 13px ${FU}`)+26; } });
+    const title=d.title?[{id:nid(),type:'text',x:cx[0]-170,y:-30-rows.length*22-40,text:d.title+(d.diffMode?'  (review)':''),color:'fg',size:18}]:[];
+    // in a review the outline says what changed in a class; the fill keeps its layer
+    if(d.diffMode) P.forEach((p,i)=>{ L[i].color=p.diff==='added'?'done':p.diff==='changed'?'cmp':'muted'; if(p.diff) L[i].text+=p.diff==='added'?'  [new]':'  [changed]'; });
     const data=opt.data&&d.data&&d.data.length?dataItems(d.data,cx[cx.length-1]+half[half.length-1]+150):[];
+    // links from the flow to the data boxes: messages that pass or return a drawn type, and lifelines of data classes
+    const boxOf=new Map(data.filter(x=>x.dkey).map(x=>[x.dkey,x.id]));
+    if(boxOf.size){ for(const ar of out) if(ar.tys){ const ls=[...new Set(ar.tys.map(k=>boxOf.get(k)).filter(Boolean))].slice(0,4); if(ls.length) ar.links=ls; }
+      P.forEach((p,i)=>{ if(boxOf.has(p.key)) L[i].links=[boxOf.get(p.key)]; }); }
+    for(const ar of out) delete ar.tys;
     return [...title,...legend,...L,...fr,...out,...notes,...data];   // fragments after lifelines so their guards are drawn on top
   }
-  // the data types of the flow as UML class boxes to the right: fields, enum values, references between them, where they are used
-  function dataItems(data,x0){
-    const out=[], boxes=new Map(), Y0=0, GAP=40;
-    out.push({id:nid(),type:'text',x:x0,y:Y0-48,text:'Data types in this flow',color:'ink',size:16});
-    const cols=[{x:x0,y:Y0,w:0},{x:0,y:Y0,w:0}], two=data.length>3;
-    data.forEach((t,i)=>{
-      const attrs=[...t.constants,...t.fields.map(f=>`${f.n}: ${f.type}`)].join('\n');
-      const c={id:nid(),type:'class',x:0,y:0,name:t.name,stereo:t.stereo||'',abstract:false,attrs,ops:'',color:'ink',m:null};
-      const G=classGeom(c), col=cols[two&&i%2?1:0];
-      if(col===cols[1]&&!col.x) col.x=x0+Math.max(...data.filter((_,k)=>k%2===0).map(x=>classGeom({type:'class',name:x.name,stereo:x.stereo||'',attrs:[...x.constants,...x.fields.map(f=>`${f.n}: ${f.type}`)].join('\n'),ops:''}).w))+110;
-      c.x=col.x; c.y=col.y; out.push(c); boxes.set(t.key,c);
-      let h=G.h;
-      if(t.usedIn.length){ const txt=(t.viaField?'':'')+t.usedIn.slice(0,3).join('\n')+(t.usedIn.length>3?`\n+${t.usedIn.length-3} more`:'');
-        out.push({id:nid(),type:'text',x:c.x,y:c.y+G.h+6,text:txt,color:'muted',size:12}); h+=8+txt.split('\n').length*16; }
-      col.y+=h+GAP; });
-    for(const t of data) for(const f of t.fields) if(f.ref&&boxes.has(f.ref)&&f.ref!==t.key)
-      out.push(Object.assign({id:nid(),type:'arrow',a:{id:boxes.get(t.key).id},b:{id:boxes.get(f.ref).id},color:'ink',label:f.n,tb:f.many?'0..*':''},APRE.find(x=>x[0]==='dassoc')[2]));
+  // the data types of the flow as UML class boxes to the right: a type sits left of the types its fields hold,
+  // each column ordered by where its neighbours are (few crossing arrows), several fields between two types share one arrow
+  function dataItems(data,x0,title='Data types in this flow'){
+    const out=[], box=new Map(), hOf=new Map(), Y0=0, GY=34;
+    out.push({id:nid(),type:'text',x:x0,y:Y0-48,text:title,color:'ink',size:16});
+    const MARK={added:'  [new]',changed:'  [changed]',removed:'  [removed]'};
+    for(const t of data){
+      const attrs=[...t.constants,...t.fields.map(f=>`${f.n}: ${f.type}${f.diff?MARK[f.diff]:''}`)].join('\n');
+      const c={id:nid(),type:'class',x:0,y:0,name:t.name,stereo:t.stereo||'',abstract:false,attrs,ops:'',color:t.diff==='added'?'done':t.diff==='changed'?'cmp':'ink',m:t.diff==='added'?'done':t.diff==='changed'?'cmp':null,dkey:t.key};
+      const G=classGeom(c); let h=G.h, note=null;
+      if(t.usedIn.length){ const txt=t.usedIn.slice(0,3).join('\n')+(t.usedIn.length>3?`\n+${t.usedIn.length-3} more`:'');
+        note={id:nid(),type:'text',x:0,y:0,text:txt,color:'muted',size:12}; h+=8+txt.split('\n').length*16; }
+      box.set(t.key,{c,G,note,h,w:Math.max(G.w,note?Math.max(...note.text.split('\n').map(l=>measure(l,`500 12px ${FU}`))):0)}); }
+    // edges between the drawn types, one per pair (both directions: one plain line)
+    const E=new Map();
+    for(const t of data) for(const f of t.fields){ if(!f.ref||!box.has(f.ref)||f.ref===t.key) continue;
+      const k=t.key+'>'+f.ref, back=f.ref+'>'+t.key;
+      if(E.has(back)){ const e=E.get(back); e.bi=true; e.back.push(f.n); continue; }
+      if(!E.has(k)) E.set(k,{a:t.key,b:f.ref,names:[],back:[],many:false,bi:false}); const e=E.get(k); e.names.push(f.n); e.many=e.many||f.many; }
+    // layers: break cycles (DFS from the types the flow uses), then the longest path from a source
+    const keys=data.map(t=>t.key), out_=new Map(keys.map(k=>[k,[]])), state=new Map(), dag=[];
+    for(const e of E.values()) out_.get(e.a).push(e);
+    const dfs=k=>{ state.set(k,1); for(const e of out_.get(k)){ const st=state.get(e.b); if(st===1) continue; dag.push(e); if(!st) dfs(e.b); } state.set(k,2); };
+    for(const k of keys) if(!state.get(k)) dfs(k);
+    const layer=new Map(keys.map(k=>[k,0]));
+    for(let it=0;it<keys.length;it++) for(const e of dag) if(layer.get(e.b)<layer.get(e.a)+1) layer.set(e.b,layer.get(e.a)+1);
+    const nL=Math.max(0,...layer.values())+1, cols=Array.from({length:nL},()=>[]);
+    keys.forEach(k=>cols[layer.get(k)].push(k));
+    // a layer with many boxes gets split so no column grows much taller than the rest
+    const pos=new Map(); const reindex=()=>cols.forEach(c=>c.forEach((k,i)=>pos.set(k,i)));
+    reindex();
+    const nb=(k,dir)=>dag.filter(e=>dir<0?e.b===k:e.a===k).map(e=>dir<0?e.a:e.b);
+    for(let sweep=0;sweep<4;sweep++){
+      const order=sweep%2?[...cols.keys()].reverse():[...cols.keys()];
+      for(const L of order){ const dir=sweep%2?1:-1, bc=k=>{ const n=nb(k,dir); return n.length?n.reduce((a,x)=>a+pos.get(x),0)/n.length:pos.get(k); };
+        cols[L].sort((p,q)=>bc(p)-bc(q)); cols[L].forEach((k,i)=>pos.set(k,i)); } }
+    // x: column by column, wide enough for the arrow labels leaving it; y: next to the boxes that point here
+    let x=x0; const yc=new Map();
+    cols.forEach((col,L)=>{
+      const w=Math.max(...col.map(k=>box.get(k).w)), lab=Math.max(0,...dag.filter(e=>layer.get(e.a)===L).map(e=>measure(e.names.join(', '),`500 13px ${FU}`)));
+      let y=Y0;
+      for(const k of col){ const B=box.get(k), pr=nb(k,-1).filter(p=>yc.has(p)), want=pr.length?pr.reduce((a,p)=>a+yc.get(p),0)/pr.length-B.G.h/2:Y0;
+        const top=Math.max(y,L?want:y); B.c.x=x; B.c.y=top; yc.set(k,top+B.G.h/2); y=top+B.h+GY;
+        if(B.note){ B.note.x=x; B.note.y=top+B.G.h+6; } }
+      x+=w+Math.max(110,lab+60); });
+    // an arrow that skips a column must not run through a box there: move such boxes (and those below) under it
+    const mid=k=>{ const B=box.get(k); return {x:B.c.x+B.G.w/2,y:B.c.y+B.G.h/2}; };
+    for(let pass=0;pass<3;pass++) for(const e of E.values()){ const la=layer.get(e.a), lb=layer.get(e.b); if(Math.abs(la-lb)<2) continue;
+      for(let L=Math.min(la,lb)+1;L<Math.max(la,lb);L++){ const col=cols[L];
+        for(let i=0;i<col.length;i++){ const B=box.get(col[i]), A=mid(e.a), Z=mid(e.b), yAt=x=>A.y+(Z.y-A.y)*(x-A.x)/((Z.x-A.x)||1);
+          const y1=Math.min(yAt(B.c.x),yAt(B.c.x+B.w)), y2=Math.max(yAt(B.c.x),yAt(B.c.x+B.w));
+          if(y2<B.c.y-14||y1>B.c.y+B.h+14) continue;
+          const dy=y2+30-B.c.y; for(const k of col.slice(i)){ const C=box.get(k); C.c.y+=dy; if(C.note) C.note.y+=dy; } } } }
+    for(const k of keys){ const B=box.get(k); out.push(B.c); if(B.note) out.push(B.note); }
+    for(const e of E.values()){
+      const lbl=e.bi?`${e.names.join(', ')} / ${e.back.join(', ')}`:e.names.join(', ');
+      out.push(Object.assign({id:nid(),type:'arrow',a:{id:box.get(e.a).c.id},b:{id:box.get(e.b).c.id},color:'ink',label:lbl.length>48?lbl.slice(0,45)+'...':lbl,tb:e.many&&!e.bi?'0..*':''},APRE.find(x=>x[0]===(e.bi?'line':'dassoc'))[2])); }
     out.forEach(x=>x.dat=1);   // part of the data-types panel
     return out; }
+  // a class diagram on its own (the data model a diff changes)
+  function insertData(data,title){ if(!isLive()){ stopPlay(); go(1e9); } if(edT) closeEdit(true); commit();
+    const out=dataItems(data,0,title); out.forEach(x=>delete x.dat); const c=toW(W/2,H/2);
+    const prev=scene; scene=D().items.concat(out); const b=boardBox(out); scene=prev;
+    shiftOut(out,c.x-b.x-b.w/2,c.y-b.y-b.h/2); place(out); D().items.push(...out);
+    sel=new Set(); selCell=null; setTool('select'); changed(); fitTop(out); toast('Data model drawn: amber changed, green new'); }
+
+  /* ---- detailed mode: one method as a flowchart (statements, decisions, loops as frames) and its variables as structures ---- */
+  function flowItems(f){
+    const FF=`500 13px ${FM}`, RH=34, GAP=26, items=[], arrows=[];
+    const tw=t=>Math.min(620,measure(t,FF)+30);
+    const shift=(L,dx,dy)=>{ for(const it of L){ it.x+=dx; it.y+=dy; } };
+    const link=(exits,to)=>{ for(const x of exits) arrows.push(Object.assign({id:nid(),type:'arrow',a:x.fx!=null?{id:x.id,fx:x.fx,fy:x.fy}:{id:x.id},b:{id:to.id},color:'muted',label:x.label||''},APRE[0][2])); };
+    const shape=(type,text,ex)=>Object.assign({id:nid(),type,x:0,y:0,w:Math.max(type==='ellipse'?90:110,tw(text)+(type==='ellipse'?20:0)),h:RH,text,color:'fg',m:null,fs:13,mono:1},ex||{});
+    const mark=(it,st)=>{ if(st.diff) it.m=st.diff==='added'?'done':'cmp'; if(st.calls) it.calls=st.calls; it.line=st.line; return it; };
+    const frameW=(op,text)=>{ const H=fragHead({op,text,x:0,y:0}); return H.guard.x+H.guard.w+12; };
+    // every block: { items, wl, wr (extent left / right of its axis), h, entry, exits: [{ id, label, fx, fy }] }
+    function seq(list){ const L=[]; let y=0, wl=0, wr=0, entry=null, open=null;
+      for(const st of list){ const b=one(st); if(L.length) y+=GAP; shift(b.items,0,y); L.push(...b.items);
+        if(!entry) entry=b.entry; else if(open) link(open,b.entry);
+        open=b.exits; wl=Math.max(wl,b.wl); wr=Math.max(wr,b.wr); y+=b.h; }
+      return {items:L,wl,wr,h:y,entry,exits:open||[]}; }
+    const leaf=it=>{ it.x=-it.w/2; return {items:[it],wl:it.w/2,wr:it.w/2,h:it.h,entry:it,exits:[{id:it.id}]}; };
+    function frame(op,text,parts,color){   // parts: [{ label, block }] stacked, the first under the header
+      const pad=22, head=30; let y=head+8, wl=0, wr=0; const L=[], secs=[];
+      parts.forEach((p,i)=>{ if(i){ secs.push({dy:y,text:p.label}); y+=30; } else if(p.label) y+=0;
+        if(p.block){ shift(p.block.items,0,y); L.push(...p.block.items); wl=Math.max(wl,p.block.wl); wr=Math.max(wr,p.block.wr); y+=p.block.h; } else y+=10;
+        y+=14; });
+      const minW=Math.max(frameW(op,text),...secs.map(sc=>measure(sc.text,`500 12.5px ${FU}`)+40));
+      wl+=pad; wr=Math.max(wr+pad,minW-wl);
+      const F={id:nid(),type:'frame',x:-wl,y:0,w:wl+wr,h:y,op,text,secs,color};
+      return {items:[F,...L],wl,wr,h:y,entry:F,exits:[{id:F.id}]}; }
+    function one(st){
+      switch(st.k){
+        case 'stmt': return leaf(mark(shape('rect',st.text),st));
+        case 'return': case 'throw': case 'break': case 'continue': {
+          const it=mark(shape('ellipse',st.text||st.k,{color:st.k==='throw'?'swap':st.k==='return'?'done':'muted'}),st); const b=leaf(it); b.exits=[]; return b; }
+        case 'if': {
+          const dm=mark(shape('rect',st.cond,{shape:'diamond',h:56}),st); dm.w=Math.max(130,tw(st.cond)+70); dm.x=-dm.w/2;
+          const T=st.then.length?seq(st.then):null, E=st.else&&st.else.length?seq(st.else):null, top=dm.h+34, L=[dm];
+          if(T&&E){ const tx=-Math.max(T.wr+28,dm.w/2-T.wr+10), ex=Math.max(E.wl+28,dm.w/2-E.wl+10);
+            shift(T.items,tx,top); shift(E.items,ex,top); L.push(...T.items,...E.items);
+            link([{id:dm.id,label:'yes',fx:0,fy:.5}],T.entry); link([{id:dm.id,label:'no',fx:1,fy:.5}],E.entry);
+            return {items:L,wl:Math.max(dm.w/2,-tx+T.wl),wr:Math.max(dm.w/2,ex+E.wr),h:top+Math.max(T.h,E.h),entry:dm,exits:[...T.exits,...E.exits]}; }
+          if(T||E){ const B=T||E, bx=dm.w/2+36+B.wl; shift(B.items,bx,top); L.push(...B.items);
+            link([{id:dm.id,label:T?'yes':'no',fx:1,fy:.5}],B.entry);
+            return {items:L,wl:dm.w/2,wr:bx+B.wr,h:top+B.h,entry:dm,exits:[...B.exits,{id:dm.id,label:T?'no':'yes',fx:.5,fy:1}]}; }
+          return {items:L,wl:dm.w/2,wr:dm.w/2,h:dm.h,entry:dm,exits:[{id:dm.id,fx:.5,fy:1}]}; }
+        case 'loop': { const b=frame('loop',st.head,[{label:'',block:st.body.length?seq(st.body):null}],st.diff?'cmp':'accent'); mark(b.entry,st); return b; }
+        case 'try': return frame('try',st.head==='try'?'':st.head,[{label:'',block:st.body.length?seq(st.body):null},...st.catches.map(c=>({label:c.head,block:c.body.length?seq(c.body):null})),...(st.fin?[{label:'finally',block:st.fin.length?seq(st.fin):null}]:[])],'swap');
+        case 'switch': { const lab=c=>st.when?(c.label+' ->'):c.label;
+          const b=frame('switch',st.subject||'when',[{label:'',block:null},...st.cases.map(c=>({label:lab(c),block:c.body.length?seq(c.body):null}))],'ink');
+          b.entry.secs[0]&&(b.entry.secs[0].dy=30); return b; }
+        case 'block': return frame('group',st.head,[{label:'',block:st.body.length?seq(st.body):null}],'muted');
+      }
+      return leaf(shape('rect',String(st.text||st.k))); }
+    const start=shape('ellipse',f.method,{color:'accent',m:'accent',fs:13}), body=seq(f.body);
+    start.x=-start.w/2; start.y=0; items.push(start);
+    shift(body.items,0,RH+GAP+6); items.push(...body.items); if(body.entry) link([{id:start.id}],body.entry);
+    let bottom=RH+GAP+6+body.h;
+    if(body.exits.length||!body.entry){ const end=shape('ellipse','end',{color:'muted'}); end.x=-end.w/2; end.y=bottom+GAP; link(body.entry?body.exits:[{id:start.id}],end); items.push(end); bottom=end.y+RH; }
+    const wl=Math.max(start.w/2,body.wl), wr=Math.max(start.w/2,body.wr);
+    // variables: parameters and locals as the board's structures (a list is an array, a map a table, the rest a variable)
+    const vars=[], vx=wr+120; let vy=0; const cell=()=>({v:'',m:null});
+    const head=(t,c)=>{ vars.push({id:nid(),type:'text',x:vx,y:vy,text:t,color:c,size:14}); vy+=30; };
+    const add=(v,param)=>{ const t=String(v.t||'?'), nm=`${v.n}: ${t}`, c=param?'accent':'fg';
+      if(/(^|\W)(Mutable)?Map\b|HashMap|TreeMap|Dictionary/.test(t)){ vars.push({id:nid(),type:'matrix',x:vx,y:vy+24,rows:[[cell(),cell()],[cell(),cell()]],cw:76,ch:34,label:nm,color:c}); vy+=24+68+26; }
+      else if(/(^|\W)(Mutable)?(List|Set|Collection|Iterable|Queue|Deque|Stack|Array|Sequence|Stream|Flux)\b|\[\]|ArrayList|LinkedList|HashSet/.test(t)){ vars.push({id:nid(),type:'array',x:vx,y:vy+24,cells:[cell(),cell(),cell()],cw:48,ch:38,label:nm,vertical:false,idx:true,color:c}); vy+=24+38+30; }
+      else { vars.push({id:nid(),type:'var',x:vx,y:vy,name:nm,v:'',m:null,color:c}); vy+=36+14; } };
+    if(f.params.length){ head('Parameters','accent'); f.params.forEach(v=>add(v,true)); vy+=10; }
+    const seen=new Set(); const locs=f.locals.filter(v=>!seen.has(v.n)&&seen.add(v.n));
+    if(locs.length){ head('Local variables','fg'); locs.slice(0,30).forEach(v=>add(v,false)); }
+    const title={id:nid(),type:'text',x:-wl,y:-64,text:`Detail: ${f.title}  (${f.file}:${f.line})`+(f.diff?f.diff==='added'?'  [new]':'  [changed]':''),color:'fg',size:18};
+    const legend={id:nid(),type:'text',x:-wl,y:-34,text:'boxes run in order · diamonds decide · frames repeat (loop) or guard (try) · blue dot: calls into the project'+(f.body.some(function any(x){ return x.diff||(x.then||[]).some(any)||(x.else||[]).some(any)||(x.body||[]).some(any); })?' · amber: changed by the diff':''),color:'muted',size:12};
+    // frames first so the statements are drawn over them
+    const frames=items.filter(x=>x.type==='frame'), rest=items.filter(x=>x.type!=='frame');
+    return [title,legend,...frames,...rest,...arrows,...vars]; }
+  function insertFlow(f){ if(!isLive()){ stopPlay(); go(1e9); } if(edT) closeEdit(true); commit();
+    const out=flowItems(f), c=toW(W/2,H/2);
+    const prev=scene; scene=D().items.concat(out); const b=boardBox(out); scene=prev;
+    shiftOut(out,c.x-b.x-b.w/2,c.y-b.y-Math.min(b.h,H/V().z)/2+40); place(out); D().items.push(...out);
+    sel=new Set(); selCell=null; setTool('select'); changed(); fitTop(out);
+    toast('Method detail drawn: select a statement with a blue dot to open what it calls'); }
+  let jumpBack=null, seqDetailFn=null;   // seqDetailFn: set by the Sequence card (it holds the analyzed project)
   function insertSeq(d,opt={colors:true,data:true,levels:0}){ if(!isLive()){ stopPlay(); go(1e9); } if(edT) closeEdit(true); commit();
     const out=seqItems(d,opt), c=toW(W/2,H/2);
     const prev=scene; scene=D().items.concat(out); const b=boardBox(out); scene=prev;
@@ -2798,7 +2966,10 @@ const SK=(()=>{
     D().items.push(...out);
     // calls deeper than the chosen level start collapsed (bottom first, so each fold sees the board as drawn)
     let folded=0; if(opt.levels) for(const a of out.filter(x=>x.type==='arrow'&&x.lv===opt.levels&&ITEM(x.id)).sort((p,q)=>msgTop(q)-msgTop(p))) if(ITEM(a.id)&&foldable(a)&&fold(a)) folded++;
+    // a review: calls with nothing changed under them start collapsed (outermost first, so one marker hides a whole branch)
+    let quiet=0; if(opt.collapseUnchanged&&d.diffMode) for(const a of out.filter(x=>x.type==='arrow'&&x.lv&&!x.hot&&!x.dk).sort((p,q)=>msgTop(p)-msgTop(q))) if(ITEM(a.id)&&!a.fold&&foldable(a)&&fold(a)) quiet++;
     sel=new Set(); selCell=null; setTool('select'); changed(); fitTop(out.filter(x=>ITEM(x.id)&&!x.dat));   // frame the sequence part; the data boxes sit to its right
+    if(quiet){ toast(`Review drawn: ${quiet} unchanged call${quiet>1?'s':''} collapsed. Amber changed, green new, black leads to a change`); return; }
     toast(folded?`Drawn with ${folded} call${folded>1?'s':''} collapsed below level ${opt.levels}: select one and press Expand (${keyLabel('C')})`:'Drawn on the board: everything in it can be moved and edited'); }
   function shiftOut(out,dx,dy){ for(const it of out){ if(it.type==='stroke') it.pts.forEach(q=>{q[0]+=dx;q[1]+=dy;}); else if(it.type==='arrow'){ for(const e of ['a','b']) if(it[e]&&it[e].id==null){ it[e].x+=dx; it[e].y+=dy; } } else if(!(it.type==='ptr'&&it.at)){ it.x+=dx; it.y+=dy; } } }
   function place(out){ const prev=scene; scene=D().items.concat(out); const box=boardBox(out); scene=prev; const others=D().items.map(bb), pad=36;
@@ -2844,7 +3015,7 @@ const SK=(()=>{
     $('#skRestore').addEventListener('click',()=>{ const f=curFrame(); if(!f||f.live) return; commit(); D().items=JSON.parse(JSON.stringify(f.items)); sel.clear(); selCell=null; stopPlay(); go(1e9); changed(); toast('That step is now on the live board'); });
     $$('[data-ins]').forEach(b=>b.addEventListener('click',()=>insert(b.dataset.ins)));
     /* Sequence diagram from code: the analysis lives in seqmap/ (also used by the ./seqmap command) and loads on first use */
-    const SQ={graph:null,trace:null,last:null,mod:null};
+    const SQ={graph:null,trace:null,last:null,mod:null,files:null,diff:null,changes:null};
     const seqMod=()=>SQ.mod||(SQ.mod=import('./seqmap/seqmap.js'));
     const vendorUrl=n=>new URL('seqmap/vendor/'+n,location.href).href;
     const seqMsg=(t,bad)=>{ const m=$('#seqMsg'); m.textContent=t; m.style.color=bad?'var(--swap)':''; };
@@ -2854,6 +3025,9 @@ const SK=(()=>{
     const seqFmt=()=>$('#seqFmt').value==='mermaid'?{key:'mermaid',label:'Mermaid',ext:'.mmd'}:{key:'plantuml',label:'PlantUML',ext:'.puml'};
     if(ui.seqFmt) $('#seqFmt').value=ui.seqFmt; $('#seqFmt').addEventListener('change',e=>{ ui.seqFmt=e.target.value; save(); });
     for(const [id,k,def] of [['seqColors','seqColors',true],['seqData','seqData',true]]){ $('#'+id).checked=ui[k]==null?def:!!ui[k]; $('#'+id).addEventListener('change',e=>{ ui[k]=e.target.checked; save(); SQ.last=null; }); }
+    $('#seqDataDepth').value=String(ui.seqDataDepth??1); $('#seqDataDepth').addEventListener('change',e=>{ ui.seqDataDepth=+e.target.value; save(); SQ.last=null; });
+    $('#seqArgTypes').checked=!!ui.seqArgTypes; $('#seqArgTypes').addEventListener('change',e=>{ ui.seqArgTypes=e.target.checked; save(); SQ.last=null; });
+    $('#seqCollapse').checked=ui.seqCollapse!==false; $('#seqCollapse').addEventListener('change',e=>{ ui.seqCollapse=e.target.checked; save(); });
     $('#seqLevels').value=String(ui.seqLevels||0); $('#seqLevels').addEventListener('change',e=>{ ui.seqLevels=+e.target.value; save(); });
     $('#seqLibs').checked=!!ui.seqLibs; $('#seqLibs').addEventListener('change',e=>{ ui.seqLibs=e.target.checked; save(); SQ.last=null; });
     $('#seqReturns').checked=ui.seqReturns!==false; $('#seqReturns').addEventListener('change',e=>{ ui.seqReturns=e.target.checked; save(); SQ.last=null; });
@@ -2866,11 +3040,12 @@ const SK=(()=>{
         seqMsg(`Reading ${picked.length} files...`);
         const files=await Promise.all(picked.map(async f=>({path:relOf(f),text:await f.text()})));
         seqMsg(`Parsing ${files.length} files...`);
-        SQ.graph=await M.analyze(files,vendorUrl,{onProgress:(i,n)=>seqMsg(`Parsing ${i} / ${n} files...`)}); SQ.last=null;
+        SQ.graph=await M.analyze(files,vendorUrl,{onProgress:(i,n)=>seqMsg(`Parsing ${i} / ${n} files...`)}); SQ.last=null; SQ.files=files;
         const g=SQ.graph, st=g.stats, syms=M.symbolList(g), dl=$('#seqSyms'), seen=new Set(); dl.innerHTML='';
         for(const m of syms){ for(const v of [m.label, m.label+m.sig.slice(m.sig.indexOf('('))]){ if(seen.has(v)||seen.size>4000) continue; seen.add(v); const o=document.createElement('option'); o.value=v; dl.appendChild(o); } }
         $('#seqRepo').textContent=`${root}: ${st.files} files (${g.lang.join(', ')}), ${st.types} types, ${st.methods} methods. ${st.resolved} calls resolved inside the project, ${st.unresolved} not resolved.`+(st.parseErrors.length?` ${st.parseErrors.length} files had syntax the parser did not fully follow.`:'');
         seqMsg('Now name the start method, e.g. OrdersController.finalizeOrder, and an end method or leave it empty for every call it makes.');
+        if(SQ.diff) seqReviewRun();   // a diff loaded before the project: map it now
       }catch(err){ seqMsg('Could not read the project: '+err.message,true); }
     });
     $('#seqTrace').addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
@@ -2878,16 +3053,46 @@ const SK=(()=>{
         $('#seqTraceName').textContent=`${f.name} (${SQ.trace.length} spans)`; $('#seqTraceClear').hidden=false; }
       catch(err){ SQ.trace=null; $('#seqTraceName').textContent=''; seqMsg('Could not read the trace: '+err.message,true); } });
     $('#seqTraceClear').addEventListener('click',()=>{ SQ.trace=null; SQ.last=null; $('#seqTraceName').textContent=''; $('#seqTraceClear').hidden=true; });
+    /* review: a diff marks what changed; the entry points whose flows reach a change become buttons */
+    async function seqReviewRun(){
+      const box=$('#seqEntries'); box.innerHTML=''; $('#seqModel').disabled=true; SQ.changes=null; SQ.last=null;
+      const dm=(t,bad)=>{ const m=$('#seqDiffMsg'); m.textContent=t; m.style.color=bad?'var(--swap)':''; };
+      if(!SQ.diff){ dm(''); return; }
+      if(!SQ.graph){ dm('Diff loaded. Now choose the project folder (on the merge request\'s source branch).'); return; }
+      const M=await seqMod(); if(!(M.API>=4)){ dm('The app was updated but this page still has the old analyzer loaded. Reload the page.',true); return; }
+      const r=M.review(SQ.graph,SQ.files,SQ.diff); if(!r.ok){ dm(r.message,true); return; }
+      SQ.changes=r.changes; dm(r.message+(r.entries.length?'\nFlows that reach a change start at (click one to draw it):':'\nNo flow in the project reaches the changed methods.'));
+      $('#seqModel').disabled=false;
+      for(const en of r.entries){ const b=document.createElement('button'); const spec=en.display.replace(/\.[^.]*$/,'')+'.'+en.sig;
+        b.innerHTML=`${esc(en.display)}()<small>${esc(en.role)}, ${en.reaches} change${en.reaches===1?'':'s'}</small>`; b.title=spec;
+        b.addEventListener('click',async()=>{ $('#seqStart').value=spec; $('#seqEnd').value=''; ui.seqStart=spec; ui.seqEnd=''; save(); SQ.last=null; const x=await seqRun(); if(x) insertSeq(x.diagram,drawOpts()); });
+        box.appendChild(b); } }
+    const loadDiff=(text,name)=>{ SQ.diff=text; $('#seqDiffName').textContent=name; $('#seqDiffClear').hidden=false; $('#seqDiffText').hidden=true; $('#seqDiffUseRow').hidden=true; seqReviewRun(); };
+    $('#seqDiff').addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(f) loadDiff(await f.text(),f.name); });
+    $('#seqDiffPaste').addEventListener('click',()=>{ const t=$('#seqDiffText'); t.hidden=!t.hidden; $('#seqDiffUseRow').hidden=t.hidden; if(!t.hidden) t.focus(); });
+    $('#seqDiffUse').addEventListener('click',()=>{ const v=$('#seqDiffText').value; if(v.trim()) loadDiff(v,'pasted diff'); });
+    $('#seqDiffClear').addEventListener('click',()=>{ SQ.diff=null; SQ.changes=null; SQ.last=null; $('#seqDiffName').textContent=''; $('#seqDiffClear').hidden=true; seqReviewRun(); });
+    $('#seqModel').addEventListener('click',async()=>{ if(!SQ.changes) return; const M=await seqMod(); const r=M.changedModel(SQ.graph,SQ.changes,{depth:+$('#seqDataDepth').value});
+      if(!r.ok){ toast(r.message); return; } insertData(r.data,r.diagram.title); $('#seqDiffMsg').textContent+='\n'+r.message; });
+    const drawOpts=()=>({colors:$('#seqColors').checked,data:$('#seqData').checked,levels:+$('#seqLevels').value||0,argTypes:$('#seqArgTypes').checked,collapseUnchanged:!!SQ.changes&&$('#seqCollapse').checked});
+    /* detailed mode: the statements of one method (the Start field, or what a message / statement calls) */
+    async function seqDetail(id){
+      if(!SQ.graph){ toast('Choose the project folder first (the board keeps the drawing, not the code)'); return; }
+      const M=await seqMod(); if(!(M.API>=4)||!M.detail){ seqMsg('The app was updated but this page still has the old analyzer loaded. Reload the page.',true); return; }
+      const spec=id?null:$('#seqStart').value.trim(); if(!id&&!spec){ seqMsg('Name the method in Start, like Class.method.',true); return; }
+      const r=M.detail(SQ.graph,spec,{id,changes:SQ.changes}); if(!r.ok){ (id?toast:m=>seqMsg(m,true))(r.message); return; }
+      SQ.flow=r; seqMsg(r.message); insertFlow(r.flow); }
+    seqDetailFn=seqDetail; $('#seqDetailBtn').addEventListener('click',()=>seqDetail(null));
     async function seqRun(){
       if(!SQ.graph){ seqMsg('Choose a project folder first.',true); return null; }
       const a=$('#seqStart').value.trim(), b=$('#seqEnd').value.trim();
       if(!a){ seqMsg('Name the start method, like Class.method (the end is optional).',true); return null; }
       if(SQ.last) return SQ.last;
-      const M=await seqMod(); if(!(M.API>=3)){ seqMsg('The app was updated but this page still has the old analyzer loaded. Reload the page (twice if needed).',true); return null; }
-      const r=M.sequence(SQ.graph,a,b,{maxDepth:Math.max(1,+$('#seqDepth').value||12),trace:SQ.trace,returns:$('#seqReturns').checked,libraries:$('#seqLibs').checked,colors:$('#seqColors').checked});
+      const M=await seqMod(); if(!(M.API>=4)){ seqMsg('The app was updated but this page still has the old analyzer loaded. Reload the page (twice if needed).',true); return null; }
+      const r=M.sequence(SQ.graph,a,b,{maxDepth:Math.max(1,+$('#seqDepth').value||12),trace:SQ.trace,returns:$('#seqReturns').checked,libraries:$('#seqLibs').checked,colors:$('#seqColors').checked,changes:SQ.changes,dataDepth:+$('#seqDataDepth').value,argTypes:$('#seqArgTypes').checked});
       if(!r.ok){ seqMsg(r.message,true); return null; }
       seqMsg(r.message+(r.trace?'\n'+r.trace:'')); SQ.last=r; return r; }
-    $('#seqDraw').addEventListener('click',async()=>{ SQ.last=null; const r=await seqRun(); if(r) insertSeq(r.diagram,{colors:$('#seqColors').checked,data:$('#seqData').checked,levels:+$('#seqLevels').value||0}); });
+    $('#seqDraw').addEventListener('click',async()=>{ SQ.last=null; const r=await seqRun(); if(r) insertSeq(r.diagram,drawOpts()); });
     $('#seqCopy').addEventListener('click',async()=>{ const r=await seqRun(); if(!r) return;
       const F=seqFmt(); try{ await navigator.clipboard.writeText(seqText(r,F)); toast(F.label+' copied'); }catch(_){ seqMsg('The browser did not allow copying; use Save file instead.',true); } });
     $('#seqSave').addEventListener('click',async()=>{ const r=await seqRun(); if(!r) return;

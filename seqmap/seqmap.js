@@ -8,12 +8,14 @@ import { loadParsers, langOf } from './parsers.js';
 import * as java from './lang/java.js';
 import * as kotlin from './lang/kotlin.js';
 import { buildGraph } from './resolve.js';
-import { findMethods, findPaths, buildTree, buildCallTree, toDiagram, toPlantUML, toMermaid, parseSpec, symbolList, collectData, toDataPlantUML, toDataMermaid, ROLES, ROLE_STYLE } from './core.js';
+import { findMethods, findPaths, buildTree, buildCallTree, toDiagram, toPlantUML, toMermaid, parseSpec, symbolList, collectData, changedData, toDataPlantUML, toDataMermaid, pruneUnchanged, roleOf, ROLES, ROLE_STYLE } from './core.js';
+import { parseDiff, diffChanges, affectedEntries } from './diff.js';
 import { parseTrace, traceStatus } from './trace.js';
+import { flowOf, annotateFlow, flowPlantUML, flowMermaid } from './flow.js';
 
 const FRONTENDS = { java, kotlin };
 // what the page can rely on; bump when the page starts using something new (2: an empty end draws the whole call tree)
-export const API = 3;   // 3: participant roles, data types (diagram.data)
+export const API = 4;   // 3: participant roles, data types (diagram.data); 4: diffs (review), argument labels, data depth
 export { langOf, findMethods, symbolList, toPlantUML, toMermaid, parseTrace, ROLES, ROLE_STYLE };
 
 // directories that never hold the code you want to trace
@@ -36,16 +38,19 @@ export async function analyze(files, where, { onProgress } = {}) {
   }
   const graph = buildGraph(models);
   graph.stats.parseErrors = errors;
+  // kept for the detailed mode, which parses one method again for its statements
+  graph.parsers = parsers; graph.sources = new Map(files.map(f => [f.path, f.text]));
   return graph;
 }
 
 // -> { ok, diagram, plantuml, mermaid, paths, message, starts, ends, trace }
 // endSpec empty: the whole call tree of the start method instead of the path to an end
-export function sequence(graph, startSpec, endSpec, { maxDepth = 12, maxPaths = 200, maxCalls = 300, libraries = false, trace = null, returns = true, colors = true } = {}) {
+export function sequence(graph, startSpec, endSpec, opts = {}) {
+  const { maxDepth = 12, maxPaths = 200, maxCalls = 300, libraries = false, trace = null, returns = true, changes = null, changedOnly = false } = opts;
   const starts = findMethods(graph, startSpec);
   const name = s => { const q = parseSpec(s); return (q.cls ? q.cls + '.' : '') + q.method; };
   if (!starts.length) return { ok: false, message: `No method matches the start "${startSpec}".` + hint(graph, startSpec) };
-  if (!endSpec || !String(endSpec).trim()) return callTree(graph, starts, name(startSpec), { maxDepth, maxCalls, libraries, trace, returns, colors });
+  if (!endSpec || !String(endSpec).trim()) return callTree(graph, starts, name(startSpec), opts);
   const ends = findMethods(graph, endSpec);
   if (!ends.length) return { ok: false, message: `No method matches the end "${endSpec}".` + hint(graph, endSpec) };
   const r = findPaths(graph, starts, ends, { maxDepth, maxPaths });
@@ -58,11 +63,13 @@ export function sequence(graph, startSpec, endSpec, { maxDepth = 12, maxPaths = 
   const startId = r.paths[0][0].edge.from;
   const paths = r.paths.filter(p => p[0].edge.from === startId);
   const tree = buildTree(graph, paths, starts.objs && starts.objs[startId]);
+  if (changes && changedOnly) pruneUnchanged(tree, changes);
   const tr = trace ? traceStatus(graph, tree, trace) : null;
-  const diagram = toDiagram(graph, tree, { returns, title: `${name(startSpec)} → ${name(endSpec)}`, status: tr ? tr.status : null });
+  const diagram = toDiagram(graph, tree, { returns, title: `${name(startSpec)} → ${name(endSpec)}`, status: tr ? tr.status : null, changes });
+  diagram.diffMode = !!changes;
   const calls = diagram.events.filter(e => e.t === 'call'), conf = calls.filter(e => e.status === 'confirmed').length;
   const traceText = tr ? tr.summary.replace(/\.(\n|$)/, `; ${conf} of ${calls.length} calls on the diagram confirmed.$1`) : null;
-  return { ok: true, diagram, ...texts(graph, diagram, colors), paths, truncated: r.truncated, starts, ends, trace: traceText,
+  return { ok: true, diagram, ...texts(graph, diagram, opts), paths, truncated: r.truncated, starts, ends, trace: traceText,
     message: `${paths.length} path${paths.length === 1 ? '' : 's'}${r.truncated ? ' (stopped at ' + maxPaths + ')' : ''}, ${diagram.participants.length} participants.` };
 }
 
@@ -72,24 +79,83 @@ function hint(graph, spec) {
   return near.length ? ' Did you mean: ' + [...new Set(near)].slice(0, 6).join(', ') + '?' : '';
 }
 
-function callTree(graph, starts, title, { maxDepth, maxCalls, libraries, trace, returns, colors }) {
+function callTree(graph, starts, title, opts) {
+  const { maxDepth = 12, maxCalls = 300, libraries = false, trace = null, returns = true, changes = null, changedOnly = false } = opts;
   const startId = starts[0];
   const t = buildCallTree(graph, startId, (starts.objs && starts.objs[startId]) || graph.methods.get(startId).owner.fqn, { maxDepth, maxCalls, libraries });
+  if (changes && changedOnly) pruneUnchanged(t.root, changes);
   const tr = trace ? traceStatus(graph, t.root, trace) : null;
-  const diagram = toDiagram(graph, t.root, { returns, title: `${title}: all calls`, status: tr ? tr.status : null });
+  const diagram = toDiagram(graph, t.root, { returns, title: `${title}: all calls`, status: tr ? tr.status : null, changes });
+  diagram.diffMode = !!changes;
   const calls = diagram.events.filter(e => e.t === 'call'), conf = calls.filter(e => e.status === 'confirmed').length;
   const traceText = tr ? tr.summary.replace(/\.(\n|$)/, `; ${conf} of ${calls.length} calls on the diagram confirmed.$1`) : null;
   const levels = `${t.depth} level${t.depth === 1 ? '' : 's'} deep`;
   const why = t.complete ? `every call, ${levels}` : t.calls > maxCalls ? `only the first level, already more than ${maxCalls} calls` : t.overBudget ? `${levels}; one more level would pass ${maxCalls} calls, so deeper calls are left out` : `${levels} (the max depth); deeper calls are left out`;
   const other = starts.length > 1 ? ` The name also matches ${starts.length - 1} other overload${starts.length > 2 ? 's' : ''}; pick one with Class.method(Type,...).` : '';
-  return { ok: true, diagram, ...texts(graph, diagram, colors), paths: [], starts, ends: [], trace: traceText,
+  return { ok: true, diagram, ...texts(graph, diagram, opts), paths: [], starts, ends: [], trace: traceText,
     message: `Whole call tree: ${calls.length - 1} calls, ${why}. ${diagram.participants.length} participants${libraries ? '' : ', library calls hidden'}.${other}` };
 }
 
 // the text forms of a diagram, and the data types that flow through it (diagram.data, drawn as class boxes on the board)
-function texts(graph, diagram, colors) {
-  diagram.data = collectData(graph, diagram);
+function texts(graph, diagram, { colors = true, fullArgs = false, argTypes = false, dataDepth = 1, changes = null } = {}) {
+  diagram.data = collectData(graph, diagram, { depth: dataDepth, changes });
   const title = diagram.title ? 'Data in ' + diagram.title : null;
-  return { plantuml: toPlantUML(diagram, { colors }), mermaid: toMermaid(diagram),
+  return { plantuml: toPlantUML(diagram, { colors, fullArgs, argTypes }), mermaid: toMermaid(diagram, { fullArgs, argTypes }),
     dataPlantuml: diagram.data.length ? toDataPlantUML(diagram.data, title) : '', dataMermaid: diagram.data.length ? toDataMermaid(diagram.data) : '' };
+}
+
+// ---- review: what a diff changes, and where the flows that reach the changes start ----
+// files: the analyzed [{ path, text }] (the new version); text: a unified diff
+// -> { ok, changes, entries, message, files }
+export function review(graph, files, text) {
+  let parsed; try { parsed = parseDiff(text); } catch (e) { return { ok: false, message: 'Could not read the diff: ' + e.message }; }
+  if (!parsed.length) return { ok: false, message: 'No changed files found: expected a unified diff (GitLab: Code > Plain diff, or git diff).' };
+  const seenTwice = parsed.filter((f, i) => parsed.findIndex(g => g.newPath === f.newPath) !== i).length;
+  const changes = diffChanges(graph, files, parsed);
+  const role = fqn => roleOf(graph, fqn);
+  const entries = affectedEntries(graph, changes, role);
+  const nm = [...changes.methods.values()], added = nm.filter(v => v === 'added').length;
+  const dataTypes = [...graph.types.values()].filter(t => roleOf(graph, t.fqn) === 'data' && (changes.types.has(t.fqn) || changes.fields.has(t.fqn) || changes.removedFields.has(t.fqn))).map(t => t.name);
+  const lines = [`Diff: ${changes.files.code.length} code file${changes.files.code.length === 1 ? '' : 's'}, ${nm.length - added} method${nm.length - added === 1 ? '' : 's'} changed, ${added} new` +
+    (changes.removedMethods.length ? `, ${changes.removedMethods.length} removed (${changes.removedMethods.slice(0, 4).join(', ')}${changes.removedMethods.length > 4 ? '...' : ''})` : '') + '.'];
+  if (dataTypes.length) lines.push(`Data model: ${dataTypes.slice(0, 8).join(', ')}${dataTypes.length > 8 ? ` and ${dataTypes.length - 8} more` : ''}.`);
+  if (changes.files.other.length) lines.push(`Other files (not analyzed): ${changes.files.other.slice(0, 6).join(', ')}${changes.files.other.length > 6 ? '...' : ''}.`);
+  if (changes.files.deleted.length) lines.push(`Deleted: ${changes.files.deleted.join(', ')}.`);
+  if (changes.files.unmatched.length) lines.push(`Not in the picked folder: ${changes.files.unmatched.slice(0, 4).join(', ')}${changes.files.unmatched.length > 4 ? '...' : ''}.`);
+  if (changes.mismatched) lines.push(`Warning: ${changes.mismatched} of ${changes.hunks} changed blocks do not match the code in the folder. Pick the folder with the merge request's source branch checked out, or the marks will land on the wrong lines.`);
+  if (seenTwice) lines.push('Warning: some files appear more than once, which happens with a series of patches (GitLab "Email patches"). Use "Plain diff" instead, so line numbers refer to the final version.');
+  return { ok: true, changes, entries, message: lines.join('\n') };
+}
+// the data model a diff touches, as class boxes / class diagrams
+export function changedModel(graph, changes, { depth = 1 } = {}) {
+  const data = changedData(graph, changes, { depth, changes });
+  if (!data.length) return { ok: false, message: 'The diff does not change any entity, DTO, record or enum.' };
+  const diagram = { title: 'Data model changed by the diff', participants: [], events: [], data, diffMode: true };
+  return { ok: true, diagram, data, dataPlantuml: toDataPlantUML(data, diagram.title), dataMermaid: toDataMermaid(data),
+    message: `${data.filter(x => x.diff).length} changed data type${data.filter(x => x.diff).length === 1 ? '' : 's'}, with ${data.filter(x => !x.diff).length} related ones.` };
+}
+
+// ---- detailed mode: one method's statements as a flowchart, with its variables ----
+// -> { ok, flow, plantuml, mermaid, message }
+export function detail(graph, spec, { changes = null, id = null } = {}) {
+  const ms = (id ? [id] : findMethods(graph, spec)).map(x => graph.methods.get(x)).filter(m => m && !m.external && m.fn);
+  if (!ms.length) return { ok: false, message: id ? 'That method has no body in the project (a library or an interface without implementation).' : `No method matches "${spec}".` + hint(graph, spec) };
+  // an interface method has no body: take the implementations
+  const withBody = ms.filter(m => m.fn.endLine && m.fn.endLine > m.fn.line || !m.owner.kind || m.owner.kind !== 'interface');
+  let m = withBody.find(x => x.owner.kind !== 'interface') || withBody[0];
+  // an interface method: its implementation (the first one; the message names which one you meant otherwise)
+  if (m.owner.kind === 'interface') { const impl = [...graph.methods.values()].find(x => !x.external && x.fn && x.name === m.name && x.params.length === m.params.length && x.owner.kind !== 'interface' && graph.ancestors(x.owner.fqn).includes(m.owner.fqn)); if (impl) m = impl; }
+  const path = m.owner.file && m.owner.file.path, text = path && graph.sources && graph.sources.get(path), lang = path && langOf(path);
+  if (!text || !graph.parsers || !graph.parsers[lang]) return { ok: false, message: 'The source of this method is not loaded; load the project again.' };
+  const tree = graph.parsers[lang].parse(text);
+  let flow; try { flow = flowOf(tree, lang, m.fn); } finally { tree.delete(); }
+  if (!flow) return { ok: false, message: `Could not find the body of ${m.display} in ${path}.` };
+  flow.method = m.display + '(' + m.params.map(p => p.n).join(', ') + ')'; flow.title = m.display; flow.file = path; flow.line = m.fn.line; flow.id = m.id;
+  flow.diff = changes ? changes.methods.get(m.id) || null : null;
+  annotateFlow(flow, graph, m, changes);
+  if (flow.diff === 'added') (function all(l) { for (const s of l) { s.diff = 'added'; for (const k of ['then', 'else', 'body', 'fin']) if (Array.isArray(s[k])) all(s[k]); for (const c of [...(s.catches || []), ...(s.cases || [])]) all(c.body); } })(flow.body);
+  let n = 0; (function count(l) { for (const s of l) { n++; for (const k of ['then', 'else', 'body', 'fin']) if (Array.isArray(s[k])) count(s[k]); for (const c of [...(s.catches || []), ...(s.cases || [])]) count(c.body); } })(flow.body);
+  const other = ms.length > 1 ? ` The name matches ${ms.length} methods; this is ${m.display} in ${path}.` : '';
+  return { ok: true, flow, plantuml: flowPlantUML(flow), mermaid: flowMermaid(flow),
+    message: `${m.display}: ${n} statement${n === 1 ? '' : 's'}, ${flow.params.length} parameter${flow.params.length === 1 ? '' : 's'}, ${flow.locals.length} local variable${flow.locals.length === 1 ? '' : 's'}.${other}` };
 }

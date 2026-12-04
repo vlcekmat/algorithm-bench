@@ -55,7 +55,7 @@ function typeDecl(n) {
   const iface = tok(n, 'interface');
   const kind = isObj ? 'object' : iface ? 'interface' : /(^|\s)enum(\s|$)/.test(modText(n)) ? 'enum' : 'class';
   const name = kid(n, 'identifier', 'type_identifier');
-  const t = { name: name ? name.text : 'Companion', kind, line: line(n), abstract: iface || hasMod(n, 'abstract') || hasMod(n, 'sealed'),
+  const t = { name: name ? name.text : 'Companion', kind, line: line(n), endLine: n.endPosition.row + 1, abstract: iface || hasMod(n, 'abstract') || hasMod(n, 'sealed'),
     annotations: annotations(n), supers: [], fields: [], methods: [], nested: [], tparams: tparams(n), data: /(^|\s)data(\s|$)/.test(modText(n)) };
   if (kind === 'enum') t.constants = kids(kid(n, 'enum_class_body')).filter(c => c.type === 'enum_entry').map(c => { const i = kid(c, 'identifier', 'simple_identifier'); return i ? i.text : c.text.split(/[\s(]/)[0]; });
   for (const ds of kids(kid(n, 'delegation_specifiers'))) {
@@ -66,7 +66,7 @@ function typeDecl(n) {
   for (const p of kids(kid(kid(n, 'primary_constructor'), 'class_parameters'))) {
     if (p.type !== 'class_parameter') continue;
     const id = kid(p, 'identifier', 'simple_identifier');
-    if (id) t.fields.push({ n: id.text, t: { k: 'type', t: typeRef(typeChild(p)) } });
+    if (id) t.fields.push({ n: id.text, t: { k: 'type', t: typeRef(typeChild(p)) }, line: line(p), endLine: p.endPosition.row + 1 });
   }
   for (const m of kids(kid(n, 'class_body', 'enum_class_body'))) {
     switch (m.type) {
@@ -92,7 +92,7 @@ function prop(m, into) {
   if (!t && deleg) { const lz = kids(deleg)[0]; const p = lz && lz.type === 'call_expression' ? flatten(lz) : null;   // by lazy { Foo() }
     const lam = p && p.lambdas[0] && (kid(p.lambdas[0], 'lambda_literal') || p.lambdas[0]); const last = lam && kids(lam).filter(c => c.type !== 'lambda_parameters').pop();
     t = last ? expr(last.type === 'statements' ? kids(last).pop() : last, []) : null; }
-  into.push({ n: id.text, t });
+  into.push({ n: id.text, t, line: m.startPosition.row + 1, endLine: m.endPosition.row + 1 });
 }
 
 function params(n) {
@@ -275,6 +275,6 @@ function argsText(p) {
   const parts = p.args.map(a => a ? (a.type === 'lambda_literal' ? '{ ... }' : a.text.replace(/\s+/g, ' ')) : '');
   if (p.lambdas.length) parts.push('{ ... }');
   let s = parts.join(', ');
-  if (s.length > 40) s = s.slice(0, 37) + '...';
+  if (s.length > 600) s = s.slice(0, 597) + '...';   // shortened for display later (core.js), kept whole here
   return s;
 }
