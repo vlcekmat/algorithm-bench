@@ -3,7 +3,7 @@
 
 // -> [{ oldPath, newPath, status, hunks: [{ newStart, lines: [{ t: '+'|'-'|' ', s, n }] }] }]   n: line in the new file (for '-': the new line it sits before)
 export function parseDiff(text) {
-  const files = []; let f = null, h = null, nNew = 0;
+  const files = []; let f = null, h = null, nNew = 0, nOld = 0, left = 0;   // left: lines the hunk header still promises (old + new side)
   const strip = p => p === '/dev/null' ? null : p.replace(/^"|"$/g, '').replace(/^[ab]\//, '');
   for (const raw of String(text).split(/\r?\n/)) {
     if (raw.startsWith('diff --git ')) { f = { oldPath: null, newPath: null, status: 'modified', hunks: [] }; files.push(f); h = null;
@@ -16,13 +16,15 @@ export function parseDiff(text) {
     if (/^deleted file mode/.test(raw)) { f.status = 'deleted'; continue; }
     if (/^rename to /.test(raw)) { f.newPath = raw.slice(10); if (f.status === 'modified') f.status = 'renamed'; continue; }
     if (/^rename from /.test(raw)) { f.oldPath = raw.slice(12); continue; }
-    const hm = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/.exec(raw);
-    if (hm) { h = { newStart: +hm[1], lines: [], open: true }; f.hunks.push(h); nNew = +hm[1]; continue; }
+    const hm = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/.exec(raw);
+    if (hm) { h = { newStart: +hm[3], oldStart: +hm[1], lines: [], open: true }; f.hunks.push(h); nNew = +hm[3]; nOld = +hm[1]; left = (hm[2] == null ? 1 : +hm[2]) + (hm[4] == null ? 1 : +hm[4]); continue; }
     if (!h) continue;
     const c = raw[0];
-    if (c === '+') h.lines.push({ t: '+', s: raw.slice(1), n: nNew++ });
-    else if (c === '-') h.lines.push({ t: '-', s: raw.slice(1), n: nNew });
-    else if (c === ' ' || raw === '') h.lines.push({ t: ' ', s: raw.slice(1), n: nNew++ });
+    // an empty line is a blank context line only while the header still promises lines (editors strip the space); else the text just ended
+    if (c === '+') { h.lines.push({ t: '+', s: raw.slice(1), n: nNew++ }); left--; }
+    else if (c === '-') { h.lines.push({ t: '-', s: raw.slice(1), n: nNew, o: nOld++ }); left--; }
+    else if (c === ' ' || (raw === '' && left > 0)) { h.lines.push({ t: ' ', s: raw.slice(1), n: nNew++, o: nOld++ }); left -= 2; }
+    else if (raw === '') continue;
     else if (c === '\\') continue;                       // "\ No newline at end of file"
     else h.open = false;
   }
@@ -60,7 +62,19 @@ export function diffChanges(graph, codeFiles, diffFiles) {
     for (const h of f.hunks) { out.hunks++; if (h.lines.some(l => l.t !== '-' && (L[l.n - 1] ?? '').trimEnd() !== l.s.trimEnd())) out.mismatched++; }
     const added = new Set(), removedAt = [];
     for (const h of f.hunks) for (const l of h.lines) { if (l.t === '+') added.add(l.n); else if (l.t === '-') removedAt.push(l); }
-    out.lines.set(p, { added, removedBefore: new Set(removedAt.map(r => r.n)) });
+    // a run of + lines next to - lines rewrote something (changed); + lines alone are new; - lines keep their text
+    const kinds = new Map(), removed = new Map(), removedNo = new Map();
+    for (const h of f.hunks) { let i = 0; const L2 = h.lines;
+      while (i < L2.length) { if (L2[i].t === ' ') { i++; continue; }
+        let j = i; while (j < L2.length && L2[j].t !== ' ') j++;
+        const blk = L2.slice(i, j), minus = blk.filter(l => l.t === '-'), plus = blk.filter(l => l.t === '+');
+        for (const l of plus) kinds.set(l.n, minus.length ? 'changed' : 'added');
+        if (minus.length) { const at = plus.length ? plus[0].n : minus[0].n; removed.set(at, [...(removed.get(at) || []), ...minus.map(l => l.s)]); removedNo.set(at, [...(removedNo.get(at) || []), ...minus.map(l => l.o)]); }
+        i = j; } }
+    // old line of an unchanged new line: inside a hunk from its context, outside shifted by what the hunks above added and removed
+    const hk = f.hunks.map(h => ({ n0: h.newStart, n1: h.newStart + h.lines.filter(l => l.t !== '-').length - 1, shift: h.lines.filter(l => l.t === '-').length - h.lines.filter(l => l.t === '+').length, ctx: new Map(h.lines.filter(l => l.t === ' ').map(l => [l.n, l.o])) }));
+    const oldOf = n => { let sh = 0; for (const h of hk) { if (n > h.n1) sh += h.shift; else if (n >= h.n0) return h.ctx.get(n) ?? null; } return n + sh; };
+    out.lines.set(p, { added, removedBefore: new Set(removedAt.map(r => r.n)), kinds, removed, removedNo, oldOf });
     const within = (a, b) => { for (let i = a; i <= b; i++) if (added.has(i)) return true; return removedAt.some(r => r.n > a && r.n <= b); };
     const allNew = (a, b) => { for (let i = a; i <= b; i++) if (!added.has(i)) return false; return true; };
     const fns = fnsIn.get(p) || [];

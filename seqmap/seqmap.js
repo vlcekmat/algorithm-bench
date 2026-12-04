@@ -11,7 +11,7 @@ import { buildGraph } from './resolve.js';
 import { findMethods, findPaths, buildTree, buildCallTree, toDiagram, toPlantUML, toMermaid, parseSpec, symbolList, collectData, changedData, toDataPlantUML, toDataMermaid, pruneUnchanged, roleOf, ROLES, ROLE_STYLE } from './core.js';
 import { parseDiff, diffChanges, affectedEntries } from './diff.js';
 import { parseTrace, traceStatus } from './trace.js';
-export { parseReviewUrl, fetchReviewDiff } from './remote.js';
+export { parseReviewUrl, fetchReviewDiff, fetchReviewSource, fetchReviewComments } from './remote.js';
 import { flowOf, annotateFlow, flowPlantUML, flowMermaid, flowPseudo, flowSteps } from './flow.js';
 
 const FRONTENDS = { java, kotlin };
@@ -162,7 +162,29 @@ export function detail(graph, spec, { changes = null, id = null } = {}) {
   const src = text.split(/\r?\n/).slice(m.fn.line - 1, m.fn.endLine || m.fn.line);
   const ind = Math.min(...src.filter(l => l.trim()).map(l => /^\s*/.exec(l.replace(/\t/g, '    '))[0].length));
   const ch = changes && changes.lines.get(path);
-  const code = { start: m.fn.line, lines: src.map(l => l.replace(/\t/g, '    ').slice(ind).replace(/\s+$/, '')), changed: src.map((_, i) => !!(ch && ch.added.has(m.fn.line + i))) };
+  const norm = l => l.replace(/\t/g, '    ').slice(ind).replace(/\s+$/, '');
+  const code = { start: m.fn.line, lines: src.map(norm), changed: src.map((_, i) => !!(ch && ch.added.has(m.fn.line + i))),
+    // kind per line: 'added' (new), 'changed' (rewritten), null; removed: { index in lines -> the old lines that stood before it }
+    kinds: src.map((_, i) => (ch && ch.kinds && ch.kinds.get(m.fn.line + i)) || null), removed: {} };
+  if (ch && ch.removed) for (const [n, ls] of ch.removed) { const i = n - m.fn.line; if (i >= 1 && i <= src.length) code.removed[i] = ls.map(l => { const x = l.replace(/\t/g, '    '); return /^\s*$/.test(x.slice(0, ind)) ? x.slice(ind) : x.trimStart(); }); }
+  // before / after: the old line number of every line that stayed, and of every removed line
+  code.oldNo = src.map((_, i) => code.kinds[i] ? null : ch && ch.oldOf ? ch.oldOf(m.fn.line + i) : m.fn.line + i);
+  code.removedNo = {}; if (ch && ch.removedNo) for (const [n, ns] of ch.removedNo) { const i = n - m.fn.line; if (code.removed[i]) code.removedNo[i] = ns; }
+  // removed code hangs on the innermost statement around the place it was taken from (or the next one), for the flowchart
+  { const all = []; (function walk(l, d) { for (const s of l) { all.push({ s, d }); for (const k of ['then', 'else', 'body', 'fin']) if (Array.isArray(s[k])) walk(s[k], d + 1); for (const c of [...(s.catches || []), ...(s.cases || [])]) walk(c.body, d + 1); } })(flow.body, 0);
+    for (const [i, ls] of Object.entries(code.removed)) { const n = m.fn.line + +i;
+      const inside = all.filter(x => x.s.line <= n && n <= (x.s.endLine || x.s.line)).sort((a, b) => b.d - a.d)[0];
+      const next = all.filter(x => x.s.line >= n).sort((a, b) => a.s.line - b.s.line)[0];
+      const at = (inside || next || all[all.length - 1]); if (!at) continue;
+      at.s.was = [...(at.s.was || []), ...ls.filter(l => l.trim())]; at.s.wasBefore = at.s.diff === 'changed' && inside === at; } }
+  code.stats = { added: code.kinds.filter(k => k === 'added').length, changed: code.kinds.filter(k => k === 'changed').length, removed: Object.values(code.removed).reduce((a, l) => a + l.length, 0) };
+  // variables of the project's own classes carry their fields, so the board can draw a mock object to fill in
+  { const tstr = r => !r ? '?' : (r.n || '?') + (r.args && r.args.length ? '<' + r.args.map(a => tstr(a && a.t ? a.t : a)).join(', ') + '>' : '');
+    const own = name => { const b = String(name || '').replace(/<[\s\S]*$/, '').replace(/[?\[\]\s]/g, '').split('.').pop(); return b ? [...graph.types.values()].find(t => t.name === b || t.simple === b) || null : null; };
+    for (const v of [...flow.params, ...flow.locals]) { const t = own(v.t); if (!t || t.kind === 'interface') continue;
+      if (t.kind === 'enum') { const cs = (t.decl.constants || t.decl.enumConstants || []).map(c => c.n || c.name || c).filter(x => typeof x === 'string'); if (cs.length) v.oneOf = cs.slice(0, 12); continue; }
+      const fs = [...t.fields.values()].filter(f => !f.isStatic).slice(0, 10).map(f => ({ n: f.n, t: f.t && f.t.k === 'type' ? tstr(f.t.t) : '?' }));
+      if (fs.length) v.fields = fs; } }
   const pseudo = flowPseudo(flow);
   return { ok: true, flow, code, pseudo, steps: flowSteps(flow), plantuml: flowPlantUML(flow), mermaid: flowMermaid(flow),
     message: `${m.display}: ${n} statement${n === 1 ? '' : 's'}, ${flow.params.length} parameter${flow.params.length === 1 ? '' : 's'}, ${flow.locals.length} local variable${flow.locals.length === 1 ? '' : 's'}.${other}` };

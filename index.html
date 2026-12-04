@@ -25,7 +25,7 @@ img{max-width:100%}
 [hidden]{display:none!important}
 @media (pointer:coarse){
   .keys{display:none!important}
-  .card select,.card input[type=number],.card input[type=text],.card textarea,.inline-edit,.editor textarea{font-size:16px!important}
+  .card select,.card input[type=number],.card input[type=text],.card input[type=url],.card input[type=password],.card input[type=search],.card textarea,.inline-edit,.editor textarea{font-size:16px!important}
   .editor textarea{line-height:20px!important}
   .player .ib{width:40px;height:38px}
   .player .ib.play{width:52px}
@@ -100,7 +100,7 @@ main.work{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;min-he
 .seg button + button{border-left:1px solid var(--line)}
 .seg button[aria-pressed="true"]{background:var(--fg);color:var(--surface)}
 .stage{position:relative;flex:1;min-height:280px;touch-action:none;user-select:none;-webkit-user-select:none}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .inline-edit{position:absolute;z-index:3;width:76px;font:500 13px var(--f-mono);padding:3px 6px;border:2px solid var(--accent);border-radius:6px;background:var(--surface);color:var(--fg);transform:translate(-50%,-50%)}
 .caption{padding:9px 14px;font:500 13px/1.4 var(--f-mono);border-top:1px solid var(--line);min-height:40px;display:flex;align-items:center;gap:10px}
 .caption .stepno{color:var(--muted);font-weight:400;flex:none}
@@ -117,10 +117,15 @@ main.work{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;min-he
 .keys{width:100%;font-size:11.5px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap;padding-top:2px}
 .keys kbd{font:500 10.5px var(--f-mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--surface);color:var(--fg)}
 
-aside.panel{overflow:auto;display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0;padding-bottom:4px}
+aside.panel{overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0;padding-bottom:4px}
+/* long names (merge request titles, methods, paths) wrap or shorten instead of widening the side panel */
+aside.panel>.card{min-width:0;max-width:100%;overflow-wrap:anywhere}
+aside.panel .row{min-width:0;flex-wrap:wrap}
+#seqDiffName{flex:1 1 120px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#seqDiffMsg,#seqRepo,#seqMsg{overflow-wrap:anywhere}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .card h3{font:600 11px var(--f-ui);text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.card select,.card input[type=number],.card input[type=text],.card textarea{font:13px var(--f-ui);color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%;min-width:0}
+.card select,.card input[type=number],.card input[type=text],.card input[type=url],.card input[type=password],.card input[type=search],.card textarea{font:13px var(--f-ui);color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%;min-width:0}
 .card textarea{font:12.5px/1.5 var(--f-mono);resize:vertical}
 .mono{font-family:var(--f-mono)!important}
 .row{display:flex;gap:6px;flex-wrap:wrap}
@@ -156,6 +161,12 @@ dl.vars dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--surface);padding:8px 14px;border-radius:8px;font-size:13px;z-index:20}
 
+.sk-read{position:absolute;z-index:4;margin:0;white-space:pre;user-select:text;-webkit-user-select:text;cursor:text;font-variant-ligatures:none;outline:none;padding:0}
+.sk-read.over{color:transparent;background:transparent}.sk-read.over::selection{background:color-mix(in srgb,var(--accent) 32%,transparent);color:transparent}
+.sk-read.pop{background:var(--surface);color:var(--fg);border:1.5px solid var(--accent);border-radius:8px;padding:8px 10px;box-shadow:0 6px 24px rgba(0,0,0,.18);max-width:60vw;max-height:50vh;overflow:auto}
+.sk-read.pop::selection{background:color-mix(in srgb,var(--accent) 32%,transparent)}
+.sk-readbar{position:absolute;z-index:5;display:flex;gap:6px;align-items:center;font:500 12px var(--f-ui);color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:4px 6px;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+.sk-readbar button{font:500 12px var(--f-ui);padding:3px 8px}
 .sk-edit{position:absolute;z-index:4;resize:none;overflow:hidden;border:2px solid var(--accent);border-radius:4px;background:var(--surface);color:var(--fg);padding:2px 4px;line-height:1.3;white-space:pre;outline:none;margin:0}
 .modes .short{display:none}
 .seg.icons button{display:grid;place-items:center;padding:6px 9px}
@@ -299,8 +310,39 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
   .modes button kbd{display:none}
 }
 @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
-.seq-entries{display:flex;flex-wrap:wrap;gap:6px}.seq-entries button{font:500 12px ui-monospace,Menlo,monospace;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;text-align:left}.seq-entries button:hover{border-color:var(--accent)}.seq-entries button small{color:var(--muted);margin-left:6px}
-#seqReview summary{cursor:pointer}
+.seq-entries{display:flex;flex-direction:column;gap:6px}
+.rv-mr{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:8px;background:var(--accent-soft,var(--surface-2));overflow-wrap:anywhere}.rv-mr a{font-weight:600;color:var(--fg)}.rv-mr small{color:var(--muted)}
+.rv-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rv-chips span{font:600 12px var(--f-ui);color:var(--k);padding:2px 8px;border-radius:999px;border:1.5px solid var(--k)}.rv-chips span:last-child{border:0;padding:0;font-weight:500}
+.rv-h{font:600 12px var(--f-ui);margin-top:6px;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.rv-h small{font-weight:400;color:var(--muted)}
+.rv-row{display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.rv-row.seen{opacity:.55}.rv-row.seen .rv-name span::before{content:'✓ ';color:var(--done)}
+.rv-name{flex:1;min-width:0;display:flex;flex-direction:column}.rv-name span{font:500 12.5px var(--f-mono);overflow-wrap:anywhere}.rv-name small{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv-btns{display:flex;gap:6px;flex-wrap:wrap}.rv-btns .btn{padding:3px 8px;font-size:12px}
+
+#seqReview{display:flex;flex-direction:column;gap:8px}#seqReview[hidden]{display:none}
+.seq-step{display:flex;align-items:center;gap:8px;font:600 12px var(--f-ui);color:var(--fg);margin-top:4px}
+.seq-step>b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;flex:none}
+.seq-step>span{flex:1;min-width:0;display:flex;gap:6px;align-items:baseline;overflow:hidden}
+.opt-h{font:600 11px var(--f-ui);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:4px}
+/* sketch cards fold: click the heading */
+.card.foldable>h3{cursor:pointer;user-select:none}.card.foldable>h3::after{content:'▾';margin-left:auto;padding-left:8px;color:var(--muted);font-size:12px}
+.card.foldable.folded>h3::after{content:'▸'}.card.foldable.folded>:not(h3){display:none!important}.card.foldable.folded{gap:0}
+.joined{display:flex;align-items:stretch}.joined input{flex:1;border-top-right-radius:0!important;border-bottom-right-radius:0!important}.joined .btn{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:-1px}
+.card input[type=search]{-webkit-appearance:none;appearance:none}
+.card input::placeholder,.card textarea::placeholder{color:var(--muted);opacity:.8}
+.sub{border-top:1px solid var(--line);padding-top:8px}.sub>summary{font-size:12.5px;color:var(--muted);cursor:pointer;list-style:none}.sub>summary::-webkit-details-marker{display:none}
+.sub>summary::before{content:'▸';display:inline-block;width:14px}.sub[open]>summary::before{content:'▾'}.sub>*+*{margin-top:8px}.sub[open]{display:flex;flex-direction:column;gap:8px}.sub[open]>*+*{margin-top:0}
+.sk-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;padding:0 2px 6px}.sk-tabs:empty{display:none}
+.sk-tab{flex:none;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 12.5px var(--f-ui);color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:5px 10px;cursor:pointer}
+.sk-tab:hover{color:var(--fg)}.sk-tab.on{color:var(--fg);background:var(--surface);border-color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+.sk-tab.add{font-weight:700;padding:5px 9px}.sk-tab.all{margin-left:auto;position:sticky;right:0}
+.sk-all{position:absolute;inset:0;z-index:6;background:var(--bg);overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.sk-all h4{margin:6px 0 0;font:600 11px var(--f-ui);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.sk-all .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.sk-card{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;font:inherit;color:var(--fg)}
+.sk-card:hover{border-color:var(--accent)}.sk-card.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.sk-card canvas{width:100%;aspect-ratio:11/7;border-radius:6px;background:var(--surface-2)}.sk-card b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sk-card small{color:var(--muted);font-size:11.5px}
+.sk-all .top{display:flex;align-items:center;gap:10px}.sk-all .top b{font-size:15px}.sk-all .top .btn{margin-left:auto}
 .sb-list{display:flex;flex-direction:column;gap:2px;max-height:260px;overflow:auto}
 .sb-list .sb-f{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:6px 0 2px;cursor:pointer;background:none;border:0;text-align:left;padding:0}
 .sb-list .sb-i{display:flex;justify-content:space-between;gap:8px;text-align:left;padding:5px 8px;border-radius:8px;border:1px solid transparent;background:none;color:var(--fg);cursor:pointer;font:inherit;font-size:13px}
@@ -426,7 +468,8 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
           </div>
         </div>
       </div>
-      <div class="stage" id="stage"><canvas id="cv" aria-label="Visualization canvas"></canvas><input id="inlineEdit" class="inline-edit" hidden></div>
+      <div data-for="sketch" class="sk-tabs-wrap"><div class="sk-tabs" id="skTabs" role="tablist" aria-label="Sketches"></div></div>
+      <div class="stage" id="stage"><canvas id="cv" aria-label="Visualization canvas"></canvas><div class="sk-all" id="skAll" hidden></div><input id="inlineEdit" class="inline-edit" hidden></div>
       <div class="caption"><span class="stepno" id="stepno"></span><span id="msg"></span><span class="cap-actions" id="capActions" hidden><button class="btn" id="skLive">Back to live board</button><button class="btn" id="skRestore">Restore this step</button></span></div>
       <div class="player">
         <button class="ib" id="pFirst" title="First step (Home)" aria-label="First step"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M3 2v12M13 2L5 8l8 6z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
@@ -588,6 +631,52 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
         <input type="search" id="sbFind" placeholder="Find a sketch" aria-label="Find a sketch">
         <div class="sb-list" id="sbList" role="list"></div>
       </div>
+      <div class="card" data-for="sketch" id="seqCard">
+        <h3>Diagrams from code</h3>
+        <p class="small muted" style="margin:0">Java or Kotlin: call sequences, a method in detail, and merge request reviews.</p>
+        <div class="seq-step"><b>1</b><span>Open the code</span></div>
+        <div class="row" style="align-items:center"><label class="btn" id="seqPick">Project folder<input type="file" id="seqDir" webkitdirectory multiple hidden></label><span class="small muted">or a merge request:</span></div>
+        <div class="joined"><input type="url" id="seqMrUrl" placeholder="Merge request or pull request link" aria-label="Merge request link" spellcheck="false"><button class="btn" id="seqMrLoad">Load</button></div>
+        <details class="sub" id="seqMrAuth"><summary>Private project: access token</summary>
+            <input type="password" id="seqMrToken" placeholder="Personal access token" aria-label="Access token" autocomplete="off" spellcheck="false">
+            <label class="check" title="Keeps the token in this browser's storage for this host only; it is sent nowhere else"><input type="checkbox" id="seqMrRemember"> Remember for this host</label>
+            <p class="small muted" style="margin:0">GitLab: a personal access token with the <b>read_api</b> scope. GitHub: a token that can read the repository. It is sent only to that server.</p>
+          </details>
+        <p class="small muted" id="seqRepo" style="margin:0">No project loaded.</p>
+        <div class="seq-step"><b>2</b><span>Draw</span></div>
+        <label class="field"><span>Start</span><input type="text" class="mono" id="seqStart" list="seqSyms" placeholder="OrdersController.finalizeOrder" autocomplete="off" spellcheck="false"><span></span></label>
+        <label class="field"><span>End</span><input type="text" class="mono" id="seqEnd" list="seqSyms" placeholder="optional: empty draws every call" autocomplete="off" spellcheck="false"><span></span></label>
+        <datalist id="seqSyms"></datalist>
+        <div class="row"><button class="btn primary" id="seqDraw">Draw sequence</button><button class="btn" id="seqDetailBtn" title="The start method's own statements: a flowchart, pseudocode or the code, with its variables">Method detail</button><select id="seqDetailAs" style="width:auto;flex:1" aria-label="Method detail as" title="How Method detail draws the method"><option value="flow">as flowchart</option><option value="pseudo">as pseudocode</option><option value="code">as code (diff)</option><option value="split">as before / after</option></select></div>
+        <p class="small" id="seqMsg" style="margin:0;white-space:pre-line" aria-live="polite"></p>
+        <div id="seqReview" hidden>
+          <div class="seq-step"><b>3</b><span>Review <span class="small muted" id="seqDiffName" title=""></span></span><button class="btn" id="seqDiffClear" hidden>Remove</button></div>
+          <p class="small" id="seqDiffMsg" style="margin:0;white-space:pre-line" aria-live="polite"></p>
+          <div class="seq-entries" id="seqEntries"></div>
+          <div class="row" style="gap:12px;align-items:center"><label class="check"><input type="checkbox" id="seqCollapse" checked> Collapse unchanged calls</label><label class="check" title="Class boxes of the data types next to each flow you draw (the same setting as Data types in Options)"><input type="checkbox" id="seqRevData"> Data model</label><button class="btn" id="seqModel" disabled>Draw changed data model</button></div>
+        </div>
+        <details class="sub" id="seqOpts"><summary>Options</summary>
+          <div class="opt-h">Sequence</div>
+          <div class="row" style="gap:14px;align-items:center"><label class="check"><input type="checkbox" id="seqReturns" checked> Return arrows</label><label class="check" title="Controllers, services, repositories, messaging and data each get their own colour"><input type="checkbox" id="seqColors" checked> Colour by layer</label><label class="check" title="Without an end method: also show calls into libraries such as List.size or JdbcTemplate.query"><input type="checkbox" id="seqLibs"> Library calls</label></div>
+          <div class="row" style="gap:14px;align-items:center"><label class="check" title="Write the parameter type after each argument: send(msg: FinalizeOrder). Each message can switch it on the board too."><input type="checkbox" id="seqArgTypes"> Argument types</label><label class="check">Max depth <input type="number" id="seqDepth" min="1" max="40" value="12" style="width:56px"></label><label class="check" title="Calls deeper than this start collapsed; expand any of them on the board">Show levels <select id="seqLevels"><option value="0">all</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label></div>
+          <div class="opt-h">Data types</div>
+          <div class="row" style="gap:14px;align-items:center"><label class="check" title="Class boxes for the entities, DTOs, records and enums passed into or returned from the calls"><input type="checkbox" id="seqData" checked> Data types</label><label class="check" title="How many levels of field references to follow from the data types the calls pass and return">Data depth <select id="seqDataDepth"><option value="0">0: passed / returned only</option><option value="1">1</option><option value="2">2</option><option value="99">all</option></select></label></div>
+          <div class="opt-h">Method detail and sketches</div>
+          <div class="row" style="gap:14px;align-items:center"><label class="check" title="Record a step for every statement, so the player walks through the method"><input type="checkbox" id="seqSteps" checked> Record steps</label><label class="check" title="Each drawing gets its own sketch, named after it, in a folder named after the project (see Sketches)"><input type="checkbox" id="seqNewSketch"> New sketch per drawing</label></div>
+          <div class="opt-h">Merge requests</div>
+          <div class="row" style="gap:14px;align-items:center"><label class="check" title="Off: only the diff is fetched, and the code comes from the project folder you choose above"><input type="checkbox" id="seqMrCode" checked> Read the code from the server too</label></div>
+          <div class="row" style="align-items:center"><div class="row" style="align-items:center"><label class="btn" id="seqDiffPick">Diff file<input type="file" id="seqDiff" accept=".diff,.patch,.txt,text/plain,text/x-diff" hidden></label><button class="btn" id="seqDiffPaste">Paste diff</button></div></div>
+          <textarea id="seqDiffText" rows="5" class="mono" spellcheck="false" hidden placeholder="Paste the diff here, then press Use diff" style="width:100%"></textarea>
+          <div class="row" id="seqDiffUseRow" hidden><button class="btn" id="seqDiffUse">Use diff</button></div>
+          <div class="opt-h">Runtime trace</div>
+          <div class="row" style="align-items:center"><label class="btn" id="seqTracePick">Trace (optional)<input type="file" id="seqTrace" accept=".json,application/json" hidden></label><span class="small muted" id="seqTraceName"></span><button class="btn" id="seqTraceClear" hidden>Remove</button></div>
+          <p class="small muted" style="margin:0">An OpenTelemetry, Jaeger or Zipkin JSON export of one request: calls it saw turn green (<i>confirmed</i>), the rest stay grey (<i>possible</i>).</p>
+        </details>
+        <details class="sub"><summary>Export as text</summary>
+          <div class="row" style="align-items:center"><select id="seqFmt" aria-label="Text format"><option value="plantuml">PlantUML</option><option value="mermaid">Mermaid</option></select><button class="btn" id="seqCopy">Copy</button><button class="btn" id="seqSave">Save file</button></div>
+          <p class="small muted" style="margin:0">The last diagram or detail as text. From a terminal: <code>./seqmap.sh --help</code>.</p>
+        </details>
+      </div>
       <div class="card" data-for="sketch">
         <h3>Steps <button class="btn" id="skClearSteps" style="padding:2px 8px;font-size:11.5px;text-transform:none;letter-spacing:0" hidden>Clear all</button></h3>
         <input type="text" id="skNote" placeholder="What happens in this step? (optional)" aria-label="Note for the next step">
@@ -625,35 +714,6 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
           <button class="btn" data-ins="frame" id="ins-frame">Fragment (alt)</button>
         </div>
         <p class="small muted" style="margin:0">Select an arrow to make it inheritance, composition, a return message and so on.</p>
-      </div>
-      <div class="card" data-for="sketch" id="seqCard">
-        <h3>Sequence diagram from code</h3>
-        <p class="small muted" style="margin:0">Pick a Java or Kotlin project and name a method: with an end method you get the call path between the two, without one every call the start method makes. It is drawn here as a sequence diagram you can edit. Calls through an interface show every implementation as an <code>alt</code> branch.</p>
-        <div class="row"><label class="btn" id="seqPick">Choose project folder<input type="file" id="seqDir" webkitdirectory multiple hidden></label></div>
-        <p class="small muted" id="seqRepo" style="margin:0">No project loaded.</p>
-        <label class="field"><span>Start</span><input type="text" class="mono" id="seqStart" list="seqSyms" placeholder="OrdersController.finalizeOrder" autocomplete="off" spellcheck="false"><span></span></label>
-        <label class="field"><span>End</span><input type="text" class="mono" id="seqEnd" list="seqSyms" placeholder="empty: every call" autocomplete="off" spellcheck="false"><span></span></label>
-        <datalist id="seqSyms"></datalist>
-        <div class="row" style="align-items:center"><label class="btn" id="seqTracePick">Trace (optional)<input type="file" id="seqTrace" accept=".json,application/json" hidden></label><span class="small muted" id="seqTraceName"></span><button class="btn" id="seqTraceClear" hidden>Remove</button></div>
-        <div class="row" style="gap:16px;align-items:center"><label class="check">Max depth <input type="number" id="seqDepth" min="1" max="40" value="12" style="width:56px"></label><label class="check"><input type="checkbox" id="seqReturns" checked> Return arrows</label><label class="check" title="Without an end method: also show calls into libraries such as List.size or JdbcTemplate.query"><input type="checkbox" id="seqLibs"> Library calls</label></div>
-        <div class="row" style="gap:16px;align-items:center"><label class="check" title="Controllers, services, repositories, messaging and data each get their own colour"><input type="checkbox" id="seqColors" checked> Colour by layer</label><label class="check" title="Class boxes for the entities, DTOs, records and enums passed into or returned from the calls"><input type="checkbox" id="seqData" checked> Data types</label><label class="check" title="Calls deeper than this start collapsed; expand any of them on the board">Show levels <select id="seqLevels"><option value="0">all</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label></div>
-        <div class="row" style="gap:16px;align-items:center"><label class="check" title="How many levels of field references to follow from the data types the calls pass and return">Data depth <select id="seqDataDepth"><option value="0">0: passed / returned only</option><option value="1">1</option><option value="2">2</option><option value="99">all</option></select></label><label class="check" title="Each drawing gets its own sketch, named after it, in a folder named after the project (see Sketches)"><input type="checkbox" id="seqNewSketch"> New sketch per drawing</label><label class="check" title="Write the parameter type after each argument: send(msg: FinalizeOrder). Each message can switch it on the board too."><input type="checkbox" id="seqArgTypes"> Argument types</label></div>
-        <details id="seqReview"><summary><b>Review a diff</b> <span class="small muted">GitLab merge request or git diff</span></summary>
-          <p class="small muted" style="margin:6px 0">In the merge request open <b>Code &gt; Plain diff</b> and save it (or run <code>git diff main...HEAD &gt; review.diff</code>), with the project folder above on the merge request's source branch. Changed calls turn orange, new ones green, calls that lead to a change stay black and the rest go grey; unchanged calls can start collapsed.</p>
-          <div class="row" style="gap:6px"><input type="url" id="seqMrUrl" placeholder="Merge request link (GitLab) or pull request (GitHub)" aria-label="Merge request link" style="flex:1;min-width:0"><button class="btn primary" id="seqMrLoad">Load</button></div>
-          <div class="row" style="gap:6px;align-items:center"><input type="password" id="seqMrToken" placeholder="Access token (private projects)" aria-label="Access token" autocomplete="off" style="flex:1;min-width:0"><label class="check" title="Keep the token in this browser's storage for this host, so you don't paste it again. It never leaves this device except to that host."><input type="checkbox" id="seqMrRemember"> Remember</label></div>
-          <p class="small muted" style="margin:0">GitLab: a personal access token with the <b>read_api</b> scope; public projects need none. Or load the diff yourself:</p>
-          <div class="row" style="align-items:center"><label class="btn" id="seqDiffPick">Diff file<input type="file" id="seqDiff" accept=".diff,.patch,.txt,text/plain,text/x-diff" hidden></label><button class="btn" id="seqDiffPaste">Paste diff</button><span class="small muted" id="seqDiffName"></span><button class="btn" id="seqDiffClear" hidden>Remove</button></div>
-          <textarea id="seqDiffText" rows="5" class="mono" spellcheck="false" hidden placeholder="Paste the diff here, then press Use diff" style="width:100%"></textarea>
-          <div class="row" id="seqDiffUseRow" hidden><button class="btn" id="seqDiffUse">Use diff</button></div>
-          <p class="small" id="seqDiffMsg" style="margin:0;white-space:pre-line" aria-live="polite"></p>
-          <div class="seq-entries" id="seqEntries"></div>
-          <div class="row" style="gap:12px;align-items:center"><label class="check"><input type="checkbox" id="seqCollapse" checked> Collapse unchanged calls</label><button class="btn" id="seqModel" disabled>Draw changed data model</button></div>
-        </details>
-        <div class="row"><button class="btn primary" id="seqDraw">Draw on board</button><select id="seqDetailAs" aria-label="Method detail as" title="How Method detail draws the method"><option value="flow">Flowchart</option><option value="pseudo">Pseudocode</option><option value="code">Code</option></select><label class="check" title="Record a step for every statement, so the player walks through the method"><input type="checkbox" id="seqSteps" checked> Steps</label><button class="btn" id="seqDetailBtn" title="The start method's own statements as a flowchart: assignments, if / else, loops, try, switch, with its variables as boxes, lists and tables">Method detail</button></div>
-        <div class="row" style="align-items:center"><select id="seqFmt" aria-label="Text format"><option value="plantuml">PlantUML</option><option value="mermaid">Mermaid</option></select><button class="btn" id="seqCopy">Copy</button><button class="btn" id="seqSave">Save file</button></div>
-        <p class="small" id="seqMsg" style="margin:0;white-space:pre-line" aria-live="polite"></p>
-        <p class="small muted" style="margin:0">The trace is an OpenTelemetry, Jaeger or Zipkin JSON export of one request along the same path: calls it saw turn green and say <i>confirmed</i>, the rest stay grey as <i>possible</i>. From a terminal: <code>./seqmap.sh --help</code>.</p>
       </div>
       <div class="card" data-for="sketch">
         <h3>Board</h3>
@@ -1857,7 +1917,7 @@ const SK=(()=>{
         const L=P[P.length-1]; ctx.lineTo(L[0]+(P.length===1?.1:0),L[1]); ctx.stroke(); break; }
       case 'rect': case 'ellipse': { ctx.beginPath();
         if(it.type==='rect'&&it.shape==='diamond'){ ctx.moveTo(it.x+it.w/2,it.y); ctx.lineTo(it.x+it.w,it.y+it.h/2); ctx.lineTo(it.x+it.w/2,it.y+it.h); ctx.lineTo(it.x,it.y+it.h/2); ctx.closePath(); }
-        else if(it.type==='rect'){ if(ctx.roundRect) ctx.roundRect(it.x,it.y,it.w,it.h,8); else ctx.rect(it.x,it.y,it.w,it.h); }
+        else if(it.type==='rect'){ if(ctx.roundRect) ctx.roundRect(it.x,it.y,it.w,it.h,it.pill?Math.min(it.h/2,22):8); else ctx.rect(it.x,it.y,it.w,it.h); }
         else ctx.ellipse(it.x+it.w/2,it.y+it.h/2,Math.max(1,it.w/2),Math.max(1,it.h/2),0,0,Math.PI*2);
         ctx.fillStyle=markFill(it.m)||T.surface; ctx.fill(); ctx.strokeStyle=c; ctx.lineWidth=2; ctx.stroke();
         if(it.text) centerLines(it.text,it.x+it.w/2,it.y+it.h/2,it.fs||15,it.fs?500:600,it.mono?FM:FU);
@@ -1867,7 +1927,8 @@ const SK=(()=>{
         ctx.beginPath(); ctx.moveTo(X,Y); ctx.lineTo(R-f,Y); ctx.lineTo(R,Y+f); ctx.lineTo(R,B); ctx.lineTo(X,B); ctx.closePath();
         ctx.fillStyle=markFill(it.m)||T.surface; ctx.fill(); ctx.strokeStyle=c; ctx.lineWidth=1.5; ctx.lineJoin='round'; ctx.stroke();
         ctx.beginPath(); ctx.moveTo(R-f,Y); ctx.lineTo(R-f,Y+f); ctx.lineTo(R,Y+f); ctx.stroke();
-        if(it.text) centerLines(it.text,it.x+it.w/2,it.y+it.h/2,14,500);
+        if(it.text&&it.al==='left') String(it.text).split('\n').forEach((l,i)=>txt(l,it.x+14,it.y+8+i*19+9.5,`${i===0?700:500} 14px ${FU}`,T.fg,'left','middle'));   // long notes read top-down, first line as the heading
+        else if(it.text) centerLines(it.text,it.x+it.w/2,it.y+it.h/2,14,500);
         break; }
       case 'class': { const G=classGeom(it), cx=it.x+G.w/2;
         ctx.fillStyle=markFill(it.m)||T.surface; ctx.fillRect(it.x,it.y,G.w,G.h); ctx.strokeStyle=c; ctx.lineWidth=1.5; ctx.strokeRect(it.x,it.y,G.w,G.h);
@@ -1885,7 +1946,8 @@ const SK=(()=>{
         ctx.arc(cx,y+10,9,0,Math.PI*2); ctx.moveTo(cx,y+19); ctx.lineTo(cx,y+42); ctx.moveTo(cx-16,y+27); ctx.lineTo(cx+16,y+27);
         ctx.moveTo(cx-13,y+60); ctx.lineTo(cx,y+42); ctx.lineTo(cx+13,y+60); ctx.stroke(); txt(it.text||'',cx,y+72,`600 14px ${FU}`,T.fg); break; }
       case 'text': { const s=it.size||18, lh=s*1.3, ff=it.mono?FM:FU;
-        if(it.hl){ const w=textBox(it).w; ctx.fillStyle=markFill('cmp'); for(const i of it.hl) ctx.fillRect(it.x-4,it.y+i*lh,w+8,lh); }   // changed lines
+        if(it.hl){ const w=textBox(it).w; ctx.fillStyle=markFill('cmp'); for(const i of it.hl) ctx.fillRect(it.x-4,it.y+i*lh,w+8,lh); }   // changed lines (older drawings)
+        if(it.dl){ const w=textBox(it).w; for(const [i,k] of it.dl){ ctx.fillStyle=markFill(k); ctx.fillRect(it.x-4,it.y+i*lh,w+8,lh); ctx.fillStyle=col(k); ctx.fillRect(it.x-4,it.y+i*lh,3,lh); } }   // a diff: green new, amber changed, red removed
         if(it.cur){ const w=textBox(it).w; ctx.fillStyle=markFill('accent'); for(const i of it.cur) ctx.fillRect(it.x-4,it.y+i*lh,w+8,lh); ctx.fillStyle=col('accent'); ctx.fillRect(it.x-10,it.y+it.cur[0]*lh,3,lh); }   // the step's line
         if(it.mono&&'textRendering' in ctx) ctx.textRendering='optimizeSpeed';   // code as written: no != -> ligatures
         String(it.text||'').split('\n').forEach((l,i)=>txt(l,it.x,it.y+i*lh+lh/2,`500 ${s}px ${ff}`,c,'left','middle'));
@@ -1932,14 +1994,16 @@ const SK=(()=>{
           break; }
         const P=arrowPts(it), [a0,b0]=P, L=Math.hypot(b0.x-a0.x,b0.y-a0.y)||1, ux=(b0.x-a0.x)/L, uy=(b0.y-a0.y)/L, S=styleOf(it);
         const b={x:b0.x-ux*2,y:b0.y-uy*2}, a=S.tail==='none'?a0:{x:a0.x+ux*2,y:a0.y+uy*2}, ih=Math.min(INS[S.head]||0,L*.45), it2=Math.min(INS[S.tail]||0,L*.45);
-        ctx.strokeStyle=c; ctx.lineWidth=2; ctx.lineCap='round'; if(S.line==='dashed') ctx.setLineDash([7,5]);
+        ctx.strokeStyle=c; ctx.lineWidth=it.dk?3.5:2; ctx.lineCap='round'; if(S.line==='dashed') ctx.setLineDash([7,5]);
         ctx.beginPath(); ctx.moveTo(a.x+ux*it2,a.y+uy*it2); ctx.lineTo(b.x-ux*ih,b.y-uy*ih); ctx.stroke(); ctx.setLineDash([]);
         endMark(S.head,a,b,c); endMark(S.tail,b,a,c);
         if(it.a&&it.a.port==='next'){ ctx.fillStyle=c; ctx.beginPath(); ctx.arc(a.x,a.y,3.5,0,Math.PI*2); ctx.fill(); }
         let px=-uy, py=ux; if(Math.abs(uy)<.9?py>0:px<0){ px=-px; py=-py; } const side=1;   // multiplicities sit above the line (right of it when vertical)
         if(it.ta) halo(it.ta,a.x+ux*(it2+14)+px*13*side,a.y+uy*(it2+14)+py*13*side,`500 12px ${FU}`,c);
         if(it.tb) halo(it.tb,b.x-ux*(ih+14)+px*13*side,b.y-uy*(ih+14)+py*13*side,`500 12px ${FU}`,c);
-        if(lblOf(it)){ const r=labelRect(it,P); ctx.fillStyle=T.surface; rr(r.x,r.y,r.w,r.h,5); ctx.fill(); txt(lblOf(it),r.x+r.w/2,r.y+r.h/2+.5,`500 13px ${FU}`,T.fg); }
+        if(lblOf(it)){ const r=labelRect(it,P); ctx.fillStyle=it.dk?markFill(it.dk==='added'?'done':'cmp'):T.surface; rr(r.x,r.y,r.w,r.h,5); ctx.fill();
+          if(it.dk){ ctx.strokeStyle=c; ctx.lineWidth=1.5; rr(r.x,r.y,r.w,r.h,5); ctx.stroke(); }
+          txt(lblOf(it),r.x+r.w/2,r.y+r.h/2+.5,`${it.dk?600:500} 13px ${FU}`,T.fg); }
         break; }
     } }
   function renderAll(list,live){ const prev=scene; scene=list;
@@ -2037,6 +2101,35 @@ const SK=(()=>{
 
   /* inline editor */
   const ed=document.createElement('textarea'); ed.className='sk-edit'; ed.id='skEdit'; ed.hidden=true; ed.spellcheck=false; ed.setAttribute('aria-label','Edit value'); stage.appendChild(ed);
+  /* Read layer: generated text (and any text during step playback) shown as real text over the board, so the
+     mouse can select part of it and the system copy works. Double-click opens it with the word under the pointer selected. */
+  const rd=document.createElement('div'); rd.className='sk-read'; rd.hidden=true; rd.tabIndex=-1; rd.setAttribute('role','document'); rd.setAttribute('aria-label','Selectable text'); stage.appendChild(rd);
+  const rdBar=document.createElement('div'); rdBar.className='sk-readbar'; rdBar.hidden=true;
+  rdBar.innerHTML='<span>Select with the mouse, ⌘C copies, Esc closes</span><button class="btn" data-r="all">Copy all</button><button class="btn" data-r="edit">Edit</button>'; stage.appendChild(rdBar);
+  let rdId=null; const frameItems=()=>{ const f=curFrame(); return f&&!f.live&&f.items?f.items:D().items; };
+  function closeRead(){ if(rdId==null) return; rdId=null; rd.hidden=true; rdBar.hidden=true; const g=getSelection(); if(g&&rd.contains(g.anchorNode)) g.removeAllRanges(); }
+  function openRead(it,cx,cy){ const text=itemText(it); if(!text) return false; if(edT) closeEdit(true); rdId=it.id; rd.textContent=text; const z=V().z;
+    if(it.type==='text'){ const sz=(it.size||18)*z, b=textBox(it), q=toS(it.x,it.y);
+      rd.className='sk-read over'; Object.assign(rd.style,{left:q.x+'px',top:q.y+'px',width:'',height:'',maxWidth:'',font:`500 ${sz}px ${it.mono?FM:FU}`,lineHeight:(sz*1.3)+'px'}); }
+    else { const b=bb(it), q=toS(b.x,b.y+b.h);
+      rd.className='sk-read pop'; Object.assign(rd.style,{left:Math.max(4,q.x)+'px',top:Math.min(q.y+8,H-60)+'px',font:`500 13px ${FM}`,lineHeight:'19px'}); }
+    rd.hidden=false; const r=rd.getBoundingClientRect(), sr=stage.getBoundingClientRect();
+    rdBar.hidden=false; rdBar.style.left=Math.max(4,Math.min(r.left-sr.left,W-rdBar.offsetWidth-4))+'px'; rdBar.style.top=Math.max(4,r.top-sr.top-rdBar.offsetHeight-6)+'px';
+    rdBar.querySelector('[data-r="edit"]').hidden=!isLive();
+    rd.focus({preventScroll:true});
+    // the word under the pointer, as a double-click in a document would select it
+    const g=getSelection(); let rg=null;
+    if(cx!=null){ if(document.caretRangeFromPoint) rg=document.caretRangeFromPoint(cx,cy); else if(document.caretPositionFromPoint){ const cp=document.caretPositionFromPoint(cx,cy); if(cp){ rg=document.createRange(); rg.setStart(cp.offsetNode,cp.offset); } } }
+    if(rg&&rd.contains(rg.startContainer)){ g.removeAllRanges(); g.addRange(rg); if(g.modify){ g.modify('move','backward','word'); g.modify('extend','forward','word'); } }
+    else { const all=document.createRange(); all.selectNodeContents(rd); g.removeAllRanges(); g.addRange(all); }
+    return true; }
+  rd.addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.preventDefault(); closeRead(); } else if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='a'){ e.preventDefault(); const g=getSelection(), a=document.createRange(); a.selectNodeContents(rd); g.removeAllRanges(); g.addRange(a); } e.stopPropagation(); });
+  rd.addEventListener('copy',e=>{ const t=String(getSelection()); if(t){ e.preventDefault(); e.clipboardData.setData('text/plain',t); toast('Copied'); } });
+  for(const ev of ['pointerdown','pointermove','pointerup','wheel','dblclick']) rd.addEventListener(ev,e=>e.stopPropagation());
+  rdBar.addEventListener('pointerdown',e=>e.stopPropagation());
+  rdBar.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const it=ITEM(rdId);
+    if(b.dataset.r==='all'){ navigator.clipboard.writeText(rd.textContent).then(()=>toast('Text copied'),()=>toast('The browser did not allow copying')); }
+    else if(b.dataset.r==='edit'&&it){ closeRead(); sel=new Set([it.id]); render(); props(); const t=it.type==='text'?{id:it.id,f:'text'}:null; if(t) openEdit(t); else toast('Double-click a part of it on the board to edit, after closing this'); } });
   let edT=null, edG=null;
   /* The editor copies how the canvas draws each slot: same font, weight, size, line height and text position. */
   function editGeom(t){ const it=ITEM(t.id), r=slotRect(t);
@@ -2045,7 +2138,7 @@ const SK=(()=>{
     switch(it.type){
       case 'text': { const s=it.size||18; return {r,fs:s,ff:it.mono?FM:FU,fw:500,al:'left',lh:s*1.3,top:true,color:col(it.color)}; }
       case 'rect': case 'ellipse': return {r,fs:it.fs||15,ff:it.mono?FM:FU,fw:it.fs?500:600,al:'center'};
-      case 'note': return {r,fs:14,ff:FU,fw:500,al:'center'};
+      case 'note': return it.al==='left'?{r,fs:14,ff:FU,fw:500,al:'left',lh:19,top:true,ix:10,iy:8}:{r,fs:14,ff:FU,fw:500,al:'center'};
       case 'class': return t.f==='name'?{r,fs:14,ff:FU,fw:700,al:'center',italic:it.abstract}:isMem(t)?{r,fs:13,ff:FM,fw:500,al:'left',lh:19,top:true,ix:10}:{r,fs:13,ff:FM,fw:500,al:'left',lh:19,top:true,ix:10,iy:5};
       case 'actor': case 'lifeline': return {r,fs:14,ff:FU,fw:600,al:'center'};
       case 'frame': return {r,fs:12.5,ff:FU,fw:500,al:'left',ix:8};
@@ -2134,8 +2227,40 @@ const SK=(()=>{
       const shut=sbClosed.has(f)&&!q;
       if(f||folders.length>1) h+=`<button class="sb-f" data-f="${esc(f)}" aria-expanded="${!shut}">${shut?'▸':'▾'} ${esc(f||'No folder')} (${L.length})</button>`;
       if(!shut) for(const x of L) h+=`<button class="sb-i${x.id===B.active?' on':''}" data-id="${x.id}" role="listitem" title="${esc(x.name)}"><span>${esc(x.name)}</span><small>${when(x.updated)}${steps(x)}</small></button>`; }
-    $('#sbList').innerHTML=h||'<p class="small muted" style="margin:0">No sketch matches.</p>'; }
-  function sbInit(){
+    $('#sbList').innerHTML=h||'<p class="small muted" style="margin:0">No sketch matches.</p>';
+    $('#sbFind').hidden=B.list.length<6; sbTabs(); if(!$('#skAll').hidden) sbAll(true); }
+  function foldInit(){ const U=S.ui||(S.ui={}), F=U.fold||(U.fold={}), shut={Insert:1,UML:1,Board:1};
+    for(const c of document.querySelectorAll('.card[data-for="sketch"]')){ const h=c.querySelector(':scope>h3'); if(!h) continue;
+      const key=(h.firstChild&&h.firstChild.textContent||h.textContent).trim(); c.classList.add('foldable');
+      if(F[key]??shut[key]) c.classList.add('folded'); h.setAttribute('role','button'); h.tabIndex=0; h.setAttribute('aria-expanded',String(!c.classList.contains('folded')));
+      const tog=e=>{ if(e.target.closest('button,input,select,.seg')) return; const f=c.classList.toggle('folded'); F[key]=f; h.setAttribute('aria-expanded',String(!f)); save(); };
+      h.addEventListener('click',tog); h.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); tog(e); } }); } }
+  // tabs above the board (two or more sketches) and the overview with a small picture of each
+  function sbTabs(){ const B=SB(), el=$('#skTabs'); if(!el) return; if(B.list.length<2){ el.innerHTML=''; return; }
+    el.innerHTML=B.list.map(x=>`<button class="sk-tab${x.id===B.active?' on':''}" role="tab" aria-selected="${x.id===B.active}" data-id="${x.id}" title="${esc((x.folder?x.folder+' / ':'')+x.name)}">${esc(x.name)}</button>`).join('')
+      +`<button class="sk-tab add" data-new="1" title="New empty sketch" aria-label="New sketch">+</button><button class="sk-tab all" data-all="1" title="All sketches with a preview">All (${B.list.length})</button>`;
+    const on=el.querySelector('.on'); if(on) on.scrollIntoView({block:'nearest',inline:'nearest'}); }
+  function thumb(c2,items){ const g=c2.getContext('2d'), w=c2.width, h=c2.height; g.setTransform(1,0,0,1,0,0); g.fillStyle=T.surface; g.fillRect(0,0,w,h);
+    if(!items||!items.length){ g.fillStyle=T.muted; g.font=`500 22px ${FU}`; g.textAlign='center'; g.textBaseline='middle'; g.fillText('empty',w/2,h/2); return; }
+    const prev=scene, old=ctx; try{ scene=items; const b=boardBox(items); const z=Math.min((w-24)/Math.max(1,b.w),(h-24)/Math.max(1,b.h),1.5);
+      ctx=g; g.setTransform(z,0,0,z,(w-b.w*z)/2-b.x*z,(h-b.h*z)/2-b.y*z); renderAll(items,false); }
+    catch(_){ } finally{ ctx=old; scene=prev; } }
+  function sbAll(show){ const el=$('#skAll'); if(show==null) show=el.hidden; el.hidden=!show; if(!show){ render(); return; }
+    const B=SB(), data=x=>x.id===B.active?S.sketch:B.store[x.id];
+    const folders=[...new Set(B.list.map(x=>x.folder||''))].sort((a,b)=>(a===''?-1:b===''?1:a.localeCompare(b)));
+    let h=`<div class="top"><b>All sketches</b><span class="small muted">${B.list.length} sketches; click one to open it, Esc to close</span><button class="btn" data-close="1">Close</button></div>`;
+    for(const f of folders){ const L=B.list.filter(x=>(x.folder||'')===f).sort((a,b)=>b.updated-a.updated); if(!L.length) continue;
+      if(folders.length>1) h+=`<h4>${esc(f||'No folder')}</h4>`;
+      h+='<div class="grid">'+L.map(x=>{ const d=data(x), n=d&&d.frames?d.frames.length:0;
+        return `<button class="sk-card${x.id===B.active?' on':''}" data-id="${x.id}"><canvas width="440" height="280"></canvas><b title="${esc(x.name)}">${esc(x.name)}</b><small>${new Date(x.updated).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${n?` · ${n} step${n>1?'s':''}`:''}</small></button>`; }).join('')+'</div>'; }
+    el.innerHTML=h;
+    for(const c of el.querySelectorAll('.sk-card')){ const x=sbMeta(+c.dataset.id), d=data(x); thumb(c.querySelector('canvas'),d&&d.items); } }
+  function sbInit(){ foldInit();
+    $('#skTabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
+      if(b.dataset.id){ sbAll(false); openSketch(+b.dataset.id); } else if(b.dataset.new){ sbAll(false); newSketch('',sbMeta(SB().active).folder); toast('New empty sketch'); } else if(b.dataset.all) sbAll(); });
+    $('#skAll').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.close){ sbAll(false); return; } if(b.dataset.id){ sbAll(false); openSketch(+b.dataset.id); } });
+    $('#skAll').addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.stopPropagation(); sbAll(false); } });
+    for(const ev of ['pointerdown','pointermove','pointerup','wheel','dblclick']) $('#skAll').addEventListener(ev,e=>e.stopPropagation(),{passive:true});
     $('#sbList').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
       if(b.dataset.id) openSketch(+b.dataset.id); else if(b.dataset.f!=null){ const f=b.dataset.f; sbClosed.has(f)?sbClosed.delete(f):sbClosed.add(f); sbRender(); } });
     $('#sbNew').addEventListener('click',()=>{ newSketch('',sbMeta(SB().active).folder); toast('New empty sketch'); });
@@ -2175,7 +2300,7 @@ const SK=(()=>{
     return {id:it.id}; }
 
   /* pointer input */
-  function down(e){ e.preventDefault(); const s=pt(e); touches.set(e.pointerId,s);
+  function down(e){ e.preventDefault(); closeRead(); const s=pt(e); touches.set(e.pointerId,s);
     if(touches.size===2){ startPinch(); return; } if(touches.size>2) return;
     const p=toW(s.x,s.y);
     if(e.button===1||tool==='hand'){ act={type:'pan',s,v0:{...V()}}; return; }
@@ -2252,12 +2377,15 @@ const SK=(()=>{
     const [a,b]=[...touches.values()], m={x:(a.x+b.x)/2,y:(a.y+b.y)/2}; pinch={d0:Math.max(10,dist(a,b)),z0:V().z,w0:toW(m.x,m.y)}; render(); }
   function doPinch(){ const [a,b]=[...touches.values()], m={x:(a.x+b.x)/2,y:(a.y+b.y)/2}, v=V();
     v.z=clamp(pinch.z0*dist(a,b)/pinch.d0,.2,4); v.x=pinch.w0.x-m.x/v.z; v.y=pinch.w0.y-m.y/v.z; render(); }
-  function wheel(e){ e.preventDefault(); const s=pt(e), v=V(); if(edT) closeEdit(true); if(!menuEl.hidden){ menuEl.hidden=true; menuAt=null; }
+  function wheel(e){ e.preventDefault(); closeRead(); const s=pt(e), v=V(); if(edT) closeEdit(true); if(!menuEl.hidden){ menuEl.hidden=true; menuAt=null; }
     if(e.ctrlKey||e.metaKey){ const w0=toW(s.x,s.y); v.z=clamp(v.z*Math.exp(-e.deltaY*.01),.2,4); v.x=w0.x-s.x/v.z; v.y=w0.y-s.y/v.z; }
     else { const k=e.deltaMode===1?16:1; v.x+=e.deltaX*k/v.z; v.y+=e.deltaY*k/v.z; }
     render(); save(); }
-  function dbl(e){ if(!isLive()||(tool!=='select'&&tool!=='text')) return; const s=pt(e), p=toW(s.x,s.y), h=hit(p);
+  function dbl(e){ if(tool!=='select'&&tool!=='text') return; const s=pt(e), p=toW(s.x,s.y);
+    if(!isLive()){ const L=frameItems(), prev=scene; scene=L; const h0=hit(p); scene=prev; if(h0) openRead(h0.it,e.clientX,e.clientY); return; }
+    const h=hit(p);
     if(!h){ newText(p); return; }
+    if(h.it.gen&&tool==='select'&&!(h.k!=null||h.i!=null)&&h.it.type!=='var'&&openRead(h.it,e.clientX,e.clientY)) return;
     const it=h.it; sel=new Set([it.id]); let t=slotOf(h);
     if(h.grip) t={id:it.id,f:'label'}; else if(it.type==='var'&&h.f==='name') t={id:it.id,f:'name'}; else if(it.type==='ptr') t={id:it.id,f:'name'};
     if(!t) return; selCell=(t.k!=null||t.i!=null)?t:null; render(); props(); openEdit(t); }
@@ -2282,6 +2410,7 @@ const SK=(()=>{
     render(); props(); }
   function key(e){
     const tag=e.target.tagName, inField=['INPUT','TEXTAREA','SELECT'].includes(tag), mod=e.metaKey||e.ctrlKey;
+    if(e.key==='Escape'&&!$('#skAll').hidden){ e.preventDefault(); sbAll(false); return true; }
     if(mod&&e.key==='Enter'){ e.preventDefault(); capture(); return true; }
     if(inField) return true;
     if(mod&&(e.key==='z'||e.key==='Z')){ e.preventDefault(); e.shiftKey?redo():undo(); return true; }
@@ -2604,7 +2733,7 @@ const SK=(()=>{
     for(const x of D().items){ if(x===it||isLife(x)||x.type==='stroke'||x.type==='ptr') continue;
       if(x.type==='arrow'){ if(isSeqArrow(x)&&[x.a,x.b].some(e=>onLife(e)&&ids.has(e.id))&&msgTop(x)>lo&&msgBot(x)<hi) items.push(x); continue; }
       if(x.y==null) continue; const b=bb(x); if(b.x+b.w<g.x0||b.x>=g.x1||b.y<=lo) continue;
-      if(x.type==='frame'?b.y+b.h<=sp.y1+.5:b.y<hi) items.push(x); }
+      if(b.y<hi) items.push(x); }   // a frame that starts inside goes with it, even when the analyzer closed it a little later
     for(const L of sp.G) for(const a of L.acts||[]) if(L.y+a[0]>lo&&L.y+a[1]<hi) acts.push([L,a]);
     return {items,acts}; }
   const foldable=it=>{ if(it.fold) return true; const sp=foldSpan(it); if(!sp) return false; const I=foldInside(sp,it); return I.items.length+I.acts.length+(it.type==='frame'?(it.secs||[]).length:0)>0; };
@@ -2666,7 +2795,7 @@ const SK=(()=>{
     if(kd==='frame'&&frameGroup(it)) o.push(['seqFold',it.fold?'Expand':'Collapse',null,it.fold?'Show what is hidden inside':'Hide what is inside this fragment',!foldable(it)],['edit','Guard'],'|');
     if(kd==='arrow') o.push(['reverse','Reverse'],['edit','Label']);
     if((it.type==='array'||it.type==='matrix')&&!sc) o.push(['edit','Rename']);
-    if(itemText(it)) o.push(['copyText','Copy text',null,'Put this text on the clipboard (the board is a drawing, so text cannot be selected with the mouse)']);
+    if(itemText(it)) o.push(['copyText','Copy text',null,'Put this text on the clipboard (or double-click it to select part of it)']);
     o.push('|',['dup','Duplicate'],['del','Delete',null,'',false,true]);
     return o; }
   /* keyboard: ⌥ Option / Alt + key runs an operation; the same key means the same idea on every structure */
@@ -2814,7 +2943,7 @@ const SK=(()=>{
     const out=[], P=d.participants, idx=new Map(P.map((p,i)=>[p.key,i])), LBL=`500 13px ${FU}`;
     const stereo={interface:'«interface» ',external:'«library» ',framework:''};
     const rs=p=>opt.colors&&ROLE_SK[p.role]||{c:'fg',m:null};
-    const L=P.map(p=>({id:nid(),type:'lifeline',x:0,y:0,h:100,text:(stereo[p.kind]||'')+p.label,color:rs(p).c,m:rs(p).m,acts:[]}));
+    const L=P.map(p=>({id:nid(),type:'lifeline',x:0,y:0,h:100,text:(stereo[p.kind]||'')+p.label+(d.diffMode&&p.diff?p.diff==='added'?'  NEW':'  CHANGED':''),color:rs(p).c,m:rs(p).m,acts:[]}));   // the tag counts in the width
     const half=L.map(l=>lifeGeom(l).w/2);
     // room between neighbouring lifelines: their headers, and the longest message label that has to fit between them
     const gap=P.map(()=>0);
@@ -2826,7 +2955,7 @@ const SK=(()=>{
     // with a trace, green / grey say confirmed or not; otherwise a message takes the colour of the layer it goes to
     const ROW=44, msgColor=(s,pi)=>s==='confirmed'?'done':s==='unconfirmed'?'muted':pi!=null?rs(P[pi]).c:'fg';
     // a review: what the diff did decides the colour (new green, changed amber, leads to a change black, untouched grey)
-    const diffColor=e=>e.diff==='added'?'done':e.diff==='changed'?'cmp':e.hot?'fg':'muted', SFX={added:'  [new]',changed:'  [changed]'};
+    const diffColor=e=>e.diff==='added'?'done':e.diff==='changed'?'cmp':e.hot?'fg':'muted', SFX={added:'  NEW',changed:'  CHANGED'};
     const lab0=e=>opt.argTypes?(e.typedShort||e.label):e.label;
     let depth=0;
     const arrow=(a,b,label,kind,status,pi,e)=>{ const ar=Object.assign({id:nid(),type:'arrow',a,b,color:msgColor(status,pi),label},APRE.find(x=>x[0]===kind)[2]); if(kind==='arrow') ar.lv=depth+1;
@@ -2869,12 +2998,16 @@ const SK=(()=>{
     // title, then one legend row per kind of colour, with clear room above the lifeline heads
     const rows=[]; const legRow=pairs=>{ if(pairs.length) rows.push(pairs); };
     if(opt.colors&&!d.diffMode) legRow(Object.keys(ROLE_NAMES).filter(r=>P.some(p=>p.role===r)).map(r=>['■ '+ROLE_NAMES[r],ROLE_SK[r].c]));
-    if(d.diffMode) legRow([['— new call','done'],['— changed','cmp'],['— leads to a change','fg'],['— unchanged','muted']]);
+    if(d.diffMode){ const calls=d.events.filter(e=>e.t==='call'), nNew=calls.filter(e=>e.diff==='added').length, nCh=calls.filter(e=>e.diff==='changed').length,
+        cl=P.filter(p=>p.diff), pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+      const what=[nNew&&pl(nNew,'new call'),nCh&&pl(nCh,'changed call'),cl.length&&`${pl(cl.length,'class')} the merge request touched (${cl.slice(0,4).map(p=>String(p.label||p.key).split('.').pop()).join(', ')}${cl.length>4?', ...':''})`].filter(Boolean);
+      legRow([[what.length?`In this flow: ${what.join(', ')}.`:'Nothing in this flow itself changed; it is drawn because it leads to a change.','fg']]);
+      legRow([['━ NEW: added by the merge request','done'],['━ CHANGED: its code changed','cmp'],['━ leads to a change','fg'],['━ unchanged, for context','muted']]); }
     const legend=[]; rows.forEach((pr,k)=>{ let lx=cx[0]-170; const ly=-46-(rows.length-1-k)*20;
       for(const [t,c] of pr){ legend.push({id:nid(),type:'text',x:lx,y:ly,text:t,color:c,size:13}); lx+=measure(t,`500 13px ${FU}`)+26; } });
     const title=d.title?[{id:nid(),type:'text',x:cx[0]-170,y:-46-Math.max(0,rows.length-1)*20-(rows.length?30:0),text:d.title+(d.diffMode?'  (review)':''),color:'fg',size:18}]:[];
     // in a review the outline says what changed in a class; the fill keeps its layer
-    if(d.diffMode) P.forEach((p,i)=>{ L[i].color=p.diff==='added'?'done':p.diff==='changed'?'cmp':'muted'; if(p.diff) L[i].text+=p.diff==='added'?'  [new]':'  [changed]'; });
+    if(d.diffMode) P.forEach((p,i)=>{ L[i].color=p.diff==='added'?'done':p.diff==='changed'?'cmp':'muted';  });
     const data=opt.data&&d.data&&d.data.length?dataItems(d.data,cx[cx.length-1]+half[half.length-1]+150):[];
     // links from the flow to the data boxes: messages that pass or return a drawn type, and lifelines of data classes
     const boxOf=new Map(data.filter(x=>x.dkey).map(x=>[x.dkey,x.id]));
@@ -2887,8 +3020,10 @@ const SK=(()=>{
   // each column ordered by where its neighbours are (few crossing arrows), several fields between two types share one arrow
   function dataItems(data,x0,title='Data types in this flow'){
     const out=[], box=new Map(), hOf=new Map(), Y0=0, GY=34;
-    out.push({id:nid(),type:'text',x:x0,y:Y0-48,text:title,color:'ink',size:16});
-    const MARK={added:'  [new]',changed:'  [changed]',removed:'  [removed]'};
+    const anyD=data.some(t=>t.diff||t.fields.some(f=>f.diff));
+    out.push({id:nid(),type:'text',x:x0,y:Y0-(anyD?70:48),text:title,color:'ink',size:16});
+    if(anyD){ let lx=x0; for(const [t,c] of [['■ green: new class or field','done'],['■ amber: changed','cmp'],['■ red: removed field','swap']]){ out.push({id:nid(),type:'text',x:lx,y:Y0-44,text:t,color:c,size:12}); lx+=measure(t,`500 12px ${FU}`)+22; } }
+    const MARK={added:'  + NEW',changed:'  ~ CHANGED',removed:'  - REMOVED'};
     for(const t of data){
       const attrs=[...t.constants,...t.fields.map(f=>`${f.n}: ${f.type}${f.diff?MARK[f.diff]:''}`)].join('\n');
       const c={id:nid(),type:'class',x:0,y:0,name:t.name,stereo:t.stereo||'',abstract:false,attrs,ops:'',color:t.diff==='added'?'done':t.diff==='changed'?'cmp':'ink',m:t.diff==='added'?'done':t.diff==='changed'?'cmp':null,dkey:t.key};
@@ -2945,8 +3080,9 @@ const SK=(()=>{
   // a class diagram on its own (the data model a diff changes)
   function insertData(data,title){ if(!isLive()){ stopPlay(); go(1e9); } if(edT) closeEdit(true); commit();
     const out=dataItems(data,0,title); out.forEach(x=>delete x.dat); const c=toW(W/2,H/2);
+    const pr=prNote(''); if(pr){ pr.x=-pr.w-60; pr.y=-48; out.unshift(pr); }
     const prev=scene; scene=D().items.concat(out); const b=boardBox(out); scene=prev;
-    shiftOut(out,c.x-b.x-b.w/2,c.y-b.y-b.h/2); place(out); D().items.push(...out);
+    shiftOut(out,c.x-b.x-b.w/2,c.y-b.y-b.h/2); place(out); out.forEach(x=>x.gen=1); D().items.push(...out);
     sel=new Set(); selCell=null; setTool('select'); changed(); fitTop(out); toast('Data model drawn: amber changed, green new'); }
 
   /* ---- detailed mode: one method as a flowchart (statements, decisions, loops as frames) and its variables as structures ---- */
@@ -2955,12 +3091,13 @@ const SK=(()=>{
     // long statements wrap (at commas, operators, spaces) instead of making the chart wide
     const wrap=(t,max)=>{ t=String(t); if(t.length<=max) return t; const out=[]; let cur='';
       for(const tok of t.split(/(?<=[,;]\s|\s(?:&&|\|\||\+|-|\?|:|=)\s|\s)/)){ if(cur&&(cur+tok).length>max){ out.push(cur.trimEnd()); cur='  '+tok.trimStart(); } else cur+=tok; }
-      if(cur.trim()) out.push(cur.trimEnd()); return out.slice(0,6).join('\n')+(out.length>6?' ...':''); };
+      if(cur.trim()) out.push(cur.trimEnd()); return out.slice(0,3).join('\n')+(out.length>3?' …':''); };
     const tw=t=>Math.max(...String(t).split('\n').map(l=>measure(l,FF)))+30, lines=t=>String(t).split('\n').length;
     const shift=(L,dx,dy)=>{ for(const it of L){ it.x+=dx; it.y+=dy; } };
     const link=(exits,to)=>{ for(const x of exits) arrows.push(Object.assign({id:nid(),type:'arrow',a:x.fx!=null?{id:x.id,fx:x.fx,fy:x.fy}:{id:x.id},b:{id:to.id},color:'muted',label:x.label||''},APRE[0][2])); };
-    const shape=(type,text,ex)=>{ text=wrap(text,46); return Object.assign({id:nid(),type,x:0,y:0,w:Math.max(type==='ellipse'?90:110,tw(text)+(type==='ellipse'?24:0)),h:RH+(lines(text)-1)*17,text,color:'fg',m:null,fs:13,mono:1},ex||{}); };
-    const mark=(it,st)=>{ if(st.diff) it.m=st.diff==='added'?'done':'cmp'; if(st.calls) it.calls=st.calls; it.line=st.line; if(st.sid!=null) it.sid=st.sid; return it; };
+    const shape=(type,text,ex)=>{ const full=String(text), pill=type==='ellipse'; if(pill) type='rect'; text=wrap(full,40);
+      return Object.assign({id:nid(),type,x:0,y:0,w:Math.max(pill?90:110,tw(text)+(pill?20:0)),h:RH+(lines(text)-1)*17,text,color:'fg',m:null,fs:13,mono:1},pill?{pill:1}:{},text!==full?{full}:{},ex||{}); };
+    const mark=(it,st)=>{ if(st.diff) it.m=st.diff==='added'?'done':'cmp'; if(st.calls) it.calls=st.calls; it.line=st.line; if(st.sid!=null) it.sid=st.sid; if(st.was&&st.was.length){ it.was=st.was; it.wasBefore=!!st.wasBefore; } return it; };
     const sidOf=(st,b)=>{ if(st.sid!=null) b.entry.sid=st.sid; return b; };
     const frameW=(op,text)=>{ const H=fragHead({op,text,x:0,y:0}); return H.guard.x+H.guard.w+12; };
     // every block: { items, wl, wr (extent left / right of its axis), h, entry, exits: [{ id, label, fx, fy }] }
@@ -3011,18 +3148,33 @@ const SK=(()=>{
     let bottom=RH+GAP+6+body.h;
     if(body.exits.length||!body.entry){ const end=shape('ellipse','end',{color:'muted'}); end.x=-end.w/2; end.y=bottom+GAP; link(body.entry?body.exits:[{id:start.id}],end); items.push(end); bottom=end.y+RH; }
     const wl=Math.max(start.w/2,body.wl), wr=Math.max(start.w/2,body.wr), vars=varItems(f,wr+120,0);
-    const title={id:nid(),type:'text',x:-wl,y:-64,text:`Detail: ${f.title}  (${f.file}:${f.line})`+(f.diff?f.diff==='added'?'  [new]':'  [changed]':''),color:'fg',size:18};
-    const legend={id:nid(),type:'text',x:-wl,y:-34,text:'boxes run in order · diamonds decide · frames repeat (loop) or guard (try) · blue dot: calls into the project'+(f.body.some(function any(x){ return x.diff||(x.then||[]).some(any)||(x.else||[]).some(any)||(x.body||[]).some(any); })?' · amber: changed by the diff':''),color:'muted',size:12};
+    const title={id:nid(),type:'text',x:-wl,y:-64,text:`Detail: ${f.title}  (${f.file}:${f.line})`+(f.diff?f.diff==='added'?'  NEW':'  CHANGED':''),color:'fg',size:18};
+    const legend={id:nid(),type:'text',x:-wl,y:-34,text:'boxes run in order · diamonds decide · frames repeat (loop) or guard (try) · blue dot: calls into the project',color:'muted',size:12};
+    const anyDiff=f.diff||f.body.some(function any(x){ return x.diff||['then','else','body','fin'].some(k=>(x[k]||[]).some(any))||[...(x.catches||[]),...(x.cases||[])].some(c=>c.body.some(any)); });
+    const dlg=[]; if(anyDiff){ let lx=-wl; for(const [t,c] of [['■ green: new statement','done'],['■ amber: changed','cmp'],['■ red notes: removed code','swap']]){ dlg.push({id:nid(),type:'text',x:lx,y:-14,text:t,color:c,size:12}); lx+=measure(t,`500 12px ${FU}`)+20; } }
+    if(dlg.length){ title.y-=16; legend.y-=16; for(const x of dlg) x.y-=6; if(Math.max(...dlg.map(x=>x.x+measure(x.text,`500 12px ${FU}`)))>wr+110) for(const v of vars) v.y+=26; }
+    // removed code: a red note in a column left of the chart, at the height of the statement it was taken from, with a dashed line to it
+    const leftX=Math.min(...items.map(x=>x.x))-40, notes=[];
+    for(const it of items.filter(x=>x.was)){ const ls=it.was.slice(0,8).map(l=>'- '+l.trim());
+      notes.push({y:it.y,target:it.id,note:noteBox((it.wasBefore?'before:\n':'removed here:\n')+ls.join('\n')+(it.was.length>8?`\n... ${it.was.length-8} more`:''),'swap','swap')}); delete it.was; delete it.wasBefore; }
+    // review comments on the method's lines go next to the statement they are about
+    const rg=RV&&RV.range&&RV.range(f.id), stm=items.filter(x=>x.line!=null).sort((a,b)=>a.line-b.line); let nC=0;
+    if(rg) for(const t of threadsIn(rg.path,rg.from,rg.to)){ const it=stm.filter(x=>x.line<=t.line).pop()||stm[0]; if(!it) continue; nC++; notes.push({y:it.y,target:it.id,note:commentNote(t,`line ${t.line}`)}); }
+    const was=stackNotes(notes,leftX,'left',-64);
+    const pr=prNote(nC?String(nC):''); if(pr){ pr.x=-wl; pr.y=title.y-pr.h-24; was.push(pr); }   // the merge request above the title
     // frames first so the statements are drawn over them
     const frames=items.filter(x=>x.type==='frame'), rest=items.filter(x=>x.type!=='frame');
-    return [title,legend,...frames,...rest,...arrows,...vars]; }
+    return [title,legend,...dlg,...frames,...rest,...arrows,...was,...vars]; }
   // variables: parameters and locals as the board's structures (a list is an array, a map a table, the rest a variable)
   function varItems(f,vx,vy){ const vars=[], cell=()=>({v:'',m:null});
     const head=(t,c)=>{ vars.push({id:nid(),type:'text',x:vx,y:vy,text:t,color:c,size:14}); vy+=30; };
     const add=(v,param)=>{ const t=String(v.t||'?'), nm=`${v.n}: ${t}`, c=param?'accent':'fg', at=vars.length;
       if(/(^|\W)(Mutable)?Map\b|HashMap|TreeMap|Dictionary/.test(t)){ vars.push({id:nid(),type:'matrix',x:vx,y:vy+24,rows:[[cell(),cell()],[cell(),cell()]],cw:76,ch:34,label:nm,color:c}); vy+=24+68+26; }
       else if(/(^|\W)(Mutable)?(List|Set|Collection|Iterable|Queue|Deque|Stack|Array|Sequence|Stream|Flux)\b|\[\]|ArrayList|LinkedList|HashSet/.test(t)){ vars.push({id:nid(),type:'array',x:vx,y:vy+24,cells:[cell(),cell(),cell()],cw:48,ch:38,label:nm,vertical:false,idx:true,color:c}); vy+=24+38+30; }
-      else { vars.push({id:nid(),type:'var',x:vx,y:vy,name:nm,v:'',m:null,color:c}); vy+=36+14; }
+      else if(v.fields){ const ls=v.fields.map(x=>`${x.n}: ${x.t}`), cw=Math.min(190,Math.max(84,...ls.map(l=>measure(l,`600 13px ${FM}`)+18)));
+        vy+=8; vars.push({id:nid(),type:'matrix',x:vx,y:vy+24,rows:ls.map(l=>[{v:l,m:null},cell()]),cw,ch:30,label:nm+'  (fill in the fields)',color:c}); vy+=24+ls.length*30+34; }
+      else { vars.push({id:nid(),type:'var',x:vx,y:vy,name:nm,v:'',m:null,color:c}); vy+=36+14;
+        if(v.oneOf){ vars.push({id:nid(),type:'text',x:vx,y:vy-10,text:'one of: '+v.oneOf.join(', '),color:'muted',size:12}); vy+=14; } }
       vars[at].vname=v.n; };
     if(f.params.length){ head('Parameters','accent'); f.params.forEach(v=>add(v,true)); vy+=10; }
     const seen=new Set(); const locs=f.locals.filter(v=>!seen.has(v.n)&&seen.add(v.n));
@@ -3031,45 +3183,109 @@ const SK=(()=>{
   // the method as text on the board: pseudocode (with its variables next to it) or the exact code with the changed lines marked
   function insertCode(r,as){ if(!isLive()){ stopPlay(); go(1e9); } if(edT) closeEdit(true); commit();
     const f=r.flow, out=[];
-    out.push({id:nid(),type:'text',x:0,y:-58,text:`${as==='code'?'Code':'Pseudocode'}: ${f.title}  (${f.file}:${f.line})`+(f.diff?f.diff==='added'?'  [new]':'  [changed]':''),color:'fg',size:18});
+    out.push({id:nid(),type:'text',x:0,y:-58,text:`${as==='code'?'Code':as==='split'?'Before / after':'Pseudocode'}: ${f.title}  (${f.file}:${f.line})`+(f.diff?f.diff==='added'?'  NEW':'  CHANGED':''),color:'fg',size:18});
     let body;
-    if(as==='code'){ const w=String(r.code.start+r.code.lines.length).length;
-      body={id:nid(),type:'text',x:0,y:0,mono:1,size:14,color:'fg',text:r.code.lines.map((l,i)=>String(r.code.start+i).padStart(w)+'  '+l).join('\n')};
-      const hl=r.code.changed.map((c,i)=>c?i:-1).filter(i=>i>=0); if(hl.length){ body.hl=hl; out.push({id:nid(),type:'text',x:0,y:-28,text:'amber: lines the diff added or changed',color:'muted',size:12}); } }
-    else body={id:nid(),type:'text',x:0,y:0,mono:1,size:14,color:'fg',text:r.pseudo.replace(/\n$/,'')};
+    let right=null, oldRow=new Map(), newRow=new Map();
+    if(as==='split'){ const C=r.code, K={added:'done',changed:'cmp'}, G={added:'+',changed:'~'}, n=C.lines.length, kinds=C.kinds||[], rem=C.removed||{}, remNo=C.removedNo||{}, oldNo=C.oldNo||[];
+      const w=String(Math.max(C.start+n,...oldNo.filter(Boolean),...Object.values(remNo).flat())).length, num=x=>x==null?' '.repeat(w):String(x).padStart(w);
+      const L=[], R=[], dlL=[], dlR=[], rowOf=[]; let i=0;
+      while(i<=n){ const rm=rem[i]||[], rn=remNo[i]||[]; let j=i; while(j<n&&kinds[j]) j++;
+        for(let q=0;q<Math.max(rm.length,j-i);q++){ const row=L.length;
+          if(q<rm.length){ dlL.push([row,'swap']); L.push(num(rn[q])+' - '+rm[q]); if(rn[q]!=null) oldRow.set(rn[q],row); } else L.push('');
+          if(i+q<j){ dlR.push([row,K[kinds[i+q]]]); R.push(num(C.start+i+q)+' '+G[kinds[i+q]]+' '+C.lines[i+q]); rowOf[i+q]=row; newRow.set(C.start+i+q,row); } else R.push(''); }
+        if(j>=n) break;
+        const row=L.length; rowOf[j]=row; newRow.set(C.start+j,row); if(oldNo[j]!=null) oldRow.set(oldNo[j],row);
+        L.push(num(oldNo[j])+'   '+C.lines[j]); R.push(num(C.start+j)+'   '+C.lines[j]); i=j+1; }
+      const left={id:nid(),type:'text',x:0,y:0,mono:1,size:14,color:'fg',text:L.join('\n'),dl:dlL};
+      body={id:nid(),type:'text',x:textBox(left).w+70,y:0,mono:1,size:14,color:'fg',text:R.join('\n'),dl:dlR,rowOf,main:1};
+      out.push(left,{id:nid(),type:'text',x:0,y:-30,text:`Before: ${RV&&RV.info?RV.info.target||'target branch':'the old version'} (removed lines in red)`,color:'swap',size:13},
+        {id:nid(),type:'text',x:body.x,y:-30,text:`After: ${RV&&RV.info?RV.info.source||'this merge request':'this version'} (green new, amber changed)`,color:'done',size:13});
+      right=body; }
+    else if(as==='code'){ const C=r.code, w=String(C.start+C.lines.length).length, rows=[], dl=[], rowOf=[], K={added:'done',changed:'cmp'}, G={added:'+',changed:'~'};
+      const kinds=C.kinds||C.changed.map(c=>c?'changed':null), rem=C.removed||{};
+      const old=ls=>{ for(const x of ls||[]){ dl.push([rows.length,'swap']); rows.push(' '.repeat(w)+' - '+x); } };
+      C.lines.forEach((l,i)=>{ old(rem[i]); rowOf[i]=rows.length; if(kinds[i]) dl.push([rows.length,K[kinds[i]]]); rows.push(String(C.start+i).padStart(w)+' '+(kinds[i]?G[kinds[i]]:' ')+' '+l); });
+      old(rem[C.lines.length]);
+      body={id:nid(),type:'text',x:0,y:0,mono:1,size:14,color:'fg',text:rows.join('\n'),rowOf,main:1}; C.lines.forEach((_,i)=>newRow.set(C.start+i,rowOf[i]));
+      if(dl.length){ body.dl=dl; const st=C.stats||{added:kinds.filter(k=>k==='added').length,changed:kinds.filter(k=>k==='changed').length,removed:0};
+        let lx=0; for(const [t,c] of [[`+ ${st.added} new line${st.added===1?'':'s'}`,'done'],[`~ ${st.changed} changed`,'cmp'],[`- ${st.removed} removed (old code, no line number)`,'swap']]){ out.push({id:nid(),type:'text',x:lx,y:-30,text:t,color:c,size:13}); lx+=measure(t,`500 13px ${FU}`)+24; } } }
+    else { body={id:nid(),type:'text',x:0,y:0,mono:1,size:14,color:'fg',text:r.pseudo.replace(/\n$/,'')};
+      const dl=[]; (function walk(l){ for(const st of l){ const i=f.pseudoAt&&f.pseudoAt[st.sid]; if(st.diff&&i!=null) dl.push([i,st.diff==='added'?'done':'cmp']);
+        for(const k of ['then','else','body','fin']) if(Array.isArray(st[k])) walk(st[k]); for(const c of [...(st.catches||[]),...(st.cases||[])]) walk(c.body); } })(f.body);
+      if(dl.length){ body.dl=dl; let lx=0; for(const [t,c] of [['■ green: new statement','done'],['■ amber: changed statement','cmp'],['(the Code view also shows removed lines)','muted']]){ out.push({id:nid(),type:'text',x:lx,y:-30,text:t,color:c,size:13}); lx+=measure(t,`500 13px ${FU}`)+24; } } }
     out.push(body);
-    if(as!=='code') out.push(...varItems(f,textBox(body).w+100,0));
+    if(as==='pseudo') out.push(...varItems(f,textBox(body).w+100,0));
+    // review comments to the right of the line they are on (pseudocode: of the statement's line)
+    if(RV&&as!=='pseudo'){ const lh=14*1.3, rg=RV.range&&RV.range(f.id), notes=[];
+      if(rg){ for(const t of threadsIn(rg.path,rg.from,rg.to)){ const row=newRow.get(t.line); if(row!=null) notes.push({y:body.y+row*lh,note:commentNote(t,`line ${t.line}`)}); }
+        if(as==='split'&&RV.threads) for(const t of RV.threads.filter(t=>!t.general&&t.line==null&&t.oldLine!=null&&samePath(t.path,rg.path))){ const row=oldRow.get(t.oldLine); if(row!=null) notes.push({y:row*lh,note:commentNote(t,`old line ${t.oldLine}`)}); } }
+      const pr=prNote(notes.length?String(notes.length):''); if(pr){ pr.x=0; pr.y=-58-pr.h-24; out.push(pr); }
+      if(notes.length) out.push(...stackNotes(notes,body.x+textBox(body).w+60,'right',-58)); }
     const c=toW(W/2,H/2), prev=scene; scene=D().items.concat(out); const b=boardBox(out); scene=prev;
-    shiftOut(out,c.x-b.x-b.w/2,c.y-b.y-Math.min(b.h,H/V().z)/2+40); place(out); D().items.push(...out);
+    shiftOut(out,c.x-b.x-b.w/2,c.y-b.y-Math.min(b.h,H/V().z)/2+40); place(out); out.forEach(x=>x.gen=1); D().items.push(...out);
     sel=new Set(); selCell=null; setTool('select'); changed(); fitTop(out);
     toast(as==='code'?'Code drawn: Copy text (⌥⇧C) puts it on the clipboard':'Pseudocode drawn, with its variables to step through'); return out; }
   // the walkthrough: one captured step per statement; the statement (or its line) lights up, the variables it sets turn amber
   function recordDetail(r,as,out){
     const ids=new Set(out.map(x=>x.id)), base=JSON.parse(snap());
     const flowBy=new Map(base.filter(x=>ids.has(x.id)&&x.sid!=null).map(x=>[x.sid,x.id]));
-    const text=base.find(x=>ids.has(x.id)&&x.type==='text'&&x.mono), start=r.code.start;
+    const text=base.find(x=>ids.has(x.id)&&x.type==='text'&&x.mono&&x.main)||base.find(x=>ids.has(x.id)&&x.type==='text'&&x.mono), start=r.code.start;
     const firstNew=D().frames.length;
     for(const st of r.steps){ const L=JSON.parse(JSON.stringify(base)), by=new Map(L.map(x=>[x.id,x]));
       if(as==='flow'){ const it=by.get(flowBy.get(st.sid)); if(it){ if(it.type==='frame') it.color='accent'; else { it.m='accent'; it.color='accent'; } } }
-      else if(text){ const i=as==='code'?st.line-start:r.flow.pseudoAt[st.sid]; if(i!=null&&i>=0) by.get(text.id).cur=[i]; }
+      else if(text){ const i=as==='code'||as==='split'?(text.rowOf?text.rowOf[st.line-start]:st.line-start):r.flow.pseudoAt[st.sid]; if(i!=null&&i>=0) by.get(text.id).cur=[i]; }
       for(const x of L) if(ids.has(x.id)&&x.vname&&st.assign.includes(x.vname)){ if(x.type==='var') x.m='cmp'; else x.color='cmp'; }
       D().frames.push({items:L,note:st.note}); }
     D().frames.push({items:base,note:`End of the walkthrough of ${r.flow.title}. Fill in the variables on the live board and capture your own steps to trace real values.`});
-    syncRuns(false); runs.sketch.fi=firstNew; stepsKey=''; save(); refresh(); return r.steps.length; }
+    syncRuns(true); stepsKey=''; save(); refresh(); return r.steps.length; }
   function insertFlow(f){ if(!isLive()){ stopPlay(); go(1e9); } if(edT) closeEdit(true); commit();
     const out=flowItems(f), c=toW(W/2,H/2);
     const prev=scene; scene=D().items.concat(out); const b=boardBox(out); scene=prev;
-    shiftOut(out,c.x-b.x-b.w/2,c.y-b.y-Math.min(b.h,H/V().z)/2+40); place(out); D().items.push(...out);
+    shiftOut(out,c.x-b.x-b.w/2,c.y-b.y-Math.min(b.h,H/V().z)/2+40); place(out); out.forEach(x=>x.gen=1); D().items.push(...out);
     sel=new Set(); selCell=null; setTool('select'); changed(); fitTop(out);
     toast('Method detail drawn: select a statement with a blue dot to open what it calls'); return out; }
   // the words in an item, for Copy text
-  const itemText=it=>it.type==='class'?[(it.stereo?'«'+it.stereo+'» ':'')+it.name,it.attrs,it.ops].filter(Boolean).join('\n'):it.type==='arrow'?it.label||'':it.type==='var'?`${it.name} = ${it.v??''}`:it.type==='lifeline'||['text','rect','ellipse','note','actor'].includes(it.type)?it.text||'':it.type==='frame'?it.text||'':'';
-  let jumpBack=null, seqDetailFn=null;   // seqDetailFn: set by the Sequence card (it holds the analyzed project)
+  const itemText=it=>it.type==='class'?[(it.stereo?'«'+it.stereo+'» ':'')+it.name,it.attrs,it.ops].filter(Boolean).join('\n'):it.type==='arrow'?it.label||'':it.type==='var'?`${it.name} = ${it.v??''}`:it.type==='lifeline'||['text','rect','ellipse','note','actor'].includes(it.type)?it.full||it.text||'':it.type==='frame'?it.text||'':'';
+  let jumpBack=null, seqDetailFn=null;
+  /* RV: the merge request being reviewed, set by the card: { info, threads (null: not readable), range(methodId) -> {path, from, to} } */
+  let RV=null;
+  const wrapT=(t,n=62)=>{ const out=[]; for(const para of String(t).replace(/\r/g,'').split('\n')){ let cur=''; for(const w of para.split(/(\s+)/)){ if((cur+w).length>n&&cur.trim()){ out.push(cur.trimEnd()); cur=w.trimStart(); } else cur+=w; } out.push(cur.trimEnd()); } return out; };
+  const plainMd=t=>String(t||'').replace(/```[\s\S]*?```/g,'[code]').replace(/!\[[^\]]*\]\([^)]*\)/g,'[image]').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/[*_`>#]+/g,'').replace(/\n{3,}/g,'\n\n').trim();
+  const samePath=(a,b)=>!!a&&!!b&&(a===b||a.endsWith('/'+b)||b.endsWith('/'+a));
+  const noteBox=(text,color,m)=>{ const ls=String(text).split('\n'); return {id:nid(),type:'note',x:0,y:0,w:Math.min(560,Math.max(...ls.map(l=>measure(l,`500 14px ${FU}`)))+56),h:ls.length*19+16,text,color,m:m||null,al:'left'}; };
+  function threadText(t,where){ const [a,...rest]=t.notes, st=t.resolved===true?'resolved':t.resolved===false?'unresolved':'';
+    const head=`${a.author}${where?', '+where:''}${st?' ('+st+')':''}:`, body=wrapT(plainMd(a.body),58).slice(0,6);
+    const reps=rest.slice(0,3).flatMap(n=>wrapT(`reply from ${n.author}: ${plainMd(n.body)}`,58).slice(0,2));
+    return [head,...body,...reps,...(rest.length>3?[`... ${rest.length-3} more replies`]:[])].join('\n'); }
+  function prNote(where){ if(!RV||!RV.info) return null; const I=RV.info, T=RV.threads;
+    const L=[...wrapT(`${I.ref}  ${I.title}`,60), `by ${I.author||'?'} · ${I.state||'open'} · ${I.source||'?'} → ${I.target||'?'}`];
+    if(I.reviewers&&I.reviewers.length) L.push('reviewers: '+I.reviewers.join(', ')); if(I.labels&&I.labels.length) L.push('labels: '+I.labels.join(', '));
+    const desc=wrapT(plainMd(I.description),64).filter((l,i,a)=>l||a[i-1]); if(desc.length&&desc.some(Boolean)) L.push('',...desc.slice(0,10),...(desc.length>10?['...']:[]));
+    if(T==null) L.push('','Comments: not loaded (gitlab.com and private projects need an access token with read_api).');
+    else { const open=T.filter(t=>t.resolved===false).length, verdicts=T.filter(t=>t.verdict).map(t=>`${t.notes[0].author}: ${t.verdict}`);
+      L.push('',`${T.length} comment thread${T.length===1?'':'s'}${open?`, ${open} unresolved`:''}${where?`, ${where} next to the code here`:''}.`); if(verdicts.length) L.push(...verdicts);
+      const gen=T.filter(t=>t.general&&t.notes[0].body.trim()).slice(0,4); if(gen.length){ L.push('','General comments:'); for(const t of gen) L.push(...threadText(t).split('\n').slice(0,4)); }
+      const lost=T.filter(t=>!t.general&&t.line==null&&t.oldLine!=null).slice(0,4); if(lost.length){ L.push('','On removed code:'); for(const t of lost) L.push(...wrapT(`${t.path.split('/').pop()}:${t.oldLine}  ${t.notes[0].author}: ${plainMd(t.notes[0].body)}`,62).slice(0,3)); } }
+    return noteBox(L.join('\n'),'accent','accent'); }
+  // threads on lines from..to of a file (new-side line numbers)
+  const threadsIn=(path,from,to)=>RV&&RV.threads?RV.threads.filter(t=>!t.general&&t.line!=null&&samePath(t.path,path)&&t.line>=from&&t.line<=to):[];
+  // notes in a column: side 'left' ends at x, 'right' starts at x; each stays at or below its target's height, with a dashed leader
+  function stackNotes(entries,x,side,top=0){ const out=[]; let ny=-1e9; for(const e of entries) if(e.y===-1e6) e.y=top;
+    for(const e of entries.sort((a,b)=>a.y-b.y||(a.target?1:-1))){ const n=e.note, y=Math.max(e.y,ny+12); n.x=side==='left'?x-n.w:x; n.y=y; ny=y+n.h; out.push(n);
+      if(e.target) out.push(Object.assign({id:nid(),type:'arrow',a:{id:n.id},b:{id:e.target},color:n.color,label:''},APRE[0][2],{line:'dashed',head:'none'})); }
+    return out; }
+  const commentNote=(t,where)=>noteBox(threadText(t,where),t.resolved===true?'muted':'accent',t.resolved===true?null:'accent');   // seqDetailFn: set by the Sequence card (it holds the analyzed project)
   function insertSeq(d,opt={colors:true,data:true,levels:0}){ if(!isLive()){ stopPlay(); go(1e9); } if(edT) closeEdit(true); commit();
     const out=seqItems(d,opt), c=toW(W/2,H/2);
+    if(d.diffMode&&RV){ const seen=new Set(), notes=[], lifeY=new Map(out.filter(x=>x.type==='lifeline').map(x=>[x.id,x.y]));
+      for(const a of out.filter(x=>x.type==='arrow'&&x.mid&&!isRet(x))){ if(seen.has(a.mid)) continue; seen.add(a.mid); const rg=RV.range&&RV.range(a.mid); if(!rg) continue;
+        const e=a.b&&a.b.dy!=null?a.b:a.a, y=(lifeY.get(e.id)||0)+(e.dy||0)-10;
+        for(const t of threadsIn(rg.path,rg.from,rg.to)) notes.push({y,note:commentNote(t,`${rg.name||''} line ${t.line}`)}); }   // at the call's height; a leader would cross its label
+      const pr=prNote(notes.length?String(notes.length):''); if(pr){ const T=out.find(x=>x.type==='text'&&x.size===18)||{x:0,y:0}; pr.x=T.x; pr.y=Math.min(...out.filter(x=>x.y!=null).map(x=>x.y))-pr.h-24; out.push(pr); }
+      if(notes.length){ const prev0=scene; scene=out; const x0=Math.min(...out.filter(x=>x.type!=='arrow').map(x=>bb(x).x)); scene=prev0; out.push(...stackNotes(notes,x0-200,'left',Math.min(...out.filter(x=>x.y!=null).map(x=>x.y)))); } }
     const prev=scene; scene=D().items.concat(out); const b=boardBox(out); scene=prev;
     shiftOut(out,c.x-b.x-b.w/2,c.y-b.y-Math.min(b.h,H/V().z)/2+40); place(out);
-    D().items.push(...out);
+    out.forEach(x=>x.gen=1); D().items.push(...out);
     // calls deeper than the chosen level start collapsed (bottom first, so each fold sees the board as drawn)
     let folded=0; if(opt.levels) for(const a of out.filter(x=>x.type==='arrow'&&x.lv===opt.levels&&ITEM(x.id)).sort((p,q)=>msgTop(q)-msgTop(p))) if(ITEM(a.id)&&foldable(a)&&fold(a)) folded++;
     // a review: calls with nothing changed under them start collapsed (outermost first, so one marker hides a whole branch)
@@ -3131,6 +3347,10 @@ const SK=(()=>{
     const seqFmt=()=>$('#seqFmt').value==='mermaid'?{key:'mermaid',label:'Mermaid',ext:'.mmd'}:{key:'plantuml',label:'PlantUML',ext:'.puml'};
     if(ui.seqFmt) $('#seqFmt').value=ui.seqFmt; $('#seqFmt').addEventListener('change',e=>{ ui.seqFmt=e.target.value; save(); });
     for(const [id,k,def] of [['seqColors','seqColors',true],['seqData','seqData',true]]){ $('#'+id).checked=ui[k]==null?def:!!ui[k]; $('#'+id).addEventListener('change',e=>{ ui[k]=e.target.checked; save(); SQ.last=null; }); }
+    // the review has its own switch for the data model; it is the same setting as Data types
+    $('#seqRevData').checked=$('#seqData').checked;
+    $('#seqRevData').addEventListener('change',e=>{ $('#seqData').checked=e.target.checked; $('#seqData').dispatchEvent(new Event('change')); });
+    $('#seqData').addEventListener('change',e=>{ $('#seqRevData').checked=e.target.checked; });
     $('#seqDataDepth').value=String(ui.seqDataDepth??1); $('#seqDataDepth').addEventListener('change',e=>{ ui.seqDataDepth=+e.target.value; save(); SQ.last=null; });
     $('#seqArgTypes').checked=!!ui.seqArgTypes; $('#seqArgTypes').addEventListener('change',e=>{ ui.seqArgTypes=e.target.checked; save(); SQ.last=null; });
     $('#seqCollapse').checked=ui.seqCollapse!==false; $('#seqCollapse').addEventListener('change',e=>{ ui.seqCollapse=e.target.checked; save(); });
@@ -3145,72 +3365,115 @@ const SK=(()=>{
         if(!picked.length){ seqMsg(`No .java or .kt files in ${root} (outside build and test folders).`,true); return; }
         seqMsg(`Reading ${picked.length} files...`);
         const files=await Promise.all(picked.map(async f=>({path:relOf(f),text:await f.text()})));
-        seqMsg(`Parsing ${files.length} files...`);
+        await useProject(M,files,root); SQ.root=all[0].webkitRelativePath?root:''; SQ.src=null;
+      }catch(err){ seqMsg('Could not read the project: '+err.message,true); }
+    });
+    async function useProject(M,files,root,via){
+        seqMsg(`Parsing ${files.length} files...`); SQ.root=root;
         SQ.graph=await M.analyze(files,vendorUrl,{onProgress:(i,n)=>seqMsg(`Parsing ${i} / ${n} files...`)}); SQ.last=null; SQ.files=files;
         const g=SQ.graph, st=g.stats, syms=M.symbolList(g), dl=$('#seqSyms'), seen=new Set(); dl.innerHTML='';
         for(const m of syms){ for(const v of [m.label, m.label+m.sig.slice(m.sig.indexOf('('))]){ if(seen.has(v)||seen.size>4000) continue; seen.add(v); const o=document.createElement('option'); o.value=v; dl.appendChild(o); } }
-        $('#seqRepo').textContent=`${root}: ${st.files} files (${g.lang.join(', ')}), ${st.types} types, ${st.methods} methods. ${st.resolved} calls resolved inside the project, ${st.unresolved} not resolved.`+(st.parseErrors.length?` ${st.parseErrors.length} files had syntax the parser did not fully follow.`:'');
+        $('#seqRepo').textContent=`${root}${via?` (${via})`:''}: ${st.files} files (${g.lang.join(', ')}), ${st.types} types, ${st.methods} methods. ${st.resolved} calls resolved inside the project, ${st.unresolved} not resolved.`+(st.parseErrors.length?` ${st.parseErrors.length} files had syntax the parser did not fully follow.`:'');
         seqMsg('Now name the start method, e.g. OrdersController.finalizeOrder, and an end method or leave it empty for every call it makes.');
-        if(SQ.diff) seqReviewRun();   // a diff loaded before the project: map it now
-      }catch(err){ seqMsg('Could not read the project: '+err.message,true); }
-    });
+        if(SQ.diff) await seqReviewRun();   // a diff loaded before the project: map it now
+    }
     $('#seqTrace').addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
       try{ const M=await seqMod(); SQ.trace=M.parseTrace(JSON.parse(await f.text())); SQ.last=null;
         $('#seqTraceName').textContent=`${f.name} (${SQ.trace.length} spans)`; $('#seqTraceClear').hidden=false; }
       catch(err){ SQ.trace=null; $('#seqTraceName').textContent=''; seqMsg('Could not read the trace: '+err.message,true); } });
     $('#seqTraceClear').addEventListener('click',()=>{ SQ.trace=null; SQ.last=null; $('#seqTraceName').textContent=''; $('#seqTraceClear').hidden=true; });
     /* review: a diff marks what changed; the entry points whose flows reach a change become buttons */
+    // the board's drawings read the merge request and its comments through RV
+    function setRV(){ RV=SQ.mrMeta?{...SQ.mrMeta,range:id=>{ const m=SQ.graph&&SQ.graph.methods.get(id); return m&&m.fn?{path:m.file,from:m.fn.line,to:m.fn.endLine||m.fn.line,name:m.display}:null; }}:null; }
     async function seqReviewRun(){
+      $('#seqReview').hidden=!SQ.diff;
       const box=$('#seqEntries'); box.innerHTML=''; $('#seqModel').disabled=true; SQ.changes=null; SQ.last=null;
       const dm=(t,bad)=>{ const m=$('#seqDiffMsg'); m.textContent=t; m.style.color=bad?'var(--swap)':''; };
       if(!SQ.diff){ dm(''); return; }
       if(!SQ.graph){ dm('Diff loaded. Now choose the project folder (on the merge request\'s source branch).'); return; }
       const M=await seqMod(); if(!(M.API>=4)){ dm('The app was updated but this page still has the old analyzer loaded. Reload the page.',true); return; }
       const r=M.review(SQ.graph,SQ.files,SQ.diff); if(!r.ok){ dm(r.message,true); return; }
-      SQ.changes=r.changes; dm(r.message+(r.entries.length?'\nFlows that reach a change start at (click one to draw it):':'\nNo flow in the project reaches the changed methods.'));
-      $('#seqModel').disabled=false;
-      for(const en of r.entries){ const b=document.createElement('button'); const spec=en.display.replace(/\.[^.]*$/,'')+'.'+en.sig;
-        b.innerHTML=`${esc(en.display)}()<small>${esc(en.role)}, ${en.reaches} change${en.reaches===1?'':'s'}</small>`; b.title=spec;
-        b.addEventListener('click',async()=>{ $('#seqStart').value=spec; $('#seqEnd').value=''; ui.seqStart=spec; ui.seqEnd=''; save(); SQ.last=null; const x=await seqRun(); if(x){ SQ.mode='seq'; sketchFor('Review: '+(x.diagram.title||en.display)); insertSeq(x.diagram,drawOpts()); } });
-        box.appendChild(b); } }
+      SQ.changes=r.changes; $('#seqModel').disabled=false;
+      // what changed, then where to look: whole flows that reach a change, and each changed method on its own
+      const C=r.changes, meth=[...C.methods].filter(([id])=>SQ.graph.methods.has(id)), nCh=meth.filter(x=>x[1]==='changed').length, nNew=meth.length-nCh, nRm=(C.removedMethods||[]).length;
+      dm(r.message.split('\n').slice(1).join('\n'));   // warnings only; the counts are the chips below
+      const el=(tag,cls,html)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; };
+      const chips=el('div','rv-chips',`<span style="--k:var(--cmp)">${nCh} changed</span><span style="--k:var(--done)">${nNew} new</span><span style="--k:var(--swap)">${nRm} removed</span><span style="--k:var(--muted)">method${meth.length+nRm===1?'':'s'}</span>`);
+      if(SQ.mrMeta){ const I=SQ.mrMeta.info, T=SQ.mrMeta.threads, open=T?T.filter(t=>t.resolved===false).length:0;
+        const head=el('div','rv-mr',`${I.url?`<a href="${esc(I.url)}" target="_blank" rel="noopener noreferrer">${esc(I.ref+' '+I.title)}</a>`:esc(I.ref+' '+I.title)}<small>${esc(I.author||'')} · ${esc(I.state||'')} · ${esc(I.source||'')} → ${esc(I.target||'')}</small><small>${T==null?'Comments not loaded: they need an access token (see step 1).':`${T.length} comment thread${T.length===1?'':'s'}${open?`, <b>${open} unresolved</b>`:''}; drawings show them next to the code, and the merge request as a blue note.`}</small>`);
+        box.appendChild(head); }
+      box.appendChild(chips);
+      const visited=SQ.visited||(SQ.visited=new Set());
+      const row=(key,name,sub,btns)=>{ const d=el('div','rv-row'+(visited.has(key)?' seen':'')); d.appendChild(el('div','rv-name',`<span title="${esc(name)}">${esc(name)}</span><small>${sub}</small>`));
+        const g=el('div','rv-btns'); for(const [t,fn,main] of btns){ const b=el('button','btn'+(main?' primary':''),esc(t)); b.addEventListener('click',async()=>{ await fn(); visited.add(key); d.classList.add('seen'); }); g.appendChild(b); }
+        d.appendChild(g); return d; };
+      if(meth.length){ box.appendChild(el('div','rv-h','Changed methods <small>see exactly what changed</small>'));
+        for(const [id,k] of meth){ const m=SQ.graph.methods.get(id);
+          box.appendChild(row('m'+id,m.display+'()',`<b style="color:var(--${k==='added'?'done':'cmp'})">${k==='added'?'NEW':'CHANGED'}</b> · ${esc(String(m.file||'').split('/').pop())}:${m.line}`,
+            [['Before / after',()=>seqDetail(id,'split'),true],['Code diff',()=>seqDetail(id,'code')],['Flowchart',()=>seqDetail(id,'flow')]])); } }
+      if(nRm) box.appendChild(el('p','small',`<span style="color:var(--swap)"><b>Removed:</b> ${C.removedMethods.slice(0,8).map(esc).join(', ')}${nRm>8?', ...':''}</span>`));
+      box.appendChild(el('div','rv-h',`Flows that reach a change <small>${r.entries.length?'the whole call path, changes highlighted':'none in this project'}</small>`));
+      for(const en of r.entries){ const spec=en.display.replace(/\.[^.]*$/,'')+'.'+en.sig;
+        box.appendChild(row('f'+spec,en.display+'()',`${esc(en.role)} · reaches ${en.reaches} change${en.reaches===1?'':'s'}${en.changed?` · itself ${en.changed==='added'?'new':'changed'}`:''}`,
+          [['Draw flow',async()=>{ $('#seqStart').value=spec; $('#seqEnd').value=''; ui.seqStart=spec; ui.seqEnd=''; save(); SQ.last=null; const x=await seqRun(); if(x){ SQ.mode='seq'; sketchFor('Review: '+(x.diagram.title||en.display)); insertSeq(x.diagram,drawOpts()); } },true]])); }
+      box.appendChild(el('p','small muted','Opened items fade, so you see what is left.')); }
     // a merge request link: fetch its diff through the GitLab / GitHub API (tokens per host, kept only when asked)
     const tokens=()=>ui.seqTokens||(ui.seqTokens={});
     const tokenHost=()=>{ try{ return new URL($('#seqMrUrl').value.trim()).host; }catch(_){ return ''; } };
     const showToken=()=>{ const h=tokenHost(), t=h&&tokens()[h]; if(t){ $('#seqMrToken').value=t; $('#seqMrRemember').checked=true; } };
+    $('#seqMrUrl').addEventListener('input',()=>{ $('#seqMrLoad').classList.toggle('primary',!!$('#seqMrUrl').value.trim()); });
+    $('#seqMrCode').checked=ui.seqMrCode!==false; $('#seqMrCode').addEventListener('change',e=>{ ui.seqMrCode=e.target.checked; save(); });
     $('#seqMrUrl').addEventListener('change',showToken);
     $('#seqMrRemember').addEventListener('change',e=>{ const h=tokenHost(); if(!h) return; if(e.target.checked&&$('#seqMrToken').value) tokens()[h]=$('#seqMrToken').value; else delete tokens()[h]; save(); });
-    async function loadMr(){ const url=$('#seqMrUrl').value.trim(), dm=(t,bad)=>{ const m=$('#seqDiffMsg'); m.textContent=t; m.style.color=bad?'var(--swap)':''; };
+    async function loadMr(){ const url=$('#seqMrUrl').value.trim(), dm=(t,bad)=>{ $('#seqReview').hidden=false; const m=$('#seqDiffMsg'); m.textContent=t; m.style.color=bad?'var(--swap)':''; };
       if(!url){ dm('Paste the merge request link first.',true); return; }
       const M=await seqMod(); if(!M.fetchReviewDiff){ dm('The app was updated but this page still has the old analyzer loaded. Reload the page.',true); return; }
       if(!M.parseReviewUrl(url)){ dm('That is not a merge request link: expected https://<gitlab host>/<group>/<project>/-/merge_requests/<number> (or a GitHub pull request).',true); return; }
       const h=tokenHost(), tok=$('#seqMrToken').value.trim();
       if($('#seqMrRemember').checked&&tok){ tokens()[h]=tok; save(); }
       $('#seqMrLoad').disabled=true; dm('Loading the merge request...');
-      try{ const mr=await M.fetchReviewDiff(url,{token:tok}); SQ.mr=mr; loadDiff(mr.text,mr.label);
-        SQ.mrNote=`${mr.label}: ${mr.sourceBranch} → ${mr.targetBranch}. The project folder should be on ${mr.sourceBranch}${mr.headSha?` (commit ${mr.headSha.slice(0,8)})`:''}.`+(mr.skipped.length?` No diff sent for ${mr.skipped.length} large file(s): ${mr.skipped.slice(0,3).join(', ')}.`:'');
-        $('#seqDiffMsg').textContent=SQ.mrNote+'\n'+$('#seqDiffMsg').textContent; }
-      catch(err){ dm(err.message,true); }
+      try{ const mr=await M.fetchReviewDiff(url,{token:tok}); SQ.mr=mr;
+        dm(`${mr.label}\nReading the comments...`); let threads=null;
+        try{ threads=M.fetchReviewComments?await M.fetchReviewComments(url,{token:tok}):null; }catch(_){ threads=null; }
+        SQ.mrMeta={info:{...mr.info,url:/^https?:\/\//.test(mr.info.url||'')?mr.info.url:''},threads}; setRV();
+        const big=mr.skipped.length?` No diff sent for ${mr.skipped.length} large file(s): ${mr.skipped.slice(0,3).join(', ')}.`:'';
+        const fromServer=$('#seqMrCode').checked&&mr.headSha;
+        if(fromServer){ SQ.diff=mr.text; $('#seqDiffName').textContent=mr.label; $('#seqDiffName').title=mr.label; $('#seqDiffClear').hidden=false;
+          const key=url.replace(/[#?].*$/,'')+'@'+mr.headSha;
+          let src=SQ.src&&SQ.src.key===key?SQ.src:null;
+          if(!src){ const want=p=>M.langOf(p)&&!p.split('/').slice(0,-1).some(d=>M.SKIP_DIR.test(d))&&!M.isTestPath(p);
+            const got=await M.fetchReviewSource(url,{token:tok,sha:mr.headSha,want,onProgress:t=>dm(`${mr.label}\n${t}`)});
+            if(!got.files.length) throw new Error(`No .java or .kt files at commit ${mr.headSha.slice(0,8)} (outside build and test folders).`);
+            src={key,...got}; }
+          SQ.src=src; dm(`${mr.label}\nParsing ${src.files.length} files...`);
+          await useProject(M,src.files,src.root,`${mr.sourceBranch} @ ${mr.headSha.slice(0,8)}, from the server`);
+          if(!$('#seqNewSketch').checked) toast('Tip: tick "New sketch per drawing" to keep each review drawing in its own sketch');
+          const m=$('#seqDiffMsg'); m.textContent=(big?big.trim()+'\n':'')+m.textContent; }
+        else { loadDiff(mr.text,mr.label,true);
+          SQ.mrNote=`${mr.label}: ${mr.sourceBranch} → ${mr.targetBranch}. The project folder should be on ${mr.sourceBranch}${mr.headSha?` (commit ${mr.headSha.slice(0,8)})`:''}.`+big;
+          $('#seqDiffMsg').textContent=SQ.mrNote+'\n'+$('#seqDiffMsg').textContent; } }
+      catch(err){ dm(err.message,true); if(/access denied|not found|token/i.test(err.message)) $('#seqMrAuth').open=true; }
       finally{ $('#seqMrLoad').disabled=false; } }
     $('#seqMrLoad').addEventListener('click',loadMr);
     $('#seqMrUrl').addEventListener('keydown',e=>{ if(e.key==='Enter') loadMr(); });
-    const loadDiff=(text,name)=>{ SQ.diff=text; $('#seqDiffName').textContent=name; $('#seqDiffClear').hidden=false; $('#seqDiffText').hidden=true; $('#seqDiffUseRow').hidden=true; seqReviewRun(); };
+    const loadDiff=(text,name,keepMr)=>{ if(!keepMr){ SQ.mrMeta=null; setRV(); } SQ.diff=text; $('#seqDiffName').textContent=name; $('#seqDiffClear').hidden=false; $('#seqDiffText').hidden=true; $('#seqDiffUseRow').hidden=true; seqReviewRun(); };
     $('#seqDiff').addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(f) loadDiff(await f.text(),f.name); });
     $('#seqDiffPaste').addEventListener('click',()=>{ const t=$('#seqDiffText'); t.hidden=!t.hidden; $('#seqDiffUseRow').hidden=t.hidden; if(!t.hidden) t.focus(); });
     $('#seqDiffUse').addEventListener('click',()=>{ const v=$('#seqDiffText').value; if(v.trim()) loadDiff(v,'pasted diff'); });
-    $('#seqDiffClear').addEventListener('click',()=>{ SQ.diff=null; SQ.changes=null; SQ.last=null; $('#seqDiffName').textContent=''; $('#seqDiffClear').hidden=true; seqReviewRun(); });
+    $('#seqDiffClear').addEventListener('click',()=>{ SQ.mrMeta=null; setRV(); SQ.diff=null; SQ.changes=null; SQ.last=null; $('#seqDiffName').textContent=''; $('#seqDiffClear').hidden=true; seqReviewRun(); });
     $('#seqModel').addEventListener('click',async()=>{ if(!SQ.changes) return; const M=await seqMod(); const r=M.changedModel(SQ.graph,SQ.changes,{depth:+$('#seqDataDepth').value});
       if(!r.ok){ toast(r.message); return; } sketchFor('Review: changed data model'); insertData(r.data,r.diagram.title); $('#seqDiffMsg').textContent+='\n'+r.message; });
     const drawOpts=()=>({colors:$('#seqColors').checked,data:$('#seqData').checked,levels:+$('#seqLevels').value||0,argTypes:$('#seqArgTypes').checked,collapseUnchanged:!!SQ.changes&&$('#seqCollapse').checked});
     /* detailed mode: the statements of one method (the Start field, or what a message / statement calls) */
-    async function seqDetail(id){
+    async function seqDetail(id,asO){
       if(!SQ.graph){ toast('Choose the project folder first (the board keeps the drawing, not the code)'); return; }
       const M=await seqMod(); if(!(M.API>=4)||!M.detail){ seqMsg('The app was updated but this page still has the old analyzer loaded. Reload the page.',true); return; }
       const spec=id?null:$('#seqStart').value.trim(); if(!id&&!spec){ seqMsg('Name the method in Start, like Class.method.',true); return; }
       const r=M.detail(SQ.graph,spec,{id,changes:SQ.changes}); if(!r.ok){ (id?toast:m=>seqMsg(m,true))(r.message); return; }
-      SQ.flow=r; SQ.mode='detail'; const as=$('#seqDetailAs').value;
-      sketchFor(`${as==='flow'?'Detail':as==='code'?'Code':'Pseudocode'}: ${r.flow.title}`);
+      SQ.flow=r; SQ.mode='detail'; const as=asO||$('#seqDetailAs').value;
+      sketchFor(`${as==='flow'?'Detail':as==='code'?'Code':as==='split'?'Before / after':'Pseudocode'}: ${r.flow.title}`);
       const out=as==='flow'?insertFlow(r.flow):insertCode(r,as);
-      let msg=r.message; if($('#seqSteps').checked&&out&&r.steps.length){ const n=recordDetail(r,as,out); msg+=` Recorded ${n} steps: press play or use ← → under the board.`; }
+      let msg=r.message; if($('#seqSteps').checked&&out&&r.steps.length){ const n=recordDetail(r,as,out); msg+=` ${n} steps recorded: press play under the board to walk through it.`; }
       seqMsg(msg); }
     // with "New sketch per drawing": a fresh sketch named after the drawing, in a folder named after the project
     const sketchFor=name=>{ if($('#seqNewSketch').checked) newSketch(name,SQ.root||''); };
@@ -3267,7 +3530,7 @@ const SK=(()=>{
     pr.addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.target.dataset.prop||e.target.dataset.mem)&&e.target.tagName==='INPUT'){ e.preventDefault(); e.target.blur(); } });
     setTool('select'); syncColor(); syncRuns(true);
   }
-  function hideOverlays(){ opsEl.hidden=true; menuEl.hidden=true; menuAt=null; }
+  function hideOverlays(){ opsEl.hidden=true; menuEl.hidden=true; menuAt=null; closeRead(); }
   return {init,render,down,move,up,dbl,wheel,key,side,props,syncRuns,sbInit,sbRender,closeEdit:k=>closeEdit(k),fit,insert,capture,leave,hideOverlays};
 })();
 

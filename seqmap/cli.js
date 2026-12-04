@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { analyze, sequence, review, changedModel, detail, fetchReviewDiff, parseReviewUrl, langOf, SKIP_DIR, isTestPath, symbolList, parseTrace } from './seqmap.js';
+import { analyze, sequence, review, changedModel, detail, fetchReviewDiff, fetchReviewSource, parseReviewUrl, langOf, SKIP_DIR, isTestPath, symbolList, parseTrace } from './seqmap.js';
 
 const HELP = `seqmap - sequence diagram of the call path between two methods (Java and Kotlin), as PlantUML or Mermaid
 
@@ -34,6 +34,7 @@ review:
   --diff <file>        a unified diff (GitLab merge request: Code > Plain diff; or git diff > x.diff); '-' reads stdin
   --diff-git <base>    the same, from git: changes of this branch since it left <base> (git diff <base>...HEAD)
   --mr <link>          the same, straight from a GitLab merge request or GitHub pull request link;
+                       without --repo the code is read from the server too, at the merge request's latest commit;
                        private projects: --token or GITLAB_TOKEN / GITHUB_TOKEN (GitLab: read_api scope)
   --changed-only       with --start: keep only the calls that lead to a change
                        without --start: list the changes and the entry points whose flows reach them;
@@ -55,7 +56,7 @@ function args(argv) {
     switch (a) {
       case '--start': case '-s': o.start = v(); break;
       case '--end': case '-e': o.end = v(); break;
-      case '--repo': case '-r': o.repo = v(); break;
+      case '--repo': case '-r': o.repo = v(); o.repoSet = true; break;
       case '--trace': case '-t': o.trace = v(); break;
       case '--format': case '-f': o.format = v(); break;
       case '--max-depth': o.maxDepth = +v(); break;
@@ -105,9 +106,20 @@ if (!o.list && !o.start && !o.diff && !o.diffGit && !o.mr && !o.detail) { proces
 if (o.out && /\.(mmd|mermaid)$/i.test(o.out) && !process.argv.includes('--format') && !process.argv.includes('-f')) o.format = 'mermaid';
 if (!['plantuml', 'mermaid'].includes(o.format)) die(`unknown format "${o.format}" (use plantuml or mermaid)`);
 const root = path.resolve(o.repo);
-if (!fs.existsSync(root)) die(`no such directory: ${root}`);
-const files = collect(root, o.tests);
-if (!files.length) die(`no .java or .kt files under ${root}`);
+let files, mrPre = null;
+const mrToken = () => { const r0 = parseReviewUrl(o.mr); if (!r0) die('--mr: not a merge request or pull request link'); return o.token || (r0.kind === 'github' ? process.env.GITHUB_TOKEN : process.env.GITLAB_TOKEN) || ''; };
+if (o.mr && !o.repoSet) {
+  // no --repo: the code comes from the server, at the merge request's latest commit
+  try { mrPre = await fetchReviewDiff(o.mr, { token: mrToken() });
+    const src = await fetchReviewSource(o.mr, { token: mrToken(), sha: mrPre.headSha, want: p => !!langOf(p) && !p.split('/').slice(0, -1).some(d => SKIP_DIR.test(d)) && (o.tests || !isTestPath(p)), onProgress: t => process.stderr.write(t + '\n') });
+    files = src.files; process.stderr.write(`code of ${mrPre.sourceBranch} at ${mrPre.headSha.slice(0, 8)}, read from the server (${files.length} files)\n`);
+  } catch (e) { die(e.message); }
+  if (!files.length) die('no .java or .kt files in the merge request\'s project');
+} else {
+  if (!fs.existsSync(root)) die(`no such directory: ${root}`);
+  files = collect(root, o.tests);
+  if (!files.length) die(`no .java or .kt files under ${root}`);
+}
 const vendor = path.join(path.dirname(fileURLToPath(import.meta.url)), 'vendor');
 const graph = await analyze(files, name => path.join(vendor, name));
 
@@ -127,10 +139,8 @@ let changes = null;
 if (o.diff || o.diffGit || o.mr) {
   let text;
   if (o.mr) {
-    const r0 = parseReviewUrl(o.mr); if (!r0) die('--mr: not a merge request or pull request link');
-    const token = o.token || (r0.kind === 'github' ? process.env.GITHUB_TOKEN : process.env.GITLAB_TOKEN) || '';
-    try { const mr = await fetchReviewDiff(o.mr, { token }); text = mr.text;
-      process.stderr.write(`${mr.label}: ${mr.sourceBranch} -> ${mr.targetBranch}${mr.headSha ? ` (${mr.headSha.slice(0, 8)})` : ''}; the repo should be on ${mr.sourceBranch}.\n` + (mr.skipped.length ? `GitLab sent no diff for (too large): ${mr.skipped.join(', ')}\n` : ''));
+    try { const mr = mrPre || await fetchReviewDiff(o.mr, { token: mrToken() }); text = mr.text;
+      process.stderr.write(`${mr.label}: ${mr.sourceBranch} -> ${mr.targetBranch}${mr.headSha ? ` (${mr.headSha.slice(0, 8)})` : ''}${mrPre ? '' : `; the repo should be on ${mr.sourceBranch}`}.\n` + (mr.skipped.length ? `GitLab sent no diff for (too large): ${mr.skipped.join(', ')}\n` : ''));
     } catch (e) { die(e.message); }
   }
   else try {
@@ -156,7 +166,10 @@ if (o.detail) {
   const r = detail(graph, o.detail, { changes });
   if (!r.ok) die(r.message);
   if (o.as && !['flow', 'pseudo', 'code'].includes(o.as)) die(`unknown --as "${o.as}" (use flow, pseudo or code)`);
-  const text = o.as === 'pseudo' ? r.pseudo : o.as === 'code' ? r.code.lines.map((l, i) => `${String(r.code.start + i).padStart(4)}${r.code.changed[i] ? ' +' : '  '} ${l}`).join('\n') + '\n' : o.format === 'mermaid' ? r.mermaid : r.plantuml;
+  const C = r.code, M = { added: '+', changed: '~' };
+  const codeText = () => { const out = []; C.lines.forEach((l, i) => { for (const x of C.removed[i] || []) out.push(`    - ${x}`); out.push(`${String(C.start + i).padStart(4)}${C.kinds[i] ? ' ' + M[C.kinds[i]] : '  '} ${l}`); });
+    if (C.removed[C.lines.length]) for (const x of C.removed[C.lines.length]) out.push(`    - ${x}`); return out.join('\n') + '\n'; };
+  const text = o.as === 'pseudo' ? r.pseudo : o.as === 'code' ? codeText() : o.format === 'mermaid' ? r.mermaid : r.plantuml;
   if (o.out) fs.writeFileSync(o.out, text); else process.stdout.write(text);
   process.stderr.write(r.message + '\n');
   process.exit(0);

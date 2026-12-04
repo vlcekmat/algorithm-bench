@@ -62,7 +62,10 @@ async function gitlab(r, token, fetchFn) {
     if (d.diff) out.push(d.diff.replace(/\n$/, ''));
   }
   return { text: out.join('\n') + '\n', title: mr.title, sourceBranch: mr.source_branch, targetBranch: mr.target_branch,
-    headSha: (mr.diff_refs && mr.diff_refs.head_sha) || mr.sha || '', files: entries.length, skipped, label: `!${r.iid} ${mr.title || ''}`.trim() };
+    headSha: (mr.diff_refs && mr.diff_refs.head_sha) || mr.sha || '', files: entries.length, skipped, label: `!${r.iid} ${mr.title || ''}`.trim(),
+    info: { ref: '!' + r.iid, title: mr.title || '', author: mr.author && (mr.author.name || mr.author.username) || '', state: mr.draft || mr.work_in_progress ? 'draft' : mr.state || '',
+      description: mr.description || '', url: mr.web_url || '', created: mr.created_at || '', labels: mr.labels || [], reviewers: (mr.reviewers || []).map(x => x.name || x.username),
+      votes: { up: mr.upvotes || 0, down: mr.downvotes || 0 }, source: mr.source_branch, target: mr.target_branch } };
 }
 
 async function github(r, token, fetchFn) {
@@ -71,5 +74,102 @@ async function github(r, token, fetchFn) {
   const pr = await (await call(fetchFn, base, H, 'Pull request')).json();
   const text = await (await call(fetchFn, base, { ...H, Accept: 'application/vnd.github.diff' }, 'Pull request diff')).text();
   return { text, title: pr.title, sourceBranch: pr.head && pr.head.ref, targetBranch: pr.base && pr.base.ref, headSha: pr.head && pr.head.sha || '',
-    files: pr.changed_files, skipped: [], label: `#${r.iid} ${pr.title || ''}`.trim() };
+    files: pr.changed_files, skipped: [], label: `#${r.iid} ${pr.title || ''}`.trim(),
+    info: { ref: '#' + r.iid, title: pr.title || '', author: pr.user && pr.user.login || '', state: pr.draft ? 'draft' : pr.merged_at ? 'merged' : pr.state || '',
+      description: pr.body || '', url: pr.html_url || '', created: pr.created_at || '', labels: (pr.labels || []).map(l => l.name), reviewers: (pr.requested_reviewers || []).map(x => x.login),
+      votes: null, source: pr.head && pr.head.ref, target: pr.base && pr.base.ref } };
+}
+
+// ---- the code itself, at the merge request's head commit (so the analysis matches the diff exactly) ----
+// want(path): which files to keep (e.g. .java / .kt outside test folders)
+// -> { files: [{ path, text }], root: project name, via: 'archive' | 'files' }
+export async function fetchReviewSource(url, { token = '', sha, want = () => true, onProgress = () => {}, fetchFn = globalThis.fetch } = {}) {
+  const r = parseReviewUrl(url); if (!r) throw new Error('Not a merge request link.');
+  const root = r.project.split('/').pop();
+  if (r.kind === 'gitlab') {
+    const base = `${r.origin}/api/v4/projects/${encodeURIComponent(r.project)}/repository`, H = token ? { 'PRIVATE-TOKEN': token } : {};
+    // one request: the whole tree as .tar.gz; if the server refuses (rate limit, size), file by file
+    try {
+      onProgress('Downloading the code archive...');
+      const res = await call(fetchFn, `${base}/archive.tar.gz?sha=${encodeURIComponent(sha)}`, H, 'Code archive');
+      const files = untar(await gunzip(res), want);
+      return { files, root, via: 'archive' };
+    } catch (e) { if (/access denied|not found/.test(e.message) && !/archive/i.test(e.message)) throw e; onProgress('The archive did not work (' + e.message.split('.')[0] + '); reading file by file...'); }
+    const paths = [];
+    let next = `${base}/tree?ref=${encodeURIComponent(sha)}&recursive=true&per_page=100&pagination=keyset`;
+    for (let guard = 0; next && guard < 400; guard++) {
+      const res = await call(fetchFn, next, H, 'File list');
+      for (const x of await res.json()) if (x.type === 'blob' && want(x.path)) paths.push(x.path);
+      const link = res.headers.get('link') || ''; const m = /<([^>]+)>;\s*rel="next"/.exec(link); next = m ? m[1] : null;
+    }
+    const files = await pool(paths, 8, async (p, i) => { if (i % 20 === 0) onProgress(`Reading ${i} / ${paths.length} files...`);
+      return { path: p, text: await (await call(fetchFn, `${base}/files/${encodeURIComponent(p)}/raw?ref=${encodeURIComponent(sha)}`, H, p)).text() }; });
+    return { files, root, via: 'files' };
+  }
+  // GitHub: the tree, then each file (raw.githubusercontent for public, the contents API with a token)
+  const H = { Accept: 'application/vnd.github+json', ...(token ? { Authorization: `Bearer ${token}` } : {}) };
+  const tree = await (await call(fetchFn, `${r.origin}/repos/${r.project}/git/trees/${sha}?recursive=1`, H, 'File list')).json();
+  const paths = (tree.tree || []).filter(x => x.type === 'blob' && want(x.path)).map(x => x.path);
+  const files = await pool(paths, 8, async (p, i) => { if (i % 20 === 0) onProgress(`Reading ${i} / ${paths.length} files...`);
+    const u = token ? `${r.origin}/repos/${r.project}/contents/${p.split('/').map(encodeURIComponent).join('/')}?ref=${sha}` : `https://raw.githubusercontent.com/${r.project}/${sha}/${p.split('/').map(encodeURIComponent).join('/')}`;
+    return { path: p, text: await (await call(fetchFn, u, token ? { ...H, Accept: 'application/vnd.github.raw' } : {}, p)).text() }; });
+  return { files, root, via: 'files' };
+}
+
+async function pool(items, n, fn) { const out = new Array(items.length); let k = 0;
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (k < items.length) { const i = k++; out[i] = await fn(items[i], i); } }));
+  return out; }
+async function gunzip(res) {
+  if (typeof DecompressionStream === 'undefined') throw new Error('this runtime cannot unpack .tar.gz');
+  return new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+}
+// a tar archive -> its files (GitLab puts everything under "<project>-<sha>/": that folder is dropped)
+function untar(buf, want) {
+  const dec = new TextDecoder(), out = []; let off = 0, longName = null, paxPath = null;
+  const str = (a, b) => dec.decode(buf.subarray(a, b)).replace(/\0.*$/s, '');
+  while (off + 512 <= buf.length) {
+    if (buf[off] === 0) break;
+    const name = str(off, off + 100), size = parseInt(str(off + 124, off + 136).trim() || '0', 8), type = String.fromCharCode(buf[off + 156] || 48), prefix = str(off + 345, off + 500);
+    const body = off + 512, data = buf.subarray(body, body + size);
+    if (type === 'L') longName = dec.decode(data).replace(/\0.*$/s, '');
+    else if (type === 'x') { const m = /\d+ path=([^\n]*)\n/.exec(dec.decode(data)); paxPath = m ? m[1] : null; }
+    else if (type === '0' || type === '\0' || type === '7') {
+      let p = paxPath || longName || (prefix ? prefix + '/' + name : name); longName = paxPath = null;
+      p = p.replace(/^[^/]+\//, '');
+      if (p && want(p)) out.push({ path: p, text: dec.decode(data) });
+    } else if (type !== 'g') { longName = paxPath = null; }
+    off = body + Math.ceil(size / 512) * 512;
+  }
+  return out;
+}
+
+// ---- the conversation: comment threads, those on a line carry where (path, line in the new file, or old_line for removed code) ----
+// -> [{ path, line, oldLine, resolved, general, verdict, notes: [{ author, body, at }] }]
+export async function fetchReviewComments(url, { token = '', fetchFn = globalThis.fetch } = {}) {
+  const r = parseReviewUrl(url); if (!r) throw new Error('Not a merge request link.');
+  if (r.kind === 'gitlab') {
+    const base = `${r.origin}/api/v4/projects/${encodeURIComponent(r.project)}/merge_requests/${r.iid}/discussions`, H = token ? { 'PRIVATE-TOKEN': token } : {};
+    const all = [];
+    for (let page = 1; page <= 20; page++) { const res = await call(fetchFn, `${base}?per_page=100&page=${page}`, H, 'Comments'); const l = await res.json(); all.push(...l);
+      const next = res.headers.get('x-next-page'); if (!l.length || (next !== null ? !next : l.length < 100)) break; }
+    const out = [];
+    for (const d of all) { const notes = (d.notes || []).filter(n => !n.system); if (!notes.length) continue;
+      const pos = notes[0].position || null;
+      out.push({ path: pos ? pos.new_path || pos.old_path : null, line: pos ? pos.new_line || null : null, oldLine: pos ? pos.old_line || null : null,
+        resolved: notes.some(n => n.resolvable) ? notes.every(n => !n.resolvable || n.resolved) : null, general: !pos,
+        notes: notes.map(n => ({ author: n.author && (n.author.name || n.author.username) || '', body: n.body || '', at: n.created_at || '' })) }); }
+    return out;
+  }
+  const H = { Accept: 'application/vnd.github+json', ...(token ? { Authorization: `Bearer ${token}` } : {}) };
+  const get = async (u, what) => { const all = []; for (let page = 1; page <= 10; page++) { const l = await (await call(fetchFn, `${u}?per_page=100&page=${page}`, H, what)).json(); all.push(...l); if (l.length < 100) break; } return all; };
+  const [rc, ic, rv] = await Promise.all([get(`${r.origin}/repos/${r.project}/pulls/${r.iid}/comments`, 'Review comments'), get(`${r.origin}/repos/${r.project}/issues/${r.iid}/comments`, 'Comments'), get(`${r.origin}/repos/${r.project}/pulls/${r.iid}/reviews`, 'Reviews')]);
+  const out = [], byId = new Map();
+  for (const c of rc) { const n = { author: c.user && c.user.login || '', body: c.body || '', at: c.created_at || '' };
+    if (c.in_reply_to_id && byId.has(c.in_reply_to_id)) { byId.get(c.in_reply_to_id).notes.push(n); byId.set(c.id, byId.get(c.in_reply_to_id)); continue; }
+    const t = { path: c.path, line: c.side === 'LEFT' ? null : c.line || null, oldLine: c.side === 'LEFT' ? c.line || c.original_line : null, resolved: null, general: false, notes: [n] }; out.push(t); byId.set(c.id, t); }
+  for (const v of rv) if (v.body || v.state === 'APPROVED' || v.state === 'CHANGES_REQUESTED')
+    out.push({ path: null, line: null, oldLine: null, resolved: null, general: true, verdict: v.state === 'APPROVED' ? 'approved' : v.state === 'CHANGES_REQUESTED' ? 'changes requested' : null,
+      notes: [{ author: v.user && v.user.login || '', body: v.body || '', at: v.submitted_at || '' }] });
+  for (const c of ic) out.push({ path: null, line: null, oldLine: null, resolved: null, general: true, notes: [{ author: c.user && c.user.login || '', body: c.body || '', at: c.created_at || '' }] });
+  return out;
 }
