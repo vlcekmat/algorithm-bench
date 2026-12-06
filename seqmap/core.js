@@ -6,7 +6,7 @@ import { typeChange } from './diff.js';
 export function parseSpec(spec) {
   let s = String(spec || '').trim(), file = null, arity = null, params = null;
   const colon = s.lastIndexOf(':');
-  if (colon > 0 && /[\/\\.]\w+$/.test(s.slice(0, colon)) && /\.(java|kt|kts|py)$/.test(s.slice(0, colon))) { file = s.slice(0, colon); s = s.slice(colon + 1); }
+  if (colon > 0 && /[\/\\.]\w+$/.test(s.slice(0, colon)) && /\.(java|kt|kts|py|cpp|cc|cxx|c\+\+|hpp|hh|hxx|h|ipp|tpp|inl)$/.test(s.slice(0, colon))) { file = s.slice(0, colon); s = s.slice(colon + 1); }
   else if (colon > 0 && !s.includes('(')) { file = s.slice(0, colon); s = s.slice(colon + 1); }
   const pm = /\(([^)]*)\)$/.exec(s); if (pm) { params = pm[1].split(',').map(x => x.trim()).filter(Boolean); s = s.slice(0, pm.index); }
   const am = /\/(\d+)$/.exec(s); if (am) { arity = +am[1]; s = s.slice(0, am.index); }
@@ -210,7 +210,8 @@ export function toDiagram(graph, tree, { returns = true, title = null, status = 
   const callLabel = (step, tgt, mode = 'short') => {
     const m = graph.methods.get(tgt.id), e = step.edge;
     const typed = /typed/.test(mode) ? typedArgs(e.args || '', m) : e.args || '';
-    let l = e.name + '(' + (mode === 'full' || mode === 'typed' ? typed : shortArgs(typed)) + ')';
+    // constructors read as what they do: new Order(...)
+    let l = (e.name === '<init>' && m ? (m.cpp ? '' : 'new ') + m.owner.simple : e.name) + '(' + (mode === 'full' || mode === 'typed' ? typed : shortArgs(typed)) + ')';
     const objT = typeOf(tgt.obj);
     if (m && !m.external && objT && m.owner.fqn !== tgt.obj) l += ' [' + m.owner.name + ']';
     if (m && m.external && m.inheritedFrom) l += ' [' + m.inheritedFrom + ']';

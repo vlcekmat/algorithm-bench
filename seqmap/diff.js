@@ -1,3 +1,4 @@
+import { langOf } from './parsers.js';
 // Review support: which methods, classes and fields a unified diff (GitLab "Plain diff", git diff) touches.
 // Line numbers in the diff are matched against the code that was analyzed, which must be the new version (the merge request's source branch).
 
@@ -50,9 +51,9 @@ export function diffChanges(graph, codeFiles, diffFiles) {
     files: { code: [], other: [], deleted: [], unmatched: [] }, mismatched: 0, hunks: 0,
     lines: new Map() };   // path -> { added: Set(line), removedBefore: Set(line) } (for statement-level marks)
   const typesIn = new Map(); for (const t of graph.types.values()) if (t.file && !t.facade) { if (!typesIn.has(t.file.path)) typesIn.set(t.file.path, []); typesIn.get(t.file.path).push(t); }
-  const fnsIn = new Map(); for (const m of graph.methods.values()) if (!m.external && m.fn && m.fn.endLine) { const p = m.owner.file && m.owner.file.path; if (!p) continue; if (!fnsIn.has(p)) fnsIn.set(p, []); fnsIn.get(p).push(m); }
+  const fnsIn = new Map(); for (const m of graph.methods.values()) if (!m.external && m.fn && m.fn.endLine) { const p = m.file; if (!p) continue; if (!fnsIn.has(p)) fnsIn.set(p, []); fnsIn.get(p).push(m); }
   for (const f of diffFiles) {
-    const isCode = /\.(java|kt|py)$/.test(f.newPath);
+    const isCode = !!langOf(f.newPath);
     if (!isCode) { out.files.other.push(f.newPath); continue; }
     if (f.status === 'deleted') { out.files.deleted.push(f.oldPath); continue; }
     const p = match(f.newPath); if (!p) { out.files.unmatched.push(f.newPath); continue; }

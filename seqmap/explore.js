@@ -1,5 +1,6 @@
 // Explore: questions you ask a call graph while clicking through it (who calls this, what does it call, what is this type).
-// No drawing here; the bench renders the answers as clickable lists, the CLI could print them.
+// No drawing here; the bench renders the answers as clickable lists and maps (layerMap, methodMap, typeMap: nodes in
+// columns plus edges, ordered so few lines cross), the CLI could print them.
 import { roleOf, methodTypes } from './core.js';
 
 const short = id => String(id).replace(/^(ext|prim|tvar):/, '').split('.').pop();
@@ -105,4 +106,120 @@ export function overview(graph) {
   }
   entries.sort((a, b) => (b.controller - a.controller) || a.display.localeCompare(b.display));
   return { byRole: by, entries };
+}
+
+// ---------------- maps ----------------
+const ownerOfM = (graph, id) => { const m = graph.methods.get(id); return m && !m.external ? m.owner.fqn : null; };
+const typeRef = (graph, fqn, changes) => { const t = graph.types.get(fqn); return { id: fqn, name: t ? t.name : short(fqn), kind: t ? (t.facade ? 'module' : t.kind) : 'library', role: roleOf(graph, fqn), inProject: !!t,
+  methods: t ? t.methods.filter(m => !m.external && !m.ctor).length : 0, diff: changes && changes.types ? changes.types.get(fqn) || null : null }; };
+// type -> type call counts (the concrete class a call lands on, else the declaring one)
+function typeCalls(graph) {
+  if (graph._tc) return graph._tc;
+  const pair = new Map(), deg = new Map();
+  for (const [from, es] of graph.edges) { const a = ownerOfM(graph, from); if (!a) continue;
+    for (const e of es) { if (e.external) continue;
+      for (const t of e.targets) { const b = t.obj && graph.types.has(t.obj) ? t.obj : ownerOfM(graph, t.id); if (!b || b === a) continue;
+        const k = a + '\n' + b; pair.set(k, (pair.get(k) || 0) + 1); deg.set(a, (deg.get(a) || 0) + 1); deg.set(b, (deg.get(b) || 0) + 1); } } }
+  graph._tc = { pair, deg }; return graph._tc;
+}
+// put each column's nodes in the order of their neighbours (a few barycenter sweeps), so fewer lines cross
+function untangle(cols, edges) {
+  const pos = new Map(); const index = () => cols.forEach(c => c.nodes.forEach((n, i) => pos.set(n.id, i / Math.max(1, c.nodes.length - 1))));
+  const nb = new Map(); for (const e of edges) { for (const [x, y] of [[e.a, e.b], [e.b, e.a]]) { if (!nb.has(x)) nb.set(x, []); nb.get(x).push({ y, w: e.n || 1 }); } }
+  index();
+  for (let sweep = 0; sweep < 4; sweep++) for (const c of (sweep % 2 ? [...cols].reverse() : cols)) {
+    if (c.fixed) continue;
+    const bc = n => { const l = (nb.get(n.id) || []).filter(x => pos.has(x.y)); if (!l.length) return pos.get(n.id); const w = l.reduce((a, x) => a + x.w, 0); return l.reduce((a, x) => a + pos.get(x.y) * x.w, 0) / w; };
+    const keyed = c.nodes.map(n => ({ n, k: bc(n) })); keyed.sort((p, q) => p.k - q.k); c.nodes = keyed.map(x => x.n); index();
+  }
+  return cols;
+}
+
+// the whole project by layer: controllers / routes -> services -> ... -> data, each type a box, calls between types as lines
+// -> { cols: [{ role, nodes: [typeRef + { deg }], more }], edges: [{ a, b, n }] }
+export function layerMap(graph, { perCol = 14, changes = null } = {}) {
+  const { pair, deg } = typeCalls(graph);
+  const ORDER = ['controller', 'service', 'other', 'integration', 'repository', 'data'];
+  const by = {};
+  for (const t of graph.types.values()) { if (!t.file) continue; const r = roleOf(graph, t.fqn); (by[r] = by[r] || []).push({ ...typeRef(graph, t.fqn, changes), deg: deg.get(t.fqn) || 0 }); }
+  // roles say little (most code is 'other', typical for C++ and plain Python): lay the code out by who calls whom instead
+  const code = ORDER.filter(r => r !== 'data').reduce((n, r) => n + (by[r] ? by[r].length : 0), 0);
+  if (by.other && code > 6 && by.other.length / code > 0.6) return depthMap(graph, by, pair, perCol);
+  const cols = ORDER.filter(r => by[r] && by[r].length).map(role => {
+    const all = by[role].sort((a, b) => b.deg - a.deg || a.name.localeCompare(b.name));
+    const linked = all.filter(n => n.deg > 0), pick = (linked.length ? linked : all).slice(0, perCol);
+    return { role, nodes: pick, more: all.length - pick.length, total: all.length };
+  });
+  const shown = new Set(cols.flatMap(c => c.nodes.map(n => n.id)));
+  const edges = [];
+  for (const [k, n] of pair) { const [a, b] = k.split('\n'); if (shown.has(a) && shown.has(b)) edges.push({ a, b, n }); }
+  return { cols: untangle(cols, edges), edges };
+}
+
+// layers by calls: a type sits one column right of the furthest type that calls it (cycles cut), data types last
+function depthMap(graph, by, pair, perCol) {
+  const nodes = new Map(); for (const r in by) if (r !== 'data') for (const n of by[r]) nodes.set(n.id, n);
+  const out = new Map(), inc = new Map();
+  for (const [k, n] of pair) { const [a, b] = k.split('\n'); if (!nodes.has(a) || !nodes.has(b)) continue; if (!out.has(a)) out.set(a, []); out.get(a).push(b); inc.set(b, (inc.get(b) || 0) + n); }
+  const depth = new Map(), state = new Map();
+  // longest path from the types nothing calls, cycles cut where the walk meets a type it is still inside
+  const visit = (id, d) => { if (state.get(id) === 1 || (depth.has(id) && depth.get(id) >= d) || d > 12) return; state.set(id, 1); depth.set(id, d); for (const b of out.get(id) || []) visit(b, d + 1); state.set(id, 2); };
+  const roots = [...nodes.keys()].filter(id => !inc.has(id) && out.has(id));
+  for (const r of roots) visit(r, 0);
+  for (const id of nodes.keys()) if (!depth.has(id) && out.has(id)) visit(id, 0);
+  const MAXL = 5, cols = [];
+  for (const [id, d] of depth) { const l = Math.min(d, MAXL - 1); (cols[l] = cols[l] || []).push(nodes.get(id)); }
+  const title = l => l === 0 ? 'Calls in first' : l === MAXL - 1 ? `Layer ${l + 1} and deeper` : `Layer ${l + 1}`;
+  const C = cols.map((list, l) => { list = (list || []).sort((a, b) => b.deg - a.deg || a.name.localeCompare(b.name)); return { role: 'layer', title: title(l), nodes: list.slice(0, perCol), more: Math.max(0, list.length - perCol), total: list.length }; }).filter(c => c.nodes.length);
+  if (by.data && by.data.length) { const all = by.data.sort((a, b) => b.deg - a.deg || a.name.localeCompare(b.name)), pick = all.filter(n => n.deg > 0).slice(0, perCol); if (pick.length) C.push({ role: 'data', nodes: pick, more: all.length - pick.length, total: all.length }); }
+  const shown = new Set(C.flatMap(c => c.nodes.map(n => n.id))), edges = [];
+  for (const [k, n] of pair) { const [a, b] = k.split('\n'); if (shown.has(a) && shown.has(b)) edges.push({ a, b, n }); }
+  return { byCalls: true, cols: untangle(C, edges), edges };
+}
+
+// one method in the middle, who calls it on the left (two levels), what it calls on the right (two levels)
+// -> { center, cols: [{ level, nodes, more }], edges: [{ a, b, n, alt }] }
+export function methodMap(graph, id, { depth = 2, per = 9, libraries = false, changes = null } = {}) {
+  const m = graph.methods.get(id); if (!m) return null;
+  const ex = exploreIndex(graph);
+  const level = new Map([[id, 0]]), edges = new Map(), cols = new Map([[0, [id]]]);
+  const addE = (a, b, alt) => { const k = a + '\n' + b; const e = edges.get(k); if (e) e.n++; else edges.set(k, { a, b, n: 1, alt: !!alt }); };
+  const more = new Map();
+  const place = (x, l) => { if (level.has(x)) return level.get(x) === l || (l > 0 ? level.get(x) > 0 : level.get(x) < 0) || level.get(x) === 0; const c = cols.get(l) || []; if (c.length >= per) { more.set(l, (more.get(l) || 0) + 1); return false; } c.push(x); cols.set(l, c); level.set(x, l); return true; };
+  // callees
+  let front = [id];
+  for (let d = 1; d <= depth; d++) { const next = [];
+    for (const f of front) for (const e of graph.edges.get(f) || []) {
+      if (e.external && !libraries) continue;
+      for (const t of e.targets) { const known = level.has(t.id); if (place(t.id, d)) { addE(f, t.id, e.targets.length > 1); if (!known) next.push(t.id); } } }
+    front = next; }
+  // callers
+  front = [id];
+  for (let d = 1; d <= depth; d++) { const next = [];
+    for (const f of front) for (const c of ex.callers.get(f) || []) { const known = level.has(c.from); if (place(c.from, -d)) { addE(c.from, f); if (!known) next.push(c.from); } }
+    front = next; }
+  const levels = [...cols.keys()].sort((a, b) => a - b);
+  const out = levels.map(l => ({ level: l, fixed: l === 0, nodes: cols.get(l).map(x => methodRef(graph, x, changes)), more: more.get(l) || 0 }));
+  const E = [...edges.values()].filter(e => level.has(e.a) && level.has(e.b));
+  return { center: methodRef(graph, id, changes), cols: untangle(out, E), edges: E };
+}
+
+// one type in the middle: its super types above and sub types below; types that call it or hold it on the left,
+// types it calls or holds on the right
+// -> { center, supers, subs, left: [{ ...typeRef, n, fields }], right: [{ ...typeRef, n, fields }] }
+export function typeMap(graph, fqn, { per = 10, changes = null } = {}) {
+  const t = graph.types.get(fqn); if (!t) return null;
+  const { pair } = typeCalls(graph);
+  const left = new Map(), right = new Map();
+  const bump = (map, id, n, field) => { if (!map.has(id)) map.set(id, { ...typeRef(graph, id, changes), n: 0, fields: [] }); const x = map.get(id); x.n += n; if (field) x.fields.push(field); };
+  for (const [k, n] of pair) { const [a, b] = k.split('\n'); if (b === fqn) bump(left, a, n); if (a === fqn) bump(right, b, n); }
+  for (const f of t.fields.values()) if (f.t && f.t.k === 'type') { const R = graph.resolveRef(f.t.t, t, null); for (const id of R ? refIds(R) : []) if (id !== fqn && graph.types.has(id)) bump(right, id, 0, f.n); }
+  for (const o of graph.types.values()) { if (o === t) continue;
+    for (const f of o.fields.values()) if (f.t && f.t.k === 'type') { const R = graph.resolveRef(f.t.t, o, null); if (R && refIds(R).includes(fqn)) bump(left, o.fqn, 0, f.n); } }
+  const supers = new Set(graph.ancestors(fqn)); supers.delete(fqn);
+  for (const s of [...supers, ...t.subs.map(x => x.fqn)]) { left.delete(s); right.delete(s); }
+  const top = (map) => { const l = [...map.values()].sort((a, b) => (b.n + b.fields.length) - (a.n + a.fields.length) || a.name.localeCompare(b.name)); return { list: l.slice(0, per), more: Math.max(0, l.length - per) }; };
+  const L = top(left), R = top(right);
+  return { center: typeRef(graph, fqn, changes), supers: t.supers.map(s => graph.types.has(s.id) ? typeRef(graph, s.id, changes) : { id: s.id, name: idText(s), role: 'library', inProject: false, kind: 'library' }),
+    subs: t.subs.slice(0, per).map(s => typeRef(graph, s.fqn, changes)), subsMore: Math.max(0, t.subs.length - per), left: L.list, leftMore: L.more, right: R.list, rightMore: R.more };
 }

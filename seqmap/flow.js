@@ -22,8 +22,8 @@ export const clip = s => { s = String(s).replace(/\s+/g, ' ').trim(); return s.l
 const unparen = s => String(s).replace(/^\((.*)\)$/s, '$1');
 const headOf = (n, body) => clip(n.text.slice(0, body ? body.startIndex - n.startIndex : undefined).replace(/\{\s*$/, ''));
 // Java lambdas and Kotlin trailing lambdas with a block shrink to { ... }
-const bodyless = n => { let s = n.text; for (const c of descendants(n, x => (x.type === 'lambda_expression' && field(x, 'body') && field(x, 'body').type === 'block') || x.type === 'annotated_lambda' || x.type === 'lambda_literal' || (x.type === 'class_body' && x.parent && x.parent.type === 'object_creation_expression')))
-  s = s.replace(c.text, c.type === 'class_body' ? '{ ... }' : c.type === 'lambda_expression' ? field(c, 'parameters') ? field(c, 'parameters').text + ' -> { ... }' : '{ ... }' : '{ ... }'); return clip(s); };
+const bodyless = n => { let s = n.text; for (const c of descendants(n, x => (x.type === 'lambda_expression' && field(x, 'body') && (field(x, 'body').type === 'block' || field(x, 'body').type === 'compound_statement')) || x.type === 'annotated_lambda' || x.type === 'lambda_literal' || (x.type === 'class_body' && x.parent && x.parent.type === 'object_creation_expression')))
+  s = s.replace(c.text, c.type === 'class_body' ? '{ ... }' : c.type === 'lambda_expression' && field(c, 'captures') ? c.text.slice(0, field(c, 'body').startIndex - c.startIndex) + '{ ... }' : c.type === 'lambda_expression' ? field(c, 'parameters') ? field(c, 'parameters').text + ' -> { ... }' : '{ ... }' : '{ ... }'); return clip(s); };
 function descendants(n, pred, acc = []) { for (const c of kids(n)) { if (pred(c)) acc.push(c); else descendants(c, pred, acc); } return acc; }
 
 // a plain statement spans its lines (a call inside a multi-line lambda still belongs to it)
@@ -243,7 +243,94 @@ function inferPy(v) {
   return null;
 }
 
-const FRONT = { java, kotlin, python };
+// ---------------- C++ ----------------
+// the name inside a declarator: *x, &o, x[3], x = 1, f(int)
+const cppName = d => { for (let i = 0; d && i < 20; i++) { if (/identifier|destructor_name|operator_name/.test(d.type)) return d.text; d = field(d, 'declarator') || kids(d).find(c => /declarator|identifier/.test(c.type)); } return d ? d.text : '?'; };
+const cppDecls = n => { const out = []; for (let i = 0; i < n.childCount; i++) if (n.fieldNameForChild(i) === 'declarator') out.push(n.child(i)); return out; };
+const cppType = (ty, d) => { const t = ty ? ty.text.replace(/\s+/g, ' ').replace(/\b(const|volatile|constexpr|static|mutable|inline)\b\s*/g, '').trim() : 'auto';
+  const star = d ? (/^[\s\S]*?(?=[A-Za-z_])/.exec(d.text) || [''])[0].replace(/\s/g, '') : ''; return (t + (star && !/[=(]/.test(star) ? star : '')).replace(/\s*([*&]+)$/, '$1'); };
+const cppBody = n => { if (!n) return []; return n.type === 'compound_statement' ? kids(n).flatMap(c => cpp.stmt(c, cpp._V)) : cpp.stmt(n, cpp._V); };
+const cpp = {
+  method: n => n.type === 'function_definition',
+  params(m) { let d = field(m, 'declarator'); for (let i = 0; d && d.type !== 'function_declarator' && i < 10; i++) d = field(d, 'declarator') || kids(d)[0];
+    return kids(d ? field(d, 'parameters') : null).filter(p => /parameter_declaration/.test(p.type)).map(p => ({ n: field(p, 'declarator') ? cppName(field(p, 'declarator')) : '_', t: cppType(field(p, 'type'), field(p, 'declarator')) })); },
+  body: m => field(m, 'body'),
+  stmts(n, V) { cpp._V = V; return cppBody(n); },
+  stmt(n, V) { cpp._V = V; return withEnd(n, cpp.stmt0(n, V)); },
+  stmt0(n, V) {
+    const L = line(n), semi = s => s.replace(/;\s*$/, '');
+    const cond = c => clip(unparen((c && c.type === 'condition_clause' ? c.text : c ? c.text : '').trim()));
+    switch (n.type) {
+      case 'comment': case 'empty_statement': case 'static_assert_declaration': case 'using_declaration': case 'alias_declaration': case 'type_definition': return [];
+      case 'compound_statement': return cpp.stmts(n, V);
+      case 'labeled_statement': return cpp.stmt(kids(n).at(-1), V);
+      case 'declaration': {
+        const ty = field(n, 'type'), names = [];
+        for (const d of cppDecls(n)) { const nm = cppName(d); names.push(nm); const v = d.type === 'init_declarator' ? field(d, 'value') : null;
+          V.push({ n: nm, t: ty && ty.type !== 'placeholder_type_specifier' ? cppType(ty, d) : v ? inferCpp(v) || 'auto' : 'auto', line: L }); }
+        return [{ k: 'stmt', text: semi(bodyless(n)), line: L, assign: names.join(', ') }]; }
+      case 'expression_statement': { const e = kids(n)[0];
+        if (e && e.type === 'throw_expression') return [{ k: 'throw', text: semi(bodyless(n)), line: L }];
+        const a = e && e.type === 'assignment_expression' ? field(e, 'left').text : e && e.type === 'update_expression' ? (field(e, 'argument') || kids(e)[0]).text : null;
+        return [{ k: 'stmt', text: semi(bodyless(n)), line: L, assign: a }]; }
+      case 'if_statement': { const alt = field(n, 'alternative'), init = kids(field(n, 'condition')).find(c => c.type === 'init_statement' || c.type === 'declaration');
+        const c = field(n, 'condition'), head = /^\s*constexpr\b/.test(n.text.slice(2)) ? 'constexpr ' : '';
+        return [{ k: 'if', cond: head + cond(c), then: cpp.stmts(field(n, 'consequence'), V), else: alt ? cpp.stmts(alt.type === 'else_clause' ? kids(alt).at(-1) : alt, V) : null, line: L, init: init ? init.text : undefined }]; }
+      case 'for_range_loop': { const d = field(n, 'declarator'), nm = d ? (d.type === 'structured_binding_declarator' ? '[' + kids(d).map(x => x.text).join(', ') + ']' : cppName(d)) : '?';
+        const ty = cppType(field(n, 'type'), null).replace(/[&*]+$/, '') || 'auto', right = field(n, 'right');
+        V.push({ n: nm, t: ty === 'auto' ? 'element' : ty, line: L });
+        return [{ k: 'loop', kind: 'foreach', head: clip(`for (${ty} ${nm} : ${right ? right.text : ''})`), var: nm, body: cpp.stmts(field(n, 'body'), V), line: L }]; }
+      case 'for_statement': { const init = field(n, 'initializer');
+        if (init && init.type === 'declaration') for (const d of cppDecls(init)) V.push({ n: cppName(d), t: cppType(field(init, 'type'), d), line: L });
+        return [{ k: 'loop', kind: 'for', head: headOf(n, field(n, 'body')), body: cpp.stmts(field(n, 'body'), V), line: L }]; }
+      case 'while_statement': return [{ k: 'loop', kind: 'while', head: 'while ' + cond(field(n, 'condition')), body: cpp.stmts(field(n, 'body'), V), line: L }];
+      case 'do_statement': return [{ k: 'loop', kind: 'do', head: 'do ... while ' + cond(field(n, 'condition')), body: cpp.stmts(field(n, 'body'), V), line: L }];
+      case 'try_statement': {
+        const catches = kids(n).filter(c => c.type === 'catch_clause').map(c => { const ps = field(c, 'parameters'), p = kids(ps).find(x => /parameter_declaration/.test(x.type));
+          if (p && field(p, 'declarator')) V.push({ n: cppName(field(p, 'declarator')), t: cppType(field(p, 'type'), null), line: line(c) });
+          return { head: 'catch ' + clip(ps ? ps.text : '(...)'), body: cpp.stmts(field(c, 'body'), V) }; });
+        return [{ k: 'try', head: 'try', body: cpp.stmts(field(n, 'body'), V), catches, fin: null, line: L }]; }
+      case 'switch_statement': {
+        const cases = [];
+        for (const c of kids(field(n, 'body'))) {
+          if (c.type !== 'case_statement') continue;
+          const v = field(c, 'value'), body = kids(c).filter(x => x !== v && x.id !== (v && v.id));
+          const label = v ? 'case ' + clip(v.text) : 'default';
+          // case 1: case 2: { ... } -> one branch with both labels
+          const prev = cases[cases.length - 1];
+          if (prev && !prev.body.length && !prev.closed) { prev.label += ', ' + label; prev.body = body.flatMap(x => cpp.stmt(x, V)); continue; }
+          cases.push({ label: label === 'default' ? 'else' : label, body: body.flatMap(x => cpp.stmt(x, V)) });
+        }
+        // the break that ends a case only closes the case
+        for (const c of cases) if (c.body.length && c.body[c.body.length - 1].k === 'break') c.body.pop();
+        return [{ k: 'switch', subject: cond(field(n, 'condition')), cases, line: L }]; }
+      case 'return_statement': case 'co_return_statement': return [{ k: 'return', text: semi(bodyless(n)), line: L }];
+      case 'throw_statement': return [{ k: 'throw', text: semi(bodyless(n)), line: L }];
+      case 'break_statement': return [{ k: 'break', text: 'break', line: L }];
+      case 'continue_statement': return [{ k: 'continue', text: 'continue', line: L }];
+      case 'goto_statement': return [{ k: 'stmt', text: semi(n.text), line: L }];
+      case 'function_definition': case 'class_specifier': case 'struct_specifier': return [{ k: 'stmt', text: clip(headOf(n, field(n, 'body'))), line: L }];
+    }
+    if (/^preproc_/.test(n.type)) return kids(n).filter(c => !/^preproc_(arg|directive)$|identifier/.test(c.type) && c.type !== 'comment').flatMap(c => /statement|declaration/.test(c.type) ? cpp.stmt(c, V) : []);
+    return [{ k: 'stmt', text: semi(bodyless(n)), line: L }];
+  },
+};
+function inferCpp(v) {
+  if (!v) return null;
+  if (v.type === 'new_expression') return (field(v, 'type') || v).text + '*';
+  if (v.type === 'call_expression') { const f = field(v, 'function'); const t = f ? f.text : '';
+    let m = /(?:^|::)(make_unique|make_shared)\s*<\s*([\w:]+)/.exec(t); if (m) return (m[1] === 'make_unique' ? 'unique_ptr<' : 'shared_ptr<') + m[2] + '>';
+    m = /(?:^|::)(?:static|dynamic|reinterpret|const)_cast\s*<\s*(.+)>$/.exec(t); if (m) return m[1];
+    if (/^[A-Z]\w*$/.test(t)) return t; return null; }
+  if (v.type === 'compound_literal_expression') return (field(v, 'type') || v).text;
+  if (v.type === 'string_literal' || v.type === 'raw_string_literal') return 'const char*';
+  if (v.type === 'number_literal') return /[.eE]/.test(v.text) && !/^0x/i.test(v.text) ? 'double' : 'int';
+  if (v.type === 'true' || v.type === 'false') return 'bool';
+  if (v.type === 'lambda_expression') return 'lambda';
+  return null;
+}
+
+const FRONT = { java, kotlin, python, cpp };
 
 // tree: a parsed file; fn: the method's model (line, endLine); lang: 'java' | 'kotlin'
 export function flowOf(tree, lang, fn) {
@@ -258,7 +345,7 @@ export function flowOf(tree, lang, fn) {
 // ---- marks from the call graph and a diff ----
 // calls: project methods called on a statement's own lines (the header of an if / loop counts for the decision)
 export function annotateFlow(flow, graph, m, changes) {
-  const edges = graph.edges.get(m.id) || [], lines = changes && m.owner.file ? changes.lines.get(m.owner.file.path) : null;
+  const edges = graph.edges.get(m.id) || [], lines = changes && m.file ? changes.lines.get(m.file) : null;
   const own = s => s.k === 'if' || s.k === 'loop' || s.k === 'switch' || s.k === 'try' || s.k === 'block' ? [s.line, s.line] : [s.line, (s.endLine || s.line)];
   (function visit(list) { for (const s of list) {
     const [a, b] = own(s);

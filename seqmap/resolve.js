@@ -1,4 +1,4 @@
-// Resolver: file models from the Java, Kotlin and Python frontends -> call graph.
+// Resolver: file models from the Java, Kotlin, Python and C++ frontends -> call graph.
 // Knows class-based OO semantics shared by these languages (packages, imports, nested types, inheritance,
 // overloads, virtual dispatch). Nothing in here looks at syntax trees.
 //
@@ -22,7 +22,8 @@ export function buildGraph(files) {
 
   // ---- 1. types ----
   function addType(d, fm, outer, fqnAs) {
-    const fqn = fqnAs || (outer ? outer.fqn + '.' : fm.pkg ? fm.pkg + '.' : '') + d.name;
+    const pkg = d.pkg != null ? d.pkg : fm.pkg;   // C++: each type carries its namespace
+    const fqn = fqnAs || (outer ? outer.fqn + '.' : pkg ? pkg + '.' : '') + d.name;
     const t = { fqn, name: outer ? outer.name + '.' + d.name : d.name, simple: d.name, kind: d.kind, abstract: !!d.abstract, file: fm, outer, decl: d,
       line: d.line, tparams: d.tparams || [], annotations: d.annotations || [], fields: new Map(), methods: [], supers: [], subs: [], nested: new Map() };
     types.set(fqn, t); if (outer) outer.nested.set(d.name, t);
@@ -31,6 +32,8 @@ export function buildGraph(files) {
   }
   for (const fm of files) {
     for (const d of fm.types) addType(d, fm, null);
+    // C++: free functions, one type per namespace (and per file outside any namespace), made by lang/cpp.js link()
+    for (const d of fm.facades || []) addType(d, fm, null, d.fqn).facade = true;
     const py = fm.lang === 'python';
     if ((fm.fns && fm.fns.length) || (py && fm.props && fm.props.length)) {
       // Kotlin: top-level functions sit on FileKt; Python: on the module itself (app.orders.create_order)
@@ -57,6 +60,7 @@ export function buildGraph(files) {
     name = name.replace(/\?$/, '').replace(/<.*$/, '').trim();
     if (PRIM[name]) return 'prim:' + PRIM[name];
     if (env && tvarsOf(env).has(name)) return 'tvar:' + name;
+    if (env && env.file && env.file.lang === 'cpp') { const c = cppName(name, env); if (c) return c; }
     if (types.has(name)) return name;
     if (name.includes('.')) {
       const [head, ...rest] = name.split('.');
@@ -72,6 +76,28 @@ export function buildGraph(files) {
       for (const im of fm.imports) if (im.star && types.has(im.path + '.' + name)) return im.path + '.' + name;
     }
     return 'ext:' + name;
+  }
+  // C++: a name as written -> a project type, looked up from the inner namespace outwards, then through using / using namespace
+  const cppNs = new Set(['']);
+  for (const t of types.values()) if (t.file && t.file.lang === 'cpp') { let p = t.facade ? t.decl.ns : t.outer ? '' : t.decl.pkg || ''; while (p) { cppNs.add(p); p = p.split('.').slice(0, -1).join('.'); } }
+  const nsOf = env => { let t = env.type; while (t && t.outer) t = t.outer; return !t ? '' : t.facade ? t.decl.ns || '' : t.decl.pkg || ''; };
+  const prefixes = ns => { const out = [], parts = ns ? ns.split('.') : []; for (let i = parts.length; i >= 0; i--) out.push(parts.slice(0, i).join('.')); return out; };
+  const fq = (p, n) => p ? p + '.' + n : n;
+  function cppFind(name, env, have) {
+    const fm = env.file, [head, ...rest] = name.split('.');
+    const al = fm.imports.find(i => i.alias === head && !i.star);
+    const names = al ? [[al.path, ...rest].join('.'), name] : [name];
+    for (const nm of names) {
+      for (const p of prefixes(nsOf(env))) if (have(fq(p, nm))) return fq(p, nm);
+      for (const im of fm.imports) if (im.star) for (const p of prefixes(im.ns || '')) if (have(fq(fq(p, im.path), nm))) return fq(fq(p, im.path), nm);
+    }
+    return null;
+  }
+  function cppName(name, env) {
+    if (!name.includes('.') && env.type) { const n = nestedIn(env.type, name); if (n) return n.fqn; }
+    const al = env.file.imports.find(i => i.alias === name && i.typedef);
+    if (al) { const r = typeName(al.typedef.n, { ...env, file: { ...env.file, imports: env.file.imports.filter(i => i !== al) } }); if (r) return r; }
+    return cppFind(name, env, id => types.has(id) && !types.get(id).facade);
   }
   const T = (id, args = []) => id ? { id, args } : null;
   function typeOfRef(ref, env) { if (!ref) return null; const id = typeName(ref.n, env); return T(id, (ref.args || []).map(a => typeOfRef(a, env))); }
@@ -90,15 +116,17 @@ export function buildGraph(files) {
     for (const f of t.decl.fields || []) t.fields.set(f.n, f);
     for (const f of t.decl.props || []) t.fields.set(f.n, f);
     for (const fn of t.decl.methods || []) {
-      const env = { type: t, file: t.file, fn };
+      const env = { type: t, file: fn.srcFile || t.file, fn };
       const sig = sigOf(fn.name, fn.params, env);
-      const m = { id: t.fqn + '#' + sig, owner: t, name: fn.name, sig, fn, params: fn.params, line: fn.line, file: t.file.path,
+      // fn.srcFile: C++ methods defined in another file than their class (OrderService.h / OrderService.cpp)
+      const m = { id: t.fqn + '#' + sig, owner: t, name: fn.name, sig, fn, params: fn.params, line: fn.line, file: (fn.srcFile || t.file).path, src: fn.srcFile || t.file,
+        cppVirtual: !!fn.cppVirtual, cpp: (fn.srcFile || t.file).lang === 'cpp',
         abstract: !!fn.abstract, isPrivate: !!fn.isPrivate, isStatic: !!fn.isStatic || t.facade || t.kind === 'object', ctor: !!fn.ctor,
         minArgs: fn.params.filter(p => !p.opt && !p.vararg).length, maxArgs: fn.params.some(p => p.vararg) ? Infinity : fn.params.length,
         display: t.name + '.' + fn.name, ptypes: fn.params.map(p => typeName(p.t && p.t.n, env) || '?') };
       if (methods.has(m.id)) continue;
       methods.set(m.id, m); t.methods.push(m);
-      if (t.facade) { const k = (t.file.pkg ? t.file.pkg + '.' : '') + fn.name; if (!topFns.has(k)) topFns.set(k, []); topFns.get(k).push(m); }
+      if (t.facade) { const k = t.decl.ns != null ? fq(t.decl.ns, fn.name) : (t.file.pkg ? t.file.pkg + '.' : '') + fn.name; if (!topFns.has(k)) topFns.set(k, []); topFns.get(k).push(m); }
     }
   }
   stats.methods = methods.size;
@@ -169,7 +197,7 @@ export function buildGraph(files) {
 
   function retT(m, recvT, args, env, d) {
     if (m.external) return extRet(recvT, m.name, args, env, d);
-    const fn = m.fn, menv = { type: m.owner, file: m.owner.file, fn };
+    const fn = m.fn, menv = { type: m.owner, file: m.src || m.owner.file, fn };
     let r = null;
     if (fn.ret && fn.ret.k) r = evalT(fn.ret, menv, d + 1);        // Kotlin expression body without a declared type
     else if (fn.ret) r = typeOfRef(fn.ret, menv);
@@ -230,7 +258,7 @@ export function buildGraph(files) {
     let found = picked;
     if (found.length > 1 && argc > 0 && d < DEPTH) {
       const argTs = args.map(a => evalT(a, env, d + 1));
-      const scored = found.map(m => ({ m, s: argTs.reduce((s, at, i) => { const p = m.params[Math.min(i, m.params.length - 1)]; return s + compat(at, p && typeOfRef(p.t, { type: m.owner, file: m.owner.file, fn: m.fn })); }, 0) }));
+      const scored = found.map(m => ({ m, s: argTs.reduce((s, at, i) => { const p = m.params[Math.min(i, m.params.length - 1)]; return s + compat(at, p && typeOfRef(p.t, { type: m.owner, file: m.src || m.owner.file, fn: m.fn })); }, 0) }));
       const best = Math.max(...scored.map(x => x.s));
       found = scored.filter(x => x.s === best).map(x => x.m);
     }
@@ -245,6 +273,15 @@ export function buildGraph(files) {
   // -> { recvT, decls: [Method], ctor, extName, viaThis, isSuper, objType }
   function resolveCall(e, env, d = 0) {
     const out = { recvT: null, decls: [], ctor: null, extName: null, viaThis: false, isSuper: false };
+    if (e.recv && e.recv.qual && env.file && env.file.lang === 'cpp') {
+      // ns::helper(...), Type::staticMethod(...), Base::method(...) (an explicit, non-virtual call)
+      const tn = typeName(e.recv.n, env), t = types.get(tn);
+      if (t && !t.facade) { out.recvT = T(t.fqn); out.decls = lookup(t, e.n, e.argc, e.args, env, d); out.isSuper = true; out.viaThis = !!env.type && isSub(env.type.fqn, t.fqn);
+        if (!out.decls.length) out.extName = e.n; return out; }
+      const ns = cppFind(e.recv.n, env, id => cppNs.has(id));
+      if (ns != null) { const ok = (topFns.get(fq(ns, e.n)) || []).filter(m => arityOk(m, e.argc)); if (ok.length) { out.recvT = T(ok[0].owner.fqn); out.decls = ok; return out; } }
+      out.recvT = T('ext:' + e.recv.n); out.extName = e.n; return out;
+    }
     if (!e.recv || e.recv.k === 'this' || e.recv.k === 'super') {
       out.isSuper = !!e.recv && e.recv.k === 'super';
       let owner = env.type;
@@ -261,8 +298,10 @@ export function buildGraph(files) {
           if (t) { out.recvT = T(t.fqn); out.decls = lookup(t, e.n, e.argc, e.args, env, d); return out; }
           out.recvT = T(tn); out.extName = e.n; return out;
         }
-        // Kotlin top-level function (same package or imported)
+        // Kotlin top-level function (same package or imported); C++ free function (this namespace, the outer ones, using namespace)
         const pk = env.file ? env.file.pkg : '', cands = [...(topFns.get((pk ? pk + '.' : '') + e.n) || [])];
+        if (env.file && env.file.lang === 'cpp') { for (const p of prefixes(nsOf(env))) if (p !== pk) cands.push(...(topFns.get(fq(p, e.n)) || []));
+          for (const im of env.file.imports) if (im.star) cands.push(...(topFns.get(fq(im.path, e.n)) || [])); else if (im.alias === e.n) cands.push(...(topFns.get(im.path) || [])); }
         for (const im of env.file ? env.file.imports : []) if (!im.star && im.alias === e.n) cands.push(...(topFns.get(im.path) || []));
         const ok = cands.filter(m => arityOk(m, e.argc));
         if (ok.length) { out.recvT = T(ok[0].owner.fqn); out.decls = ok; return out; }
@@ -284,6 +323,8 @@ export function buildGraph(files) {
   // concrete methods a call to `decl` on a receiver of static type `recv` can land in
   function targetsOf(decl, recv, R) {
     if (R.isSuper || decl.isStatic || decl.isPrivate || decl.ctor || decl.owner.kind === 'object') return { list: [{ m: decl, obj: null }], dispatch: false };
+    // C++: a method that is not virtual (and overrides nothing virtual) runs exactly the declared one
+    if (decl.cpp && !decl.cppVirtual && !hierarchy(decl.owner).some(h => h.methods.some(x => x.cppVirtual && x.name === decl.name))) return { list: [{ m: decl, obj: null }], dispatch: false };
     const base = types.get(recv) || decl.owner;
     const pairs = [];   // one entry per (implementation, concrete class) so each class gets its own branch
     for (const s of allSubs(base)) {
@@ -359,13 +400,13 @@ export function buildGraph(files) {
     const id = (t ? t.fqn : ownerId) + '#' + name + '(…)';
     if (!methods.has(id)) {
       const owner = t || { fqn: ownerId, name: ownerId.replace(/^(ext|prim):/, ''), simple: ownerId.replace(/^(ext|prim):/, ''), kind: 'external', methods: [], supers: [], subs: [], tparams: [], external: true };
-      methods.set(id, { id, owner, name, sig: name + '(…)', params: [], external: true, inheritedFrom, display: owner.name + '.' + name, file: t ? t.file.path : null, line: t ? t.line : null });
+      methods.set(id, { id, owner, name, sig: name + '(…)', params: [], external: true, inheritedFrom, display: owner.name.replace(/^std\./, 'std::') + '.' + name, file: t ? t.file.path : null, line: t ? t.line : null });
     }
     return id;
   }
   for (const m of [...methods.values()]) {
     if (m.external) continue;
-    const env = { type: m.owner, file: m.owner.file, fn: m.fn };
+    const env = { type: m.owner, file: m.src || m.owner.file, fn: m.fn };
     const list = [];
     for (const c of m.fn.calls) {
       stats.calls++;
@@ -392,11 +433,17 @@ export function buildGraph(files) {
         const impls = !t && !R.recvT.id.startsWith('prim:') ? extImpls(R.recvT, R.extName, c.argc) : [];
         if (impls.length) list.push({ ...base, declared: id, dispatch: true, external: false, extIface: R.recvT.id.slice(4), targets: impls.map(x => ({ id: x.m.id, obj: x.obj.fqn })) });
         else list.push({ ...base, declared: id, dispatch: false, external: true, targets: [{ id, obj: t ? t.fqn : R.recvT.id }] });
-      } else if (!R.ctor && !c.ctor && c.recv && m.owner.file && m.owner.file.lang === 'python' && pyRecvName(c.recv)) {
+      } else if (!R.ctor && !c.ctor && c.recv && m.src && (m.src.lang === 'python' || m.src.lang === 'cpp') && pyRecvName(c.recv)) {
         // Python: an object we cannot type (a logger, a DB session, a parameter without a type hint) is a library object named after the variable
+        // (C++ too: an auto variable from a library call, a template parameter)
         stats.external++;
         const id = extMethod('ext:' + pyRecvName(c.recv), c.n, null);
         list.push({ ...base, declared: id, dispatch: false, external: true, untyped: true, targets: [{ id, obj: 'ext:' + pyRecvName(c.recv) }] });
+      } else if (!R.ctor && !c.ctor && !c.recv && m.cpp) {
+        // C++: a free function that is not in the project (assert, strlen, a C API): a library call
+        stats.external++;
+        const id = extMethod('ext:library', c.n, null);
+        list.push({ ...base, declared: id, dispatch: false, external: true, targets: [{ id, obj: 'ext:library' }] });
       } else if (c.ctor) {
         // Python: building an object whose class has no __init__ of its own: nothing to draw
       } else if (!R.ctor) {
@@ -408,6 +455,6 @@ export function buildGraph(files) {
   }
   const ancestors = fqn => { const t = types.get(fqn); return t ? hierarchy(t).map(h => h.fqn) : []; };
   // a declared type (parameter, return, field) as { id, args } in the scope of a type and maybe a function
-  const resolveRef = (ref, t, fn) => typeOfRef(ref, { type: t, file: t.file, fn });
-  return { types, methods, edges, stats, ancestors, narrow, resolveRef, lang: [...new Set(files.map(f => f.lang))] };
+  const resolveRef = (ref, t, fn) => typeOfRef(ref, { type: t, file: (fn && fn.srcFile) || t.file, fn });
+  return { types, methods, edges, stats, ancestors, narrow, resolveRef, lang: [...new Set(files.map(f => f.lang))].map(l => l === 'cpp' ? 'c++' : l) };
 }

@@ -270,6 +270,29 @@ ol.steps li.on{background:var(--accent-soft)}
 .ex-ov h4{display:flex;align-items:center;gap:6px}
 .ex-hero{max-width:560px;margin:40px auto;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;color:var(--muted);line-height:1.55}.ex-hero h2{color:var(--fg);font:600 20px var(--f-display);margin:0}
 .ex-starts{display:flex;flex-direction:column;gap:2px;max-height:46vh;overflow:auto}
+/* Explore maps: boxes in columns, lines between them; every box opens its page */
+.mp-wrap{flex:none;border:1px solid var(--line);border-radius:12px;overflow-x:auto;overflow-y:hidden;padding:10px 12px 6px;background:var(--surface-2);background-image:radial-gradient(color-mix(in srgb,var(--muted) 22%,transparent) 1px,transparent 1px);background-size:16px 16px}
+.mp-wrap svg{display:block;height:auto;margin:0 auto;overflow:visible}
+.mp-ct{fill:var(--muted);font:700 10.5px var(--f-ui);letter-spacing:.08em;text-transform:uppercase}
+.mp-more{fill:var(--muted);font:500 11.5px var(--f-ui)}
+.mp-n{cursor:pointer;outline:none}.mp-n.ext{cursor:default}
+.mp-n .box{fill:var(--surface);stroke:var(--line);stroke-width:1.2;transition:stroke .12s}
+.mp-n:hover .box,.mp-n:focus-visible .box{stroke:var(--accent);stroke-width:2}
+.mp-n.ctr .box{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+.mp-n.ext .box{stroke-dasharray:4 3;fill:none}
+.mp-n .lb{fill:var(--fg);font:600 12.5px var(--f-ui)}.mp-n.ctr .lb{font-size:13.5px}.mp-n .sb{fill:var(--muted);font:11px var(--f-ui)}
+.mp-n .tg{font:700 9px var(--f-ui);letter-spacing:.04em}.mp-n .tg.added{fill:var(--done)}.mp-n .tg.changed{fill:var(--cmp)}
+.mp-e{fill:none;stroke:var(--muted);opacity:.5;transition:opacity .12s}.mp-e.alt{stroke-dasharray:5 4}.mp-e.back{stroke-dasharray:2 4}.mp-e.holds{stroke-dasharray:7 3;stroke:var(--ink)}.mp-e.inherit{opacity:.8}
+.mp-el{fill:var(--muted);font:italic 10.5px var(--f-ui);paint-order:stroke;stroke:var(--surface-2);stroke-width:3px}
+.mp-ah{fill:var(--muted)}.mp-ahi{fill:var(--surface);stroke:var(--muted);stroke-width:1.2}
+svg.hot .mp-e{opacity:.1}svg.hot .mp-e.on{opacity:1;stroke:var(--accent)}svg.hot .mp-n.dim{opacity:.35}svg.hot .mp-el{opacity:.15}svg.hot .mp-el.on{opacity:1}
+.mp-key{flex:none;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:var(--muted);margin:6px 2px 0;align-items:center}
+.mp-key svg{vertical-align:middle;margin-right:4px}
+.ex-tiles{flex:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.ex-tile{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--surface);display:flex;flex-direction:column;gap:1px}
+.ex-tile b{font:600 20px var(--f-display);color:var(--fg)}.ex-tile span{font-size:11.5px;color:var(--muted)}
+.ex-rolebar{display:flex;height:12px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.ex-rolebar i{display:block;height:100%;min-width:3px;cursor:pointer}.ex-rolebar i:hover{filter:brightness(1.15)}
 .ex-starts details>summary{font:600 11px var(--f-ui);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);cursor:pointer;padding:4px 0}
 @media (max-width:1100px){.ex-body{grid-template-columns:1fr;overflow:auto}.ex-col{overflow:visible}}
 .td-wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
@@ -711,7 +734,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
       </div>
       <div class="card" data-for="sketch" data-ptab="code" id="seqCard">
         <h3>Diagrams from code</h3>
-        <p class="small muted" style="margin:0">Java, Kotlin or Python: call sequences, a method in detail, and merge request reviews.</p>
+        <p class="small muted" style="margin:0">Java, Kotlin, Python or C++: call sequences, a method in detail, and merge request reviews.</p>
         <div class="seq-step"><b>1</b><span>Open the code</span></div>
         <div class="row" style="align-items:center"><label class="btn" id="seqPick">Project folder<input type="file" id="seqDir" webkitdirectory multiple hidden></label><span class="small muted">or a merge request:</span></div>
         <div class="joined"><input type="url" id="seqMrUrl" placeholder="Merge request or pull request link" aria-label="Merge request link" spellcheck="false"><button class="btn" id="seqMrLoad">Load</button></div>
@@ -804,7 +827,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
       <!-- SHARED -->
       <div class="card" data-for="explore" id="exProj">
         <h3>Project</h3>
-        <p class="small muted" id="exRepo" style="margin:0">No project loaded. Java, Kotlin or Python.</p>
+        <p class="small muted" id="exRepo" style="margin:0">No project loaded. Java, Kotlin, Python or C++.</p>
         <div class="row" style="align-items:center"><button class="btn primary" id="exPick">Project folder</button><span class="small muted">or a merge request:</span></div>
         <div class="joined"><input type="url" id="exMr" placeholder="Merge request or pull request link" aria-label="Merge request link"><button class="btn" id="exMrLoad">Load</button></div>
         <p class="small muted" id="exMsg" style="margin:0;white-space:pre-wrap"></p>
@@ -3513,7 +3536,7 @@ const SK=(()=>{
         const M=await seqMod(); const root=(all[0].webkitRelativePath||all[0].name).split('/')[0]; SQ.root=all[0].webkitRelativePath?root:'';
         const relOf=f=>f.webkitRelativePath?f.webkitRelativePath.split('/').slice(1).join('/'):f.name;
         const picked=all.filter(f=>{ const rel=relOf(f); return M.langOf(rel)&&!rel.split('/').slice(0,-1).some(d=>M.SKIP_DIR.test(d))&&!M.isTestPath(rel); });
-        if(!picked.length){ seqMsg(`No .java, .kt or .py files in ${root} (outside build and test folders).`,true); return; }
+        if(!picked.length){ seqMsg(`No .java, .kt, .py or C++ files in ${root} (outside build and test folders).`,true); return; }
         seqMsg(`Reading ${picked.length} files...`);
         const files=await Promise.all(picked.map(async f=>({path:relOf(f),text:await f.text()})));
         await useProject(M,files,root); SQ.root=all[0].webkitRelativePath?root:''; SQ.src=null;
@@ -3596,7 +3619,7 @@ const SK=(()=>{
           let src=SQ.src&&SQ.src.key===key?SQ.src:null;
           if(!src){ const want=p=>M.langOf(p)&&!p.split('/').slice(0,-1).some(d=>M.SKIP_DIR.test(d))&&!M.isTestPath(p);
             const got=await M.fetchReviewSource(url,{token:tok,sha:mr.headSha,want,onProgress:t=>dm(`${mr.label}\n${t}`)});
-            if(!got.files.length) throw new Error(`No .java, .kt or .py files at commit ${mr.headSha.slice(0,8)} (outside build and test folders).`);
+            if(!got.files.length) throw new Error(`No .java, .kt, .py or C++ files at commit ${mr.headSha.slice(0,8)} (outside build and test folders).`);
             src={key,...got}; }
           SQ.src=src; dm(`${mr.label}\nParsing ${src.files.length} files...`);
           await useProject(M,src.files,src.root,`${mr.sourceBranch} @ ${mr.headSha.slice(0,8)}, from the server`);
@@ -3646,7 +3669,7 @@ const SK=(()=>{
     // after Method detail, Copy / Save give the detail (pseudocode, code, or the flowchart as PlantUML activity / Mermaid)
     const detailText=()=>{ const r=SQ.flow, as=$('#seqDetailAs').value, F=seqFmt();
       if(as==='pseudo') return {text:r.pseudo,label:'Pseudocode',ext:'.txt'};
-      if(as==='code') return {text:r.code.lines.join('\n')+'\n',label:'Code',ext:'.'+(/\.kt$/.test(r.flow.file)?'kt':'java')};
+      if(as==='code') return {text:r.code.lines.join('\n')+'\n',label:'Code',ext:'.'+((/\.(\w+)$/.exec(r.flow.file)||[0,'txt'])[1])};
       return {text:r[F.key],label:F.label,ext:F.ext}; };
     $('#seqCopy').addEventListener('click',async()=>{
       if(SQ.mode==='detail'&&SQ.flow){ const D_=detailText(); try{ await navigator.clipboard.writeText(D_.text); toast(D_.label+' copied'); }catch(_){ seqMsg('The browser did not allow copying; use Save file instead.',true); } return; }
@@ -3662,7 +3685,7 @@ const SK=(()=>{
        A method: who calls it, what it calls (a tree you open level by level), its statements, its code with every call a link.
        A type: its fields, methods, super and sub types, and where it is used. Back / forward like a browser. */
     {
-      const EX={focus:null,hist:[],hi:-1,tab:ui.exTab||'calls',open:new Set(),hl:null,M:null,find:new Map(),scroll:0};
+      const EX={focus:null,hist:[],hi:-1,tab:ui.exTab||'map',open:new Set(),hl:null,M:null,find:new Map(),scroll:0};
       const view=$('#exView');
       const RC={controller:'var(--accent)',service:'var(--done)',repository:'var(--cmp)',integration:'var(--swap)',data:'var(--ink)',library:'var(--muted)',other:'var(--fg)'};
       const RN={controller:'Controllers / API',service:'Services',repository:'Repositories',integration:'Messaging / HTTP clients',data:'Data types',other:'Other classes',library:'Libraries'};
@@ -3675,6 +3698,78 @@ const SK=(()=>{
       // a type written out with the project's own types as links: List<OrderDetail> -> List<[OrderDetail]>
       const typeHtml=(text,ids)=>{ const g=SQ.graph, map=new Map(); for(const id of ids||[]){ const t=g.types.get(id); if(t) map.set(t.simple,id); }
         return String(text||'?').split(/([A-Za-z_][\w]*)/).map(tok=>map.has(tok)?tLink(map.get(tok),tok):esc(tok)).join(''); };
+      // ---- maps: boxes in columns with lines between them (SVG); a box opens its method or type page ----
+      // cols: [{ title, nodes: [{ id, k: 'm'|'t', label, sub, role, diff, center, ext, title }], more }], edges: [{ a, b, n, alt, kind, label, title }]
+      function mapSvg(cols,edges,o={}){
+        cols=cols.filter(c=>c.nodes.length); if(!cols.length) return '';
+        const W0=o.colW||188, GX=o.gapX||70, GY=12, TOP=28, pos=new Map(), byId=new Map(), parts=[], lines=[], labels=[];
+        const hOf=n=>n.center?50:n.sub?42:32;
+        const heights=cols.map(c=>c.nodes.reduce((h,n)=>h+hOf(n)+GY,0)-GY+(c.more?24:0)), maxH=Math.max(60,...heights);
+        cols.forEach((c,ci)=>{ const x=ci*(W0+GX); let y=TOP+(maxH-heights[ci])/2;
+          parts.push(`<text class="mp-ct" x="${x+W0/2}" y="14" text-anchor="middle">${esc(cut(c.title||'',32))}</text>`);
+          for(const n of c.nodes){ if(pos.has(n.id)) continue; const h=hOf(n); pos.set(n.id,{x,y,w:W0,h,ci}); byId.set(n.id,n); y+=h+GY; }
+          if(c.more) parts.push(`<text class="mp-more" x="${x+W0/2}" y="${y+10}" text-anchor="middle">+${c.more} more</text>`); });
+        const W=cols.length*W0+(cols.length-1)*GX, H=TOP+maxH+10, idx=new Map([...pos.keys()].map((id,i)=>[id,i]));
+        const maxN=Math.max(1,...edges.map(e=>e.n||1));
+        for(const e of edges){ const A=pos.get(e.a), B=pos.get(e.b); if(!A||!B||e.a===e.b) continue; let d, mx, my;
+          if(e.kind==='inherit'){ const up=B.y<A.y, ax=A.x+A.w/2, bx=B.x+B.w/2, y1=up?A.y:A.y+A.h, y2=up?B.y+B.h:B.y; d=`M${ax},${y1} L${bx},${y2}`; mx=ax; my=(y1+y2)/2; }
+          else if(A.ci<B.ci){ const x1=A.x+A.w, y1=A.y+A.h/2, x2=B.x-2, y2=B.y+B.h/2, dx=(x2-x1)/2; d=`M${x1},${y1} C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}`; mx=(x1+x2)/2; my=(y1+y2)/2; }
+          else if(A.ci>B.ci){ const x1=A.x, y1=A.y+A.h/2, x2=B.x+B.w+2, y2=B.y+B.h/2, dx=Math.max(40,(x1-x2)/2); d=`M${x1},${y1} C${x1-dx},${y1+36} ${x2+dx},${y2+36} ${x2},${y2}`; mx=(x1+x2)/2; my=(y1+y2)/2+27; }
+          else { const x=A.x+A.w, y1=A.y+A.h/2, y2=B.y+B.h/2, b=22+Math.min(46,Math.abs(y2-y1)/3); d=`M${x},${y1} C${x+b},${y1} ${x+b},${y2} ${x+2},${y2}`; mx=x+b*.75; my=(y1+y2)/2; }
+          const w=(1+2.4*Math.log2(1+(e.n||1))/Math.log2(1+maxN)).toFixed(2), ia=idx.get(e.a), ib=idx.get(e.b);
+          lines.push(`<path class="mp-e${e.alt?' alt':''}${e.kind?' '+e.kind:''}${A.ci>B.ci?' back':''}" data-a="${ia}" data-b="${ib}" d="${d}" stroke-width="${e.kind==='inherit'?1.4:w}" marker-end="url(#mpA${e.kind==='inherit'?'i':''})"><title>${esc(e.title||(e.n>1?e.n+' calls':''))}</title></path>`);
+          if(e.label){ let lx=mx, ly=my-4, anc='middle';
+            if(e.labelAt==='b'&&A.ci<B.ci){ lx=B.x-8; ly=B.y+B.h/2-5; anc='end'; } else if(e.labelAt==='a'&&A.ci<B.ci){ lx=A.x+A.w+8; ly=A.y+A.h/2-5; anc='start'; }
+            labels.push(`<text class="mp-el" data-a="${ia}" data-b="${ib}" x="${lx}" y="${ly}" text-anchor="${anc}">${esc(cut(e.label,e.labelAt?12:26))}</text>`); } }
+        for(const [id,p] of pos){ const n=byId.get(id), chars=Math.max(8,Math.floor((p.w-(n.diff?50:26))/(n.center?7.6:7.1))), col=RC[n.role]||RC.other;
+          const ly=n.sub?p.y+(n.center?21:18):p.y+p.h/2+4.5;
+          parts.push(`<g class="mp-n${n.center?' ctr':''}${n.ext?' ext':''}" ${n.ext?'':n.k==='m'?`data-m="${esc(id)}"`:`data-t="${esc(id)}"`} data-i="${idx.get(id)}" tabindex="${n.ext?-1:0}" role="${n.ext?'img':'link'}" aria-label="${esc(n.title||n.label)}"><title>${esc(n.title||n.label)}</title>
+            <rect class="box" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="9"/><rect x="${p.x+5}" y="${p.y+7}" width="3.5" height="${p.h-14}" rx="1.75" style="fill:${col}"/>
+            <text class="lb" x="${p.x+15}" y="${ly}">${esc(cut(n.label,chars))}</text>${n.sub?`<text class="sb" x="${p.x+15}" y="${ly+(n.center?17:15)}">${esc(cut(n.sub,Math.floor((p.w-24)/6.2)))}</text>`:''}
+            ${n.diff?`<text class="tg ${n.diff}" x="${p.x+p.w-8}" y="${p.y+13}" text-anchor="end">${n.diff==='added'?'NEW':n.diff==='removed'?'GONE':'CHANGED'}</text>`:''}</g>`); }
+        const minW=Math.round(W*(o.minScale||.7));
+        return `<div class="mp-wrap"><svg class="mp" viewBox="-8 0 ${W+16} ${H}" width="${W+16}" style="width:100%;min-width:${minW}px;max-width:${W+16}px" role="group" aria-label="${esc(o.label||'Map')}">
+          <defs><marker id="mpA" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path class="mp-ah" d="M0,1 L10,5 L0,9 z"/></marker>
+          <marker id="mpAi" viewBox="0 0 12 12" refX="11" refY="6" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path class="mp-ahi" d="M1,1 L11,6 L1,11 z"/></marker></defs>
+          ${lines.join('')}${parts.join('')}${labels.join('')}</svg></div>${o.key?`<div class="mp-key">${o.key}</div>`:''}`; }
+      const keyLine=(cls,txt)=>`<span><svg width="30" height="8"><path class="mp-e ${cls}" d="M1,4 L29,4" stroke-width="2" style="opacity:1"/></svg>${txt}</span>`;
+      const where0=r=>r.file?`${r.file.split('/').pop()}${r.line?':'+r.line:''}`:'';
+      // the whole project by layer
+      function layerMapHtml(){
+        const L=EX.M.layerMap(SQ.graph,{perCol:14,changes:SQ.changes});
+        const cols=L.cols.map(c=>({title:c.title?`${c.title} (${c.total})`:`${RN[c.role]||c.role} (${c.total})`,more:c.more,nodes:c.nodes.map(n=>({id:n.id,k:'t',label:n.name,sub:`${pl(n.methods,n.kind==='module'?'function':'method')}${n.deg?` · ${n.deg} calls`:''}`,role:n.role,diff:n.diff,title:`${n.name} (${n.kind==='module'?'functions':n.kind})\n${n.deg} calls in or out`}))}));
+        const edges=L.edges.map(e=>({...e,title:`${short(e.a)} → ${short(e.b)}: ${pl(e.n,'call')}`}));
+        if(!cols.length) return '';
+        return mapSvg(cols,edges,{label:'Architecture map',colW:176,gapX:64,minScale:.62,key:`${L.byCalls?'<span>Laid out by calls: each type sits right of the types that call it; colours show the role.</span>':''}${keyLine('','calls (thicker: more calls)')}${keyLine('back','calls back to an earlier layer')}<span>Hover a box to see what it talks to; click it to open it.</span>`}); }
+      const short=id=>{ const t=SQ.graph.types.get(id); return t?t.name:String(id).split('.').pop(); };
+      // one method: callers left, callees right
+      function methodMapHtml(id){
+        const M=EX.M.methodMap(SQ.graph,id,{depth:2,per:9,libraries:EX.libs,changes:SQ.changes}); if(!M) return '';
+        const T={'-2':'Their callers','-1':'Called by','0':'This method','1':'Calls','2':'Which then call'};
+        const cols=M.cols.map(c=>({title:T[c.level]||'',more:c.more,nodes:c.nodes.map(n=>({id:n.id,k:'m',label:n.external?n.display:n.display,sub:n.external?'library':(c.level===0?`${RN[n.role]||''} · ${where0(n)}`:where0(n)),role:n.external?'library':n.role,diff:n.diff,center:c.level===0,ext:n.external,title:`${n.display}\n${n.file||''}${n.line?':'+n.line:''}`}))}));
+        const edges=M.edges.map(e=>({...e,title:e.alt?'one of several possible implementations':''}));
+        const lone=M.cols.length===1;
+        return mapSvg(cols,edges,{label:'Call map',colW:184,gapX:58,minScale:.85,key:`${keyLine('','calls')}${keyLine('alt','one of several implementations (call through an interface / virtual method)')}${lone?'<span>Nothing in the project calls it and it calls nothing in the project.</span>':'<span>Two levels each way. Click a box to walk there.</span>'}`}); }
+      // one type: super types above, sub types below, who uses it left, what it uses right
+      function typeMapHtml(fqn){
+        const M=EX.M.typeMap(SQ.graph,fqn,{per:9,changes:SQ.changes}); if(!M) return '';
+        const node=(n,extra={})=>({id:n.id,k:'t',label:n.name,sub:n.inProject===false?'library':`${n.kind}${n.n?` · ${pl(n.n,'call')}`:''}${n.fields&&n.fields.length?` · field ${n.fields[0]}`:''}`,role:n.inProject===false?'library':n.role,diff:n.diff,ext:n.inProject===false,title:n.id,...extra});
+        const mid=[...M.supers.map(x=>node(x)),{...node(M.center),center:true,sub:`${RN[M.center.role]||''} · ${M.center.kind}`},...M.subs.map(x=>node(x))];
+        const cols=[{title:'Used by',nodes:M.left.map(x=>node(x)),more:M.leftMore},{title:M.supers.length||M.subs.length?'Hierarchy':'This type',nodes:mid,more:M.subsMore},{title:'Uses',nodes:M.right.map(x=>node(x)),more:M.rightMore}];
+        const E=[];
+        // one line per neighbour: calls (solid) or only held in a field (dashed); the field names sit next to the neighbour's box
+        const one=(a,b,x,side)=>E.push({a,b,n:x.n||1,kind:x.n?'':'holds',label:x.fields.join(', '),labelAt:side,title:[x.n?`${pl(x.n,'call')}`:'',x.fields.length?`field ${x.fields.join(', ')}`:''].filter(Boolean).join(', ')});
+        for(const x of M.left) one(x.id,M.center.id,x,'a');
+        for(const x of M.right) one(M.center.id,x.id,x,'b');
+        for(const x of M.supers) E.push({a:M.center.id,b:x.id,kind:'inherit',title:`${M.center.name} extends / implements ${x.name}`});
+        for(const x of M.subs) E.push({a:x.id,b:M.center.id,kind:'inherit',title:`${x.name} extends / implements ${M.center.name}`});
+        return mapSvg(cols,E,{label:'Type map',colW:184,gapX:72,minScale:.85,key:`${keyLine('','calls')}${keyLine('holds','holds it in a field (label: the field)')}${keyLine('inherit','extends / implements')}`}); }
+      // hover: light up a box's lines and neighbours
+      view.addEventListener('mouseover',e=>{ const g=e.target.closest&&e.target.closest('.mp-n'); if(!g) return; const svg=g.ownerSVGElement, i=g.dataset.i, near=new Set([i]);
+        svg.querySelectorAll('.mp-e,.mp-el').forEach(p=>{ const on=p.dataset.a===i||p.dataset.b===i; p.classList.toggle('on',on); if(on){ near.add(p.dataset.a); near.add(p.dataset.b); } });
+        svg.querySelectorAll('.mp-n').forEach(n=>n.classList.toggle('dim',!near.has(n.dataset.i))); svg.classList.add('hot'); });
+      view.addEventListener('mouseout',e=>{ const g=e.target.closest&&e.target.closest('.mp-n'); if(!g||(e.relatedTarget&&g.contains(e.relatedTarget))) return; g.ownerSVGElement.classList.remove('hot'); });
+      view.addEventListener('keydown',e=>{ const g=e.target.closest&&e.target.closest('.mp-n'); if(g&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); if(g.dataset.m) go({k:'m',id:g.dataset.m}); else if(g.dataset.t) go({k:'t',id:g.dataset.t}); } });
       const infoCache=new Map();
       const minfo=id=>{ const k=id+'|'+(EX.libs?1:0); if(!infoCache.has(k)) infoCache.set(k,EX.M.methodInfo(SQ.graph,id,{libraries:EX.libs,changes:SQ.changes})); return infoCache.get(k); };
       EX.libs=!!ui.exLibs; $('#exLibs').checked=EX.libs; $('#exLibs').addEventListener('change',e=>{ EX.libs=ui.exLibs=e.target.checked; save(); infoCache.clear(); render(); });
@@ -3750,12 +3845,18 @@ const SK=(()=>{
         return `<div class="ex-code">${rows.join('')}</div>`; }
 
       function overviewHtml(){
-        const o=EX.M.overview(SQ.graph);
+        const o=EX.M.overview(SQ.graph), g=SQ.graph, st=g.stats;
         const entries=o.entries.slice(0,60).map(e=>`<div>${mLink({...e,diff:SQ.changes?SQ.changes.methods.get(e.id)||null:null})}<div class="ex-sub">${esc(cut(e.file+':'+e.line,70))}</div></div>`).join('')||'<p class="ex-empty">No controllers or other entry points found.</p>';
         const roles=['controller','service','repository','integration','data','other'].filter(r=>o.byRole[r]&&o.byRole[r].length);
-        return `<div class="ex-head"><h2>${esc(SQ.root||'Project')}</h2><div class="meta">${esc($('#seqRepo').textContent)}</div></div>
-          <h4>Where flows start</h4><div class="ex-list">${entries}</div>
-          <h4>All types</h4><div class="ex-ov">${roles.map(r=>`<section><h4><i class="ex-dot" style="background:${RC[r]}"></i>${RN[r]} (${o.byRole[r].length})</h4>${o.byRole[r].slice(0,80).map(t=>`<div>${tLink(t.id,t.name)}${SQ.changes&&SQ.changes.types.get(t.id)?tag(SQ.changes.types.get(t.id)):''} <span class="small muted">${t.facade?'module':t.kind}${t.methods?', '+pl(t.methods,'method'):''}</span></div>`).join('')}</section>`).join('')}</div>`; }
+        const nTypes=roles.reduce((a,r)=>a+o.byRole[r].length,0)||1;
+        const tile=(n,l)=>`<div class="ex-tile"><b>${n.toLocaleString()}</b><span>${l}</span></div>`;
+        const tiles=`<div class="ex-tiles">${tile(st.files,'files')}${tile(nTypes,'types')}${tile([...g.methods.values()].filter(m=>!m.external).length,'methods')}${tile(st.resolved,'calls inside')}${tile(st.external,'library calls')}${tile(o.entries.length,'entry points')}</div>`;
+        const bar=`<div class="ex-rolebar" role="img" aria-label="Types by role">${roles.map(r=>`<i data-role="${r}" style="flex:${o.byRole[r].length};background:${RC[r]}" title="${RN[r]}: ${o.byRole[r].length}"></i>`).join('')}</div>
+          <div class="legend">${roles.map(r=>`<span><i class="ex-dot" style="background:${RC[r]};display:inline-block;margin-right:4px"></i>${RN[r]} ${o.byRole[r].length}</span>`).join('')}</div>`;
+        return `<div class="ex-head"><h2>${esc(SQ.root||'Project')}</h2><div class="meta">${esc((g.lang||[]).join(', '))}${st.unresolved?` · ${pl(st.unresolved,'call')} not resolved`:''}${st.parseErrors&&st.parseErrors.length?` · ${pl(st.parseErrors.length,'file')} only partly parsed`:''}</div>${tiles}${bar}</div>
+          <h4>Architecture map</h4>${layerMapHtml()}
+          <h4>Where flows start</h4><div class="ex-ov">${entries}</div>
+          <h4>All types</h4><div class="ex-ov">${roles.map(r=>`<section data-sec="${r}"><h4><i class="ex-dot" style="background:${RC[r]}"></i>${RN[r]} (${o.byRole[r].length})</h4>${o.byRole[r].slice(0,80).map(t=>`<div>${tLink(t.id,t.name)}${SQ.changes&&SQ.changes.types.get(t.id)?tag(SQ.changes.types.get(t.id)):''} <span class="small muted">${t.facade?(g.types.get(t.id)&&g.types.get(t.id).file.lang==='cpp'?'functions':'module'):t.kind}${t.methods?', '+pl(t.methods,'method'):''}</span></div>`).join('')}</section>`).join('')}</div>`; }
 
       function methodView(id){
         const inf=minfo(id); if(!inf) return {l:'',c:`<p class="ex-empty">This method is not in the loaded project any more.</p>`,r:''};
@@ -3767,10 +3868,11 @@ const SK=(()=>{
           <h2>${esc(cut(inf.name==='<init>'?inf.ownerName+' constructor':inf.name,120))}(${inf.params.map(p=>esc(p.n)).join(', ')}) ${tag(inf.diff)}</h2>
           <div class="meta"><span>${esc(cut(where(inf),120))}</span>${inf.ret?`<span>returns ${typeHtml(inf.ret.text,inf.ret.ids)}</span>`:''}<span>${pl(inf.calls.length,'call')}, ${pl(inf.callers.length,'caller')}</span></div>
           <div class="meta"><span>Sketch it:</span><button class="btn" data-act="seq" title="Draw this method's calls as a sequence diagram in Sketch">Sequence diagram</button><button class="btn" data-act="flow" title="Draw this method as a flowchart in Sketch">Flowchart</button></div></div>`;
-        const tabs=`<div class="ex-tabs" role="tablist">${[['calls','Calls'],['flow','Steps'],['code','Code']].map(([k,t])=>`<button role="tab" data-tab="${k}" aria-selected="${EX.tab===k}">${t}</button>`).join('')}<span class="sp"></span>
+        const tabs=`<div class="ex-tabs" role="tablist">${[['map','Map'],['calls','Calls'],['flow','Steps'],['code','Code']].map(([k,t])=>`<button role="tab" data-tab="${k}" aria-selected="${EX.tab===k}">${t}</button>`).join('')}<span class="sp"></span>
           ${EX.tab==='calls'?`<button class="btn" data-act="expand" title="Open the tree a few levels deep (Options)">Expand all</button><button class="btn" data-act="collapse">Collapse</button>`:''}</div>`;
         let body='';
-        if(EX.tab==='calls'){ const out=[]; callRows(id,0,[id],'',out,700);
+        if(EX.tab==='map') body=methodMapHtml(id);
+        else if(EX.tab==='calls'){ const out=[]; callRows(id,0,[id],'',out,700);
           body=out.length?`<div class="ex-list">${out.map(x=>x==='MORE'?'<p class="ex-empty">More calls than fit; collapse some branches.</p>':x).join('')}</div>`:`<p class="ex-empty">It makes no calls into the project${EX.libs?'':' (library calls are hidden; Options shows them)'}.</p>`; }
         else if(EX.tab==='flow') body=flowHtml(id);
         else body=codeHtml(id);
@@ -3791,7 +3893,7 @@ const SK=(()=>{
         const methods=`<h4>Methods (${t.methods.length})</h4><div class="ex-list">${t.methods.map(m=>`<div>${mLink(m)}</div>`).join('')||'<p class="ex-empty">None.</p>'}</div>`;
         const r=`<h4>Extends / implements</h4><div class="ex-list">${t.supers.map(s=>s.inProject?`<div>${tLink(s.id,s.name)}</div>`:`<div class="small muted">${esc(cut(s.name,60))} (library)</div>`).join('')||'<p class="ex-empty">Nothing.</p>'}</div>
           <h4>Subtypes (${t.subs.length})</h4><div class="ex-list">${t.subs.map(s=>`<div>${tLink(s.id,s.name)}</div>`).join('')||'<p class="ex-empty">None.</p>'}</div>`;
-        return {l,c:head+fields+consts+methods,r}; }
+        return {l,c:head+typeMapHtml(fqn)+fields+consts+methods,r}; }
 
       function starts(){ const box=$('#exStarts'); if(!SQ.graph||!EX.M){ box.innerHTML='<p class="small muted" style="margin:0">Load a project to see its entry points.</p>'; return; }
         const q=$('#exFind').value.trim().toLowerCase(), o=EX.M.overview(SQ.graph), hit=s=>!q||s.toLowerCase().includes(q);
@@ -3811,8 +3913,8 @@ const SK=(()=>{
 
       function render(top){
         if(S.mode!=='explore') return;
-        if(!SQ.graph){ view.innerHTML=`<div class="ex-hero"><h2>Explore a codebase</h2><p>Open a Java, Kotlin or Python project (or a merge request) and click through it: who calls a method, what it calls, its steps and code, and the data types it passes around. Nothing is drawn until you ask for it.</p><button class="btn primary" data-act="pick">Project folder</button></div>`; starts(); return; }
-        if(!EX.M){ seqMod().then(M=>{ EX.M=M; if(!(M.API>=5)){ view.innerHTML='<div class="ex-hero"><h2>Reload the page</h2><p>The app was updated, but this page still has the old analyzer loaded.</p></div>'; return; } indexNames(); render(true); }); return; }
+        if(!SQ.graph){ view.innerHTML=`<div class="ex-hero"><h2>Explore a codebase</h2><p>Open a Java, Kotlin, Python or C++ project (or a merge request) and click through it on maps: the architecture by layer, who calls a method and what it calls, how a type fits with the others, plus every method's steps and code. Nothing is drawn on the board until you ask for it.</p><button class="btn primary" data-act="pick">Project folder</button></div>`; starts(); return; }
+        if(!EX.M){ seqMod().then(M=>{ EX.M=M; if(!(M.API>=6)){ view.innerHTML='<div class="ex-hero"><h2>Reload the page</h2><p>The app was updated, but this page still has the old analyzer loaded.</p></div>'; return; } indexNames(); render(true); }); return; }
         const prevScroll=top?0:(view.querySelector('.ex-center')||{}).scrollTop||0;
         const f=EX.focus, crumbs=EX.hist.slice(Math.max(0,EX.hi-5),EX.hi+1).map((h,i,a)=>`<button data-hist="${EX.hi-(a.length-1-i)}" class="${i===a.length-1?'on':''}" title="${esc(nameOf(h))}">${esc(cut(nameOf(h),40))}</button>`).join('<i>›</i>');
         const bar=`<div class="ex-bar"><button class="ib-s" data-act="back" ${EX.hi>0?'':'disabled'} title="Back (Alt + ←)" aria-label="Back">‹</button><button class="ib-s" data-act="fwd" ${EX.hi<EX.hist.length-1?'':'disabled'} title="Forward (Alt + →)" aria-label="Forward">›</button>
@@ -3829,7 +3931,8 @@ const SK=(()=>{
       EXK=e=>{ if(e.altKey&&e.key==='ArrowLeft'){ e.preventDefault(); back(); return true; } if(e.altKey&&e.key==='ArrowRight'){ e.preventDefault(); fwd(); return true; }
         if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)){ const i=$('#exGo'); if(i){ e.preventDefault(); i.focus(); return true; } } return false; };
       view.addEventListener('click',e=>{
-        const t=e.target.closest('button,[data-line]'); if(!t) return;
+        const t=e.target.closest('button,[data-line],g[data-m],g[data-t],i[data-role]'); if(!t) return;
+        if(t.dataset.role){ const sec=view.querySelector(`section[data-sec="${t.dataset.role}"]`); if(sec){ sec.scrollIntoView({block:'center',behavior:'smooth'}); sec.animate([{outline:'2px solid var(--accent)'},{outline:'2px solid transparent'}],{duration:1200}); } return; }
         if(t.dataset.k!=null){ const k=t.dataset.k; EX.open.has(k)?EX.open.delete(k):EX.open.add(k); render(); return; }
         if(t.dataset.line){ const id=t.dataset.in, line=+t.dataset.line; if(EX.focus&&EX.focus.id===id){ EX.tab='code'; EX.hl=line; render(true); } else go({k:'m',id,tab:'code',line}); return; }
         if(t.dataset.m){ go({k:'m',id:t.dataset.m}); return; }

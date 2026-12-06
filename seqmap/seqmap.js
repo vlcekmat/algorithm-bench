@@ -8,6 +8,7 @@ import { loadParsers, langOf } from './parsers.js';
 import * as java from './lang/java.js';
 import * as kotlin from './lang/kotlin.js';
 import * as python from './lang/python.js';
+import * as cpp from './lang/cpp.js';
 import { buildGraph } from './resolve.js';
 import { findMethods, findPaths, buildTree, buildCallTree, toDiagram, toPlantUML, toMermaid, parseSpec, symbolList, collectData, changedData, toDataPlantUML, toDataMermaid, pruneUnchanged, roleOf, ROLES, ROLE_STYLE } from './core.js';
 import { parseDiff, diffChanges, affectedEntries } from './diff.js';
@@ -15,15 +16,16 @@ import { parseTrace, traceStatus } from './trace.js';
 export { parseReviewUrl, fetchReviewDiff, fetchReviewSource, fetchReviewComments } from './remote.js';
 import { flowOf, annotateFlow, flowPlantUML, flowMermaid, flowPseudo, flowSteps } from './flow.js';
 
-const FRONTENDS = { java, kotlin, python };
+const FRONTENDS = { java, kotlin, python, cpp };
 // what the page can rely on; bump when the page starts using something new (2: an empty end draws the whole call tree)
-export const API = 5;   // 3: participant roles, data types (diagram.data); 4: diffs (review), argument labels, data depth; 5: explore, Python
+export const API = 6;   // 3: participant roles, data types (diagram.data); 4: diffs (review), argument labels, data depth; 5: explore, Python; 6: C++, explore maps
 export { langOf, findMethods, symbolList, toPlantUML, toMermaid, parseTrace, ROLES, ROLE_STYLE, roleOf };
-export { exploreIndex, methodInfo, typeInfo, overview } from './explore.js';
+export { exploreIndex, methodInfo, typeInfo, overview, layerMap, methodMap, typeMap } from './explore.js';
 
 // directories that never hold the code you want to trace
-export const SKIP_DIR = /^(\.git|\.gradle|\.idea|build|out|target|node_modules|bin|generated|\.kotlin|__pycache__|\.venv|venv|\.env|env|\.tox|\.nox|\.mypy_cache|\.pytest_cache|site-packages|dist|\.eggs|[\w.-]+\.egg-info|migrations)$/;
-export const isTestPath = p => /(^|\/)src\/(test|androidTest|testFixtures|integrationTest)\//.test(p) || (/\.py$/.test(p) && (/(^|\/)tests?\//.test(p) || /(^|\/)(test_[^/]*|[^/]*_test|conftest)\.py$/.test(p)));
+export const SKIP_DIR = /^(\.git|\.gradle|\.idea|build|out|target|node_modules|bin|generated|\.kotlin|cmake-build-[\w-]+|_deps|third_party|3rdparty|\.vs|\.cache|__pycache__|\.venv|venv|\.env|env|\.tox|\.nox|\.mypy_cache|\.pytest_cache|site-packages|dist|\.eggs|[\w.-]+\.egg-info|migrations)$/;
+export const isTestPath = p => /(^|\/)src\/(test|androidTest|testFixtures|integrationTest)\//.test(p) || (/\.py$/.test(p) && (/(^|\/)tests?\//.test(p) || /(^|\/)(test_[^/]*|[^/]*_test|conftest)\.py$/.test(p)))
+  || (langOf(p) === 'cpp' && (/(^|\/)(tests?|unittests?|gtest|benchmarks?)\//i.test(p) || /(^|\/)([^/]*_(unit)?tests?|tests?_[^/]*)\.\w+$/i.test(p)));
 
 // files: [{ path, text }]; where: vendor file name -> URL or path
 export async function analyze(files, where, { onProgress } = {}) {
@@ -35,12 +37,14 @@ export async function analyze(files, where, { onProgress } = {}) {
   const ctx = { modules: new Set(files.filter(f => langOf(f.path) === 'python').map(f => python.moduleOf(f.path))) };
   for (const f of files) {
     const l = langOf(f.path); if (!l) continue;
-    const tree = parsers[l].parse(f.text);
+    const tree = parsers[l].parse(l === 'cpp' ? cpp.prepare(f.text) : f.text);
     if (tree.rootNode.hasError) errors.push(f.path);
     try { models.push(FRONTENDS[l].extract(tree, f.path, ctx)); } catch (e) { errors.push(f.path + ' (' + e.message + ')'); }
     tree.delete();
     if (onProgress && ++i % 50 === 0) onProgress(i, files.length);
   }
+  // C++: method definitions (.cpp) joined to their declarations (.h), free functions onto their namespaces
+  if (models.some(m => m.lang === 'cpp')) cpp.link(models.filter(m => m.lang === 'cpp'));
   const graph = buildGraph(models);
   graph.stats.parseErrors = errors;
   // kept for the detailed mode, which parses one method again for its statements
@@ -151,9 +155,9 @@ export function detail(graph, spec, { changes = null, id = null } = {}) {
   let m = withBody.find(x => x.owner.kind !== 'interface') || withBody[0];
   // an interface method: its implementation (the first one; the message names which one you meant otherwise)
   if (m.owner.kind === 'interface') { const impl = [...graph.methods.values()].find(x => !x.external && x.fn && x.name === m.name && x.params.length === m.params.length && x.owner.kind !== 'interface' && graph.ancestors(x.owner.fqn).includes(m.owner.fqn)); if (impl) m = impl; }
-  const path = m.owner.file && m.owner.file.path, text = path && graph.sources && graph.sources.get(path), lang = path && langOf(path);
+  const path = m.file, text = path && graph.sources && graph.sources.get(path), lang = path && langOf(path);
   if (!text || !graph.parsers || !graph.parsers[lang]) return { ok: false, message: 'The source of this method is not loaded; load the project again.' };
-  const tree = graph.parsers[lang].parse(text);
+  const tree = graph.parsers[lang].parse(lang === 'cpp' ? cpp.prepare(text) : text);
   let flow; try { flow = flowOf(tree, lang, m.fn); } finally { tree.delete(); }
   if (!flow) return { ok: false, message: `Could not find the body of ${m.display} in ${path}.` };
   flow.method = m.display + '(' + m.params.map(p => p.n).join(', ') + ')'; flow.title = m.display; flow.file = path; flow.line = m.fn.line; flow.id = m.id;
