@@ -210,6 +210,10 @@ ol.steps li.on{background:var(--accent-soft)}
 #skProps .prop-row .swatches{gap:8px;padding:3px 0}
 #skProps .field{grid-template-columns:78px minmax(0,1fr)}
 #skProps .field > span:last-child{display:none}
+/* Size: number fields side by side, then Smaller / Bigger */
+.size-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}.size-row .prop-l{min-width:40px}
+.size-row label{display:inline-flex;align-items:center;gap:4px}.size-row input[type=number]{width:58px;font:500 12.5px var(--f-mono);padding:4px 5px}
+.size-row .btn{padding:3px 8px;font-size:12px;min-width:0}
 .prop-area{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--muted)}
 .mem{display:flex;flex-direction:column;gap:5px}
 .mem-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
@@ -233,17 +237,20 @@ ol.steps li.on{background:var(--accent-soft)}
 .ex-col{min-width:0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px}
 .ex-col h4{font:600 11px var(--f-ui);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:4px 0 0}
 .ex-list{display:flex;flex-direction:column;gap:2px}
-.ex-m,.ex-t{display:inline-flex;align-items:center;gap:6px;max-width:100%;border:0;background:none;color:var(--fg);font:500 13px var(--f-ui);cursor:pointer;padding:3px 6px;border-radius:6px;text-align:left;min-width:0}
+.ex-m,.ex-t{box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;max-width:100%;border:0;background:none;color:var(--fg);font:500 13px var(--f-ui);cursor:pointer;padding:3px 6px;border-radius:6px;text-align:left;min-width:0}
 .ex-m>span,.ex-t>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .ex-m:hover,.ex-t:hover{background:var(--accent-soft);color:var(--accent)}.ex-m.ext{color:var(--muted);cursor:default}.ex-m.ext:hover{background:none;color:var(--muted)}
 .ex-t{font-family:var(--f-mono);font-size:12.5px;padding:1px 4px;color:var(--accent)}
 .ex-dot{flex:none;width:8px;height:8px;border-radius:50%}
-.ex-sub{color:var(--muted);font-size:12px;padding-left:20px;margin-top:-2px}
+.ex-sub{color:var(--muted);font-size:12px;padding-left:20px;margin-top:-2px;overflow-wrap:anywhere}
 .ex-tag{flex:none;font:700 10px var(--f-ui);letter-spacing:.04em;padding:1px 5px;border-radius:4px}.ex-tag.added{background:var(--done-soft);color:var(--done)}.ex-tag.changed{background:var(--cmp-soft);color:var(--cmp)}.ex-tag.removed{background:var(--swap-soft);color:var(--swap)}
 .ex-head{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
 .ex-head .btn{font-size:12px;padding:3px 9px}
 .ex-head h2{margin:0;font:600 18px var(--f-display);overflow-wrap:anywhere}.ex-head .meta{color:var(--muted);font-size:12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
-.ex-chip{font:600 11px var(--f-ui);padding:2px 7px;border-radius:20px;border:1px solid var(--line);color:var(--muted)}
+.ex-chip{font:600 11px var(--f-ui);padding:2px 7px;border-radius:20px;border:1px solid var(--line);color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* long file paths, class and type names wrap or shorten inside their box instead of running out of it */
+.ex-head{min-width:0}.ex-head .meta>*{min-width:0;max-width:100%}.ex-head .meta>span{overflow-wrap:anywhere}
+.ex-list>div{min-width:0;overflow-wrap:anywhere}.ex-ov section h4{min-width:0;overflow-wrap:anywhere}
 .ex-tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center}
 .ex-tabs button{border:0;background:none;font:600 12.5px var(--f-ui);color:var(--muted);padding:7px 12px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
 .ex-tabs button[aria-selected=true]{color:var(--fg);border-bottom-color:var(--accent)}
@@ -254,9 +261,9 @@ ol.steps li.on{background:var(--accent-soft)}
 .ex-ln{flex:none;min-width:34px;border:0;background:none;color:var(--muted);font:11.5px var(--f-mono);cursor:pointer;text-align:right;padding:1px 5px;border-radius:4px}.ex-ln:hover{background:var(--line);color:var(--fg)}
 .ex-args{color:var(--muted);font:12px var(--f-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1 1 40px}
 .ex-via{flex:none;color:var(--muted);font-size:11.5px;font-style:italic;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ex-disp{font-size:12px;color:var(--muted)}
+.ex-disp{font-size:12px;color:var(--muted);min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ex-empty{color:var(--muted);padding:8px 2px;line-height:1.5}
-.ex-kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:baseline;font-size:12.5px}.ex-kv .k{font:12.5px var(--f-mono);color:var(--fg);overflow-wrap:anywhere}.ex-kv .v{font:12.5px var(--f-mono);color:var(--muted);overflow-wrap:anywhere}
+.ex-kv{display:grid;grid-template-columns:fit-content(45%) minmax(0,1fr);gap:4px 10px;align-items:baseline;font-size:12.5px}.ex-kv .k{font:12.5px var(--f-mono);color:var(--fg);overflow-wrap:anywhere}.ex-kv .v{font:12.5px var(--f-mono);color:var(--muted);overflow-wrap:anywhere}
 .ex-code{font:12.5px/1.55 var(--f-mono);border:1px solid var(--line);border-radius:10px;overflow:auto;background:var(--surface)}
 .ex-code .l{display:flex;white-space:pre;min-width:max-content}.ex-code .n{flex:none;width:52px;text-align:right;padding-right:10px;color:var(--muted);user-select:none;cursor:pointer}.ex-code .g{flex:none;width:14px;color:var(--muted);user-select:none}
 .ex-code .l.added{background:var(--done-soft)}.ex-code .l.changed{background:var(--cmp-soft)}.ex-code .l.rm{background:var(--swap-soft);color:var(--swap)}.ex-code .l.hl{outline:2px solid var(--accent);outline-offset:-2px}
@@ -272,7 +279,7 @@ ol.steps li.on{background:var(--accent-soft)}
 .ex-blk.if{border-color:var(--accent)}.ex-blk.loop{border-color:var(--done)}.ex-blk.try{border-color:var(--swap)}.ex-blk.switch{border-color:var(--ink)}
 .ex-bh{font:600 12px var(--f-ui);color:var(--muted);display:flex;gap:6px;align-items:center;padding:2px 0}.ex-bh b{color:var(--fg)}.ex-bh code{font:12.5px var(--f-mono);color:var(--fg);font-weight:400;overflow-wrap:anywhere}
 .ex-was{font:12px var(--f-mono);color:var(--swap);background:var(--swap-soft);border-radius:6px;padding:3px 8px;white-space:pre-wrap;margin-left:40px}
-.ex-vars{display:flex;flex-wrap:wrap;gap:4px}.ex-var{font:12px var(--f-mono);border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:var(--muted)}.ex-var b{color:var(--fg);font-weight:500}
+.ex-vars{display:flex;flex-wrap:wrap;gap:4px}.ex-var{font:12px var(--f-mono);border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:var(--muted);max-width:100%;overflow-wrap:anywhere}.ex-var b{color:var(--fg);font-weight:500}
 .ex-ov{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
 .ex-ov section{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .ex-ov h4{display:flex;align-items:center;gap:6px}
@@ -828,7 +835,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
         <h3>Board</h3>
         <div class="row"><button class="btn" id="skFit2">Fit to screen</button><button class="btn" id="skPng">Export PNG</button><button class="btn" id="skClear">Clear board</button></div>
         <p class="small muted" style="margin:0"><b>Select</b> a structure to get its operations (push, pop, enqueue, insert node…) in a bar right next to it. <b>Two-finger click</b> (right-click) the board to insert a structure right there, or a structure to see everything you can do with it.</p>
-        <p class="small muted" style="margin:0" id="skOpKeys">Operation keys, with <b>⌥ Option</b> (Alt) held: <b>A</b> add / push / enqueue, <b>R</b> remove / pop / dequeue, <b>K</b> peek, <b>B</b> prepend, <b>I</b> insert after (<b>⇧I</b> before), <b>D</b> delete, <b>V</b> reverse, <b>C</b> clear, <b>E</b> edit, <b>F</b> / <b>M</b> field / method, <b>↑ ↓ ← →</b> rows and columns, tree children, +1 / −1, <b>1–5</b> highlight. Hover a button in the bar to see its key. <b>I</b> opens the insert menu at the cursor; <b>Shift+F10</b> (or the menu key) opens the operations menu for the selection; move with the arrow keys and press Enter.</p>
+        <p class="small muted" style="margin:0" id="skOpKeys">Operation keys, with <b>⌥ Option</b> (Alt) held: <b>A</b> add / push / enqueue, <b>R</b> remove / pop / dequeue, <b>K</b> peek, <b>B</b> prepend, <b>I</b> insert after (<b>⇧I</b> before), <b>D</b> delete, <b>V</b> reverse, <b>C</b> clear, <b>E</b> edit, <b>F</b> / <b>M</b> field / method, <b>↑ ↓ ← →</b> rows and columns, tree children, +1 / −1, <b>1–5</b> highlight, <b>+</b> / <b>−</b> bigger / smaller (or drag the squares on its corners). Hover a button in the bar to see its key. <b>I</b> opens the insert menu at the cursor; <b>Shift+F10</b> (or the menu key) opens the operations menu for the selection; move with the arrow keys and press Enter.</p>
         <p class="small muted" style="margin:0">Scroll or two-finger drag to pan. Pinch or ⌘/Ctrl + scroll to zoom. Keys: V select, D draw, E erase, R box, O circle, A arrow, T text, H pan, ⌘Z undo, Delete removes.</p>
       </div>
 
@@ -2165,7 +2172,7 @@ const SK=(()=>{
     for(const id of sel){ const it=ITEM(id); if(!it) continue;
       if(it.type==='arrow'){ if(sel.size>1) continue; const [a,b]=arrowPts(it); ctx.lineWidth=1.5/z; for(const q of [a,b]){ ctx.beginPath(); ctx.arc(q.x,q.y,5/z,0,Math.PI*2); ctx.fillStyle=T.surface; ctx.fill(); ctx.strokeStyle=T.accent; ctx.stroke(); } continue; }
       const b=bb(it), pd=5/z; ctx.lineWidth=1.5/z; ctx.setLineDash([5/z,4/z]); ctx.strokeStyle=T.accent; ctx.strokeRect(b.x-pd,b.y-pd,b.w+2*pd,b.h+2*pd); ctx.setLineDash([]);
-      const rh=sel.size===1?resizeHandle(it):null; if(rh){ const s=9/z; ctx.fillStyle=T.accent; ctx.fillRect(rh.x-s/2,rh.y-s/2,s,s); } }
+      if(sel.size===1&&isLive()) for(const q of sizeHandles(it)){ const s=(q.k==='scale'?10:9)/z; ctx.fillStyle=q.k==='scale'?T.accent:T.surface; ctx.fillRect(q.x-s/2,q.y-s/2,s,s); ctx.lineWidth=1.5/z; ctx.strokeStyle=T.accent; ctx.strokeRect(q.x-s/2,q.y-s/2,s,s); } }
     const pc=!act?plusTarget():null;
     if(pc) for(const q of plusBtns(pc)){ ctx.beginPath(); ctx.arc(q.x,q.y,q.r,0,Math.PI*2); ctx.fillStyle=T['accent-soft']; ctx.fill(); ctx.strokeStyle=T.accent; ctx.lineWidth=1.2; ctx.stroke();
       ctx.beginPath(); ctx.moveTo(q.x-3.5,q.y); ctx.lineTo(q.x+3.5,q.y); ctx.moveTo(q.x,q.y-3.5); ctx.lineTo(q.x,q.y+3.5); ctx.lineWidth=1.6; ctx.lineCap='round'; ctx.stroke(); }
@@ -2209,7 +2216,38 @@ const SK=(()=>{
     const old=D().items.find(x=>x.type==='arrow'&&x.a&&x.a.id===it.id&&x.a.port==='next');
     if(old){ old.a={id:n.id,port:'next'}; n.y=it.y+70; } nudge(n,'right');
     D().items.push(n,{id:nid(),type:'arrow',a:{id:it.id,port:'next'},b:{id:n.id},color:'fg'}); sel=new Set([n.id]); selCell=null; changed(); openEdit({id:n.id,f:'v',newNode:true},''); }
-  function resizeHandle(it){ if(BOXY.has(it.type)||it.type==='frame') return {x:it.x+it.w,y:it.y+it.h}; if(it.type==='lifeline') return {x:lifeGeom(it).cx,y:it.y+it.h}; return null; }
+  // resizing: boxes have a square on every corner and a draggable border; text, arrays and tables scale from a square in the corner
+  const SCALY=new Set(['text','array','matrix']);
+  const sizable=it=>!!it&&(BOXY.has(it.type)||it.type==='frame'||it.type==='lifeline'||(SCALY.has(it.type)&&(it.type!=='text'||String(it.text||'').trim())));
+  function sizeHandles(it){ if(!it) return [];
+    if(BOXY.has(it.type)||it.type==='frame') return [['nw',it.x,it.y],['ne',it.x+it.w,it.y],['se',it.x+it.w,it.y+it.h],['sw',it.x,it.y+it.h]].map(([k,x,y])=>({k,x,y}));
+    if(it.type==='lifeline') return [{k:'s',x:lifeGeom(it).cx,y:it.y+it.h}];
+    if(sizable(it)){ const b=bb(it); return [{k:'scale',x:b.x+b.w,y:b.y+b.h}]; }
+    return []; }
+  // which handle (or, for boxes, which side of the border) is under p
+  function sizeHandleAt(it,p,edges){ const z=V().z; if(!sizable(it)) return null;
+    const q=sizeHandles(it).find(q=>Math.abs(p.x-q.x)<=9/z&&Math.abs(p.y-q.y)<=9/z); if(q) return q.k;
+    if(!edges||!BOXY.has(it.type)) return null;   // a fragment's border moves it
+    const t=5/z, inX=p.x>it.x+9/z&&p.x<it.x+it.w-9/z, inY=p.y>it.y+9/z&&p.y<it.y+it.h-9/z;
+    if(inX&&Math.abs(p.y-it.y)<=t) return 'n'; if(inX&&Math.abs(p.y-it.y-it.h)<=t) return 's';
+    if(inY&&Math.abs(p.x-it.x)<=t) return 'w'; if(inY&&Math.abs(p.x-it.x-it.w)<=t) return 'e'; return null; }
+  const RCUR={nw:'nwse-resize',se:'nwse-resize',ne:'nesw-resize',sw:'nesw-resize',n:'ns-resize',s:'ns-resize',e:'ew-resize',w:'ew-resize',scale:'nwse-resize'};
+  const sizeOf=it=>({size:it.size||18,cw:it.cw,ch:it.ch});
+  function scaleItem(it,o,f){   // text: font size; arrays and tables: cell size
+    if(it.type==='text') it.size=clamp(Math.round(o.size*f),8,120);
+    else { it.cw=clamp(Math.round(o.cw*f),20,240); it.ch=clamp(Math.round(o.ch*f),18,200); } }
+  function resizeTo(a,p,keep){ const it=a.it, b=a.b0, k=a.k, MIN=16;
+    let x0=b.x, y0=b.y, x1=b.x+b.w, y1=b.y+b.h;
+    if(k.includes('w')) x0=Math.min(p.x,x1-MIN); if(k.includes('e')) x1=Math.max(p.x,x0+MIN);
+    if(k.includes('n')) y0=Math.min(p.y,y1-MIN); if(k.includes('s')) y1=Math.max(p.y,y0+MIN);
+    if(keep&&k.length===2&&b.w&&b.h){ const r=b.w/b.h; let w=x1-x0, h=y1-y0; if(w/h>r) h=w/r; else w=h*r;   // Shift: keep the proportions
+      if(k.includes('w')) x0=x1-w; else x1=x0+w; if(k.includes('n')) y0=y1-h; else y1=y0+h; }
+    it.x=x0; it.y=y0; it.w=x1-x0; it.h=y1-y0; }
+  // Bigger / Smaller (buttons, ⌥+ / ⌥−): boxes grow around their middle, text and cells scale
+  function growItem(it,f){
+    if(BOXY.has(it.type)||it.type==='frame'){ const cx=it.x+it.w/2, cy=it.y+it.h/2; it.w=Math.max(16,Math.round(it.w*f)); it.h=Math.max(16,Math.round(it.h*f)); it.x=Math.round(cx-it.w/2); it.y=Math.round(cy-it.h/2); }
+    else if(it.type==='lifeline') it.h=Math.max(90,Math.round(it.h*f));
+    else if(SCALY.has(it.type)) scaleItem(it,sizeOf(it),f); }
   function render(){
     if(!W) return; const f=curFrame(), live=!f||!!f.live, v=V();
     ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle=T.surface; ctx.fillRect(0,0,W,H);
@@ -2489,8 +2527,9 @@ const SK=(()=>{
     if(tool==='text'){ const h=hit(p,it=>TEXTY.has(it.type)||it.type==='class'); if(h){ sel=new Set([h.it.id]); selCell=null; render(); props(); openEdit(slotOf(h)); return; } newText(p); return; }
     const one=sel.size===1?ITEM([...sel][0]):null, z=V().z;
     if(one&&one.type==='arrow'){ const [a,b]=arrowPts(one); for(const [end,q] of [['a',a],['b',b]]) if(dist(p,q)<10/z){ commit(); act={type:'aend',it:one,end}; return; } }
-    const rh=one?resizeHandle(one):null; if(rh&&dist(p,rh)<11/z){ commit(); act={type:'resize',it:one}; return; }
+    const rk=one?sizeHandleAt(one,p,false):null; if(rk){ commit(); act={type:'resize',it:one,k:rk,b0:rk==='scale'?bb(one):{x:one.x,y:one.y,w:one.w,h:one.h},o:sizeOf(one)}; return; }
     const tg=handleTarget(); if(tg) for(const q of handlePts(tg)) if(dist(p,q)<10/z){ act={type:'arrow',a:{id:tg.id},p0:p,p}; render(); return; }
+    const ek=one?sizeHandleAt(one,p,true):null; if(ek){ commit(); act={type:'resize',it:one,k:ek,b0:{x:one.x,y:one.y,w:one.w,h:one.h},o:sizeOf(one)}; return; }
     const pc=plusTarget(), pq=pc&&plusAt(pc,p); if(pq){ pressPlus(pc,pq); return; }
     const h=hit(p);
     if(!h){ if(!e.shiftKey){ sel.clear(); selCell=null; } act={type:'marquee',p0:p,p}; props(); render(); return; }
@@ -2519,7 +2558,11 @@ const SK=(()=>{
         const dx=p.x-act.last.x, dy=p.y-act.last.y; act.last=p; for(const id of sel){ const it=ITEM(id); if(it) translate(it,dx,dy); } render(); break; }
       case 'val': if(!act.moved&&Math.hypot(s.x-act.s.x,s.y-act.s.y)<5) return; act.moved=true; act.p=p; render(); break;
       case 'aend': act.it[act.end]={x:p.x,y:p.y}; render(); break;
-      case 'resize': if(act.it.type==='lifeline') act.it.h=Math.max(90,p.y-act.it.y); else { act.it.w=Math.max(16,p.x-act.it.x); act.it.h=Math.max(16,p.y-act.it.y); } render(); break;
+      case 'resize': { const it=act.it, b=act.b0;
+        if(it.type==='lifeline') it.h=Math.max(90,p.y-it.y);
+        else if(act.k==='scale') scaleItem(it,act.o,Math.max(.15,((p.x-b.x)+(p.y-b.y))/Math.max(1,b.w+b.h)));
+        else resizeTo(act,p,e.shiftKey);
+        render(); break; }
     } }
   function up(e){ touches.delete(e.pointerId);
     if(pinch){ if(touches.size<2){ pinch=null; save(); } return; }
@@ -2568,8 +2611,9 @@ const SK=(()=>{
       else if(hoverId!=null&&ITEM(hoverId)){ const b=bb(ITEM(hoverId)), o=34/z; if(inR(p,{x:b.x-o,y:b.y-o,w:b.w+2*o,h:b.h+2*o})) hid=hoverId; } }
     if(hid!==hoverId){ hoverId=hid; render(); }
     if(tool==='hand') c='grab'; else if(tool==='text') c='text'; else if(tool!=='select') c='crosshair';
-    else { const tg=handleTarget(), h=hit(p);
-      if(tg&&handlePts(tg).some(q=>dist(p,q)<10/z)) c='crosshair';
+    else { const tg=handleTarget(), h=hit(p), one=sel.size===1&&isLive()?ITEM([...sel][0]):null, rk=one&&(sizeHandleAt(one,p,false)||(!(tg&&handlePts(tg).some(q=>dist(p,q)<10/z))&&sizeHandleAt(one,p,true)));
+      if(rk) c=RCUR[rk];
+      else if(tg&&handlePts(tg).some(q=>dist(p,q)<10/z)) c='crosshair';
       else if(plusTarget()&&plusAt(plusTarget(),p)) c='pointer';
       else if(h) c=(h.k!=null||h.i!=null)?'pointer':h.port==='next'?'crosshair':'move'; }
     cv.style.cursor=c; }
@@ -2648,12 +2692,20 @@ const SK=(()=>{
         `<input type="text" class="mono" data-mem="${f}" data-n="${n}" data-part="text" value="${esc(t)}" placeholder="${f==='attrs'?'name: Type':'method(arg: Type): Result'}" aria-label="${label} ${n+1}">`+
         `<button class="step-del" data-act="delMember" data-v="${f}:${n}" aria-label="Delete ${label.toLowerCase()} ${n+1}">×</button></div>`; }).join('')
       :'<p class="small muted" style="margin:0">None yet.</p>')+'</div>'; };
+  // the size of the selected thing as numbers, plus Smaller / Bigger (same as dragging a corner square)
+  const num=(label,prop,val,min,max)=>`<label>${label}<input type="number" data-prop="${prop}" value="${Math.round(val)}" min="${min}" max="${max}" step="1"></label>`;
+  const sizeRow=it=>{ if(!sizable(it)) return ''; let f;
+    if(BOXY.has(it.type)||it.type==='frame') f=num('W','w',it.w,16,4000)+num('H','h',it.h,16,4000);
+    else if(it.type==='lifeline') f=num('Length','h',it.h,90,8000);
+    else if(it.type==='text') f=num('Font','size',it.size||18,8,120);
+    else f=num('Cell W','cw',it.cw,20,240)+num('H','ch',it.ch,18,200);
+    return `<div class="size-row"><span class="prop-l">Size</span>${f}<button class="btn" data-act="shrink" title="${keyLabel('Minus')}">−</button><button class="btn" data-act="grow" title="${keyLabel('Equal')}">+</button></div>`; };
   const pick=(label,prop,opts,cur)=>`<label class="field"><span>${label}</span><select data-prop="${prop}">${opts.map(([v,l])=>`<option value="${v}"${v===cur?' selected':''}>${esc(l)}</option>`).join('')}</select><span></span></label>`;
   function props(){ const el=$('#skProps'); if(!el) return; const ids=[...sel].filter(id=>ITEM(id));
     { const d=$('#pDotSel'); if(d) d.hidden=!ids.length; }   // something is selected: a dot on the Draw tab says where its options are
     if(!ids.length){ el.innerHTML='<p class="small muted" style="margin:0">Click something to select it, double-click to edit it, or drag across empty space to select several things. Hover a shape and drag one of its blue dots to draw an arrow. Double-click empty space to write text.</p>'; return; }
     let h='';
-    if(ids.length>1){ const w=wrapTargets().length; h=`<div class="prop-title">${ids.length} items</div>`+colorRow('')+'<div class="row">'+(w?`<button class="btn" data-act="seqWrap" title="${keyLabel('W')}">Wrap ${w} message${w>1?'s':''} in fragment</button>`:'')+'<button class="btn" data-act="dup">Duplicate</button><button class="btn" data-act="del">Delete</button></div>'; el.innerHTML=h; return; }
+    if(ids.length>1){ const w=wrapTargets().length; h=`<div class="prop-title">${ids.length} items</div>`+colorRow('')+'<div class="row">'+(w?`<button class="btn" data-act="seqWrap" title="${keyLabel('W')}">Wrap ${w} message${w>1?'s':''} in fragment</button>`:'')+''+(ids.some(id=>sizable(ITEM(id)))?`<button class="btn" data-act="shrink">Smaller</button><button class="btn" data-act="grow">Bigger</button>`:'')+'<button class="btn" data-act="dup">Duplicate</button><button class="btn" data-act="del">Delete</button></div>'; el.innerHTML=h; return; }
     const it=ITEM(ids[0]), NAMES={array:it.vertical?'Stack (vertical array)':'Array',matrix:'Table',node:'List node',var:'Variable',ptr:'Pointer',rect:'Box',ellipse:skind(it)==='tnode'?'Tree node':'Circle / use case',text:'Text',stroke:'Drawing',arrow:'Arrow',
       class:it.stereo?`Class «${it.stereo}»`:'Class',note:'Note',actor:'Actor',lifeline:'Lifeline',frame:'Fragment'};
     h=`<div class="prop-title">${NAMES[it.type]||it.type}</div>`;
@@ -2682,7 +2734,7 @@ const SK=(()=>{
       if(it.fold) h+='<p class="small muted" style="margin:0">Collapsed: its content is hidden. Expand (⌥C) shows it again.</p>';
       if(D().items.some(x=>x.fold)) h+='<div class="row"><button class="btn" data-act="seqUnfoldAll">Expand everything collapsed</button></div>';
       h+=`<div class="row"><button class="btn" data-act="addSec">+ Else branch</button>${(it.secs||[]).length?'<button class="btn" data-act="delSec">− Else branch</button>':''}</div>`;
-      h+='<p class="small muted" style="margin:0">Drag the square in the corner to resize it. Double-click the guard to edit it on the board. Clicks inside the fragment go to what is in it; grab the border or the tag to move it.</p>';
+      h+='<p class="small muted" style="margin:0">Drag a corner square to resize it. Double-click the guard to edit it on the board. Clicks inside the fragment go to what is in it; grab the border or the tag to move it.</p>';
     } else if(it.type==='actor'||it.type==='lifeline'){ h+=field('Name','text',it.text||'')+(it.type==='lifeline'?markRow(it.m)+(it.acts&&it.acts.length?'<div class="row"><button class="btn" data-act="clearActs">Remove activation bars</button></div>':'')+`<p class="small muted" style="margin:0">Drag the square at the bottom to make it longer. Arrows dropped on the dashed line become messages at that height. Deleting a lifeline deletes its messages too.</p>`+`<p class="small muted" style="margin:0">Keys: ${keyLabel('A')} new lifeline, ${keyLabel('M')} new message, ${keyLabel('ArrowLeft')} ${keyLabel('ArrowRight')} swap with a neighbour, ${keyLabel('E')} rename.</p>`:'');
     } else if(it.type==='ptr'){ h+=field('Name','name',it.name||'')+'<p class="small muted" style="margin:0">Drag it under an array cell to attach it. While it is selected, the arrow keys move it along the array.</p>';
     } else if(it.type==='arrow'){ const S=styleOf(it);
@@ -2694,6 +2746,7 @@ const SK=(()=>{
       if(isSeqArrow(it)) h+=`<div class="row"><button class="btn" data-act="seqSpace" data-v="30" title="${keyLabel('Shift+ArrowDown')}">More space below</button><button class="btn" data-act="seqSpace" data-v="-30" title="${keyLabel('Shift+ArrowUp')}">Less space below</button><button class="btn" data-act="seqWrap" title="${keyLabel('W')}">Wrap in fragment</button></div>`+
         `<p class="small muted" style="margin:0">Message keys: ${keyLabel('C')} collapse / expand, ${keyLabel('Y')} reply, ${keyLabel('I')} new message below, ${keyLabel('T')} activation bar, ${keyLabel('ArrowUp')} ${keyLabel('ArrowDown')} reorder, ${keyLabel('Shift+ArrowDown')} ${keyLabel('Shift+ArrowUp')} space below, ${keyLabel('W')} wrap the selected messages in a fragment.</p>`;
       h+='<p class="small muted" style="margin:0">Start/end text is for multiplicities like <code>1</code> or <code>0..*</code>. Drag the arrow to move it as a whole; drag a round end to re-attach it.</p>'; }
+    h+=sizeRow(it);
     h+=colorRow(it.color||'fg')+'<div class="row"><button class="btn" data-act="dup">Duplicate</button><button class="btn" data-act="del">Delete</button></div>';
     el.innerHTML=h; }
   const blank=()=>({v:'',m:null});
@@ -2701,6 +2754,7 @@ const SK=(()=>{
     switch(a){
       case 'del': commit(); removeItems(ids); break;
       case 'dup': duplicate(); return;
+      case 'grow': case 'shrink': { const L=ids.map(ITEM).filter(sizable); if(!L.length) return; commit(); for(const x of L) growItem(x,a==='grow'?1.15:1/1.15); changed(); props(); return; }
       case 'addSec': { if(!it||it.type!=='frame') return; commit(); const S=it.secs||(it.secs=[]), last=S.length?S[S.length-1].dy:22; if(it.h-last<70) it.h=last+120; S.push({dy:Math.round((last+it.h)/2),text:'else'}); props(); break; }
       case 'delSec': { if(!it||it.type!=='frame'||!(it.secs||[]).length) return; commit(); it.secs.pop(); props(); break; }
       case 'clearActs': { if(!it) return; commit(); delete it.acts; props(); break; }
@@ -2769,6 +2823,8 @@ const SK=(()=>{
     else if(p==='values'){ const vals=el.value.trim()===''?[]:el.value.split(',').map(s=>s.trim()); it.cells=vals.map((v,i)=>({v,m:it.cells[i]?it.cells[i].m:null})); clean(); }
     else if(p==='vertical'){ const n=Math.max(1,it.cells.length); if(el.checked&&!it.vertical) it.y+=n*it.ch; else if(!el.checked&&it.vertical) it.y-=n*it.ch; it.vertical=el.checked; }
     else if(p==='idx') it.idx=el.checked;
+    else if(['w','h','size','cw','ch'].includes(p)){ const v=+el.value, lo=+el.min||1, hi=+el.max||9999; if(!isFinite(v)||el.value===''){ props(); return; }
+      const n=clamp(Math.round(v),lo,hi); it[p]=n; el.value=n; }
     else if(p==='op') it.op=el.value;
     else if(/^sec\d+$/.test(p)){ const sec=(it.secs||[])[+p.slice(3)]; if(sec) sec.text=el.value.trim(); }
     save(); render(); if(p==='vertical') props(); }
@@ -2970,6 +3026,7 @@ const SK=(()=>{
     if(kd==='arrow') o.push(['reverse','Reverse'],['edit','Label']);
     if((it.type==='array'||it.type==='matrix')&&!sc) o.push(['edit','Rename']);
     if(itemText(it)) o.push(['copyText','Copy text',null,'Put this text on the clipboard (or double-click it to select part of it)']);
+    if(sizable(it)) o.push('|',['shrink','Smaller',null,'Make it smaller (or drag a square on its corner)'],['grow','Bigger',null,'Make it bigger (or drag a square on its corner)']);
     o.push('|',['dup','Duplicate'],['del','Delete',null,'',false,true]);
     return o; }
   /* keyboard: ⌥ Option / Alt + key runs an operation; the same key means the same idea on every structure */
@@ -2994,9 +3051,10 @@ const SK=(()=>{
     case 'seqFold': return 'C'; case 'seqAddLife': return 'A'; case 'seqMsgNext': return 'M'; case 'seqReply': return 'Y'; case 'seqAfter': return 'I'; case 'seqAct': return 'T';
     case 'seqSwap': return v<0?'ArrowLeft':'ArrowRight'; case 'seqMove': return v<0?'ArrowUp':'ArrowDown';
     case 'dup': return 'mod+D'; case 'del': return 'Delete';
+    case 'grow': return 'Equal'; case 'shrink': return 'Minus';
   } return null; }
   function keyLabel(d){ if(!d) return ''; if(d==='Delete') return MAC?'⌫':'Del'; if(d.startsWith('mod+')) return (MAC?'⌘':'Ctrl+')+d.slice(4);
-    const sh=d.startsWith('Shift+'), k=sh?d.slice(6):d, A={ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→'};
+    const sh=d.startsWith('Shift+'), k=sh?d.slice(6):d, A={ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Equal:'+',Minus:'−'};
     return (MAC?'⌥':'Alt+')+(sh?(MAC?'⇧':'Shift+'):'')+(A[k]||k); }
   function opKey(e){ if(!e.altKey||e.metaKey||e.ctrlKey) return false;
     if(e.code==='KeyW'&&!e.shiftKey&&tool==='select'&&!edT&&wrapTargets().length){ e.preventDefault(); doAct('seqWrap'); return true; }
@@ -3724,7 +3782,7 @@ const SK=(()=>{
       const where=r=>r.file?`${r.file}${r.line?':'+r.line:''}`:'';
       const mLink=(r,extra='')=>r.external?`<span class="ex-m ext" title="library"><i class="ex-dot" style="background:var(--muted)"></i><span>${esc(cut(r.display,90))}</span></span>`
         :`<button class="ex-m" data-m="${esc(r.id)}" title="${esc(r.display+'  '+where(r))}"><i class="ex-dot" style="background:${RC[r.role]||RC.other}"></i><span>${esc(cut(r.display,90))}</span>${tag(r.diff)}${extra}</button>`;
-      const tLink=(id,name)=>`<button class="ex-t" data-t="${esc(id)}" title="${esc(id)}">${esc(cut(name,60))}</button>`;
+      const tLink=(id,name)=>`<button class="ex-t" data-t="${esc(id)}" title="${esc(id)}"><span>${esc(cut(name,60))}</span></button>`;
       // a type written out with the project's own types as links: List<OrderDetail> -> List<[OrderDetail]>
       const typeHtml=(text,ids)=>{ const g=SQ.graph, map=new Map(); for(const id of ids||[]){ const t=g.types.get(id); if(t) map.set(t.simple,id); }
         return String(text||'?').split(/([A-Za-z_][\w]*)/).map(tok=>map.has(tok)?tLink(map.get(tok),tok):esc(tok)).join(''); };
@@ -3828,7 +3886,7 @@ const SK=(()=>{
           const ln=`<button class="ex-ln" data-line="${c.line}" data-in="${esc(id)}" title="Line ${c.line} of ${esc(inf.display)}">${c.line}</button>`;
           const via=c.via?`<span class="ex-via" title="${esc(c.via)}">${esc(cut(c.via,50))}</span>`:'';
           if(c.targets.length>1){
-            out.push(`<div class="ex-row" style="--d:${depth}"><button class="ex-tog" data-k="${esc(k)}" aria-expanded="${open}">${open?'▾':'▸'}</button>${ln}<span class="ex-disp"><b style="color:var(--fg)">${esc(cut(c.name,40))}(…)</b> on ${c.declared?esc(cut(c.declared.ownerName||'',40)):'an interface'}: one of ${c.targets.length} implementations</span>${via}</div>`);
+            out.push(`<div class="ex-row" style="--d:${depth}"><button class="ex-tog" data-k="${esc(k)}" aria-expanded="${open}">${open?'▾':'▸'}</button>${ln}<span class="ex-disp" title="${esc(c.name+' on '+(c.declared?c.declared.ownerName||'':'an interface'))}"><b style="color:var(--fg)">${esc(cut(c.name,40))}(…)</b> on ${c.declared?esc(cut(c.declared.ownerName||'',40)):'an interface'}: one of ${c.targets.length} implementations</span>${via}</div>`);
             if(open) c.targets.forEach((t,j)=>{ const k2=k+'.'+j, o2=EX.open.has(k2), cyc=path.includes(t.id), can=t.hasCalls&&!cyc&&!t.external;
               out.push(`<div class="ex-row" style="--d:${depth+1}"><button class="ex-tog" data-k="${esc(k2)}" ${can?'':'disabled'} aria-expanded="${o2}">${can?(o2?'▾':'▸'):''}</button><span class="ex-ln"></span>${mLink(t)}${cyc?'<span class="ex-via">already above</span>':''}</div>`);
               if(o2&&can) callRows(t.id,depth+2,[...path,t.id],k2,out,limit); });
@@ -3849,7 +3907,7 @@ const SK=(()=>{
         const r=EX.M.detail(SQ.graph,null,{id,changes:SQ.changes}); if(!r.ok) return `<p class="ex-empty">${esc(r.message)}</p>`;
         const lg=HL.langOf(r.flow.file)||langOfM(id), hc=t=>HL.html(t,lg);
         const ln=s=>`<button class="ex-ln" data-line="${s.line}" data-in="${esc(id)}">${s.line}</button>`;
-        const calls=s=>s.calls&&s.calls.length?`<span class="calls">${s.calls.map(c=>`<button class="ex-m" data-m="${esc(c.id)}" title="${esc(c.label)}">${esc(cut(c.label,40))}${c.alts>1?' +'+(c.alts-1):''}</button>`).join('')}</span>`:'';
+        const calls=s=>s.calls&&s.calls.length?`<span class="calls">${s.calls.map(c=>`<button class="ex-m" data-m="${esc(c.id)}" title="${esc(c.label)}"><span>${esc(cut(c.label,40))}${c.alts>1?' +'+(c.alts-1):''}</span></button>`).join('')}</span>`:'';
         const was=s=>s.was&&s.was.length?`<div class="ex-was">${s.wasBefore?'before: ':'removed here: '}${hc(s.was.slice(0,8).join('\n'))}</div>`:'';
         const st=(s,cls,txt)=>`<div class="ex-st ${s.diff||''} ${cls||''}${EX.hl===s.line?' hl':''}" data-sl="${s.line}">${ln(s)}<span class="tx">${hc(txt)}</span>${calls(s)}</div>${was(s)}`;
         const list=l=>l&&l.length?l.map(one).join(''):'<div class="ex-st"><span class="ex-ln"></span><span class="tx" style="color:var(--muted)">(nothing)</span></div>';
@@ -3890,7 +3948,7 @@ const SK=(()=>{
 
       function overviewHtml(){
         const o=EX.M.overview(SQ.graph), g=SQ.graph, st=g.stats;
-        const entries=o.entries.slice(0,60).map(e=>`<div>${mLink({...e,diff:SQ.changes?SQ.changes.methods.get(e.id)||null:null})}<div class="ex-sub">${esc(cut(e.file+':'+e.line,70))}</div></div>`).join('')||'<p class="ex-empty">No controllers or other entry points found.</p>';
+        const entries=o.entries.slice(0,60).map(e=>`<div>${mLink({...e,diff:SQ.changes?SQ.changes.methods.get(e.id)||null:null})}<div class="ex-sub" title="${esc(e.file+':'+e.line)}">${esc(cut(e.file+':'+e.line,70))}</div></div>`).join('')||'<p class="ex-empty">No controllers or other entry points found.</p>';
         const roles=['controller','service','repository','integration','data','other'].filter(r=>o.byRole[r]&&o.byRole[r].length);
         const nTypes=roles.reduce((a,r)=>a+o.byRole[r].length,0)||1;
         const tile=(n,l)=>`<div class="ex-tile"><b>${n.toLocaleString()}</b><span>${l}</span></div>`;
@@ -3910,7 +3968,7 @@ const SK=(()=>{
           +(inf.impls.length?`<h4>Implementations (${inf.impls.length})</h4><div class="ex-list">${inf.impls.map(x=>mLink(x)).join('')}</div>`:'');
         const head=`<div class="ex-head"><div class="meta"><i class="ex-dot" style="background:${RC[inf.role]||RC.other}"></i>${tLink(inf.owner,inf.ownerName)}<span>${esc(RN[inf.role]||'')}</span>${inf.isStatic&&inf.ownerKind!=='file'?'<span class="ex-chip">static</span>':''}${inf.abstract?'<span class="ex-chip">abstract</span>':''}${inf.annotations.slice(0,4).map(a=>`<span class="ex-chip">@${esc(cut(a,30))}</span>`).join('')}</div>
           <h2>${esc(cut(inf.name==='<init>'?inf.ownerName+' constructor':inf.name,120))}(${inf.params.map(p=>esc(p.n)).join(', ')}) ${tag(inf.diff)}</h2>
-          <div class="meta"><span>${esc(cut(where(inf),120))}</span>${inf.ret?`<span>returns ${typeHtml(inf.ret.text,inf.ret.ids)}</span>`:''}<span>${pl(inf.calls.length,'call')}, ${pl(inf.callers.length,'caller')}</span></div>
+          <div class="meta"><span title="${esc(where(inf))}">${esc(cut(where(inf),120))}</span>${inf.ret?`<span>returns ${typeHtml(inf.ret.text,inf.ret.ids)}</span>`:''}<span>${pl(inf.calls.length,'call')}, ${pl(inf.callers.length,'caller')}</span></div>
           <div class="meta"><span>Sketch it:</span><button class="btn" data-act="seq" title="Draw this method's calls as a sequence diagram in Sketch">Sequence diagram</button><button class="btn" data-act="flow" title="Draw this method as a flowchart in Sketch">Flowchart</button></div></div>`;
         const tabs=`<div class="ex-tabs" role="tablist">${[['map','Map'],['calls','Calls'],['flow','Steps'],['code','Code']].map(([k,t])=>`<button role="tab" data-tab="${k}" aria-selected="${EX.tab===k}">${t}</button>`).join('')}<span class="sp"></span>
           ${EX.tab==='calls'?`<button class="btn" data-act="expand" title="Open the tree a few levels deep (Options)">Expand all</button><button class="btn" data-act="collapse">Collapse</button>`:''}</div>`;
@@ -3931,7 +3989,7 @@ const SK=(()=>{
         const l=`<h4>Used by (${t.usedBy.length})</h4><div class="ex-list">${t.usedBy.map(x=>mLink(x)).join('')||'<p class="ex-empty">No method takes or returns it.</p>'}</div>`
           +(t.heldBy.length?`<h4>Held by</h4><div class="ex-list">${t.heldBy.map(h=>`<div>${tLink(h.id,h.name)}<span class="small muted">.${esc(h.field)}</span></div>`).join('')}</div>`:'');
         const head=`<div class="ex-head"><div class="meta"><i class="ex-dot" style="background:${RC[t.role]||RC.other}"></i><span>${esc(RN[t.role]||'')}</span><span class="ex-chip">${esc(t.facade?'module':t.kind)}</span>${t.annotations.slice(0,4).map(a=>`<span class="ex-chip">@${esc(cut(a,30))}</span>`).join('')}</div>
-          <h2>${esc(cut(t.name,120))} ${tag(t.diff)}</h2><div class="meta"><span>${esc(cut(t.file+':'+t.line,140))}</span></div></div>`;
+          <h2>${esc(cut(t.name,120))} ${tag(t.diff)}</h2><div class="meta"><span title="${esc(t.file+':'+t.line)}">${esc(cut(t.file+':'+t.line,140))}</span></div></div>`;
         const fields=t.fields.length||t.removedFields.length?`<h4>Fields (${t.fields.length})</h4><div class="ex-kv">${t.fields.map(f=>`<span class="k">${esc(cut(f.n,40))}${f.property?' <span class="small muted">(property)</span>':''}</span><span class="v">${typeHtml(cut(f.text,100),f.ids)} ${tag(f.diff)}</span>`).join('')}${t.removedFields.map(f=>`<span class="k" style="text-decoration:line-through">${esc(f.n)}</span><span class="v">${esc(f.type||'')} ${tag('removed')}</span>`).join('')}</div>`:'';
         const consts=t.constants.length?`<h4>Values</h4><div class="ex-vars">${t.constants.slice(0,60).map(c=>`<span class="ex-var">${esc(cut(typeof c==='string'?c:c.n||c.name||'',40))}</span>`).join('')}</div>`:'';
         const methods=`<h4>Methods (${t.methods.length})</h4><div class="ex-list">${t.methods.map(m=>`<div>${mLink(m)}</div>`).join('')||'<p class="ex-empty">None.</p>'}</div>`;
