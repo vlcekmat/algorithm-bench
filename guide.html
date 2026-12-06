@@ -12,12 +12,14 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="fonts.css">
 <script src="version.js"></script>
+<script src="hl.js"></script>
 <script>try{var t=localStorage.getItem('algobench.theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>
 :root{
   --bg:#EDF0F4; --surface:#FFFFFF; --surface-2:#F4F6F9; --line:#D5DBE4; --fg:#17202C; --muted:#5A6577;
   --accent:#2B59E0; --accent-soft:#DCE4FB; --on-accent:#FFFFFF; --cmp:#D98E0B; --cmp-soft:#FBE8C2;
   --swap:#DC4F39; --swap-soft:#F9DCD6; --done:#13937A; --done-soft:#CBEEE4; --bar:#9AA9C2;
+  --hl-k:#8B3FC9; --hl-t:#0F7B83; --hl-s:#A8530E; --hl-c:#6F7987; --hl-n:#B4306B; --hl-f:#2B59E0; --hl-a:#8A6A00;
   --f-display:"Space Grotesk","Inter",system-ui,sans-serif; --f-ui:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
   color-scheme:light;
@@ -25,11 +27,13 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0E1319; --surface:#151B24; --surface-2:#1B232E; --line:#2A3443; --fg:#E4E9F1; --muted:#93A0B3;
   --accent:#7196FF; --accent-soft:#23335C; --on-accent:#0E1319; --cmp:#F0B13E; --cmp-soft:#4A3912;
-  --swap:#FF7B65; --swap-soft:#4D2620; --done:#3CC8A4; --done-soft:#153F36; --bar:#4B5B78; color-scheme:dark}}
+  --swap:#FF7B65; --swap-soft:#4D2620; --done:#3CC8A4; --done-soft:#153F36; --bar:#4B5B78; color-scheme:dark;
+  --hl-k:#C792EA; --hl-t:#5CCFC0; --hl-s:#EDA463; --hl-c:#7D8AA0; --hl-n:#F48FB1; --hl-f:#82AAFF; --hl-a:#E5C07B;}}
 :root[data-theme="dark"]{
   --bg:#0E1319; --surface:#151B24; --surface-2:#1B232E; --line:#2A3443; --fg:#E4E9F1; --muted:#93A0B3;
   --accent:#7196FF; --accent-soft:#23335C; --on-accent:#0E1319; --cmp:#F0B13E; --cmp-soft:#4A3912;
-  --swap:#FF7B65; --swap-soft:#4D2620; --done:#3CC8A4; --done-soft:#153F36; --bar:#4B5B78; color-scheme:dark}
+  --swap:#FF7B65; --swap-soft:#4D2620; --done:#3CC8A4; --done-soft:#153F36; --bar:#4B5B78; color-scheme:dark;
+  --hl-k:#C792EA; --hl-t:#5CCFC0; --hl-s:#EDA463; --hl-c:#7D8AA0; --hl-n:#F48FB1; --hl-f:#82AAFF; --hl-a:#E5C07B;}
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -39,6 +43,7 @@ a{color:var(--accent)}
 code,kbd{font:500 .86em var(--f-mono);background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:0 4px}
 pre{font:12.5px/1.6 var(--f-mono);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:10px 0 0;tab-size:2}
 pre code{background:none;border:0;padding:0;font-size:inherit}
+.hl-k,.hl-o{color:var(--hl-k)}.hl-t{color:var(--hl-t)}.hl-s{color:var(--hl-s)}.hl-c{color:var(--hl-c);font-style:italic}.hl-n,.hl-l{color:var(--hl-n)}.hl-f{color:var(--hl-f)}.hl-a{color:var(--hl-a)}
 
 header.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
   padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 88%,transparent);
@@ -2016,5 +2021,7 @@ function pickerScore(trackId, values) {
   render();
 })();
 </script>
+<script>// code examples (JavaScript / TypeScript) in colour
+if(self.HL) document.querySelectorAll('pre code').forEach(c=>{ c.innerHTML=HL.html(c.textContent,c.dataset.lang||'js'); });</script>
 </body>
 </html>

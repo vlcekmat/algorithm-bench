@@ -16,6 +16,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="fonts.css">
 <script src="version.js"></script>
+<script src="hl.js"></script>
 <script>try{var t=localStorage.getItem('algobench.theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>
 html{color-scheme:light;box-sizing:border-box}
@@ -50,6 +51,7 @@ img{max-width:100%}
   --accent:#2B59E0; --accent-soft:#DCE4FB; --on-accent:#FFFFFF;
   --cmp:#D98E0B; --cmp-soft:#FBE8C2; --swap:#DC4F39; --swap-soft:#F9DCD6; --done:#13937A; --done-soft:#CBEEE4;
   --ink:#D3307A; --wall:#283244; --mud:#C49A68; --bar:#9AA9C2;
+  --hl-k:#8B3FC9; --hl-t:#0F7B83; --hl-s:#A8530E; --hl-c:#6F7987; --hl-n:#B4306B; --hl-f:#2B59E0; --hl-a:#8A6A00;
   --f-display:"Space Grotesk", "Inter", system-ui, sans-serif;
   --f-ui:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -58,12 +60,15 @@ img{max-width:100%}
   --bg:#0E1319; --surface:#151B24; --surface-2:#1B232E; --line:#2A3443; --fg:#E4E9F1; --muted:#93A0B3;
   --accent:#7196FF; --accent-soft:#23335C; --on-accent:#0E1319;
   --cmp:#F0B13E; --cmp-soft:#4A3912; --swap:#FF7B65; --swap-soft:#4D2620; --done:#3CC8A4; --done-soft:#153F36;
-  --ink:#FF62A6; --wall:#8E9BB1; --mud:#86663F; --bar:#4B5B78; color-scheme:dark}}
+  --ink:#FF62A6; --wall:#8E9BB1; --mud:#86663F; --bar:#4B5B78; color-scheme:dark;
+  --hl-k:#C792EA; --hl-t:#5CCFC0; --hl-s:#EDA463; --hl-c:#7D8AA0; --hl-n:#F48FB1; --hl-f:#82AAFF; --hl-a:#E5C07B;}}
 :root[data-theme="dark"]{
   --bg:#0E1319; --surface:#151B24; --surface-2:#1B232E; --line:#2A3443; --fg:#E4E9F1; --muted:#93A0B3;
   --accent:#7196FF; --accent-soft:#23335C; --on-accent:#0E1319;
   --cmp:#F0B13E; --cmp-soft:#4A3912; --swap:#FF7B65; --swap-soft:#4D2620; --done:#3CC8A4; --done-soft:#153F36;
-  --ink:#FF62A6; --wall:#8E9BB1; --mud:#86663F; --bar:#4B5B78; color-scheme:dark}
+  --ink:#FF62A6; --wall:#8E9BB1; --mud:#86663F; --bar:#4B5B78; color-scheme:dark;
+  --hl-k:#C792EA; --hl-t:#5CCFC0; --hl-s:#EDA463; --hl-c:#7D8AA0; --hl-n:#F48FB1; --hl-f:#82AAFF; --hl-a:#E5C07B;}
+.hl-k,.hl-o{color:var(--hl-k)}.hl-t{color:var(--hl-t)}.hl-s{color:var(--hl-s)}.hl-c{color:var(--hl-c);font-style:italic}.hl-n,.hl-l{color:var(--hl-n)}.hl-f{color:var(--hl-f)}.hl-a{color:var(--hl-a)}
 
 html,body{height:100%}
 body{background:var(--bg);color:var(--fg);font:14px/1.45 var(--f-ui)}
@@ -161,7 +166,10 @@ dl.vars dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 
 .editor{position:relative;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .editor .hl{position:absolute;left:0;right:0;height:20px;background:var(--accent-soft);pointer-events:none}
-.editor textarea{position:relative;display:block;background:transparent!important;border:0!important;border-radius:0!important;font:12.5px/20px var(--f-mono)!important;padding:10px 12px!important;min-height:300px;white-space:pre;overflow:auto;tab-size:2}
+.editor textarea{position:relative;display:block;background:transparent!important;border:0!important;border-radius:0!important;font:12.5px/20px var(--f-mono)!important;padding:10px 12px!important;min-height:300px;white-space:pre;overflow:auto;tab-size:2;color:transparent!important;caret-color:var(--fg)}
+.editor textarea::selection{background:color-mix(in srgb,var(--accent) 30%,transparent);color:transparent}
+/* the code in colour, drawn under the (transparent) textarea and scrolled with it */
+.editor .hlc{position:absolute;inset:0;margin:0;font:12.5px/20px var(--f-mono);padding:10px 12px;white-space:pre;overflow:hidden;pointer-events:none;tab-size:2;color:var(--fg);font-variant-ligatures:inherit}
 .err{font:12px/1.5 var(--f-mono);color:var(--swap);white-space:pre-wrap;margin:0}
 
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--surface);padding:8px 14px;border-radius:8px;font-size:13px;z-index:20}
@@ -703,7 +711,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
           <option value="stack">Stack: brackets</option>
           <option value="blank">Blank</option>
         </select></h3>
-        <div class="editor"><div class="hl" id="cHl" hidden></div><textarea id="cCode" spellcheck="false" wrap="off" aria-label="Your code"></textarea></div>
+        <div class="editor"><div class="hl" id="cHl" hidden></div><pre class="hlc" id="cPre" aria-hidden="true"></pre><textarea id="cCode" spellcheck="false" wrap="off" aria-label="Your code"></textarea></div>
         <div class="row"><button class="btn primary" id="cRun">Run</button><span class="hint" style="align-self:center">⌘/Ctrl + Enter</span></div>
         <pre class="err" id="cErr" hidden></pre>
         <p class="small muted" style="margin:0">
@@ -1051,7 +1059,7 @@ const cv=$('#cv'), stage=$('#stage'); let ctx=cv.getContext('2d');
 let W=0,H=0,dpr=1;
 const T={};
 function readTheme(){ const cs=getComputedStyle(document.documentElement);
-  for(const k of ['bg','surface','surface-2','line','fg','muted','accent','accent-soft','on-accent','cmp','cmp-soft','swap','swap-soft','done','done-soft','ink','wall','mud','bar']) T[k]=cs.getPropertyValue('--'+k).trim(); }
+  for(const k of ['bg','surface','surface-2','line','fg','muted','accent','accent-soft','on-accent','cmp','cmp-soft','swap','swap-soft','done','done-soft','ink','wall','mud','bar','hl-k','hl-t','hl-s','hl-c','hl-n','hl-f','hl-a']) T[k]=cs.getPropertyValue('--'+k).trim(); }
 function resize(){ const r=stage.getBoundingClientRect(); dpr=window.devicePixelRatio||1; W=Math.max(1,r.width); H=Math.max(1,r.height);
   cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); draw(); }
 function rr(x,y,w,h,r){ ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x,y,w,h,r); else ctx.rect(x,y,w,h); }
@@ -1572,7 +1580,7 @@ function renderSide(){
   $('#msg').textContent = f? f.msg : (S.mode==='custom'?'Not run yet.':'Editing…');
   $('#stepno').textContent = f? `step ${R.fi+1}` : '';
   const key=S.mode+':'+(S.mode==='array'?S.array.algo:S.mode==='graph'?S.graph.algo:S.mode==='grid'?S.grid.algo:'');
-  if(key!==pcKey){ pcKey=key; $('#pc').innerHTML=pcLines().map(l=>`<li>${esc(l)}</li>`).join(''); }
+  if(key!==pcKey){ pcKey=key; $('#pc').innerHTML=pcLines().map(l=>`<li>${HL.html(l,'pseudo')}</li>`).join(''); }
   $$('#pc li').forEach((li,i)=>li.classList.toggle('on', !!f && f.line===i+1));
   let h='';
   if(f){
@@ -1804,11 +1812,13 @@ $('#rCopy').addEventListener('click',()=>{ const g=S.grid; let out=[]; for(let r
 /* custom code */
 const ta=$('#cCode'), ci=$('#cInput');
 ta.value=S.custom.code; ci.value=S.custom.input;
-ta.addEventListener('input',()=>{ S.custom.code=ta.value; save(); });
+const cPre=$('#cPre'), paintCode=()=>{ cPre.innerHTML=HL.html(ta.value,'js')+'\n '; cPre.scrollTop=ta.scrollTop; cPre.scrollLeft=ta.scrollLeft; };
+paintCode();
+ta.addEventListener('input',()=>{ S.custom.code=ta.value; save(); paintCode(); });
 ci.addEventListener('input',()=>{ S.custom.input=ci.value; save(); });
-ta.addEventListener('scroll',placeHl);
-ta.addEventListener('keydown',e=>{ if(e.key==='Tab'&&!e.shiftKey){ e.preventDefault(); const s=ta.selectionStart; ta.setRangeText('  ',s,ta.selectionEnd,'end'); S.custom.code=ta.value; save(); } });
-$('#cTpl').addEventListener('change',e=>{ const t=TPL[e.target.value]; if(t){ ta.value=S.custom.code=t.code; ci.value=S.custom.input=t.input; save(); runCustom(); } e.target.value=''; });
+ta.addEventListener('scroll',()=>{ cPre.scrollTop=ta.scrollTop; cPre.scrollLeft=ta.scrollLeft; placeHl(); });
+ta.addEventListener('keydown',e=>{ if(e.key==='Tab'&&!e.shiftKey){ e.preventDefault(); const s=ta.selectionStart; ta.setRangeText('  ',s,ta.selectionEnd,'end'); S.custom.code=ta.value; save(); paintCode(); } });
+$('#cTpl').addEventListener('change',e=>{ const t=TPL[e.target.value]; if(t){ ta.value=S.custom.code=t.code; ci.value=S.custom.input=t.input; save(); paintCode(); runCustom(); } e.target.value=''; });
 $('#cRun').addEventListener('click',runCustom);
 function workerMain(){
   const lineFrom=st=>{ for(const l of String(st||'').split('\n')){ const m=l.match(/(?:<anonymous>|Function):(\d+):\d+/); if(m) return (+m[1])-2; } return 0; };
@@ -2011,6 +2021,23 @@ const SK=(()=>{
   const TEXTY=new Set(['text','rect','ellipse','note','actor','lifeline','frame']);      // main text lives in it.text
 
   /* drawing */
+  // a code text item drawn token by token; the first it.gut characters of each row are its line-number gutter
+  const codeTok=new Map();
+  function codeLines(it,s,lh,c){ const rows=String(it.text||'').split('\n'), g=it.gut||0, key=it.lang+'|'+g+'|'+it.text;
+    let tl=codeTok.get(key); if(!tl){ if(codeTok.size>60) codeTok.clear(); tl=HL.lines(rows.map(r=>r.slice(g)),it.lang); codeTok.set(key,tl); }
+    const HC=hlColors();
+    ctx.font=`500 ${s}px ${FM}`; ctx.textAlign='left'; ctx.textBaseline='middle';
+    rows.forEach((r,i)=>{ const y=it.y+i*lh+lh/2; let x=it.x;
+      if(g){ const gt=r.slice(0,g); ctx.fillStyle=T.muted; ctx.fillText(gt,x,y); x+=ctx.measureText(gt).width; }
+      for(const [k,t] of tl[i]||[]){ ctx.fillStyle=HC[k]||c; ctx.fillText(t,x,y); x+=ctx.measureText(t).width; } }); }
+  const hlColors=()=>({k:T['hl-k'],o:T['hl-k'],t:T['hl-t'],s:T['hl-s'],c:T['hl-c'],n:T['hl-n'],l:T['hl-n'],f:T['hl-f'],a:T['hl-a']});
+  const codeToks=(lang,text)=>{ const key=lang+'|0|'+text; let tl=codeTok.get(key); if(!tl){ if(codeTok.size>300) codeTok.clear(); tl=HL.lines(text,lang); codeTok.set(key,tl); } return tl; };
+  function centerCode(it,cx,cy,s,w){ const tl=codeToks(it.lang,String(it.text)), lh=s*1.3, y0=cy-(tl.length-1)*lh/2, HC=hlColors();
+    ctx.font=`${w} ${s}px ${FM}`; ctx.textAlign='left'; ctx.textBaseline='middle';
+    if('textRendering' in ctx) ctx.textRendering='optimizeSpeed';
+    tl.forEach((ts,i)=>{ let x=cx-ctx.measureText(ts.map(t=>t[1]).join('')).width/2;
+      for(const [k,t] of ts){ ctx.fillStyle=HC[k]||T.fg; ctx.fillText(t,x,y0+i*lh); x+=ctx.measureText(t).width; } });
+    if('textRendering' in ctx) ctx.textRendering='auto'; }
   function txt(t,x,y,font,color,align='center',base='middle'){ ctx.font=font; ctx.fillStyle=color; ctx.textAlign=align; ctx.textBaseline=base; ctx.fillText(String(t),x,y); }
   function fitText(t,r,size){ let s=size; t=String(t??''); while(s>8&&measure(t,`600 ${s}px ${FM}`)>r.w-6) s--; txt(t,r.x+r.w/2,r.y+r.h/2+.5,`600 ${s}px ${FM}`,T.fg); }
   function head(a,b,size,c){ const ang=Math.atan2(b.y-a.y,b.x-a.x); ctx.fillStyle=c; ctx.beginPath(); ctx.moveTo(b.x,b.y);
@@ -2041,7 +2068,8 @@ const SK=(()=>{
         else if(it.type==='rect'){ if(ctx.roundRect) ctx.roundRect(it.x,it.y,it.w,it.h,it.pill?Math.min(it.h/2,22):8); else ctx.rect(it.x,it.y,it.w,it.h); }
         else ctx.ellipse(it.x+it.w/2,it.y+it.h/2,Math.max(1,it.w/2),Math.max(1,it.h/2),0,0,Math.PI*2);
         ctx.fillStyle=markFill(it.m)||T.surface; ctx.fill(); ctx.strokeStyle=c; ctx.lineWidth=2; ctx.stroke();
-        if(it.text) centerLines(it.text,it.x+it.w/2,it.y+it.h/2,it.fs||15,it.fs?500:600,it.mono?FM:FU);
+        if(it.text&&it.lang&&it.mono&&self.HL&&HL.has(it.lang)) centerCode(it,it.x+it.w/2,it.y+it.h/2,it.fs||15,it.fs?500:600);   // a flowchart statement in colour
+        else if(it.text) centerLines(it.text,it.x+it.w/2,it.y+it.h/2,it.fs||15,it.fs?500:600,it.mono?FM:FU);
         if(it.calls) { ctx.fillStyle=col('accent'); ctx.beginPath(); ctx.arc(it.x+it.w-7,it.y+7,3.5,0,Math.PI*2); ctx.fill(); }   // calls into the project: open its detail
         break; }
       case 'note': { const f=Math.min(16,it.w/3,it.h/3), X=it.x, Y=it.y, R=it.x+it.w, B=it.y+it.h;
@@ -2071,7 +2099,8 @@ const SK=(()=>{
         if(it.dl){ const w=textBox(it).w; for(const [i,k] of it.dl){ ctx.fillStyle=markFill(k); ctx.fillRect(it.x-4,it.y+i*lh,w+8,lh); ctx.fillStyle=col(k); ctx.fillRect(it.x-4,it.y+i*lh,3,lh); } }   // a diff: green new, amber changed, red removed
         if(it.cur){ const w=textBox(it).w; ctx.fillStyle=markFill('accent'); for(const i of it.cur) ctx.fillRect(it.x-4,it.y+i*lh,w+8,lh); ctx.fillStyle=col('accent'); ctx.fillRect(it.x-10,it.y+it.cur[0]*lh,3,lh); }   // the step's line
         if(it.mono&&'textRendering' in ctx) ctx.textRendering='optimizeSpeed';   // code as written: no != -> ligatures
-        String(it.text||'').split('\n').forEach((l,i)=>txt(l,it.x,it.y+i*lh+lh/2,`500 ${s}px ${ff}`,c,'left','middle'));
+        if(it.lang&&self.HL&&HL.has(it.lang)&&(!it.color||it.color==='fg')) codeLines(it,s,lh,c);   // code in colour, line numbers muted
+        else String(it.text||'').split('\n').forEach((l,i)=>txt(l,it.x,it.y+i*lh+lh/2,`500 ${s}px ${ff}`,c,'left','middle'));
         if(it.mono&&'textRendering' in ctx) ctx.textRendering='auto'; break; }
       case 'array': { grip(it); const n=it.cells.length;
         if(!n){ const r=arrBody(it); ctx.setLineDash([4,4]); ctx.strokeStyle=T.muted; ctx.lineWidth=1.2; ctx.strokeRect(r.x,r.y,r.w,r.h); ctx.setLineDash([]); txt('empty',r.x+r.w/2,r.y+r.h/2,`500 10px ${FM}`,T.muted); break; }
@@ -3233,6 +3262,7 @@ const SK=(()=>{
 
   /* ---- detailed mode: one method as a flowchart (statements, decisions, loops as frames) and its variables as structures ---- */
   function flowItems(f){
+    const flowLang=self.HL?HL.langOf(f.file):'';   // statements in colour
     const FF=`500 13px ${FM}`, RH=34, GAP=26, items=[], arrows=[];
     // long statements wrap (at commas, operators, spaces) instead of making the chart wide
     const wrap=(t,max)=>{ t=String(t); if(t.length<=max) return t; const out=[]; let cur='';
@@ -3242,7 +3272,7 @@ const SK=(()=>{
     const shift=(L,dx,dy)=>{ for(const it of L){ it.x+=dx; it.y+=dy; } };
     const link=(exits,to)=>{ for(const x of exits) arrows.push(Object.assign({id:nid(),type:'arrow',a:x.fx!=null?{id:x.id,fx:x.fx,fy:x.fy}:{id:x.id},b:{id:to.id},color:'muted',label:x.label||''},APRE[0][2])); };
     const shape=(type,text,ex)=>{ const full=String(text), pill=type==='ellipse'; if(pill) type='rect'; text=wrap(full,40);
-      return Object.assign({id:nid(),type,x:0,y:0,w:Math.max(pill?90:110,tw(text)+(pill?20:0)),h:RH+(lines(text)-1)*17,text,color:'fg',m:null,fs:13,mono:1},pill?{pill:1}:{},text!==full?{full}:{},ex||{}); };
+      return Object.assign({id:nid(),type,x:0,y:0,w:Math.max(pill?90:110,tw(text)+(pill?20:0)),h:RH+(lines(text)-1)*17,text,color:'fg',m:null,fs:13,mono:1},flowLang?{lang:flowLang}:{},pill?{pill:1}:{},text!==full?{full}:{},ex||{}); };
     const mark=(it,st)=>{ if(st.diff) it.m=st.diff==='added'?'done':'cmp'; if(st.calls) it.calls=st.calls; it.line=st.line; if(st.sid!=null) it.sid=st.sid; if(st.was&&st.was.length){ it.was=st.was; it.wasBefore=!!st.wasBefore; } return it; };
     const sidOf=(st,b)=>{ if(st.sid!=null) b.entry.sid=st.sid; return b; };
     const frameW=(op,text)=>{ const H=fragHead({op,text,x:0,y:0}); return H.guard.x+H.guard.w+12; };
@@ -3331,7 +3361,7 @@ const SK=(()=>{
   // the method as text on the board: pseudocode (with its variables next to it) or the exact code with the changed lines marked
   const codeRows=(l,max=120)=>{ l=String(l); if(l.length<=max) return [l]; const ind=(/^\s*/.exec(l)[0].length)+4, out=[l.slice(0,max)]; for(let i=max;i<l.length;i+=max-ind) out.push(' '.repeat(ind)+'↪ '+l.slice(i,i+max-ind)); return out; };
   function insertCode(r,as){ if(!isLive()){ stopPlay(); go(1e9); } if(edT) closeEdit(true); commit();
-    const f=r.flow, out=[];
+    const f=r.flow, out=[], lg=HL.langOf(f.file);
     out.push({id:nid(),type:'text',x:0,y:-58,text:`${as==='code'?'Code':as==='split'?'Before / after':'Pseudocode'}: ${clampS(f.title,80)}  (${clampS(f.file,80)}:${f.line})`+(f.diff?f.diff==='added'?'  NEW':'  CHANGED':''),color:'fg',size:18});
     let body;
     let right=null, oldRow=new Map(), newRow=new Map();
@@ -3352,8 +3382,8 @@ const SK=(()=>{
         if(j>=n) break;
         const row=pair(C.lines[j],null,C.lines[j],null,oldNo[j],C.start+j,' ',' '); rowOf[j]=row; newRow.set(C.start+j,row); if(oldNo[j]!=null) oldRow.set(oldNo[j],row);
         i=j+1; }
-      const left={id:nid(),type:'text',x:0,y:0,mono:1,size:14,color:'fg',text:L.join('\n'),dl:dlL};
-      body={id:nid(),type:'text',x:textBox(left).w+70,y:0,mono:1,size:14,color:'fg',text:R.join('\n'),dl:dlR,rowOf,main:1};
+      const left={id:nid(),type:'text',x:0,y:0,mono:1,size:14,color:'fg',text:L.join('\n'),dl:dlL,lang:lg,gut:w+3};
+      body={id:nid(),type:'text',x:textBox(left).w+70,y:0,mono:1,size:14,color:'fg',text:R.join('\n'),dl:dlR,rowOf,main:1,lang:lg,gut:w+3};
       out.push(left,{id:nid(),type:'text',x:0,y:-30,text:`Before: ${RV&&RV.info?RV.info.target||'target branch':'the old version'} (removed lines in red)`,color:'swap',size:13},
         {id:nid(),type:'text',x:body.x,y:-30,text:`After: ${RV&&RV.info?RV.info.source||'this merge request':'this version'} (green new, amber changed)`,color:'done',size:13});
       right=body; }
@@ -3362,10 +3392,10 @@ const SK=(()=>{
       const old=ls=>{ for(const x of ls||[]) codeRows(x).forEach((c,k)=>{ dl.push([rows.length,'swap']); rows.push(' '.repeat(w)+(k?'   ':' - ')+c); }); };
       C.lines.forEach((l,i)=>{ old(rem[i]); rowOf[i]=rows.length; codeRows(l).forEach((c,k)=>{ if(kinds[i]) dl.push([rows.length,K[kinds[i]]]); rows.push((k?' '.repeat(w)+'  ':String(C.start+i).padStart(w)+' '+(kinds[i]?G[kinds[i]]:' '))+' '+c); }); });
       old(rem[C.lines.length]);
-      body={id:nid(),type:'text',x:0,y:0,mono:1,size:14,color:'fg',text:rows.join('\n'),rowOf,main:1}; C.lines.forEach((_,i)=>newRow.set(C.start+i,rowOf[i]));
+      body={id:nid(),type:'text',x:0,y:0,mono:1,size:14,color:'fg',text:rows.join('\n'),rowOf,main:1,lang:lg,gut:w+3}; C.lines.forEach((_,i)=>newRow.set(C.start+i,rowOf[i]));
       if(dl.length){ body.dl=dl; const st=C.stats||{added:kinds.filter(k=>k==='added').length,changed:kinds.filter(k=>k==='changed').length,removed:0};
         let lx=0; for(const [t,c] of [[`+ ${st.added} new line${st.added===1?'':'s'}`,'done'],[`~ ${st.changed} changed`,'cmp'],[`- ${st.removed} removed (old code, no line number)`,'swap']]){ out.push({id:nid(),type:'text',x:lx,y:-30,text:t,color:c,size:13}); lx+=measure(t,`500 13px ${FU}`)+24; } } }
-    else { body={id:nid(),type:'text',x:0,y:0,mono:1,size:14,color:'fg',text:r.pseudo.replace(/\n$/,'').split('\n').map(l=>clampS(l,160)).join('\n')};
+    else { body={id:nid(),type:'text',x:0,y:0,mono:1,size:14,color:'fg',lang:'pseudo',text:r.pseudo.replace(/\n$/,'').split('\n').map(l=>clampS(l,160)).join('\n')};
       const dl=[]; (function walk(l){ for(const st of l){ const i=f.pseudoAt&&f.pseudoAt[st.sid]; if(st.diff&&i!=null) dl.push([i,st.diff==='added'?'done':'cmp']);
         for(const k of ['then','else','body','fin']) if(Array.isArray(st[k])) walk(st[k]); for(const c of [...(st.catches||[]),...(st.cases||[])]) walk(c.body); } })(f.body);
       if(dl.length){ body.dl=dl; let lx=0; for(const [t,c] of [['■ green: new statement','done'],['■ amber: changed statement','cmp'],['(the Code view also shows removed lines)','muted']]){ out.push({id:nid(),type:'text',x:lx,y:-30,text:t,color:c,size:13}); lx+=measure(t,`500 13px ${FU}`)+24; } } }
@@ -3777,6 +3807,7 @@ const SK=(()=>{
       view.addEventListener('mouseout',e=>{ const g=e.target.closest&&e.target.closest('.mp-n'); if(!g||(e.relatedTarget&&g.contains(e.relatedTarget))) return; g.ownerSVGElement.classList.remove('hot'); });
       view.addEventListener('keydown',e=>{ const g=e.target.closest&&e.target.closest('.mp-n'); if(g&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); if(g.dataset.m) go({k:'m',id:g.dataset.m}); else if(g.dataset.t) go({k:'t',id:g.dataset.t}); } });
       const infoCache=new Map();
+      const langOfM=id=>{ const m=SQ.graph.methods.get(id); return HL.langOf(m&&m.file); };   // syntax colours by the method's file
       const minfo=id=>{ const k=id+'|'+(EX.libs?1:0); if(!infoCache.has(k)) infoCache.set(k,EX.M.methodInfo(SQ.graph,id,{libraries:EX.libs,changes:SQ.changes})); return infoCache.get(k); };
       EX.libs=!!ui.exLibs; $('#exLibs').checked=EX.libs; $('#exLibs').addEventListener('change',e=>{ EX.libs=ui.exLibs=e.target.checked; save(); infoCache.clear(); render(); });
       $('#exDepth').value=String(ui.exDepth||3); $('#exDepth').addEventListener('change',e=>{ ui.exDepth=+e.target.value; save(); });
@@ -3803,7 +3834,7 @@ const SK=(()=>{
               if(o2&&can) callRows(t.id,depth+2,[...path,t.id],k2,out,limit); });
             return; }
           const t=c.targets[0], cyc=path.includes(t.id), can=(t.hasCalls||(EX.libs&&t.hasLib))&&!cyc&&!t.external;
-          out.push(`<div class="ex-row" style="--d:${depth}"><button class="ex-tog" data-k="${esc(k)}" ${can?'':'disabled'} aria-expanded="${open}" title="${can?'Show what it calls':''}">${can?(open?'▾':'▸'):''}</button>${ln}${mLink(t)}<span class="ex-args" title="${esc(c.args)}">(${esc(cut(c.args,80))})</span>${via}${cyc?'<span class="ex-via">already above (recursion)</span>':''}</div>`);
+          out.push(`<div class="ex-row" style="--d:${depth}"><button class="ex-tog" data-k="${esc(k)}" ${can?'':'disabled'} aria-expanded="${open}" title="${can?'Show what it calls':''}">${can?(open?'▾':'▸'):''}</button>${ln}${mLink(t)}<span class="ex-args" title="${esc(c.args)}">(${HL.html(cut(c.args,80),langOfM(id))})</span>${via}${cyc?'<span class="ex-via">already above (recursion)</span>':''}</div>`);
           if(open&&can) callRows(t.id,depth+1,[...path,t.id],k,out,limit);
         }); }
       function expandAll(levels){ let n=0;
@@ -3816,38 +3847,45 @@ const SK=(()=>{
       // ---- the statements of the method, nested like the code, calls as links ----
       function flowHtml(id){
         const r=EX.M.detail(SQ.graph,null,{id,changes:SQ.changes}); if(!r.ok) return `<p class="ex-empty">${esc(r.message)}</p>`;
+        const lg=HL.langOf(r.flow.file)||langOfM(id), hc=t=>HL.html(t,lg);
         const ln=s=>`<button class="ex-ln" data-line="${s.line}" data-in="${esc(id)}">${s.line}</button>`;
         const calls=s=>s.calls&&s.calls.length?`<span class="calls">${s.calls.map(c=>`<button class="ex-m" data-m="${esc(c.id)}" title="${esc(c.label)}">${esc(cut(c.label,40))}${c.alts>1?' +'+(c.alts-1):''}</button>`).join('')}</span>`:'';
-        const was=s=>s.was&&s.was.length?`<div class="ex-was">${s.wasBefore?'before: ':'removed here: '}${esc(s.was.slice(0,8).join('\n'))}</div>`:'';
-        const st=(s,cls,txt)=>`<div class="ex-st ${s.diff||''} ${cls||''}${EX.hl===s.line?' hl':''}" data-sl="${s.line}">${ln(s)}<span class="tx">${esc(txt)}</span>${calls(s)}</div>${was(s)}`;
+        const was=s=>s.was&&s.was.length?`<div class="ex-was">${s.wasBefore?'before: ':'removed here: '}${hc(s.was.slice(0,8).join('\n'))}</div>`:'';
+        const st=(s,cls,txt)=>`<div class="ex-st ${s.diff||''} ${cls||''}${EX.hl===s.line?' hl':''}" data-sl="${s.line}">${ln(s)}<span class="tx">${hc(txt)}</span>${calls(s)}</div>${was(s)}`;
         const list=l=>l&&l.length?l.map(one).join(''):'<div class="ex-st"><span class="ex-ln"></span><span class="tx" style="color:var(--muted)">(nothing)</span></div>';
         function one(s){ switch(s.k){
           case 'stmt': return st(s,'',s.text);
           case 'return': return st(s,'ret',s.text);
           case 'throw': return st(s,'thr',s.text);
           case 'break': case 'continue': return st(s,'',s.text);
-          case 'if': { let h=`<div class="ex-blk if"><div class="ex-bh">${ln(s)}<b>if</b> <code>${esc(s.cond)}</code>${calls(s)}</div>${list(s.then)}`;
-            let e=s.else; while(e&&e.length===1&&e[0].k==='if'){ h+=`<div class="ex-bh">${ln(e[0])}<b>else if</b> <code>${esc(e[0].cond)}</code>${calls(e[0])}</div>${list(e[0].then)}`; e=e[0].else; }
+          case 'if': { let h=`<div class="ex-blk if"><div class="ex-bh">${ln(s)}<b>if</b> <code>${hc(s.cond)}</code>${calls(s)}</div>${list(s.then)}`;
+            let e=s.else; while(e&&e.length===1&&e[0].k==='if'){ h+=`<div class="ex-bh">${ln(e[0])}<b>else if</b> <code>${hc(e[0].cond)}</code>${calls(e[0])}</div>${list(e[0].then)}`; e=e[0].else; }
             if(e) h+=`<div class="ex-bh"><span class="ex-ln"></span><b>else</b></div>${list(e)}`; return h+'</div>'+was(s); }
-          case 'loop': return `<div class="ex-blk loop"><div class="ex-bh">${ln(s)}<b>loop</b> <code>${esc(s.head)}</code>${calls(s)}</div>${list(s.body)}</div>${was(s)}`;
-          case 'try': return `<div class="ex-blk try"><div class="ex-bh">${ln(s)}<b>${esc(s.head==='try'?'try':s.head)}</b></div>${list(s.body)}${s.catches.map(c=>`<div class="ex-bh"><span class="ex-ln"></span><b>on error</b> <code>${esc(c.head)}</code></div>${list(c.body)}`).join('')}${s.fin?`<div class="ex-bh"><span class="ex-ln"></span><b>always (finally)</b></div>${list(s.fin)}`:''}</div>`;
-          case 'switch': return `<div class="ex-blk switch"><div class="ex-bh">${ln(s)}<b>depending on</b> <code>${esc(s.subject||'the first condition that holds')}</code></div>${s.cases.map(c=>`<div class="ex-bh"><span class="ex-ln"></span><code>${esc(c.label||'else')}</code></div>${list(c.body)}`).join('')}</div>`;
-          case 'block': return `<div class="ex-blk"><div class="ex-bh">${ln(s)}<code>${esc(s.head)}</code></div>${list(s.body)}</div>`;
+          case 'loop': return `<div class="ex-blk loop"><div class="ex-bh">${ln(s)}<b>loop</b> <code>${hc(s.head)}</code>${calls(s)}</div>${list(s.body)}</div>${was(s)}`;
+          case 'try': return `<div class="ex-blk try"><div class="ex-bh">${ln(s)}<b>${esc(s.head==='try'?'try':s.head)}</b></div>${list(s.body)}${s.catches.map(c=>`<div class="ex-bh"><span class="ex-ln"></span><b>on error</b> <code>${hc(c.head)}</code></div>${list(c.body)}`).join('')}${s.fin?`<div class="ex-bh"><span class="ex-ln"></span><b>always (finally)</b></div>${list(s.fin)}`:''}</div>`;
+          case 'switch': return `<div class="ex-blk switch"><div class="ex-bh">${ln(s)}<b>depending on</b> ${s.subject?`<code>${hc(s.subject)}</code>`:'<code>the first condition that holds</code>'}</div>${s.cases.map(c=>`<div class="ex-bh"><span class="ex-ln"></span><code>${hc(c.label||'else')}</code></div>${list(c.body)}`).join('')}</div>`;
+          case 'block': return `<div class="ex-blk"><div class="ex-bh">${ln(s)}<code>${hc(s.head)}</code></div>${list(s.body)}</div>`;
         } return ''; }
         const vars=[...r.flow.params.map(v=>({...v,p:1})),...r.flow.locals];
-        return (vars.length?`<div class="ex-vars">${vars.map(v=>`<span class="ex-var" title="${v.p?'parameter':'local variable, line '+v.line}"><b>${esc(v.n)}</b>: ${esc(cut(v.t,40))}</span>`).join('')}</div>`:'')+`<div class="ex-flow">${list(r.flow.body)}</div>`; }
+        return (vars.length?`<div class="ex-vars">${vars.map(v=>`<span class="ex-var" title="${v.p?'parameter':'local variable, line '+v.line}"><b>${esc(v.n)}</b>: ${hc(cut(v.t,40))}</span>`).join('')}</div>`:'')+`<div class="ex-flow">${list(r.flow.body)}</div>`; }
 
       // ---- the code, each call on a line a link to what it calls ----
       function codeHtml(id){
         const r=EX.M.detail(SQ.graph,null,{id,changes:SQ.changes}); if(!r.ok) return `<p class="ex-empty">${esc(r.message)}</p>`;
         const C=r.code, inf=minfo(id), rows=[];
         const byLine=new Map(); for(const c of inf.calls) if(c.targets.length&&!c.external){ if(!byLine.has(c.line)) byLine.set(c.line,[]); byLine.get(c.line).push(c); }
-        const linkify=(text,line)=>{ const cs=byLine.get(line); let h=esc(text); if(!cs) return h; const marks=[];
-          for(const c of cs){ const t=c.targets[0], nm=c.name==='<init>'?String(t.ownerName||'').split('.').pop():c.name; if(!nm) continue;
-            const re=new RegExp('\\b'+nm.replace(/[^\w$]/g,'\\$&')+'(?=\\s*\\()'); if(!re.test(h)) continue; h=h.replace(re,()=>{ marks.push(`<button class="ex-cl" data-m="${esc(t.id)}" title="${esc(c.targets.length>1?c.targets.length+' implementations: '+c.targets.map(x=>x.display).join(', '):t.display)}">${esc(nm)}</button>`); return '\u0001'+(marks.length-1)+'\u0002'; }); }
-          return h.replace(/\u0001(\d+)\u0002/g,(_,i)=>marks[+i]); };
+        const lg=HL.langOf(r.flow.file)||langOfM(id), toks=HL.lines(C.lines,lg);
+        // the line in colour; the first use of each called name on it is a link to what it calls
+        const linkify=(i,line)=>{ const cs=byLine.get(line), want=new Map();
+          for(const c of cs||[]){ const t=c.targets[0], nm=c.name==='<init>'?String(t.ownerName||'').split('.').pop():c.name; if(nm&&!want.has(nm)) want.set(nm,c); }
+          const ts=toks[i]||[], out=[];
+          ts.forEach(([k,x],j)=>{ const c=want.get(x), next=ts.slice(j+1).map(y=>y[1]).join('');
+            if(c&&k!=='s'&&k!=='c'&&/^\s*\(/.test(next)){ want.delete(x); const t=c.targets[0];
+              out.push(`<button class="ex-cl" data-m="${esc(t.id)}" title="${esc(c.targets.length>1?c.targets.length+' implementations: '+c.targets.map(x=>x.display).join(', '):t.display)}">${esc(x)}</button>`); }
+            else out.push(HL.span([k,x])); });
+          return out.join(''); };
         C.lines.forEach((l,i)=>{ for(const x of C.removed[i]||[]) rows.push(`<div class="l rm"><span class="n"></span><span class="g">-</span>${esc(x)}</div>`);
-          const n=C.start+i, k=C.kinds[i]; rows.push(`<div class="l ${k||''}${EX.hl===n?' hl':''}" data-cl="${n}"><span class="n" data-line="${n}" data-in="${esc(id)}">${n}</span><span class="g">${k==='added'?'+':k==='changed'?'~':''}</span>${linkify(l,n)}</div>`); });
+          const n=C.start+i, k=C.kinds[i]; rows.push(`<div class="l ${k||''}${EX.hl===n?' hl':''}" data-cl="${n}"><span class="n" data-line="${n}" data-in="${esc(id)}">${n}</span><span class="g">${k==='added'?'+':k==='changed'?'~':''}</span>${linkify(i,n)}</div>`); });
         return `<div class="ex-code">${rows.join('')}</div>`; }
 
       function overviewHtml(){
