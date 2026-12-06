@@ -3700,13 +3700,19 @@ const SK=(()=>{
         return String(text||'?').split(/([A-Za-z_][\w]*)/).map(tok=>map.has(tok)?tLink(map.get(tok),tok):esc(tok)).join(''); };
       // ---- maps: boxes in columns with lines between them (SVG); a box opens its method or type page ----
       // cols: [{ title, nodes: [{ id, k: 'm'|'t', label, sub, role, diff, center, ext, title }], more }], edges: [{ a, b, n, alt, kind, label, title }]
+      // shorten text to what really fits in px (measured with the font the SVG draws it in), so it never runs out of its box
+      const fitCx=document.createElement('canvas').getContext('2d'), uiFont=getComputedStyle(document.documentElement).getPropertyValue('--f-ui').trim()||'sans-serif';
+      const fit=(t,px,font,{caps=false,track=0}={})=>{ t=String(t??''); if(caps) t=t.toUpperCase(); fitCx.font=font+' '+uiFont;
+        const w=s=>fitCx.measureText(s).width+track*s.length; if(w(t)<=px) return t;
+        let lo=0, hi=t.length; while(lo<hi){ const m=(lo+hi+1)>>1; if(w(t.slice(0,m)+'…')<=px) lo=m; else hi=m-1; }
+        return lo?t.slice(0,lo).trimEnd()+'…':'…'; };
       function mapSvg(cols,edges,o={}){
         cols=cols.filter(c=>c.nodes.length); if(!cols.length) return '';
         const W0=o.colW||188, GX=o.gapX||70, GY=12, TOP=28, pos=new Map(), byId=new Map(), parts=[], lines=[], labels=[];
         const hOf=n=>n.center?50:n.sub?42:32;
         const heights=cols.map(c=>c.nodes.reduce((h,n)=>h+hOf(n)+GY,0)-GY+(c.more?24:0)), maxH=Math.max(60,...heights);
         cols.forEach((c,ci)=>{ const x=ci*(W0+GX); let y=TOP+(maxH-heights[ci])/2;
-          parts.push(`<text class="mp-ct" x="${x+W0/2}" y="14" text-anchor="middle">${esc(cut(c.title||'',32))}</text>`);
+          parts.push(`<text class="mp-ct" x="${x+W0/2}" y="14" text-anchor="middle">${esc(fit(c.title||'',W0+GX-12,'700 10.5px',{caps:true,track:.84}))}</text>`);
           for(const n of c.nodes){ if(pos.has(n.id)) continue; const h=hOf(n); pos.set(n.id,{x,y,w:W0,h,ci}); byId.set(n.id,n); y+=h+GY; }
           if(c.more) parts.push(`<text class="mp-more" x="${x+W0/2}" y="${y+10}" text-anchor="middle">+${c.more} more</text>`); });
         const W=cols.length*W0+(cols.length-1)*GX, H=TOP+maxH+10, idx=new Map([...pos.keys()].map((id,i)=>[id,i]));
@@ -3720,12 +3726,12 @@ const SK=(()=>{
           lines.push(`<path class="mp-e${e.alt?' alt':''}${e.kind?' '+e.kind:''}${A.ci>B.ci?' back':''}" data-a="${ia}" data-b="${ib}" d="${d}" stroke-width="${e.kind==='inherit'?1.4:w}" marker-end="url(#mpA${e.kind==='inherit'?'i':''})"><title>${esc(e.title||(e.n>1?e.n+' calls':''))}</title></path>`);
           if(e.label){ let lx=mx, ly=my-4, anc='middle';
             if(e.labelAt==='b'&&A.ci<B.ci){ lx=B.x-8; ly=B.y+B.h/2-5; anc='end'; } else if(e.labelAt==='a'&&A.ci<B.ci){ lx=A.x+A.w+8; ly=A.y+A.h/2-5; anc='start'; }
-            labels.push(`<text class="mp-el" data-a="${ia}" data-b="${ib}" x="${lx}" y="${ly}" text-anchor="${anc}">${esc(cut(e.label,e.labelAt?12:26))}</text>`); } }
-        for(const [id,p] of pos){ const n=byId.get(id), chars=Math.max(8,Math.floor((p.w-(n.diff?50:26))/(n.center?7.6:7.1))), col=RC[n.role]||RC.other;
+            labels.push(`<text class="mp-el" data-a="${ia}" data-b="${ib}" x="${lx}" y="${ly}" text-anchor="${anc}">${esc(e.labelAt?fit(e.label,GX-14,"italic 400 10.5px"):cut(e.label,26))}</text>`); } }
+        for(const [id,p] of pos){ const n=byId.get(id), room=p.w-15-(n.diff?(n.diff==='changed'?58:38):10), col=RC[n.role]||RC.other;
           const ly=n.sub?p.y+(n.center?21:18):p.y+p.h/2+4.5;
           parts.push(`<g class="mp-n${n.center?' ctr':''}${n.ext?' ext':''}" ${n.ext?'':n.k==='m'?`data-m="${esc(id)}"`:`data-t="${esc(id)}"`} data-i="${idx.get(id)}" tabindex="${n.ext?-1:0}" role="${n.ext?'img':'link'}" aria-label="${esc(n.title||n.label)}"><title>${esc(n.title||n.label)}</title>
             <rect class="box" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="9"/><rect x="${p.x+5}" y="${p.y+7}" width="3.5" height="${p.h-14}" rx="1.75" style="fill:${col}"/>
-            <text class="lb" x="${p.x+15}" y="${ly}">${esc(cut(n.label,chars))}</text>${n.sub?`<text class="sb" x="${p.x+15}" y="${ly+(n.center?17:15)}">${esc(cut(n.sub,Math.floor((p.w-24)/6.2)))}</text>`:''}
+            <text class="lb" x="${p.x+15}" y="${ly}">${esc(fit(n.label,room,n.center?'600 13.5px':'600 12.5px'))}</text>${n.sub?`<text class="sb" x="${p.x+15}" y="${ly+(n.center?17:15)}">${esc(fit(n.sub,p.w-25,'400 11px'))}</text>`:''}
             ${n.diff?`<text class="tg ${n.diff}" x="${p.x+p.w-8}" y="${p.y+13}" text-anchor="end">${n.diff==='added'?'NEW':n.diff==='removed'?'GONE':'CHANGED'}</text>`:''}</g>`); }
         const minW=Math.round(W*(o.minScale||.7));
         return `<div class="mp-wrap"><svg class="mp" viewBox="-8 0 ${W+16} ${H}" width="${W+16}" style="width:100%;min-width:${minW}px;max-width:${W+16}px" role="group" aria-label="${esc(o.label||'Map')}">
