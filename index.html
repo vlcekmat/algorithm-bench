@@ -267,6 +267,7 @@ ol.steps li.on{background:var(--accent-soft)}
 .ex-code{font:12.5px/1.55 var(--f-mono);border:1px solid var(--line);border-radius:10px;overflow:auto;background:var(--surface)}
 .ex-code .l{display:flex;white-space:pre;min-width:max-content}.ex-code .n{flex:none;width:52px;text-align:right;padding-right:10px;color:var(--muted);user-select:none;cursor:pointer}.ex-code .g{flex:none;width:14px;color:var(--muted);user-select:none}
 .ex-code .l.added{background:var(--done-soft)}.ex-code .l.changed{background:var(--cmp-soft)}.ex-code .l.rm{background:var(--swap-soft);color:var(--swap)}.ex-code .l.hl{outline:2px solid var(--accent);outline-offset:-2px}
+.ex-cl.ref{color:inherit;text-decoration-style:dotted;text-decoration-color:color-mix(in srgb,var(--accent) 70%,transparent)}.ex-cl.ref:hover{color:var(--accent)}
 .ex-cl{border:0;background:none;padding:0;font:inherit;color:var(--accent);cursor:pointer;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 40%,transparent);text-underline-offset:2px}.ex-cl:hover{background:var(--accent-soft)}
 .ex-flow{display:flex;flex-direction:column;gap:2px;font-size:12.5px}
 .ex-st{display:flex;align-items:flex-start;gap:6px;padding:2px 4px;border-radius:6px;min-width:0}.ex-st:hover{background:var(--surface-2)}
@@ -423,6 +424,20 @@ g.kb{outline:none}g:focus{outline:none}
 .kbh-card{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:18px 22px;max-width:860px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .kbh-card h3{margin:0 0 6px}.kbh-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 28px}
 .kbh-sec h4{margin:12px 0 6px}.kbh-grid{display:grid;grid-template-columns:max-content 1fr;gap:6px 12px;align-items:baseline;font-size:13.5px}.kbh-grid kbd,.kbh-card kbd{font:600 12px var(--f-mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--surface-2);white-space:nowrap}
+.btn.danger{color:var(--swap);border-color:var(--swap);font-weight:600}
+.rt-sum{flex:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 20px;margin-bottom:6px}.rt-sum h4{margin:8px 0 6px}
+.rt-hooks{display:flex;flex-direction:column;gap:3px}.rt-hk{all:unset;cursor:pointer;font-size:12.5px;padding:2px 6px;border-radius:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rt-hk:hover{background:var(--surface-2)}.rt-hk b{color:#0d9488}.rt-hk code{color:var(--muted);font:11.5px var(--f-mono)}
+.rt-tags{display:flex;flex-wrap:wrap;gap:4px}.rt-libc{font:12px var(--f-mono);color:var(--muted);padding:2px 6px;border:1px dashed var(--line);border-radius:6px}
+.rt{flex:none;font:12.5px var(--f-mono);border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface);overflow:auto;margin-top:6px}
+.rt-k{margin-left:9px;padding-left:12px;border-left:1px solid var(--line)}
+.rt-h{all:unset;box-sizing:border-box;display:block;cursor:pointer;padding:1px 6px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.rt-h:hover{background:var(--surface-2)}
+div.rt-h{cursor:default}div.rt-h:hover{background:none}
+.rt-t{color:#2563eb}.rt-a{color:var(--muted)}.rt-cn{color:var(--accent);font-weight:700}.rt-comp{background:color-mix(in srgb,var(--accent) 8%,transparent)}.rt-lib .rt-cn{color:var(--fg);font-weight:600}
+.rt-if .rt-kw{color:var(--cmp);font-weight:700}.rt-each .rt-kw{color:#8b5cf6;font-weight:700}.rt-if code,.rt-each code{font:inherit;color:var(--fg)}.rt-note{color:var(--muted);font-style:italic;font-family:var(--f-ui);font-size:11.5px}
+.rt-br>.rt-k{border-left:2px solid color-mix(in srgb,var(--cmp) 55%,transparent)}.rt-br>.rt-each+.rt-k{border-left-color:color-mix(in srgb,#8b5cf6 55%,transparent)}
+.rt-x{color:var(--muted);padding:1px 6px;font-family:var(--f-ui);font-style:italic}.rt-e{color:#0d9488;padding:1px 6px}
+.rt-in{margin:2px 0 4px 14px;padding:4px 8px;border:1px dashed color-mix(in srgb,var(--accent) 45%,transparent);border-radius:8px;background:color-mix(in srgb,var(--accent) 4%,transparent)}
+.rt-lb{display:block;font:11px var(--f-ui);color:var(--muted);padding:0 6px}.rt-slot{margin-left:14px}
 .ex-fold{display:flex;flex-direction:column;gap:6px;flex:none}
 .ex-foldh{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:8px;font:600 11px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:2px 0}
 .ex-foldh:hover{color:var(--fg)}.ex-foldh:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}.ex-foldh .ar{width:10px;text-transform:none}.ex-foldh .small{text-transform:none;letter-spacing:0;font-weight:400}
@@ -1087,7 +1102,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
       </div>
       <div class="card" data-for="sketch" data-ptab="draw">
         <h3>Board</h3>
-        <div class="row"><button class="btn" id="skFit2">Fit to screen</button><button class="btn" id="skPng">Export PNG</button><button class="btn" id="skClear">Clear board</button></div>
+        <div class="row"><button class="btn" id="skFit2">Fit to screen</button><button class="btn" id="skPng">Export PNG</button><button class="btn" id="skClear">Clear board</button><button class="btn" id="skEraseAll" title="Delete every sketch, its steps and its folder; one empty sketch is left (Undo in the message that follows)">Erase everything</button></div>
         <p class="small muted" style="margin:0"><b>Select</b> a structure to get its operations (push, pop, enqueue, insert node…) in a bar right next to it. <b>Two-finger click</b> (right-click) the board to insert a structure right there, or a structure to see everything you can do with it.</p>
         <p class="small muted" style="margin:0" id="skOpKeys">Operation keys, with <b>⌥ Option</b> (Alt) held: <b>A</b> add / push / enqueue, <b>R</b> remove / pop / dequeue, <b>K</b> peek, <b>B</b> prepend, <b>I</b> insert after (<b>⇧I</b> before), <b>D</b> delete, <b>V</b> reverse, <b>C</b> clear, <b>E</b> edit, <b>F</b> / <b>M</b> field / method, <b>↑ ↓ ← →</b> rows and columns, tree children, +1 / −1, <b>1–5</b> highlight, <b>+</b> / <b>−</b> bigger / smaller (or drag the squares on its corners). Hover a button in the bar to see its key. <b>I</b> opens the insert menu at the cursor; <b>Shift+F10</b> (or the menu key) opens the operations menu for the selection; move with the arrow keys and press Enter.</p>
         <p class="small muted" style="margin:0">Scroll or two-finger drag to pan. Pinch or ⌘/Ctrl + scroll to zoom. Keys: V select, D draw, E erase, R box, O circle, A arrow, T text, H pan, ⌘Z undo, Delete removes.</p>
@@ -1097,7 +1112,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
       <div class="card" data-for="explore" id="exProj">
         <h3>Project</h3>
         <p class="small muted" id="exRepo" style="margin:0">No project loaded. Java, Kotlin, Python, C++, JavaScript or TypeScript.</p>
-        <div class="row" style="align-items:center"><button class="btn primary" id="exPick">Project folder</button><button class="btn" id="exReload" hidden></button><span class="small muted">or a merge request:</span></div>
+        <div class="row" style="align-items:center"><button class="btn primary" id="exPick">Project folder</button><button class="btn" id="exReload" hidden></button><button class="btn" id="exCloseAll" hidden title="Close the project, the merge request or diff under review, the history and the folder filter (Reopen brings the project back)">Close everything</button><span class="small muted">or a merge request:</span></div>
         <div class="joined"><input type="url" id="exMr" placeholder="Merge request or pull request link" aria-label="Merge request link" spellcheck="false"><button class="btn" id="exMrLoad">Load</button></div>
         <details class="sub" id="exMrAuth"><summary>Private project: access token</summary>
           <input type="password" id="exMrToken" placeholder="Personal access token" aria-label="Access token" autocomplete="off" spellcheck="false">
@@ -2676,6 +2691,17 @@ const SK=(()=>{
     if(B.list.length===1){ commit(); S.sketch=blankSketch(); gone.name='Sketch 1'; gone.folder=''; syncRuns(true); stepsKey=''; save(); refresh(); sbRender(); toast('Sketch cleared'); return; }
     const next=B.list.filter(x=>x.id!==B.active).sort((a,b)=>b.updated-a.updated)[0];
     openSketch(next.id); B.list=B.list.filter(x=>x.id!==gone.id); delete B.store[gone.id]; save(); sbRender(); toast(`Deleted "${gone.name}"`); }
+  // every sketch, its steps and folders gone; one empty sketch left. Two clicks, and the toast offers it all back
+  let eraseArm=0;
+  function eraseAll(){ const b=$('#skEraseAll');
+    if(Date.now()-eraseArm>3000){ eraseArm=Date.now(); b.textContent='Erase all sketches?'; b.classList.add('danger'); setTimeout(()=>{ b.textContent='Erase everything'; b.classList.remove('danger'); },3000); return; }
+    eraseArm=0; b.textContent='Erase everything'; b.classList.remove('danger');
+    if(edT) closeEdit(true); stopPlay();
+    const B=SB(); B.store[B.active]=S.sketch; const snap={book:structuredClone(B),n:B.list.length};
+    S.sketchBook={...B,list:[{id:1,name:'Sketch 1',folder:'',updated:Date.now()}],store:{},active:1,next:2,...(B.folders?{folders:[]}:{})};
+    S.sketch=blankSketch(); undoS=[]; redoS=[]; sel=new Set(); selCell=null; jumpBack=null; stepsKey=''; syncRuns(true); save(); refresh(); sbRender();
+    toast(`Erased ${pl0(snap.n,'sketch')} with their steps`,{label:'Undo',fn:()=>{ const bk=snap.book; S.sketchBook=bk; S.sketch=bk.store[bk.active]; delete bk.store[bk.active]; undoS=[]; redoS=[]; sel=new Set(); stepsKey=''; syncRuns(true); save(); refresh(); sbRender(); toast('Sketches back'); }}); }
+  const pl0=(n,w)=>`${n} ${w}${n===1?'':'es'}`;
   // closing a tab removes the sketch; the toast offers it back for a few seconds
   function closeSketch(id){ const B=SB(), m=sbMeta(id); if(!m) return;
     if(B.list.length===1){ toast('This is the only sketch. Use Clear board to empty it.'); return; }
@@ -3868,6 +3894,7 @@ const SK=(()=>{
     $('#skClear').addEventListener('click',()=>{ if(!D().items.length) return; if(!isLive()){ stopPlay(); go(1e9); } commit(); D().items=[]; sel.clear(); selCell=null; changed(); toast('Board cleared. Press ⌘/Ctrl + Z to undo.'); });
     $('#skCapture').addEventListener('click',capture);
     $('#skNote').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); capture(); } });
+    $('#skEraseAll').addEventListener('click',eraseAll);
     $('#skClearSteps').addEventListener('click',()=>{ D().frames=[]; syncRuns(true); save(); refresh(); });
     $('#skLive').addEventListener('click',()=>{ stopPlay(); go(1e9); });
     $('#skRestore').addEventListener('click',()=>{ const f=curFrame(); if(!f||f.live) return; commit(); D().items=JSON.parse(JSON.stringify(f.items)); sel.clear(); selCell=null; stopPlay(); go(1e9); changed(); toast('That step is now on the live board'); });
@@ -3971,6 +3998,7 @@ const SK=(()=>{
         else if(SQ.diff) await seqReviewRun();   // a diff loaded before the project: map it now
         if(EXR) EXR('loaded');
         if(!SQ.bp&&SQ.bpHook) SQ.bpHook('count');
+        syncClose();
     }
     $('#seqTrace').addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
       try{ const M=await seqMod(); SQ.trace=M.parseTrace(JSON.parse(await f.text())); SQ.last=null;
@@ -3985,7 +4013,7 @@ const SK=(()=>{
     async function seqReviewRun(){
       $('#seqReview').hidden=!SQ.diff;
       const box=$('#seqEntries'); box.innerHTML=''; $('#seqModel').disabled=true; SQ.changes=null; SQ.last=null;
-      const dm=rvMsg; $('#exDiffClear').hidden=!SQ.diff;
+      const dm=rvMsg; $('#exDiffClear').hidden=!SQ.diff; syncClose();
       if(!SQ.diff){ dm(''); return; }
       if(!SQ.graph){ dm('Diff loaded. Now choose the project folder (on the merge request\'s source branch).'); return; }
       const M=await seqMod(); if(!(M.API>=4)){ dm('The app was updated but this page still has the old analyzer loaded. Reload the page.',true); return; }
@@ -4057,6 +4085,15 @@ const SK=(()=>{
     $('#seqDiff').addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(f) loadDiff(await f.text(),f.name); });
     $('#seqDiffPaste').addEventListener('click',()=>{ const t=$('#seqDiffText'); t.hidden=!t.hidden; $('#seqDiffUseRow').hidden=t.hidden; if(!t.hidden) t.focus(); });
     $('#seqDiffUse').addEventListener('click',()=>{ const v=$('#seqDiffText').value; if(v.trim()) loadDiff(v,'pasted diff'); });
+    // everything off: the project, the review, Explore's history and filter (shared with Sketch's Code card)
+    const syncClose=()=>{ const b=$('#exCloseAll'); if(b) b.hidden=!(SQ.graph||SQ.diff||SQ.bp); };
+    $('#exCloseAll').addEventListener('click',()=>{
+      SQ.bp=null; SQ.mrMeta=null; SQ.diff=null; SQ.changes=null; SQ.last=null; SQ.graph=null; SQ.files=null; SQ.trace=null; SQ.entries=null; setRV();
+      $('#seqDiffName').textContent=''; $('#seqDiffClear').hidden=true; $('#seqSyms').innerHTML='';
+      $('#seqRepo').textContent='No project loaded.'; $('#exRepo').textContent='No project loaded. Java, Kotlin, Python, C++, JavaScript or TypeScript.';
+      $('#exBp').disabled=true; $('#exBpInfo').textContent=''; $('#exMr').value='';
+      seqReviewRun(); seqMsg(''); rvMsg(''); syncClose(); if(EXR) EXR('closed');
+      toast('Closed. Reopen or Project folder opens a project again.'); });
     $('#seqDiffClear').addEventListener('click',()=>{ SQ.bp=null; SQ.mrMeta=null; setRV(); SQ.diff=null; SQ.changes=null; SQ.last=null; if(EXR) EXR(); $('#seqDiffName').textContent=''; $('#seqDiffClear').hidden=true; seqReviewRun(); });
     $('#seqModel').addEventListener('click',async()=>{ if(!SQ.changes) return; const M=await seqMod(); const r=M.changedModel(SQ.graph,SQ.changes,{depth:+$('#seqDataDepth').value});
       if(!r.ok){ toast(r.message); return; } sketchFor('Review: changed data model'); insertData(r.data,r.diagram.title); $('#seqDiffMsg').textContent+='\n'+r.message; });
@@ -4285,7 +4322,7 @@ const SK=(()=>{
         const byLine=new Map(); for(const c of inf.calls) if(c.targets.length&&!c.external){ if(!byLine.has(c.line)) byLine.set(c.line,[]); byLine.get(c.line).push(c); }
         const lg=HL.langOf(r.flow.file)||langOfM(id), toks=HL.lines(C.lines,lg);
         // the line in colour; the first use of each called name on it is a link to what it calls
-        const linkify=(i,line)=>linkToks(toks[i]||[],byLine.get(line));
+        const linkify=(i,line)=>linkToks(toks[i]||[],byLine.get(line),r.flow.file);
         const R=rv(), RF=R&&R.bySrc.get(r.flow.file), src=RF&&SQ.graph.sources.get(r.flow.file), srcL=src?src.split(/\r?\n/):null;
         C.lines.forEach((l,i)=>{ for(const x of C.removed[i]||[]) rows.push(`<div class="l rm"><span class="n"></span><span class="g">-</span>${esc(x)}</div>`);
           const n=C.start+i, k=C.kinds[i]; if(RF) EX.codeAt.set(RF.path+'|n:'+n,srcL[n-1]||l);
@@ -4293,13 +4330,21 @@ const SK=(()=>{
         return `<div class="ex-code">${rows.join('')}</div>`; }
 
       // a line's tokens in colour, the first use of each called name a link to what it calls (cs: the calls on that line)
-      const linkToks=(ts,cs)=>{ const want=new Map();
+      // a name in code -> the project function or type it means (imported, this file's own), cached per graph
+      const refCache=new Map();
+      const refIn=(path,name)=>{ if(!path||!SQ.graph||!SQ.graph.refAt) return null; if(refCache.graph!==SQ.graph){ refCache.clear(); refCache.graph=SQ.graph; }
+        const k=path+'|'+name; if(!refCache.has(k)) refCache.set(k,SQ.graph.refAt(name,path)); return refCache.get(k); };
+      const linkToks=(ts,cs,path)=>{ const want=new Map();
+        if(path) ts=ts.flatMap(([k,x])=>k===''?x.split(/([A-Za-z_$][\w$]*)/).filter(Boolean).map(p=>['',p]):[[k,x]]);   // plain text: names one by one
         for(const c of cs||[]){ const t=c.targets[0], nm=c.name==='<init>'?String(t.ownerName||'').split('.').pop():c.name; if(nm&&!want.has(nm)) want.set(nm,c); }
         const out=[];
         ts.forEach(([k,x],j)=>{ const c=want.get(x), next=ts.slice(j+1).map(y=>y[1]).join('');
           if(c&&k!=='s'&&k!=='c'&&/^\s*\(/.test(next)){ want.delete(x); const t=c.targets[0];
             out.push(`<button class="ex-cl" data-m="${esc(t.id)}" title="${esc(c.targets.length>1?c.targets.length+' implementations: '+c.targets.map(x=>x.display).join(', '):t.display)}">${esc(x)}</button>`); }
-          else out.push(HL.span([k,x])); });
+          else { const r=path&&(k===''||k==='t'||k==='f')&&/^[A-Za-z_$][\w$]{1,}$/.test(x)?refIn(path,x):null;
+            if(r){ const nm=r.k==='m'?(SQ.graph.methods.get(r.id)||{}).display||x:(SQ.graph.types.get(r.id)||{}).name||x;
+              out.push(`<button class="ex-cl ref${r.k==='t'?' ty':''}" ${r.k==='m'?`data-m="${esc(r.id)}"`:`data-t="${esc(r.id)}"`} title="${esc(nm)}">${esc(x)}</button>`); }
+            else out.push(HL.span([k,x])); } });
         return out.join(''); };
       // ---- finding your way in a large project: the filter (a folder, layers switched off), pins, the search palette ----
       const PK=()=>SQ.root||'project';
@@ -4452,7 +4497,7 @@ const SK=(()=>{
           <div class="meta">${fac?`<button class="btn" data-usage="t:${esc(fac.fqn)}" title="Files that import this one, and calls to its functions (f)">Who uses this file</button>`:''}${ts.filter(t=>!t.facade).slice(0,4).map(t=>`<button class="btn" data-usage="t:${esc(t.fqn)}">Usages of ${esc(cut(t.name,30))}</button>`).join('')}</div></div>`;
         const MAX=4000, tl=lg?HL.lines(lines.slice(0,MAX).join('\n'),lg):null;
         const byLine=new Map(); for(const m of g.methods.values()) if(!m.external&&m.file===path&&m.fn){ const inf=minfo(m.id); for(const c of (inf&&inf.calls)||[]) if(c.targets.length&&!c.external){ if(!byLine.has(c.line)) byLine.set(c.line,[]); byLine.get(c.line).push(c); } }
-        const code=lines.slice(0,MAX).map((t,i)=>`<div class="${EX.hl===i+1?'hl':''}" data-fl="${i+1}"><span class="ln">${i+1}</span><code>${tl?linkToks(tl[i]||[],byLine.get(i+1)):esc(t)}</code></div>`).join('')+(lines.length>MAX?`<p class="ex-empty">${lines.length-MAX} more lines not shown.</p>`:'');
+        const code=lines.slice(0,MAX).map((t,i)=>`<div class="${EX.hl===i+1?'hl':''}" data-fl="${i+1}"><span class="ln">${i+1}</span><code>${tl?linkToks(tl[i]||[],byLine.get(i+1),path):esc(t)}</code></div>`).join('')+(lines.length>MAX?`<p class="ex-empty">${lines.length-MAX} more lines not shown.</p>`:'');
         const l=`<h4>In this file</h4><div class="ex-list">${ts.filter(t=>!t.facade).map(t=>`<div>${tLink(t.fqn,t.name)} <button class="ex-pl" data-goline="${t.line}">:${t.line}</button></div>`).join('')}${ms.map(m=>`<div>${mLink(mRef(m.id))}<button class="ex-pl" data-goline="${m.line}">:${m.line}</button></div>`).join('')||'<p class="ex-empty">Nothing the analyzer understood.</p>'}</div>`;
         const sib=[...g.sources.keys()].filter(p=>p!==path&&p.startsWith(d)&&!p.slice(d.length).includes('/')).sort();
         const r=`<h4>Next to it in ${esc(cut(d||'/',40))}</h4><div class="ex-list">${sib.slice(0,80).map(p=>`<button class="ex-t" data-openfile="${esc(p)}">${esc(cut(p.slice(d.length),40))}</button>`).join('')||'<p class="ex-empty">Nothing else.</p>'}</div>`;
@@ -4460,6 +4505,10 @@ const SK=(()=>{
 
       // ---- the architecture as folders: each folder (and file) here as a card, ordered so the ones that use others come first ----
       const archMode=()=>ui.exArch||'folders';
+      // a card's full class list is built when it is opened, not with the page
+      let lazyAll=new Map();
+      view.addEventListener('toggle',e=>{ const d=e.target; if(!d.open||!d.dataset||!d.dataset.lazy) return; const x=lazyAll.get(d.dataset.lazy), box=d.querySelector('.ex-list'); if(!x||!box||box.childElementCount) return;
+        box.innerHTML=ROLES6.map(r=>{ const ts=x.types.filter(t=>t.role===r); return ts.length?`<div class="small muted">${esc(RN[r])}</div>`+ts.map(t=>tLink(t.id,t.name)).join(''):''; }).join(''); },true);
       function folderMapHtml(){ const g=SQ.graph, S=scope(), f=flt();
         let dir=f.dir, F=EX.M.folderMap(g,{dir,keep:S&&S.active?S.type:null}), skipped=[];
         // one folder holding nearly all of the code (src/, app/): show what is inside it straight away
@@ -4476,13 +4525,15 @@ const SK=(()=>{
             <div class="hd">${x.kind==='dir'?`<button class="nm" data-scope="${esc(x.key)}" title="Open ${esc(x.key)}/: its folders and files"><span class="ic">▣</span>${esc(cut(x.name,30))}/</button>`:`<button class="nm" data-openfile="${esc(x.key)}" title="Open the file"><span class="ic">▤</span>${esc(cut(x.name,34))}</button>`}<span class="ct">${x.kind==='dir'?pl(x.files,'file')+' · ':''}${pl(x.types.length,x.types.some(t=>t.facade)?'module':'class')}</span></div>
             ${roleBar(x)}
             ${top.length?`<div class="tops">${top.map(t=>`<button class="ex-t" data-t="${esc(t.id)}" title="${esc(t.id)}${t.deg?` · ${t.deg} calls in or out`:''}"><i class="ex-dot" style="background:${RC[t.role]||RC.other}"></i>${esc(cut(t.name,26))}</button>`).join('')}</div>`:''}
-            ${x.types.length>top.length?`<details class="all"><summary>All ${x.types.length}</summary><div class="ex-list">${ROLES6.map(r=>{ const ts=x.types.filter(t=>t.role===r); return ts.length?`<div class="small muted">${esc(RN[r])}</div>`+ts.map(t=>tLink(t.id,t.name)).join(''):''; }).join('')}</div></details>`:''}
+            ${x.types.length>top.length?`<details class="all" data-lazy="${esc(x.key)}"><summary>All ${x.types.length}</summary><div class="ex-list"></div></details>`:''}
             ${x.out.length?`<div class="deps"><span class="lbl">uses</span>${x.out.slice(0,6).map(o=>chip(o,'out')).join('')}${x.out.length>6?`<span class="small muted">+${x.out.length-6}</span>`:''}</div>`:''}
             ${x.in.length?`<div class="deps"><span class="lbl">used by</span>${x.in.slice(0,6).map(o=>chip(o,'in')).join('')}${x.in.length>6?`<span class="small muted">+${x.in.length-6}</span>`:''}</div>`:''}
           </div>`; };
         const note=skipped.length?`<p class="small muted ex-fskip">Showing what is inside ${skipped.map(x=>`<button class="linkbtn" data-scope="${esc(x.key)}">${esc(x.key)}/</button>`).join(' › ')}, which holds ${skipped.at(-1).files} of the ${skipped[0].all} files. ${f.dir!==dir?`<button class="linkbtn" data-act="archTop">Show the level above</button>`:''}</p>`:'';
-        const cols=levels.filter(Boolean);
-        return note+`<div class="ex-flevels" style="--cols:${Math.max(1,cols.length)}">${cols.map((col,i)=>`${i?`<div class="ex-fright" aria-hidden="true">→</div>`:''}<div class="ex-fcol">${col.map(card).join('')}</div>`).join('')}</div>
+        const cols=levels.filter(Boolean); lazyAll=new Map(F.groups.map(x=>[x.key,x]));
+        // a huge folder: the first cards of each column, the rest on request
+        const CAP=ui.exFAll?1e9:40, more=col=>col.length>CAP?`<button class="btn ex-fmore" data-act="fAll" title="Show every card (slower on very large projects)">+${col.length-CAP} more</button>`:'';
+        return note+`<div class="ex-flevels" style="--cols:${Math.max(1,cols.length)}">${cols.map((col,i)=>`${i?`<div class="ex-fright" aria-hidden="true">→</div>`:''}<div class="ex-fcol">${col.slice(0,CAP).map(card).join('')}${more(col)}</div>`).join('')}</div>
           ${alone.length?`<h4 style="margin-top:14px">Not linked to anything (${alone.length})</h4><div class="ex-flevels ex-falone">${alone.map(card).join('')}</div>`:''}
           <p class="small muted" style="margin:6px 0 0">Left to right: what uses what (each column uses the ones to its right). Click a folder to walk into it, hover a card to light up what it uses (green) and what uses it (blue); the numbers count calls and types passed between them.</p>`; }
 
@@ -4520,10 +4571,12 @@ const SK=(()=>{
           <h2>${esc(cut(inf.name==='<init>'?inf.ownerName+' constructor':inf.name,120))}(${inf.params.map(p=>esc(p.n)).join(', ')}) ${tag(inf.diff)}</h2>
           <div class="meta">${pathHtml(inf.file,inf.line)}${inf.ret?`<span>returns ${typeHtml(inf.ret.text,inf.ret.ids)}</span>`:''}<span>${pl(inf.calls.length,'call')}, ${pl(inf.callers.length,'caller')}</span></div>
           <div class="meta"><span>Sketch it:</span><button class="btn" data-act="seq" title="Draw this method's calls as a sequence diagram in Sketch">Sequence diagram</button><button class="btn" data-act="flow" title="Draw this method as a flowchart in Sketch">Flowchart</button></div>${rvStrip(id,inf)}</div>`;
-        const tabs=`<div class="ex-tabs" role="tablist">${[['map','Map'],['seq','Sequence'],['chart','Flowchart'],['data','Classes'],['calls','Calls'],['flow','Steps'],['code',SQ.changes&&SQ.changes.methods.has(id)?'Code · diff':'Code']].map(([k,t])=>`<button role="tab" data-tab="${k}" aria-selected="${EX.tab===k}">${t}</button>`).join('')}<span class="sp"></span>
+        const jsx=!!(SQ.graph.methods.get(id)&&SQ.graph.methods.get(id).fn&&SQ.graph.methods.get(id).fn.jsx); if(EX.tab==='render'&&!jsx) EX.tab='map';
+        const tabs=`<div class="ex-tabs" role="tablist">${[...(jsx?[['render','Render']]:[]),['map','Map'],['seq','Sequence'],['chart','Flowchart'],['data','Classes'],['calls','Calls'],['flow','Steps'],['code',SQ.changes&&SQ.changes.methods.has(id)?'Code · diff':'Code']].map(([k,t])=>`<button role="tab" data-tab="${k}" aria-selected="${EX.tab===k}">${t}</button>`).join('')}<span class="sp"></span>
           ${EX.tab==='calls'?`<button class="btn" data-act="expand" title="Open the tree a few levels deep (Options)">Expand all</button><button class="btn" data-act="collapse">Collapse</button>`:''}</div>`;
         let body='';
-        if(EX.tab==='map') body=methodMapHtml(id);
+        if(EX.tab==='render') body=renderTreeHtml(id);
+        else if(EX.tab==='map') body=methodMapHtml(id);
         else if(EX.tab==='seq'||EX.tab==='chart'||EX.tab==='data') body=diagramHtml(EX.tab,id);
         else if(EX.tab==='calls'){ const out=[]; callRows(id,0,[id],'',out,700);
           body=out.length?`<div class="ex-list">${out.map(x=>x==='MORE'?'<p class="ex-empty">More calls than fit; collapse some branches.</p>':x).join('')}</div>`:`<p class="ex-empty">It makes no calls into the project${EX.libs?'':' (library calls are hidden; Options shows them)'}.</p>`; }
@@ -4633,10 +4686,51 @@ const SK=(()=>{
         const starts=new Map(T.methods.filter(m=>!m.external&&m.fn).map(m=>[m.line,m]));
         const MAX=3000, rows=[];
         for(let n=a;n<=b&&n-a<MAX;n++){ const st=starts.get(n);
-          rows.push(`<div class="${EX.hl===n?'hl':''}${st?' ms':''}" data-tl="${n}"><span class="ln">${n}</span><code>${toks?linkToks(toks[n-1]||[],byLine.get(n)):esc(all[n-1])}</code>${st?`<button class="ex-mo" data-m="${esc(st.id)}" title="Open ${esc(st.name)}">open →</button>`:''}</div>`); }
+          rows.push(`<div class="${EX.hl===n?'hl':''}${st?' ms':''}" data-tl="${n}"><span class="ln">${n}</span><code>${toks?linkToks(toks[n-1]||[],byLine.get(n),path):esc(all[n-1])}</code>${st?`<button class="ex-mo" data-m="${esc(st.id)}" title="Open ${esc(st.name)}">open →</button>`:''}</div>`); }
         return `<div class="dg-bar"><span class="small muted">${pathHtml(path,a)} · lines ${a}–${b}${T.facade?' (the whole file)':''}</span><span class="sp"></span><button class="btn" data-openfile="${esc(path)}" data-fline="${a}">Whole file</button></div>
           <div class="ex-file">${rows.join('')}${b-a+1>MAX?`<p class="ex-empty">${b-a+1-MAX} more lines; open the whole file.</p>`:''}</div>
           <p class="small muted" style="margin:6px 0 0">Click a name to open what it calls; double-click a line to open its method there.</p>`; }
+
+      // ---- what a React component renders: its JSX as a tree (HTML tags, components, conditions, loops), its hooks, what it is made of ----
+      function renderTreeHtml(id){
+        const g=SQ.graph, m=g.methods.get(id), fn=m&&m.fn; if(!fn||!fn.jsx) return '<p class="ex-empty">This function returns no JSX.</p>';
+        const lv=ui.exRExp||0, tags=new Map(), comps=new Map(); let nIf=0, nEach=0, nodes=0;
+        const cl=(x,n=90)=>esc(cut(x,n));
+        const at=(n,ctx)=>n.line?` data-line="${n.line}" data-in="${esc(ctx.id)}"`:'';
+        const list=(ns,ctx)=>ns.map(n=>one(n,ctx)).join('');
+        function one(n,ctx){ if(++nodes>2500) return '';
+          if(n.k==='el'){
+            const props=n.props.length?` <span class="rt-a">${cl(n.props.join(' '),110)}</span>`:'';
+            const slots=(n.slots||[]).map(sl=>`<div class="rt-slot"><span class="rt-lb">${esc(sl.n)}=</span><div class="rt-k">${list(sl.then,ctx)}</div></div>`).join('');
+            if(!n.comp){ const t=n.tag||'>'; if(ctx.top) tags.set(n.tag||'fragment',(tags.get(n.tag||'fragment')||0)+1);
+              return `<div class="rt-n"><button class="rt-h rt-html"${at(n,ctx)} title="Open the code at this line">${n.tag?`<span class="rt-t">&lt;${esc(n.tag)}</span>${props}<span class="rt-t">${n.kids.length?'&gt;':' /&gt;'}</span>`:'<span class="rt-t">&lt;&gt;</span> <span class="rt-a">fragment</span>'}</button>${slots}${n.kids.length?`<div class="rt-k">${list(n.kids,ctx)}</div>`:''}</div>`; }
+            const r=n.tag.includes('.')?null:refIn(ctx.path,n.tag), cm=r&&r.k==='m'?g.methods.get(r.id):null;
+            if(ctx.top) comps.set(n.tag,{n:(comps.get(n.tag)||{n:0}).n+1,id:cm?cm.id:null});
+            const inner=cm&&cm.fn&&cm.fn.jsx&&ctx.depth<lv&&!ctx.seen.has(cm.id)?`<div class="rt-in"><span class="rt-lb">${esc(n.tag)} renders</span><div class="rt-k">${list(cm.fn.jsx,{id:cm.id,path:cm.file,depth:ctx.depth+1,seen:new Set([...ctx.seen,cm.id]),top:false})}</div></div>`:'';
+            const head=cm?`<button class="rt-h rt-comp" data-m="${esc(cm.id)}" title="Open ${esc(n.tag)}"><span class="rt-cn">&lt;${esc(n.tag)}</span>${props}<span class="rt-cn">${n.kids.length?'&gt;':' /&gt;'}</span></button>`
+              :`<button class="rt-h rt-lib"${at(n,ctx)} title="A component from a library (or not found in the project)"><span class="rt-cn">&lt;${esc(n.tag)}</span>${props}<span class="rt-cn">${n.kids.length?'&gt;':' /&gt;'}</span></button>`;
+            return `<div class="rt-n${cm?' is-c':''}">${head}${slots}${inner}${n.kids.length?`<div class="rt-k">${list(n.kids,ctx)}</div>`:''}</div>`; }
+          if(n.k==='if'){ if(ctx.top) nIf++;
+            return `<div class="rt-n rt-br"><button class="rt-h rt-if"${at(n,ctx)}><span class="rt-kw">if</span> <code>${cl(n.c)}</code>${n.ret?' <span class="rt-note">then returns:</span>':''}</button><div class="rt-k">${list(n.then,ctx)||'<div class="rt-x">nothing</div>'}</div>${n.else?`<div class="rt-h rt-if rt-else"><span class="rt-kw">else</span></div><div class="rt-k">${list(n.else,ctx)}</div>`:''}${n.ret&&!n.else?'<div class="rt-h rt-if rt-else"><span class="rt-kw">otherwise</span> <span class="rt-note">it goes on below</span></div>':''}</div>`; }
+          if(n.k==='or'){ if(ctx.top) nIf++; return `<div class="rt-n rt-br"><button class="rt-h rt-if"${at(n,ctx)}><span class="rt-kw">if not</span> <code>${cl(n.c)}</code></button><div class="rt-k">${list(n.then,ctx)}</div></div>`; }
+          if(n.k==='each'){ if(ctx.top) nEach++; return `<div class="rt-n rt-br"><button class="rt-h rt-each"${at(n,ctx)}><span class="rt-kw">for each</span> <code>${cl(n.as,40)}</code> <span class="rt-kw">in</span> <code>${cl(n.of,50)}</code></button><div class="rt-k">${list(n.then,ctx)}</div></div>`; }
+          if(n.k==='switch'){ if(ctx.top) nIf++; return `<div class="rt-n rt-br"><button class="rt-h rt-if"${at(n,ctx)}><span class="rt-kw">switch</span> <code>${cl(n.of,50)}</code></button>${n.cases.map(c=>`<div class="rt-h rt-if rt-else"><span class="rt-kw">${c.c==='default'?'default':'case'}</span> ${c.c==='default'?'':`<code>${cl(c.c,40)}</code>`}</div><div class="rt-k">${list(c.then,ctx)}</div>`).join('')}</div>`; }
+          if(n.k==='text') return `<div class="rt-x">“${cl(n.t,100)}”</div>`;
+          if(n.k==='expr') return `<div class="rt-e">{${cl(n.t,80)}}</div>`;
+          if(n.k==='nothing') return '<div class="rt-x">renders nothing</div>';
+          return ''; }
+        const tree=list(fn.jsx,{id,path:m.file,depth:0,seen:new Set([id]),top:true});
+        const inf=minfo(id), hooks=fn.hooks||[];
+        const seg=`<span class="seg" role="group" aria-label="Child components">${[[0,'Components closed'],[1,'Open one level'],[3,'Open all (3 levels)']].map(([v,t])=>`<button data-rexp="${v}" aria-pressed="${lv===v}">${t}</button>`).join('')}</span>`;
+        const html=[...tags].sort((a,b)=>b[1]-a[1]);
+        const sum=`<div class="rt-sum">
+          <div><h4>Props</h4>${inf&&inf.params.length?`<div class="ex-kv">${inf.params.map(p=>`<span class="k">${esc(cut(p.n,30))}</span><span class="v">${typeHtml(cut(p.text||'',80),p.ids)}</span>`).join('')}</div>`:'<p class="ex-empty">None.</p>'}</div>
+          <div><h4>Hooks and state (${hooks.length})</h4>${hooks.length?`<div class="rt-hooks">${hooks.map(h=>`<button class="rt-hk" data-line="${h.line}" data-in="${esc(id)}" title="Open the code at line ${h.line}"><b>${esc(h.n)}</b> <code>${esc(cut(h.t,80))}</code></button>`).join('')}</div>`:'<p class="ex-empty">None.</p>'}</div>
+          <div><h4>Renders</h4><div class="rt-tags">${[...comps].map(([t,c])=>c.id?`<button class="ex-t" data-m="${esc(c.id)}">${esc(t)}${c.n>1?` ×${c.n}`:''}</button>`:`<span class="rt-libc" title="from a library">${esc(t)}${c.n>1?` ×${c.n}`:''}</span>`).join('')}</div>
+            ${html.length?`<p class="small muted" style="margin:6px 0 0">HTML: ${html.map(([t,n])=>`${esc(t==='fragment'?'<>':'<'+t+'>')}${n>1?' ×'+n:''}`).join(', ')}</p>`:''}
+            <p class="small muted" style="margin:4px 0 0">${pl(nIf,'condition')}, ${pl(nEach,'loop')}</p></div></div>`;
+        return `<div class="dg-bar"><span class="small muted">What it puts on the page</span><span class="sp"></span>${seg}</div><div class="rt">${tree}</div>${sum}
+          <div class="mp-key"><span><span class="rt-t">&lt;div&gt;</span> HTML</span><span><span class="rt-cn">&lt;Component&gt;</span> a project component (click to open; <b>Open one level</b> shows what it renders inside)</span><span><span class="rt-cn" style="color:var(--muted)">&lt;Library&gt;</span> from a library</span><span><span class="rt-kw" style="color:var(--cmp)">if</span> / <span class="rt-kw" style="color:#8b5cf6">for each</span> conditions and loops</span><span>Click a row to see its line in the code.</span></div>`; }
 
       // ---- diagrams drawn right here as SVG (no board): sequence, flowchart, class boxes ----
       const monoFont=getComputedStyle(document.documentElement).getPropertyValue('--f-mono').trim()||'monospace';
@@ -4963,7 +5057,7 @@ const SK=(()=>{
           const bx=SQ.bp&&cls==='add'?bpLine(F,n):null, ok=bx&&okL(bx);
           if(bx) sign=`<button class="rv-ok${ok?' on':''}" data-okl="${n}" title="${ok?'Understood (click to undo)':'Click when you understand this line (u)'}" aria-label="${ok?'Understood':'Not understood yet'}">${ok?'✓':'○'}</button>`;
           rows.push(`<div class="rv-l ${cls}${ok?' okd':''}${EX.hl===k?' hl':''}" data-rk="${k}"><span class="o">${o??''}</span><span class="n">${n??''}</span><button class="rv-plus" data-note="${k}" data-np="${esc(F.path)}" title="Add a note on this line (c)" aria-label="Add a note on this line">+</button><span class="g">${sign}</span><span class="c">${html}</span></div>`+afterLine(F,k)); };
-        const ctx=(from,to,shift)=>{ const T=toks(srcL.slice(from-1,to)); for(let n=from;n<=to;n++) row('ctx',n+shift,n,'',linkToks(T[n-from]||[],callsAt.get(n)),srcL[n-1]); };
+        const ctx=(from,to,shift)=>{ const T=toks(srcL.slice(from-1,to)); for(let n=from;n<=to;n++) row('ctx',n+shift,n,'',linkToks(T[n-from]||[],callsAt.get(n),F.src),srcL[n-1]); };
         const hlN=typeof EX.hl==='string'&&EX.hl.startsWith('n:')?+EX.hl.slice(2):0;
         const gap=(from,to,shift,key)=>{ if(srcL) to=Math.min(to,srcL.length); if(to<from) return;
           if(srcL&&(EX.whole||EX.exp.has(F.path+'|'+key)||(hlN>=from&&hlN<=to))) ctx(from,to,shift);
@@ -4976,8 +5070,8 @@ const SK=(()=>{
           const nl=h.lines.filter(l=>l.t!=='-'), ol=h.lines.filter(l=>l.t!=='+'), NT=toks(nl.map(l=>l.s)), OT=toks(ol.map(l=>l.s)); let ni=0, oi=0;
           for(const l of h.lines){
             if(l.t==='-'){ row('del',l.o,null,'−',(OT[oi++]||[]).map(HL.span).join(''),l.s); lastO=l.o; }
-            else if(l.t==='+'){ row('add',null,l.n,'+',linkToks(NT[ni++]||[],callsAt.get(l.n)),l.s); lastN=l.n; }
-            else { oi++; row('ctx',l.o,l.n,'',linkToks(NT[ni++]||[],callsAt.get(l.n)),l.s); lastN=l.n; lastO=l.o; } }
+            else if(l.t==='+'){ row('add',null,l.n,'+',linkToks(NT[ni++]||[],callsAt.get(l.n),F.src),l.s); lastN=l.n; }
+            else { oi++; row('ctx',l.o,l.n,'',linkToks(NT[ni++]||[],callsAt.get(l.n),F.src),l.s); lastN=l.n; lastO=l.o; } }
           if(!nl.length) lastN=Math.max(lastN,h.newStart-1); });
         if(srcL) gap(lastN+1,srcL.length,lastO-lastN,'end');
         return `<div class="rv-diff">${rows.join('')}</div>`; }
@@ -5218,7 +5312,8 @@ const SK=(()=>{
         const fe=!!(SQ.graph&&SQ.graph.lang.length===1&&SQ.graph.lang[0]==='js/ts');
         Object.assign(RN,fe?{controller:'UI components / pages',service:'Hooks / services',integration:'API clients',repository:'Stores / state'}:{controller:'Controllers / API',service:'Services',integration:'Messaging / HTTP clients',repository:'Repositories'});
         Object.assign(LN,fe?{controller:'UI components',service:'Hooks / services',integration:'API clients',repository:'Stores / state'}:{controller:'API / controllers',service:'Services',integration:'Messaging / HTTP clients',repository:'Repositories'});
-        if(why==='loaded'){ EX.M=null; EX.focus=null; EX.hist=[]; EX.hi=-1; EX.exp=new Set(); }
+        if(why==='loaded'||why==='closed'){ EX.M=null; EX.focus=null; EX.hist=[]; EX.hi=-1; EX.exp=new Set(); }
+        if(why==='closed'){ setScope('',[]); EX.uc=null; kbClear(); KB.mem.clear(); }
         if(SQ.changes&&SQ.diff&&!EX.focus){ EX.focus={k:'rv',id:'rv'}; EX.hist=EX.hist.slice(0,EX.hi+1); EX.hist.push(EX.focus); EX.hi=EX.hist.length-1; }   // a merge request just loaded: start on its review
         if(!SQ.diff&&EX.focus&&(EX.focus.k==='rv'||EX.focus.k==='f')){ EX.focus=null; EX.hist=EX.hist.filter(h=>h.k!=='rv'&&h.k!=='f'); EX.hi=EX.hist.length-1; }
         render(true); };
@@ -5230,19 +5325,22 @@ const SK=(()=>{
       const KB={el:null,on:false,page:null,mem:new Map()};
       const kbPage=()=>EX.focus?EX.focus.k+':'+EX.focus.id:'home';
       const kbTyping=t=>t&&(['INPUT','TEXTAREA','SELECT'].includes(t.tagName)||t.isContentEditable);
-      function kbList(){ const out=[];
+      // built once per page state: any change to the page (a render, a folded section opened) makes it build again
+      let kbCache=null, kbSigs=null; new MutationObserver(()=>{ kbCache=null; kbSigs=null; }).observe(view,{childList:true,subtree:true,attributes:true,attributeFilter:['open','hidden']});
+      function kbList(){ if(kbCache) return kbCache; const out=[];
         for(const el of view.querySelectorAll(KBSEL)){
           const up=el.parentElement&&el.parentElement.closest(KBSEL); if(up&&view.contains(up)) continue;   // only the outermost: a line of code, not the links in it
           if(!el.getClientRects().length) continue;                                                           // folded away or hidden
           out.push(el); }
-        return out; }
+        return kbCache=out; }
       const kbSig=el=>{ const d=el.dataset||{}; return el.tagName+'|'+Object.keys(d).filter(k=>k!=='u').sort().map(k=>k+'='+d[k]).join('&')+'|'+(el.textContent||'').trim().slice(0,40); };
       function kbShow(el,{scroll=true,focus=true}={}){
         view.querySelectorAll('.kb').forEach(x=>x.classList.remove('kb'));
         KB.el=el; KB.page=kbPage(); if(!el) return;
         el.classList.add('kb'); KB.on=true;
         if(el.matches('[data-uhit]')&&EX.focus&&EX.focus.k==='u'){ const F=UF(); if(F.sel!==+el.dataset.uhit){ F.sel=+el.dataset.uhit; render(); return; } }
-        const L=kbList(), sg=kbSig(el); KB.mem.set(KB.page,{sg,idx:L.filter(x=>kbSig(x)===sg).indexOf(el)});
+        const L=kbList(), sg=kbSig(el); if(!kbSigs){ kbSigs=new Map(); for(const x of L){ const k=kbSig(x); if(!kbSigs.has(k)) kbSigs.set(k,[]); kbSigs.get(k).push(x); } }
+        KB.mem.set(KB.page,{sg,idx:(kbSigs.get(sg)||[]).indexOf(el)});
         if(focus&&!kbTyping(document.activeElement)){ if(!el.matches('button,a,select,input,summary,[tabindex]')) el.setAttribute('tabindex','-1'); el.focus({preventScroll:true}); }
         if(scroll) el.scrollIntoView({block:'nearest',inline:'nearest'});
         el.dispatchEvent(new MouseEvent('mouseover',{bubbles:true})); }   // what hover shows (lit-up neighbours, fields a method touches) shows for the cursor too
@@ -5271,8 +5369,8 @@ const SK=(()=>{
       // Enter: what a click does; on a line of code, go to what its first call calls (Shift: open the method the line is in)
       function kbOpen(el,shift){
         if(el.matches('[data-uhit]')){ const r=useRes(EX.focus.id), vis=r?useHits(r):[]; openHit(vis[+el.dataset.uhit]); return; }
-        if(el.matches('[data-fl],[data-tl],[data-cl]')){ const call=el.querySelector('.ex-cl[data-m]');
-          if(call&&!shift){ go({k:'m',id:call.dataset.m}); return; }
+        if(el.matches('[data-fl],[data-tl],[data-cl]')){ const call=el.querySelector('.ex-cl:not(.ref)[data-m]')||el.querySelector('.ex-cl[data-m],.ex-cl[data-t]');
+          if(call&&!shift){ go(call.dataset.m?{k:'m',id:call.dataset.m}:{k:'t',id:call.dataset.t}); return; }
           if(el.matches('[data-cl]')){ EX.hl=+el.dataset.cl; render(); return; }
           el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1})); const again=view.querySelector(`[data-${el.matches('[data-tl]')?'tl':'fl'}="${el.dataset.tl||el.dataset.fl}"]`); if(again) again.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:2})); return; }
         if(el.matches('input,select')){ el.focus(); return; }
@@ -5345,6 +5443,7 @@ const SK=(()=>{
       view.addEventListener('click',e=>{
         if(rvClick(e)) return;
         const row=e.target.closest('[data-uhit]'); if(row&&!e.target.closest('button')){ const F=UF(), i=+row.dataset.uhit; if(F.sel===i&&e.detail>1){ const r=useRes(EX.focus.id); openHit(r&&useHits(r)[i]); return; } F.sel=i; render(); return; }
+        const rx=e.target.closest('[data-rexp]'); if(rx){ ui.exRExp=+rx.dataset.rexp; save(); render(); return; }
         const tt=e.target.closest('[data-ttab]'); if(tt){ ui.exTTab=tt.dataset.ttab; save(); render(); return; }
         const tl=e.target.closest('[data-tl]'); if(tl&&!e.target.closest('button,a,[data-m]')&&EX.focus&&EX.focus.k==='t'){ const n=+tl.dataset.tl, T=SQ.graph.types.get(EX.focus.id), id=T&&T.file?EX.M.methodAtLine(SQ.graph,T.file.path,n):null; EX.hl=n; if(e.detail>1&&id){ go({k:'m',id,tab:'code',line:n}); return; } render(); return; }
         const fl=e.target.closest('[data-fl]'); if(fl&&!e.target.closest('button')&&EX.focus&&EX.focus.k==='f'){ const n=+fl.dataset.fl, id=EX.M.methodAtLine(SQ.graph,EX.focus.id,n); EX.hl=n; if(e.detail>1&&id){ go({k:'m',id,tab:'code',line:n}); return; } render(); return; }
@@ -5374,6 +5473,7 @@ const SK=(()=>{
         else if(a==='pin'){ const P=focusPin(); if(P) togglePin(P.k,P.id); }
         else if(a==='clearscope'){ setScope('',[]); render(); }
         else if(a==='allLayers'){ ui.exAllL=!ui.exAllL; save(); render(); }
+        else if(a==='fAll'){ ui.exFAll=true; render(); }
         else if(a==='tmap'){ ui.exTMap=ui.exTMap===false; save(); render(); }
         else if(a==='archTop'){ EX.archTop=true; render(); }
         else if(a==='pick') pickFolder();

@@ -466,5 +466,12 @@ export function buildGraph(files) {
   const resolveRef = (ref, t, fn) => typeOfRef(ref, { type: t, file: (fn && fn.srcFile) || t.file, fn });
   // a type name as written somewhere in a file (inside a type, or at the top of the file) -> the fqn it means there
   const typeNameAt = (name, file, t) => { try { return typeName(name, { type: t || null, file, fn: null }); } catch { return null; } };
-  return { types, methods, edges, stats, ancestors, narrow, resolveRef, typeNameAt, lang: [...new Set(files.map(f => f.lang === 'tsx' ? 'ts' : f.lang))].map(l => l === 'cpp' ? 'c++' : l === 'ts' ? 'js/ts' : l) };
+  // a bare name as written in a file -> the project function or type it means (this file's own, imported, same package), for links in code
+  const fileByPath = new Map(); for (const t of types.values()) if (t.file && !fileByPath.has(t.file.path)) fileByPath.set(t.file.path, t.file);
+  const refAt = (name, path) => { const fm = fileByPath.get(path); if (!fm || !name) return null;
+    const pk = fm.pkg ? fm.pkg + '.' : '', own = topFns.get(pk + name); if (own && own.length) return { k: 'm', id: own[0].id };
+    for (const im of fm.imports) if (!im.star && im.alias === name) { const c = topFns.get(im.path); if (c && c.length) return { k: 'm', id: c[0].id }; }
+    const tn = typeNameAt(name, fm); if (tn && types.has(tn) && types.get(tn).file) return { k: 't', id: tn };
+    return null; };
+  return { types, methods, edges, stats, ancestors, narrow, resolveRef, typeNameAt, refAt, lang: [...new Set(files.map(f => f.lang === 'tsx' ? 'ts' : f.lang))].map(l => l === 'cpp' ? 'c++' : l === 'ts' ? 'js/ts' : l) };
 }

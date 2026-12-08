@@ -112,6 +112,96 @@ function wrappedFn(v, depth = 0) {
   if (/^(as_expression|satisfies_expression|parenthesized_expression|non_null_expression)$/.test(v.type)) return wrappedFn(kids(v)[0], depth + 1);
   return null;
 }
+// a top-level `const x = anyCall(..., (a) => { ... })`: createAsyncThunk, debounce, create (zustand), useCallback-like factories.
+// x is a function whose body is the function handed in (the last one, looked for through nested calls: create(persist((set) => ...)))
+function handedFn(v, depth = 0) {
+  if (!v || depth > 3) return null;
+  if (isFnNode(v)) return v;
+  if (/^(as_expression|satisfies_expression|parenthesized_expression|non_null_expression)$/.test(v.type)) return handedFn(kids(v)[0], depth + 1);
+  if (v.type !== 'call_expression') return null;
+  const args = kids(field(v, 'arguments')).filter(a => a.type !== 'comment');
+  for (let i = args.length - 1; i >= 0; i--) { const a = args[i]; if (isFnNode(a)) return a; }
+  for (let i = args.length - 1; i >= 0; i--) { const a = args[i]; if (a.type === 'call_expression') { const w = handedFn(a, depth + 1); if (w) return w; } }
+  // curried: connect(a, b)(Component), withX(opts)(fn)
+  const f = field(v, 'function'); return f && f.type === 'call_expression' ? handedFn(f, depth + 1) : null;
+}
+// ---- what a component renders: its JSX as a tree of HTML tags and components, with the conditions and loops around them ----
+// nodes: {k:'el', tag, comp, props:[text], kids, slots?:[{n, then}], line} | {k:'if', c, then, else?, ret?} | {k:'or', c, then} | {k:'each', of, as, then}
+//        {k:'switch', of, cases:[{c, then}]} | {k:'text', t} | {k:'expr', t} | {k:'nothing'}
+const J = { n: 0 };
+const jshort = (t, n = 60) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+const unparen = v => { while (v && /^(parenthesized_expression|as_expression|satisfies_expression|non_null_expression)$/.test(v.type)) v = kids(v).find(c => c.type !== 'comment'); return v; };
+function jx(v, d) {
+  v = unparen(v); if (!v || d > 40 || J.n > 600) return null;
+  switch (v.type) {
+    case 'jsx_element': case 'jsx_self_closing_element': return [jel(v, d)];
+    case 'ternary_expression': { const a = jx(field(v, 'consequence'), d + 1), b = jx(field(v, 'alternative'), d + 1); if (!a && !b) return null;
+      J.n++; return [{ k: 'if', c: jshort(field(v, 'condition').text), then: a || [{ k: 'expr', t: jshort(field(v, 'consequence').text, 40) }], else: b || [{ k: 'expr', t: jshort(field(v, 'alternative').text, 40) }], line: line(v) }]; }
+    case 'binary_expression': { const op = field(v, 'operator') ? field(v, 'operator').text : (kids(v)[1] || {}).text, r = jx(field(v, 'right'), d + 1); if (!r) return null; J.n++;
+      if (op === '&&') return [{ k: 'if', c: jshort(field(v, 'left').text), then: r, line: line(v) }];
+      if (op === '||' || op === '??') return [{ k: 'or', c: jshort(field(v, 'left').text), then: r, line: line(v) }];
+      return null; }
+    case 'call_expression': { const f = field(v, 'function');
+      if (f && f.type === 'member_expression' && /^(map|flatMap)$/.test((field(f, 'property') || {}).text)) { const cb = kids(field(v, 'arguments'))[0];
+        if (cb && isFnNode(cb)) { const body = jbody(cb, d + 1); if (body) { J.n++; const ps = field(cb, 'parameters') || field(cb, 'parameter');
+          return [{ k: 'each', of: jshort(field(f, 'object').text, 40), as: ps ? jshort(ps.text.replace(/^\(|\)$/g, ''), 30) : '', then: body, line: line(v) }]; } } }
+      return null; }
+    default: return null;
+  }
+}
+function jel(el, d) {
+  const open = el.type === 'jsx_element' ? kids(el).find(c => c.type === 'jsx_opening_element') : el, nm = open && field(open, 'name'), tag = nm ? nm.text : '';
+  J.n++;
+  const attrs = open ? kids(open).filter(c => c.type === 'jsx_attribute' || c.type === 'jsx_expression') : [];
+  const node = { k: 'el', tag, comp: /^[A-Z]/.test(tag) || tag.includes('.'), props: attrs.slice(0, 14).map(a => jshort(a.text, 60)), kids: el.type === 'jsx_element' ? jkids(el, d + 1) : [], line: line(el) };
+  const slots = [];
+  for (const a of attrs) { if (a.type !== 'jsx_attribute') continue; const k = kids(a), val = k[1]; if (!val) continue;
+    let r = null;
+    if (val.type === 'jsx_expression') { const inner = unparen(kids(val)[0]); r = jx(inner, d + 1) || (inner && isFnNode(inner) ? jbody(inner, d + 1) : null); }
+    else if (/^jsx_/.test(val.type)) r = jx(val, d + 1);
+    if (r) slots.push({ n: k[0].text, then: r }); }
+  if (slots.length) node.slots = slots;
+  return node;
+}
+function jkids(el, d) { const out = [];
+  for (const c of kids(el)) {
+    if (c.type === 'jsx_opening_element' || c.type === 'jsx_closing_element' || c.type === 'comment') continue;
+    if (c.type === 'jsx_text') { const t = jshort(c.text, 80); if (t) out.push({ k: 'text', t }); continue; }
+    if (c.type === 'jsx_element' || c.type === 'jsx_self_closing_element') { out.push(jel(c, d)); continue; }
+    if (c.type === 'jsx_expression') { const inner = kids(c).find(x => x.type !== 'comment'); if (!inner) continue;
+      const r = jx(inner, d); if (r) out.push(...r); else out.push({ k: 'expr', t: jshort(inner.text, 50), line: line(inner) }); }
+    if (out.length > 120) break; }
+  return out; }
+function jbody(fnN, d) { const b = field(fnN, 'body'); if (!b) return null; if (b.type !== 'statement_block') return jx(b, d); return jstmts(kids(b), d); }
+const hasRet = n => { let f = false; (function go(x, dd) { if (f || dd > 30) return; if (x.type === 'return_statement') { f = true; return; } if (isFnNode(x)) return; for (const c of kids(x)) go(c, dd + 1); })(n, 0); return f; };
+// statements: `if (loading) return <Spinner/>; ... return <Page/>` -> [if loading (returns) Spinner], Page
+function jstmts(stmts, d) { const out = []; let found = false;
+  for (const s of stmts) {
+    if (J.n > 600) break;
+    if (s.type === 'return_statement') { const e = kids(s).find(c => c.type !== 'comment'); const r = jx(e, d);
+      if (r) { out.push(...r); found = true; } else if (e && /^(null|undefined|false)$/.test(e.text)) { out.push({ k: 'nothing', line: line(s) }); found = true; }
+      else if (e) { out.push({ k: 'expr', t: jshort(e.text, 50), line: line(s) }); found = true; }
+      break; }
+    if (s.type === 'if_statement' && hasRet(s)) { const cons = field(s, 'consequence'), alt = field(s, 'alternative');
+      const block = x => !x ? null : x.type === 'statement_block' ? jstmts(kids(x), d + 1) : x.type === 'else_clause' ? block(kids(x).find(c => c.type !== 'comment')) : jstmts([x], d + 1);
+      const a = block(cons), b = block(alt); if (a || b) { J.n++; out.push({ k: 'if', c: jshort((field(s, 'condition') || s).text.replace(/^\(|\)$/g, '')), then: a || [], ...(b ? { else: b } : {}), ret: true, line: line(s) }); found = true; } continue; }
+    if (s.type === 'switch_statement') { const body = field(s, 'body'), cases = [];
+      for (const c of kids(body)) { if (!/^switch_(case|default)$/.test(c.type)) continue; const val = field(c, 'value'), r = jstmts(kids(c).filter(x => x !== val), d + 1); if (r) cases.push({ c: val ? jshort(val.text, 40) : 'default', then: r }); }
+      if (cases.length) { J.n++; out.push({ k: 'switch', of: jshort((field(s, 'value') || s).text.replace(/^\(|\)$/g, ''), 40), cases, line: line(s) }); found = true; } continue; }
+  }
+  return found ? out : null; }
+// the hooks a component calls at its top: const { data } = useQuery(...), useEffect(...), const [open, setOpen] = useState(false)
+function jhooks(fnN) { const b = field(fnN, 'body'); if (!b || b.type !== 'statement_block') return [];
+  const out = [];
+  for (const s of kids(b)) { let call = null;
+    if (s.type === 'lexical_declaration' || s.type === 'variable_declaration') { const dcl = kids(s).find(c => c.type === 'variable_declarator'); let v = dcl && unparen(field(dcl, 'value')); if (v && v.type === 'await_expression') v = kids(v)[0]; if (v && v.type === 'call_expression') call = v; }
+    else if (s.type === 'expression_statement') { const v = unparen(kids(s)[0]); if (v && v.type === 'call_expression') call = v; }
+    if (!call) continue; const f = field(call, 'function'), nm = f ? f.text.split('.').pop() : '';
+    if (!/^use[A-Z0-9]?/.test(nm)) continue;
+    const isEff = /^use(Layout)?Effect$/.test(nm), args = kids(field(call, 'arguments')), deps = isEff && args[1] ? jshort(args[1].text, 40) : null;
+    out.push({ n: nm, line: line(s), t: isEff ? `${nm}(…${deps ? ', ' + deps : ''})` : jshort(s.text.replace(/;$/, ''), 90) });
+    if (out.length > 40) break; }
+  return out; }
 const hasJsx = n => { let found = false; (function go(x, d) { if (found || d > 60) return; if (/^jsx_(element|self_closing_element|fragment)$/.test(x.type)) { found = true; return; } for (const c of kids(x)) go(c, d + 1); })(n, 0); return found; };
 
 export function extract(tree, path, ctx = {}) {
@@ -205,9 +295,20 @@ function topLevel(c, fm, top, exported) {
 function topVar(d, decl, fm, top) {
   const nameN = field(d, 'name'), v = field(d, 'value'), ty = field(d, 'type');
   if (!nameN) return;
-  if (nameN.type !== 'identifier') { for (const id of patternNames(nameN)) top.set(id, null); return; }
-  const name = nameN.text, fnN = wrappedFn(v);
-  if (fnN) { const f = fun(fnN, name, null, [], decl, ty); fm.fns.push(f); return; }
+  if (nameN.type !== 'identifier') {
+    // export const { useUser, useLogin } = configureAuth({...}): each name is a function made by the call; its code is the call
+    if (nameN.type === 'object_pattern' && v && v.type === 'call_expression' && /^export/.test((decl.parent && decl.parent.type === 'export_statement' ? decl.parent : decl).text)) {
+      for (const id of patternNames(nameN)) { if (!/^[a-zA-Z_$]/.test(id)) continue;
+        const fn = { name: id, line: line(decl), endLine: decl.endPosition.row + 1, ctor: false, params: [{ n: 'args', t: null, opt: true, vararg: true }], ret: null, tparams: [], abstract: false, stub: false, isPrivate: false, isStatic: false,
+          annotations: HOOK.test(id) ? ['Hook'] : [], calls: [], async: false, paramProps: null, made: field(v, 'function') ? field(v, 'function').text.replace(/\s+/g, '') : '' };
+        fn.component = false; walk(v, [new Map()], fn, null, null); fn.selfFields = []; fm.fns.push(fn); }
+      return; }
+    for (const id of patternNames(nameN)) top.set(id, null); return; }
+  const name = nameN.text, fnN = wrappedFn(v) || (v && v.type === 'call_expression' ? handedFn(v) : null);
+  if (fnN) { const f = fun(fnN, name, null, [], decl, ty); f.line = Math.min(f.line, line(decl)); f.endLine = Math.max(f.endLine, decl.endPosition.row + 1);
+    if (!isFnNode(v) && v.type === 'call_expression' && !wrappedFn(v)) { const c = field(v, 'function'); f.made = c ? c.text.replace(/\s+/g, '') : ''; f.params = [{ n: 'args', t: null, opt: true, vararg: true }]; f.ret = null; }
+    if (v && v.type === 'call_expression' && isStoreCall(v)) fm.storeLike = true;
+    fm.fns.push(f); return; }
   if (v && v.type === 'object') { const t = objectType(name, v, decl); if (t) { fm.types.push(t); return; } }
   if (v && v.type === 'call_expression' && isStoreCall(v)) fm.storeLike = true;
   const t = ty ? { k: 'type', t: typeRef(ty) } : v ? expr(v, [top]) : null;
@@ -357,6 +458,7 @@ function fun(n, name, owner, decs, outer, declType) {
   if (body) { if (body.type === 'statement_block' || body.type === 'class_body') walk(body, [scope], fn, null, owner ? sf : null); else walk(body, [scope], fn, null, owner ? sf : null); }
   if (!ret && body && body.type !== 'statement_block' && n.type === 'arrow_function') { const e = expr(body, [scope]); if (e && e.k !== 'call') fn.ret = e.k === 'type' ? e.t : null; else if (e) fn.ret = e; }
   fn.selfFields = sf;
+  if (body && hasJsx(body)) { J.n = 0; try { const tree = jbody(n, 0); if (tree && tree.length) { fn.jsx = tree; fn.hooks = jhooks(n); } } catch { /* a shape we do not know: no render tree */ } }
   return fn;
 }
 
