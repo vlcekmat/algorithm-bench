@@ -353,9 +353,9 @@ export function toMermaid(d, { fullArgs = false, argTypes = false } = {}) {
 }
 
 // ---- roles: which part of the application a type plays (drives the colours) ----
-export const ROLES = ['controller', 'service', 'repository', 'integration', 'data', 'library', 'other'];
+export const ROLES = ['controller', 'ui', 'service', 'repository', 'integration', 'data', 'library', 'other'];
 export const ROLE_STYLE = {
-  controller: { puml: '#DCE4FB', what: 'controllers / API' }, service: { puml: '#CBEEE4', what: 'services' },
+  controller: { puml: '#DCE4FB', what: 'controllers / API / pages' }, ui: { puml: '#D3F1F5', what: 'React components / UI' }, service: { puml: '#CBEEE4', what: 'services' },
   repository: { puml: '#FBE8C2', what: 'repositories / data access' }, integration: { puml: '#F9DCD6', what: 'messaging, mail, HTTP clients' },
   data: { puml: '#FCE1EE', what: 'entities, DTOs, records, enums' }, library: { puml: '#EEEEEE', what: 'libraries / framework' } };
 const ROLE_ANN = [
@@ -363,7 +363,7 @@ const ROLE_ANN = [
   [/^(FeignClient|KafkaListener|RabbitListener|JmsListener)$/, 'integration'],
   [/^(Entity|Document|Table|Embeddable|MappedSuperclass|Data|Value)$/, 'data'],
   // JavaScript / TypeScript (lang/ts.js marks modules): React components and pages are the UI, hooks the logic, HTTP modules the clients, stores the state
-  [/^(Component|Page)$/, 'controller'], [/^(Hook|Injectable)$/, 'service'], [/^HttpClient$/, 'integration'], [/^Store$/, 'repository']];
+  [/^Page$/, 'controller'], [/^Component$/, 'ui'], [/^(Hook|Injectable)$/, 'service'], [/^HttpClient$/, 'integration'], [/^Store$/, 'repository']];
 const ROLE_NAME = [
   [/(Controller|Resource|Handler|Endpoint|Router)$/, 'controller'],
   [/(Rabbit|Kafka|Amqp|Jms|Mqtt|Mail|Sms|RestCall|RestTemplate|WebClient)|Mq(?=[A-Z]|$)|(Client|Gateway|Publisher|Producer|Sender|Listener|Consumer|Notifier)$/, 'integration'],
@@ -375,6 +375,7 @@ const ACCESSOR = /^(get|set|is|has|with|equals|hashCode|toString|builder|copy|co
 const isDataLike = t => t.kind === 'class' && t.fields.size > 0 && !t.abstract && t.methods.every(m => m.ctor || ACCESSOR.test(m.name));
 function ownRole(graph, key) {
   const t = graph.types.get(key), name = t ? t.simple : String(key).replace(/^(ext|prim):/, '').split('.').pop();
+  if (t && (t.annotations || []).includes('Page')) return 'controller';   // a page is an entry point first, a component second
   if (t) for (const a of t.annotations || []) for (const [re, r] of ROLE_ANN) if (re.test(a.split('.').pop())) return r;
   if (t && t.supers.some(x => /Repository$/.test(x.id))) return 'repository';
   for (const [re, r] of ROLE_NAME) if (re.test(name)) return r;

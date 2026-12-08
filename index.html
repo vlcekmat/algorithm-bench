@@ -452,6 +452,17 @@ button.lc-chipb{cursor:pointer;color:inherit}button.lc-chipb:hover{border-color:
 .lc-rows{display:flex;flex-direction:column;gap:2px}
 .lc-r{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(180px,38%) 1fr;gap:2px 12px;padding:4px 8px;border-radius:6px;font-size:12.5px;align-items:baseline}.lc-r:hover{background:var(--surface-2)}
 .lc-r .w{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lc-r code{font:11.5px var(--f-mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lc-r>.small{grid-column:2}
+.st-lead{margin:-4px 0 6px;flex:none}.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px 18px;flex:none}
+.st-sec{display:flex;flex-direction:column;gap:3px;min-width:0}.st-sec h5{margin:4px 0 2px;font:700 11px var(--f-ui);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.st-it{display:flex;flex-direction:column;padding:3px 0 4px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);min-width:0}.st-top{min-width:0;overflow:hidden}
+.st-sub{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);min-width:0;padding-left:2px}.st-sub code{font:11.5px var(--f-mono);color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:0 1 auto}
+.st-n{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--fg);font-weight:600}.st-path{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}.st-path .ex-dot{width:8px;height:8px}.st-ar{color:var(--muted);font-size:10px}
+.st-core{display:flex;flex-wrap:wrap;gap:4px}.st-c{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font:12.5px var(--f-ui);padding:3px 8px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}.st-c:hover{border-color:var(--accent)}.st-c .muted{font-size:11.5px}
+.fk-k{border-color:var(--kc)!important;color:var(--fg)}.fk-k::before{content:'';display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--kc);margin-right:5px}
+.fk-chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 4px;flex:none}.fk-chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:12.5px var(--f-ui);padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.fk-chip i{width:9px;height:9px;border-radius:3px;display:inline-block}.fk-chip b{font-weight:600;color:var(--muted)}.fk-chip:hover{border-color:var(--accent)}.fk-chip[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.fk-list{display:flex;flex-wrap:wrap;gap:2px 12px;margin:4px 0 8px;flex:none}.fk-list .ex-t{font-size:12.5px}
+#exStarts .st-sec{margin-bottom:6px}#exStarts .st-sub{flex-wrap:wrap;row-gap:0}
 .ex-more{margin:4px 0;font-size:12.5px;padding:3px 10px;align-self:flex-start}
 .btn.danger{color:var(--swap);border-color:var(--swap);font-weight:600}
 .rt-sum{flex:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 20px;margin-bottom:6px}.rt-sum h4{margin:8px 0 6px}
@@ -4174,8 +4185,8 @@ const SK=(()=>{
     {
       const EX={focus:null,hist:[],hi:-1,tab:ui.exTab||'map',open:new Set(),hl:null,M:null,find:new Map(),scroll:0,rv:null,ned:null,exp:new Set(),whole:false,codeAt:new Map(),sideM:null,openCheck:null};
       const view=$('#exView');
-      const RC={controller:'var(--accent)',service:'var(--done)',repository:'var(--cmp)',integration:'var(--swap)',data:'var(--ink)',library:'var(--muted)',other:'var(--fg)'};
-      const RN={controller:'Controllers / API',service:'Services',repository:'Repositories',integration:'Messaging / HTTP clients',data:'Data types',other:'Other classes',library:'Libraries'};
+      const RC={controller:'var(--accent)',ui:'#0891b2',service:'var(--done)',repository:'var(--cmp)',integration:'var(--swap)',data:'var(--ink)',library:'var(--muted)',other:'var(--fg)'};
+      const RN={controller:'Controllers / API / pages',ui:'React components',service:'Services / hooks',repository:'Repositories',integration:'Messaging / HTTP clients',data:'Data types',other:'Other classes',library:'Libraries'};
       const cut=(t,n)=>{ t=String(t??''); return t.length>n?t.slice(0,n-1)+'…':t; }, pl=(n,w)=>`${n} ${w}${n===1?'':/(s|x|ch|sh)$/.test(w)?'es':'s'}`;
       const tag=d=>d?`<span class="ex-tag ${d}">${d==='added'?'NEW':d==='removed'?'REMOVED':'CHANGED'}</span>`:'';
       const where=r=>r.file?`${r.file}${r.line?':'+r.line:''}`:'';
@@ -4396,7 +4407,7 @@ const SK=(()=>{
         else if(it.k==='x'){ const id=EX.M.methodAtLine(g,it.path,it.line); if(id) go({k:'m',id,tab:'code',line:it.line}); else go({k:'f',id:it.path,line:it.line}); } }
       // a path with every folder clickable: it limits the overview to that folder
       const pathHtml=(file,line,o={})=>{ if(!file) return ''; const parts=file.split('/'); return `<span class="ex-path${o.big?' big':''}" title="${esc(file+(line?':'+line:''))}">${parts.slice(0,-1).map((x,i)=>`<button data-scope="${esc(parts.slice(0,i+1).join('/'))}" title="Show only ${esc(parts.slice(0,i+1).join('/'))}/ in the overview">${esc(cut(x,28))}</button><i>/</i>`).join('')}<button class="fn" data-openfile="${esc(file)}"${line?` data-fline="${line}"`:''} title="Open ${esc(parts.at(-1))}${line?' at line '+line:''}">${esc(cut(parts.at(-1),60))}</button>${line?`<span class="ln">:${line}</span>`:''}</span>`; };
-      const ROLES6=['controller','service','repository','integration','data','other'];
+      const ROLES6=['controller','ui','service','repository','integration','data','other'];
       // the filter bar of the overview: folder breadcrumb, the folders below it, layers to show
       function filterHtml(){ const g=SQ.graph, f=flt(), S=scope();
         const dirOnly=EX.M.overview(g,{keep:fqn=>{ const t=g.types.get(fqn); return !!t&&!!t.file&&(!f.dir||t.file.path===f.dir||t.file.path.startsWith(f.dir+'/')); }});
@@ -4521,7 +4532,8 @@ const SK=(()=>{
         if(src==null) return {l:'',c:'<p class="ex-empty">This file is not in the loaded project.</p>',r:''};
         const lines=src.split(/\r?\n/), lg=self.HL?HL.langOf(path):'', ts=[...g.types.values()].filter(t=>t.file&&t.file.path===path), ms=[...g.methods.values()].filter(m=>!m.external&&m.file===path&&m.fn&&!m.ctor).sort((a,b)=>a.line-b.line);
         const fac=ts.find(t=>t.facade), d=path.slice(0,path.lastIndexOf('/')+1);
-        const head=`<div class="ex-head"><div class="meta"><span class="ex-chip">file</span><span>${pl(lines.length,'line')}</span>${ts.filter(t=>!t.facade).length?`<span>${pl(ts.filter(t=>!t.facade).length,'class')}</span>`:''}<span>${pl(ms.length,ms.some(m=>m.owner.facade)?'function':'method')}</span></div>
+        const FKd=EX.M.fileKind?EX.M.fileKind(SQ.graph,path):null;
+        const head=`<div class="ex-head"><div class="meta">${FKd?`<span class="ex-chip fk-k" style="--kc:${KC[FKd.k]||'var(--fg)'}" title="What this file is, from its name, folder and contents">${esc(FKd.label)}</span>`:'<span class="ex-chip">file</span>'}<span>${pl(lines.length,'line')}</span>${ts.filter(t=>!t.facade).length?`<span>${pl(ts.filter(t=>!t.facade).length,'class')}</span>`:''}<span>${pl(ms.length,ms.some(m=>m.owner.facade)?'function':'method')}</span></div>
           <h2>${pathHtml(path,null,{big:true})}</h2>
           <div class="meta">${fac?`<button class="btn" data-usage="t:${esc(fac.fqn)}" title="Files that import this one, and calls to its functions (f)">Who uses this file</button>`:''}${ts.filter(t=>!t.facade).slice(0,4).map(t=>`<button class="btn" data-usage="t:${esc(t.fqn)}">Usages of ${esc(cut(t.name,30))}</button>`).join('')}</div></div>`;
         const MAX=4000, tl=lg?HL.lines(lines.slice(0,MAX).join('\n'),lg):null;
@@ -4566,10 +4578,37 @@ const SK=(()=>{
           ${alone.length?`<h4 style="margin-top:14px">Not linked to anything (${alone.length})</h4><div class="ex-flevels ex-falone">${alone.map(card).join('')}</div>`:''}
           <p class="small muted" style="margin:6px 0 0">Left to right: what uses what (each column uses the ones to its right). Click a folder to walk into it, hover a card to light up what it uses (green) and what uses it (blue); the numbers count calls and types passed between them.</p>`; }
 
+      // ---- where to start: the ways into the code, grouped and ranked by how much each sets in motion; the pieces everything leans on ----
+      const SG=[['entry','App entry','where the program starts: the file that renders the app or the main method'],['http','HTTP endpoints','controller methods with their verb and path'],['page','Pages and routes','what the router shows; loaders and actions too'],['listen','Listeners and scheduled jobs','messages, events and timers that call in'],['main','Programs','main methods'],['other','Other ways in','public methods and components nothing in the project calls: called by a framework, a test, or not at all']];
+      function startData(){ const S=scope(), k=dgKey('start',S&&S.active?S.dir+'|'+S.off.join(','):''); if(!dgCache.has(k)) dgCache.set(k,EX.M.startHere(SQ.graph,{keep:S&&S.active?S.type:null,keepFile:S&&S.active?S.path:null})); return dgCache.get(k); }
+      const rolesLine=rs=>rs.length?`<span class="st-path">${rs.map(r=>`<i class="ex-dot" style="background:${RC[r]||RC.other}" title="${esc(RN[r]||r)}"></i>`).join('<span class="st-ar">›</span>')}</span>`:'';
+      function startItem(e){ const ttl=`${e.n} ${e.n===1?'function':'functions'} reached${e.more?' or more':''}${e.roles.length?': '+e.roles.map(r=>RN[r]||r).join(' → '):''}`;
+        return `<div class="st-it"><div class="st-top">${mLink({...mRef(e.id),diff:SQ.changes?SQ.changes.methods.get(e.id)||null:null})}</div><div class="st-sub"><code>${esc(cut(e.label,60))}</code><span class="st-n" title="${esc(ttl)}">${e.n}${e.more?'+':''} <span class="muted">reached</span></span>${rolesLine(e.roles)}</div></div>`; }
+      function startHtml(side){ const D=startData(), G=D.groups, q=side?$('#exFind').value.trim().toLowerCase():'', hit=x=>!q||((x.display||x.file||'')+' '+(x.label||'')).toLowerCase().includes(q);
+        const per=side?(q?40:6):12;
+        const sec=([k,label,tip])=>{ const l=(G[k]||[]).filter(hit); if(!l.length) return '';
+          const items=k==='entry'?l.map(e=>`<div class="st-it"><div class="st-top"><button class="ex-t" data-openfile="${esc(e.file)}" data-fline="${e.line}">${esc(cutMid(e.file,46))}</button></div><div class="st-sub"><code>${esc(e.label)}</code></div></div>`):l.map(startItem);
+          return `<section class="st-sec st-${k}"><h5 title="${esc(tip)}">${label} <span class="muted">${l.length}</span></h5>${moreList('st'+k+(side?'s':''),items,per)}</section>`; };
+        const groups=SG.map(sec).join('');
+        const core=D.core.filter(c=>!q||c.name.toLowerCase().includes(q)).slice(0,side?8:16);
+        const coreH=core.length?`<section class="st-sec"><h5 title="Used by the most other classes, components and modules: worth knowing before the rest">What everything leans on</h5><div class="st-core">${core.map(c=>`<button class="st-c" data-t="${esc(c.id)}" title="${esc(c.file)} · used by ${c.users}"><i class="ex-dot" style="background:${RC[c.role]||RC.other}"></i>${esc(cut(c.name,28))}<span class="muted"> ${esc(FKN(c.kind))} · ${c.users}</span></button>`).join('')}</div></section>`:'';
+        if(side) return (groups+coreH)||'';
+        const n=Object.values(G).reduce((a,l)=>a+l.length,0);
+        return `<h4>Where to start</h4><p class="small muted st-lead">${pl(n,'way')} into the code, the biggest first. Under each: its route or label, how many of the project's functions it sets in motion, and the layers it passes through (${['controller','ui','service','repository','data'].map(r=>`<i class="ex-dot" style="background:${RC[r]};display:inline-block"></i> ${esc(RN[r].toLowerCase())}`).join(', ')}).</p><div class="st-grid">${groups}${coreH}</div>`; }
+      const FKN=k=>EX.M.FILE_KINDS?EX.M.FILE_KINDS[k]||k:k;
+      const KC={entry:'#16a34a',shell:'#0d9488',page:'var(--accent)',component:'#0891b2',hook:'var(--done)',store:'var(--cmp)',api:'var(--swap)',controller:'var(--accent)',service:'var(--done)',repository:'var(--cmp)',integration:'var(--swap)',data:'var(--ink)',enum:'var(--ink)',model:'var(--ink)',types:'#8b5cf6',util:'var(--muted)',barrel:'var(--muted)',error:'var(--swap)',mapper:'var(--muted)',config:'#a16207',tooling:'#a16207',test:'var(--muted)',other:'var(--fg)'};
+      const KORDER=['entry','shell','page','controller','component','hook','store','api','service','repository','integration','model','data','enum','types','mapper','util','error','barrel','config','tooling','test','other'];
+      function kindsHtml(){ const S=scope(), k0=dgKey('kinds',S&&S.active?S.dir:''); if(!dgCache.has(k0)) dgCache.set(k0,EX.M.fileKinds(SQ.graph,{keepFile:S&&S.active?S.path:null})); const K=dgCache.get(k0);
+        const ks=KORDER.filter(k=>K.has(k)), open=ui.exKind&&K.has(ui.exKind)?ui.exKind:null, tot=ks.reduce((a,k)=>a+K.get(k).length,0)||1;
+        const chips=ks.map(k=>`<button class="fk-chip" data-fkind="${k}" aria-pressed="${open===k}"><i style="background:${KC[k]||'var(--fg)'}"></i>${esc(FKN(k))} <b>${K.get(k).length}</b></button>`).join('');
+        const bar=`<div class="ex-rolebar fk-bar" role="img" aria-label="Files by kind">${ks.map(k=>`<i style="flex:${K.get(k).length};background:${KC[k]||'var(--fg)'}" title="${esc(FKN(k))}: ${K.get(k).length}"></i>`).join('')}</div>`;
+        const list=open?`<div class="fk-list">${moreList('fk:'+open,K.get(open).map(p=>`<button class="ex-t" data-openfile="${esc(p)}" title="${esc(p)}">${p.includes('/')?`<span class="muted">${esc(cutMid(p.slice(0,p.lastIndexOf('/')+1),40))}</span>`:''}${esc(p.split('/').pop())}</button>`),40)}</div>`:'';
+        return `<h4>Files by kind</h4><p class="small muted st-lead">${pl(tot,'file')}, each named by what it is (from its folder, name and contents). Click a kind for its files.</p>${bar}<div class="fk-chips">${chips}</div>${list}`; }
+
       function overviewHtml(){
         const S=scope(), g=SQ.graph, st=g.stats, o=EX.M.overview(g,{keep:S&&S.active?S.type:null}), oAll=S&&S.active?EX.M.overview(g):o;
         const entries=o.entries.slice(0,60).map(e=>`<div>${mLink({...e,diff:SQ.changes?SQ.changes.methods.get(e.id)||null:null})}<div class="ex-sub">${pathHtml(e.file,e.line)}</div></div>`).join('')||'<p class="ex-empty">No controllers or other entry points found.</p>';
-        const roles=['controller','service','repository','integration','data','other'].filter(r=>o.byRole[r]&&o.byRole[r].length);
+        const roles=ROLES6.filter(r=>o.byRole[r]&&o.byRole[r].length);
         const nTypes=roles.reduce((a,r)=>a+o.byRole[r].length,0)||1;
         const tile=(n,l)=>`<div class="ex-tile"><b>${n.toLocaleString()}</b><span>${l}</span></div>`;
         const nAll=ROLES6.reduce((a,r)=>a+(oAll.byRole[r]||[]).length,0)||1;
@@ -4584,7 +4623,8 @@ const SK=(()=>{
           <div class="ex-archhd"><h4>Architecture${S&&S.active&&S.dir?` <span class="small muted">· ${esc(cut(S.dir,60))}/</span>`:''}</h4><div class="ex-seg" role="tablist">${[['folders','Folders'],['layers','Layers']].map(([k,l])=>`<button role="tab" data-arch="${k}" aria-selected="${archMode()===k}">${l}</button>`).join('')}</div>
             ${archMode()==='layers'?`<button class="btn" data-act="allLayers" title="Every class on the map, or only the busiest ones per layer">${ui.exAllL?'Only the main ones':'Show all classes'}</button>`:''}</div>
           ${archMode()==='folders'?folderMapHtml():layerMapHtml()||'<p class="ex-empty">No classes here with these layers.</p>'}
-          <h4>Where flows start</h4><div class="ex-ov">${entries}</div>
+          ${EX.M.startHere?startHtml(false):`<h4>Where flows start</h4><div class="ex-ov">${entries}</div>`}
+          ${EX.M.fileKinds?kindsHtml():''}
           <h4>All types</h4><div class="ex-ov">${roles.map(r=>`<section data-sec="${r}"><h4><i class="ex-dot" style="background:${RC[r]}"></i>${RN[r]} (${o.byRole[r].length})</h4>${o.byRole[r].slice(0,80).map(t=>`<div>${tLink(t.id,t.name)}${SQ.changes&&SQ.changes.types.get(t.id)?tag(SQ.changes.types.get(t.id)):''} <span class="small muted">${t.facade?(g.types.get(t.id)&&g.types.get(t.id).file.lang==='cpp'?'functions':'module'):t.kind}${t.methods?', '+pl(t.methods,'method'):''}</span></div>`).join('')}</section>`).join('')}</div>`; }
 
       function methodView(id){
@@ -4687,7 +4727,7 @@ const SK=(()=>{
         const stub=(t,sub)=>`<div class="lc-b lc-gc"><span class="nm">${t}</span>${sub?`<span class="sub">${sub}</span>`:''}</div>`;
         const row=(k,label,tip,items,n)=>`<div class="lc-col lc-${k}${n?'':' empty'}"><div class="lc-hd" title="${esc(tip)}"><span>${label}</span><span class="ct">${n||''}</span></div><div class="lc-bs">${items||'<div class="lc-none">nothing</div>'}</div></div>`;
         // mounted
-        const routed=/(^|\/)(pages|app|routes|views|screens)\//.test(L.file||'');
+        const routed=EX.M.fileKind?EX.M.fileKind(SQ.graph,L.file||'').k==='page':/(^|\/)(pages|routes|views|screens)\//.test(L.file||'');
         const mounts=L.mounts.slice(0,8).map(mt=>box(ln(mt.parent.id,mt.line),`in ${esc(cut(mt.parent.name,30))}`,mt.conds.length?mt.conds.map(cond).join(' · '):'always, when the parent renders',mt.text)).join('')
           +L.refs.slice(0,6).map(r=>box(r.where&&r.where.k==='m'?ln(r.where.id,r.line):r.path?` data-openfile="${esc(r.path)}"`:'',r.how==='route'?'a route':esc(cut(r.where?r.where.name:r.path,30)),`<code>${esc(cut(r.text,60))}</code>`,r.path+':'+r.line)).join('')
           +(L.mounts.length+L.refs.length>14?`<span class="small muted">+${L.mounts.length+L.refs.length-14}</span>`:'');
@@ -5006,7 +5046,7 @@ const SK=(()=>{
         return `<div class="dg-bar">${bar}</div>${body}`; }
 
       // ---- the review as steps (understand, check findings, files, verdict, share); one button always does the next thing ----
-      const LN={controller:'API / controllers',service:'Services',other:'Other classes',integration:'Messaging / HTTP clients',repository:'Repositories',data:'Data model',test:'Tests',config:'Config and other files'};
+      const LN={controller:'API / controllers',ui:'UI components',service:'Services',other:'Other classes',integration:'Messaging / HTTP clients',repository:'Repositories',data:'Data model',test:'Tests',config:'Config and other files'};
       function rvPlan(){ const R=rv(), st=rvSt(), p=rvProgress(), f=EX.focus;
         const must=R.checks.filter(c=>c.sev==='high'||c.sev==='med'), chk=st.checked||{}, chDone=must.filter(c=>chk[c.id]).length;
         if(SQ.bp) return bpPlan(R,st,f,must,chDone);
@@ -5386,10 +5426,10 @@ const SK=(()=>{
         pinsHtml();
         const S=scope(), q=$('#exFind').value.trim().toLowerCase(), o=EX.M.overview(SQ.graph,{keep:S&&S.active?S.type:null}), hit=s=>!q||s.toLowerCase().includes(q);
         const es=o.entries.filter(e=>hit(e.display)).slice(0,80);
-        let h=es.length?`<div class="ex-list">${es.map(e=>`<div>${mLink(e)}</div>`).join('')}</div>`:'';
+        let h=EX.M.startHere?startHtml(true):es.length?`<div class="ex-list">${es.map(e=>`<div>${mLink(e)}</div>`).join('')}</div>`:'';
         const R=rv(); if(R){ const P=rvProgress(), fs=R.files.filter(f=>hit(f.path));
           h=`<button class="btn primary" data-rvhome style="justify-content:center">Review · ${P.n} / ${P.of} files viewed</button><details open><summary>Changed files (${fs.length})</summary><div class="ex-list">${fs.map(f=>{ const s=seenF(f); return `<button class="rv-file" data-f="${esc(f.path)}" title="${esc(f.path)}"><i class="rv-ck ${s}">${ckHtml(s)}</i><span class="nm">${esc(f.path.split('/').pop())}</span><span class="pm"><b class="rv-a">+${f.add}</b><b class="rv-d">−${f.del}</b></span></button>`; }).join('')}</div></details>`+h; }
-        for(const r of ['controller','service','repository','integration','data','other']){ const ts=(o.byRole[r]||[]).filter(t=>hit(t.name)); if(!ts.length) continue;
+        for(const r of ROLES6){ const ts=(o.byRole[r]||[]).filter(t=>hit(t.name)); if(!ts.length) continue;
           h+=`<details${q?' open':''}><summary>${RN[r]} (${ts.length})</summary><div class="ex-list">${ts.slice(0,150).map(t=>`<div>${tLink(t.id,t.name)}</div>`).join('')}</div></details>`; }
         if(S&&S.active) h=`<p class="small muted ex-fnote" style="margin:0">Filtered${S.dir?': '+esc(cut(S.dir,40))+'/':''}${S.off.length?` · ${S.off.length} layer${S.off.length>1?'s':''} hidden`:''} <button class="linkbtn" data-clearscope>Show everything</button></p>`+h;
         box.innerHTML=h||'<p class="small muted" style="margin:0">Nothing matches.</p>'; }
@@ -5432,8 +5472,8 @@ const SK=(()=>{
       EXR=why=>{ EX.rv=null; EX.ned=null; infoCache.clear(); dgCache.clear(); EX.sideM=null;
         // a front end (JavaScript / TypeScript only): its layers are UI components, hooks, API clients and stores
         const fe=!!(SQ.graph&&SQ.graph.lang.length===1&&SQ.graph.lang[0]==='js/ts');
-        Object.assign(RN,fe?{controller:'UI components / pages',service:'Hooks / services',integration:'API clients',repository:'Stores / state'}:{controller:'Controllers / API',service:'Services',integration:'Messaging / HTTP clients',repository:'Repositories'});
-        Object.assign(LN,fe?{controller:'UI components',service:'Hooks / services',integration:'API clients',repository:'Stores / state'}:{controller:'API / controllers',service:'Services',integration:'Messaging / HTTP clients',repository:'Repositories'});
+        Object.assign(RN,fe?{controller:'Pages / routes',ui:'React components',service:'Hooks / services',integration:'API clients',repository:'Stores / state'}:{controller:'Controllers / API',ui:'UI components',service:'Services',integration:'Messaging / HTTP clients',repository:'Repositories'});
+        Object.assign(LN,fe?{controller:'Pages / routes',ui:'React components',service:'Hooks / services',integration:'API clients',repository:'Stores / state'}:{controller:'API / controllers',ui:'UI components',service:'Services',integration:'Messaging / HTTP clients',repository:'Repositories'});
         if(why==='loaded'||why==='closed'){ EX.M=null; EX.focus=null; EX.hist=[]; EX.hi=-1; EX.exp=new Set(); }
         if(why==='closed'){ setScope('',[]); EX.uc=null; kbClear(); KB.mem.clear(); }
         if(SQ.changes&&SQ.diff&&!EX.focus){ EX.focus={k:'rv',id:'rv'}; EX.hist=EX.hist.slice(0,EX.hi+1); EX.hist.push(EX.focus); EX.hi=EX.hist.length-1; }   // a merge request just loaded: start on its review
@@ -5566,6 +5606,7 @@ const SK=(()=>{
         if(rvClick(e)) return;
         const row=e.target.closest('[data-uhit]'); if(row&&!e.target.closest('button')){ const F=UF(), i=+row.dataset.uhit; if(F.sel===i&&e.detail>1){ const r=useRes(EX.focus.id); openHit(r&&useHits(r)[i]); return; } F.sel=i; render(); return; }
         const lg=e.target.closest('[data-lcgo]'); if(lg){ const h=view.querySelector('#lc-'+lg.dataset.lcgo); if(h) h.scrollIntoView({block:'start',behavior:'smooth'}); return; }
+        const fk=e.target.closest('[data-fkind]'); if(fk){ ui.exKind=ui.exKind===fk.dataset.fkind?null:fk.dataset.fkind; save(); render(); return; }
         const mo=e.target.closest('[data-more]'); if(mo){ moreOpen.add(mo.dataset.more); render(); return; }
         const rx=e.target.closest('[data-rexp]'); if(rx){ ui.exRExp=+rx.dataset.rexp; save(); render(); return; }
         const tt=e.target.closest('[data-ttab]'); if(tt){ ui.exTTab=tt.dataset.ttab; save(); render(); return; }

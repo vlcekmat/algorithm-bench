@@ -230,7 +230,8 @@ export function extract(tree, path, ctx = {}) {
     else if (fm.fns.some(f => HOOK.test(f.name))) fm.annotations.push('Hook');
     else if (anyCall(HTTP_CALL) || fm.types.some(t => t.kind === 'object' && t.http)) fm.annotations.push('HttpClient');
     else if (fm.storeLike) fm.annotations.push('Store');
-    if (/(^|\/)(pages|app|routes|views|screens)\//.test(path) && fm.fns.some(f => f.component) && !fm.annotations.includes('Page')) fm.annotations.push('Page');
+    // a page: in a pages / routes / views / screens folder, or a Next.js app/ page or layout file
+    if ((/(^|\/)(pages|routes|views|screens)\//.test(path) || /(^|\/)app\/(.*\/)?(page|layout|template|loading|error|not-found)\.[mc]?[jt]sx?$/.test(path)) && fm.fns.some(f => f.component) && !fm.annotations.includes('Page')) fm.annotations.push('Page');
     delete fm.storeLike;
   } finally { F = null; }
   return fm;

@@ -31,7 +31,7 @@ export function reviewFiles(graph, changes, diffText, { threads = null } = {}) {
   for (const f of out) f.layer = fileLayer(graph, f);
   return out.sort((a, b) => LAYERS.indexOf(a.layer) - LAYERS.indexOf(b.layer) || a.path.localeCompare(b.path));
 }
-export const LAYERS = ['controller', 'service', 'other', 'integration', 'repository', 'data', 'test', 'config'];
+export const LAYERS = ['controller', 'ui', 'service', 'other', 'integration', 'repository', 'data', 'test', 'config'];
 // the layer of a changed file: the role of its changed type (or its first type); tests and non-code files have their own
 function fileLayer(graph, f) {
   if (f.test) return 'test';
@@ -149,7 +149,7 @@ export function reviewChecks(graph, changes, files, { threads = null, skipped = 
         if (im.untouched.length) add('sig', { m: id, text: `${m.display}: ${im.untouched.length} caller${im.untouched.length === 1 ? '' : 's'} not in this change` },
           { sev: 'med', title: 'Signature changed, callers not updated', why: 'The declaration changed; check that the callers this change does not touch still pass the right things.' });
       }
-      if (role === 'controller' && !m.isPrivate && m.src && /^tsx?$/.test(m.src.lang)) add('ui', { m: id, text: `${m.display}${k === 'added' ? ' (new)' : ''}` }, { sev: 'low', title: 'UI components added or changed', why: 'Try it in the browser: loading, empty and error states, keyboard and screen reader use.' });
+      if ((role === 'controller' || role === 'ui') && !m.isPrivate && m.src && /^tsx?$/.test(m.src.lang)) add('ui', { m: id, text: `${m.display}${k === 'added' ? ' (new)' : ''}` }, { sev: 'low', title: 'UI components added or changed', why: 'Try it in the browser: loading, empty and error states, keyboard and screen reader use.' });
       else if (role === 'controller' && !m.isPrivate) add('api', { m: id, text: `${m.display}${k === 'added' ? ' (new)' : ''}` }, { sev: 'med', title: 'API endpoints added or changed', why: 'Clients see this: compatibility, validation, authorization, documentation.' });
     }
     for (const t of graph.types.values()) {

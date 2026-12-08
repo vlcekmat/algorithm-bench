@@ -139,7 +139,7 @@ function untangle(cols, edges) {
 // -> { cols: [{ role, nodes: [typeRef + { deg }], more }], edges: [{ a, b, n }] }
 export function layerMap(graph, { perCol = 14, changes = null, keep = null } = {}) {
   const { pair, deg } = typeCalls(graph);
-  const ORDER = ['controller', 'service', 'other', 'integration', 'repository', 'data'];
+  const ORDER = ['controller', 'ui', 'service', 'other', 'integration', 'repository', 'data'];
   const by = {};
   for (const t of graph.types.values()) { if (!t.file || (keep && !keep(t.fqn))) continue; const r = roleOf(graph, t.fqn); (by[r] = by[r] || []).push({ ...typeRef(graph, t.fqn, changes), deg: deg.get(t.fqn) || 0 }); }
   // roles say little (most code is 'other', typical for C++ and plain Python): lay the code out by who calls whom instead
@@ -371,3 +371,114 @@ export function folderMap(graph, { dir = '', keep = null } = {}) {
   for (const g of groups) g.level = depth.get(g.key) || 0;
   return { dir, groups };
 }
+
+// ---- what a file is, in a word: a React component, a page, a hook, an API client, a service, an entity... ----
+const FK = {
+  entry: 'App entry', shell: 'App shell (providers, router)', page: 'Page / route', component: 'React component', hook: 'Hook', store: 'Store / state', api: 'API client',
+  controller: 'Controller / API', service: 'Service', repository: 'Repository', integration: 'Client / messaging', data: 'Entity / DTO', enum: 'Enum',
+  model: 'Domain class', types: 'Types', util: 'Utilities', barrel: 'Index (re-exports)', error: 'Error type', mapper: 'Mapper', config: 'Configuration', tooling: 'Build / dev tooling', test: 'Test / mocks', other: 'Other' };
+export const FILE_KINDS = FK;
+const TEST_FILE = /(^|\/)src\/(test|androidTest|testFixtures|integrationTest)\/|(^|\/)(__tests__|__mocks__|mocks?|tests?|testing|e2e|cypress|playwright)\/|(^|\/)mock[-_.][^/]*$|\.(test|spec|stories|story)\.[mc]?[jt]sx?$|(^|\/)(test_[^/]*|[^/]*_test|conftest)\.py$|(Test|Tests|IT|Spec)\.(java|kt)$/;
+export function fileKind(graph, path) {
+  const k = kindOf(graph, path); return { k, label: FK[k] }; }
+// the types and functions of each file, built once per project
+const BYFILE = new WeakMap();
+function byFile(graph) { let X = BYFILE.get(graph); if (X) return X; X = { types: new Map(), fns: new Map(), kind: new Map() };
+  for (const t of graph.types.values()) if (t.file) { if (!X.types.has(t.file.path)) X.types.set(t.file.path, []); X.types.get(t.file.path).push(t); }
+  for (const m of graph.methods.values()) if (!m.external && m.fn) { if (!X.fns.has(m.file)) X.fns.set(m.file, []); X.fns.get(m.file).push(m); }
+  BYFILE.set(graph, X); return X; }
+function kindOf(graph, path) { const X = byFile(graph); if (!X.kind.has(path)) X.kind.set(path, kindOf0(graph, path, X)); return X.kind.get(path); }
+function kindOf0(graph, path, X) {
+  if (TEST_FILE.test(path)) return 'test';
+  if (/(^|\/)(\.storybook|scripts|generators|tools|\.husky|\.github)\/|(^|\/)(plopfile|gulpfile|Gruntfile|webpack|vite|rollup|babel|jest|vitest|eslint|prettier|commitlint|lint-staged)\b[^/]*$|(^|\/)\.[\w-]+rc(\.[mc]?[jt]s|\.json)?$|(^|\/)(setup|manage|conftest)\.py$/.test(path)) return 'tooling';
+  const text = graph.sources.get(path) || '', base = path.split('/').pop();
+  if (/\b(createRoot|hydrateRoot|ReactDOM\.render|createApp|bootstrapApplication|platformBrowserDynamic)\s*\(/.test(text) || /^(main|index)\.[mc]?[jt]sx?$/.test(base) && /\brender\s*\(/.test(text)) return 'entry';
+  if (/@SpringBootApplication\b|\bpublic\s+static\s+void\s+main\s*\(|^\s*if\s+__name__\s*==\s*['"]__main__['"]|^\s*fun\s+main\s*\(|\bint\s+main\s*\(/m.test(text)) return 'entry';
+  if (/(^|\/)(config|configs|configuration|settings)\/|\.config\.[mc]?[jt]s$|(Config|Configuration|Properties|Settings)\.(java|kt|py)$|(^|\/)settings\.py$/.test(path)) return 'config';
+  // nothing but export ... from ...: an index that gathers a folder
+  if (/^\s*(?:(?:export\s+(?:\*|\{[^}]*\}|type\s+\{[^}]*\})\s+from\s+['"][^'"]+['"];?|\/\/[^\n]*|\/\*[\s\S]*?\*\/)\s*)+$/.test(text)) return 'barrel';
+  const ts = X.types.get(path) || []; if (!ts.length) return 'other';
+  const main = graph.types.get(fileType(graph, path)) || ts[0], ann = ts.flatMap(t => t.annotations || []);
+  if (ann.includes('Configuration') || ann.includes('ConfigurationProperties')) return 'config';
+  const js = /\.[mc]?[jt]sx?$/.test(path), hasFns = (X.fns.get(path) || []).length > 0;
+  if (ann.includes('Page')) return 'page';
+  if (js && /(^|\/)(app|App|root|Root)\.[jt]sx$|(^|\/)app\/index\.[jt]sx$|(^|\/)(providers?|router|routes?|app-?router|app-?providers?)\.[jt]sx?$/.test(path)) return 'shell';
+  if (js && /(store|slice|atoms?|reducer|context)s?\.[mc]?[jt]sx?$|(^|\/)(stores?|state|slices|atoms)\//i.test(path) && !ann.includes('Component')) return 'store';
+  if (js && hasFns && !/(^|\/)types?\//.test(path) && (/(^|\/)api\/|api[-_]?client|http[-_]?client|(^|\/)(api|http|fetcher)\.[mc]?[jt]s$/.test(path) || ann.includes('HttpClient'))) return 'api';
+  if (ann.includes('Component')) return 'component';
+  if (ann.includes('Hook')) return 'hook';
+  if (ann.includes('Store')) return 'store';
+  const real = ts.filter(t => !t.facade), fns = X.fns.get(path) || [];
+  // a JS / TS / Python module: only types and interfaces, or helpers
+  if (main.facade) { if (real.length && !fns.some(m => m.owner.facade)) return real.every(t => t.kind === 'enum') ? 'enum' : 'types';
+    if (/(^|\/)(utils?|helpers?|lib|shared|common)\//.test(path) || /(utils?|helpers?)\.[mc]?[jt]s$/.test(base)) return 'util';
+    if (!fns.length && real.length) return 'types'; }
+  const r = roleOf(graph, main.fqn), nm = main.name;
+  if (/(Exception|Error)$/.test(nm)) return 'error';
+  if (/(Mapper|Converter|Assembler|Transformer)$/.test(nm)) return 'mapper';
+  if (/(Utils?|Helpers?|Tools)$/.test(nm) || /(^|\/)(utils?|helpers?)\//.test(path)) return 'util';
+  if (r === 'controller') return 'controller'; if (r === 'ui') return 'component'; if (r === 'service') return 'service'; if (r === 'repository') return 'repository'; if (r === 'integration') return 'integration';
+  if (r === 'data') return main.kind === 'enum' ? 'enum' : js ? 'types' : 'data';
+  if (main.facade && fns.length) return /(^|\/)(api|services?|clients?)\//.test(path) ? 'api' : 'util';
+  // a class of the domain: has state, and other classes take, return or hold it
+  if (!main.facade && main.fields && main.fields.size && (exploreIndex(graph).usedBy.get(main.fqn) || new Set()).size) return 'model';
+  return 'other';
+}
+export function fileKinds(graph, { keepFile: keep = null } = {}) {
+  const out = new Map();
+  for (const path of graph.sources.keys()) { if (keep && !keep(path)) continue; const k = kindOf(graph, path); if (!out.has(k)) out.set(k, []); out.get(k).push(path); }
+  for (const l of out.values()) l.sort();
+  return out;
+}
+
+// ---- where to start: the ways in (app entry, HTTP endpoints, pages, listeners and jobs, programs), each with how much
+// it sets in motion, biggest first; then the pieces everything leans on ----
+const LISTEN = /^(KafkaListener|RabbitListener|JmsListener|SqsListener|EventListener|TransactionalEventListener|StreamListener|Scheduled|Incoming|Consumer|Subscribe|MessageMapping|Job|Task|Cron|Celery\.task|shared_task|task)$/;
+const MAP_RE = /@(Get|Post|Put|Delete|Patch|Request)Mapping\s*(?:\(\s*(?:(?:value|path)\s*=\s*)?\{?\s*"([^"]*)")?|@(GET|POST|PUT|DELETE|PATCH)\b|@Path\s*\(\s*"([^"]*)"|@(?:\w+\.)?(get|post|put|delete|patch|route|api_route)\s*\(\s*['"]([^'"]*)['"]/;
+export function startHere(graph, { keep = null, keepFile = null, limit = 400 } = {}) {
+  const ex = exploreIndex(graph), o = overview(graph, { keep });
+  const R = new Map();
+  const reach = id => { if (R.has(id)) return R.get(id); const seen = new Set([id]), q = [id], roles = new Set(), data = new Set();
+    while (q.length && seen.size < limit) { const x = q.shift();
+      for (const e of graph.edges.get(x) || []) for (const t of e.targets) { const tm = graph.methods.get(t.id); if (!tm || tm.external || seen.has(t.id)) continue; seen.add(t.id); q.push(t.id); roles.add(roleOf(graph, tm.owner.fqn)); } }
+    const r = { n: seen.size - 1, roles: ROLE_ORDER.filter(x => roles.has(x)), more: seen.size >= limit }; R.set(id, r); return r; };
+  const lines = new Map(), srcLine = (path, l) => { if (!lines.has(path)) lines.set(path, (graph.sources.get(path) || '').split(/\r?\n/)); return lines.get(path)[l - 1] || ''; };
+  const httpOf = m => { // GET /orders/{id}: the method's mapping (on the lines above it) under its class's mapping
+    let verb = null, p = null;
+    for (let l = m.fn.line; l >= Math.max(1, m.fn.line - 6); l--) { const x = srcLine(m.file, l).match(MAP_RE); if (!x) continue;
+      verb = (x[1] && x[1] !== 'Request' ? x[1] : x[3] || x[5] || (x[1] === 'Request' ? 'ANY' : null) || '').toUpperCase() || null; p = x[2] ?? x[4] ?? x[6] ?? ''; break; }
+    if (verb == null && p == null) return null;
+    const t = m.owner; let base = '';
+    if (t && t.line) for (let l = t.line; l >= Math.max(1, t.line - 6); l--) { const x = srcLine(m.file, l).match(/@RequestMapping\s*\(\s*(?:(?:value|path)\s*=\s*)?\{?\s*"([^"]*)"|@Path\s*\(\s*"([^"]*)"/); if (x) { base = x[1] ?? x[2] ?? ''; break; } }
+    const full = ('/' + [base, p].filter(Boolean).join('/')).replace(/\/+/g, '/').replace(/(.)\/$/, '$1');
+    return (verb && verb !== 'API_ROUTE' && verb !== 'ROUTE' ? verb + ' ' : '') + full; };
+  const groups = { entry: [], http: [], page: [], listen: [], main: [], other: [] };
+  let TAGS = null; const tags = () => { if (TAGS) return TAGS; TAGS = new Set(); for (const [p, t] of graph.sources) if (/\.[mc]?[jt]sx$/.test(p)) for (const x of t.matchAll(/<([A-Z][\w$]*)[\s/>]/g)) TAGS.add(x[1]); return TAGS; };
+  const seen = new Set();
+  for (const e of o.entries) { const m = graph.methods.get(e.id); if (!m || !m.fn || seen.has(e.id)) continue; seen.add(e.id);
+    const ann = m.fn.annotations || [], lis = ann.find(a => LISTEN.test(a.split('.').pop()));
+    const it = { id: e.id, display: e.display, file: m.file, line: m.fn.line, role: e.role, ...reach(e.id) };
+    if (/^(main|__main__)$/.test(m.name) || (m.name === 'run' && /Application$/.test(m.owner.name))) groups.main.push({ ...it, label: 'program start' });
+    else if (lis) groups.listen.push({ ...it, label: '@' + lis.split('.').pop() });
+    else if ((m.owner.annotations || []).includes('Page') && (m.fn.jsx || /^(loader|action|clientLoader|clientAction|getServerSideProps|getStaticProps|generateMetadata)$/.test(m.name)))
+      groups.page.push({ ...it, label: (m.fn.jsx ? '' : m.name + ' of ') + '/' + m.file.replace(/^.*(?:^|\/)(?:pages|routes|views|screens|app)\//, '').replace(/\.[mc]?[jt]sx?$/, '').replace(/(^|\/)(index|page)$/, '') });
+    else if (kindOf(graph, m.file) === 'test' || kindOf(graph, m.file) === 'tooling') continue;
+    else if (m.fn.jsx && tags().has(m.name)) continue;   // a component rendered as <Name/> somewhere the call graph does not see (main.tsx, a route table)
+    else { const h = httpOf(m); if (h || (e.controller && !/^[jt]sx?$/.test((m.file.split('.').pop() || '')))) groups.http.push({ ...it, label: h || 'endpoint' });
+      else groups.other.push({ ...it, label: e.controller ? 'public, nothing calls it' : 'nothing calls it' }); } }
+  // files that start the app (createRoot, main): not methods, so as files
+  for (const path of graph.sources.keys()) { if (keepFile && !keepFile(path)) continue; if (kindOf(graph, path) !== 'entry') continue;
+    const text = graph.sources.get(path) || '', ln = (text.slice(0, Math.max(0, text.search(/\b(createRoot|hydrateRoot|ReactDOM\.render|createApp|bootstrapApplication|SpringApplication\.run|__main__|main\s*\()/))).match(/\n/g) || []).length + 1;
+    groups.entry.push({ file: path, line: ln, label: /createRoot|hydrateRoot|ReactDOM\.render/.test(text) ? 'renders the React app' : /SpringApplication|@SpringBootApplication/.test(text) ? 'starts the Spring app' : 'starts the program' }); }
+  for (const k of ['http', 'page', 'listen', 'main', 'other']) groups[k].sort((a, b) => b.n - a.n || a.display.localeCompare(b.display));
+  // what everything leans on: the most used components, services, data types
+  const core = [];
+  const used = new Map(); for (const [mid, cs] of ex.callers) { const m = graph.methods.get(mid); if (!m || m.external) continue; const t = m.owner.fqn; if (!used.has(t)) used.set(t, new Set());
+    for (const c of cs) { const f = graph.methods.get(c.from); if (f && f.owner.fqn !== t) used.get(t).add(f.owner.fqn); } }
+  for (const [id, s] of ex.usedBy) { if (!graph.types.has(id)) continue; if (!used.has(id)) used.set(id, new Set()); for (const mid of s) { const f = graph.methods.get(mid); if (f && f.owner.fqn !== id) used.get(id).add(f.owner.fqn); } }
+  for (const [id, s] of used) { const t = graph.types.get(id); if (!t || !t.file || (keep && !keep(t.fqn))) continue; if (s.size < 2) continue;
+    core.push({ id, name: t.name, role: roleOf(graph, id), kind: kindOf(graph, t.file.path), file: t.file.path, users: s.size, facade: !!t.facade }); }
+  core.sort((a, b) => b.users - a.users);
+  return { groups, core: core.slice(0, 40), counts: Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.length])) };
+}
+const ROLE_ORDER = ['controller', 'ui', 'service', 'other', 'integration', 'repository', 'data'];
