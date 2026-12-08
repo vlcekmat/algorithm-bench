@@ -2,7 +2,7 @@
 // things worth a second look (found in the added lines and the call graph), and the reviewer's notes as Markdown.
 // No drawing and no DOM here; the bench renders it, a CLI could print it.
 import { langOf } from './parsers.js';
-import { parseDiff } from './diff.js';
+import { parseDiff, typeChange } from './diff.js';
 import { roleOf } from './core.js';
 import { exploreIndex } from './explore.js';
 
@@ -27,8 +27,42 @@ export function reviewFiles(graph, changes, diffText, { threads = null } = {}) {
     return { path: f.newPath, old: f.oldPath, status: f.status, add, del, hunks: f.hunks, src, code: !!langOf(f.newPath), test: isTest(f.newPath),
       hash: hash(f.hunks.map(h => h.lines.map(l => l.t + l.s).join('\n')).join('\n@@\n')), methods, types, threads: th };
   });
-  // the order a reviewer reads in: folders together, each file once
-  return out.sort((a, b) => a.path.localeCompare(b.path));
+  // the order a reviewer reads in: top-down through the layers (API first, data model last), then tests, then everything else
+  for (const f of out) f.layer = fileLayer(graph, f);
+  return out.sort((a, b) => LAYERS.indexOf(a.layer) - LAYERS.indexOf(b.layer) || a.path.localeCompare(b.path));
+}
+export const LAYERS = ['controller', 'service', 'other', 'integration', 'repository', 'data', 'test', 'config'];
+// the layer of a changed file: the role of its changed type (or its first type); tests and non-code files have their own
+function fileLayer(graph, f) {
+  if (f.test) return 'test';
+  if (!f.code || !f.src || !graph) return 'config';
+  const ts = [...graph.types.values()].filter(t => t.file && t.file.path === f.src);
+  const t = (f.types.length && graph.types.get(f.types[0].id)) || (f.methods.length && graph.methods.get(f.methods[0].id).owner) || ts.find(x => !x.facade) || ts[0];
+  const r = t ? roleOf(graph, t.fqn) : 'other';
+  return LAYERS.includes(r) ? r : 'other';
+}
+
+// where the change sits in the app: the types it touches in their layers, the calls between them, and (faded) the types that call into it
+// -> { cols: [{ role, nodes: [{ id, name, role, diff, ctx, file }] }], edges: [{ a, b, n }] }
+export function changeMap(graph, changes, files, { ctx = 3 } = {}) {
+  const touched = new Map(), fileOf = new Map();
+  for (const f of files) { for (const t of f.types) { touched.set(t.id, t.k); fileOf.set(t.id, f.path); }
+    for (const x of f.methods) { const m = graph.methods.get(x.id); if (m && !m.external) { if (!touched.has(m.owner.fqn)) touched.set(m.owner.fqn, typeChange(changes, graph, m.owner.fqn) || 'changed'); fileOf.set(m.owner.fqn, f.path); } } }
+  const ownerOf = id => { const m = graph.methods.get(id); return m && !m.external ? m.owner.fqn : null; };
+  // context: who calls into the changed methods from outside the change
+  const callers = new Map();
+  for (const [from, es] of graph.edges) { const a = ownerOf(from); if (!a || touched.has(a)) continue;
+    for (const e of es) if (!e.external && e.targets.some(t => changes.methods.has(t.id))) callers.set(a, (callers.get(a) || 0) + 1); }
+  const by = {};
+  const node = (id, c) => { const t = graph.types.get(id), r = roleOf(graph, id); return { id, name: t ? t.name : id.split('.').pop(), role: LAYERS.includes(r) ? r : 'other', diff: c ? null : touched.get(id) || 'changed', ctx: c, file: fileOf.get(id) || null }; };
+  for (const id of touched.keys()) { if (!graph.types.has(id)) continue; const n = node(id, false); (by[n.role] = by[n.role] || []).push(n); }
+  const extra = {};
+  for (const [id, k] of [...callers].sort((a, b) => b[1] - a[1])) { const n = node(id, true); const l = extra[n.role] = extra[n.role] || []; if (l.length < ctx) { l.push(n); (by[n.role] = by[n.role] || []).push(n); } }
+  const cols = LAYERS.filter(r => by[r] && by[r].length).map(role => ({ role, nodes: by[role].sort((a, b) => a.ctx - b.ctx || a.name.localeCompare(b.name)) }));
+  const shown = new Set(cols.flatMap(c => c.nodes.map(n => n.id))), pair = new Map();
+  for (const [from, es] of graph.edges) { const a = ownerOf(from); if (!a || !shown.has(a)) continue;
+    for (const e of es) { if (e.external) continue; for (const t of e.targets) { const b = t.obj && shown.has(t.obj) ? t.obj : ownerOf(t.id); if (!b || b === a || !shown.has(b)) continue; const k = a + '\n' + b; pair.set(k, (pair.get(k) || 0) + 1); } } }
+  return { cols, edges: [...pair].map(([k, n]) => { const [a, b] = k.split('\n'); return { a, b, n }; }) };
 }
 
 // the methods of the analyzed file a line falls in, innermost first

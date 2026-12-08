@@ -384,7 +384,65 @@ svg.hot .mp-e{opacity:.1}svg.hot .mp-e.on{opacity:1;stroke:var(--accent)}svg.hot
 .rv-nl i{font:700 9.5px var(--f-ui);text-transform:uppercase;color:var(--k,var(--muted));font-style:normal;align-self:center}.rv-nl .loc{font:11px var(--f-mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:center}.rv-nl .tx{grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rv-tally{text-transform:none;letter-spacing:0;font-weight:500}.rv-tally i{font-style:normal;color:var(--k)}
 .rv-keys{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;font-size:12px;color:var(--muted);align-items:center}.rv-keys kbd{font:500 10.5px var(--f-mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--surface);color:var(--fg);justify-self:start}
-@media (max-width:1100px){.ex-body{grid-template-columns:1fr;overflow:auto}.ex-col{overflow:visible}}
+/* Explore diagrams drawn in place (sequence, flowchart, class boxes) and the review guide */
+.dg-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.dg-bar .sp{flex:1}.dg-bar .btn{font-size:12px;padding:3px 9px}
+.dg-bar select{font:12px var(--f-ui);padding:1px 4px;border-radius:5px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.dg-bar .seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}.dg-bar .seg button{border:0;background:var(--surface);color:var(--muted);font:500 11.5px var(--f-ui);padding:3px 8px;cursor:pointer}.dg-bar .seg button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent)}
+.dg-wrap{flex:none;border:1px solid var(--line);border-radius:12px;overflow:auto;padding:10px;background:var(--surface-2);background-image:radial-gradient(color-mix(in srgb,var(--muted) 22%,transparent) 1px,transparent 1px);background-size:16px 16px;max-height:78vh}
+.dg-wrap svg{display:block;margin:0 auto;overflow:visible}.dg-wrap.fit svg{width:100%;height:auto;max-width:100%}
+.sq-life{stroke:var(--line);stroke-dasharray:4 4;stroke-width:1.2}
+.sq-p .box{fill:var(--surface);stroke:var(--line);stroke-width:1.2}.sq-p[data-t]{cursor:pointer}.sq-p[data-t]:hover .box{stroke:var(--accent);stroke-width:2}.sq-p.ext .box{stroke-dasharray:4 3}
+.sq-p .lb{fill:var(--fg);font:600 12.5px var(--f-ui)}.sq-p .sb{fill:var(--muted);font:11px var(--f-ui)}.sq-p .tg,.cd-b .tg{font:700 9px var(--f-ui)}.tg.added{fill:var(--done)}.tg.changed{fill:var(--cmp)}
+.sq-bar{fill:var(--surface);stroke:var(--muted);stroke-width:1}
+.sq-m line,.sq-m path{stroke:var(--muted);stroke-width:1.4;fill:none}.sq-m text{fill:var(--fg);font:500 12px var(--f-ui)}.sq-m[data-m]{cursor:pointer}.sq-m[data-m]:hover text{fill:var(--accent);text-decoration:underline}
+.sq-m.hot line,.sq-m.hot path{stroke:var(--accent);stroke-width:2}.sq-m.changed line,.sq-m.changed path{stroke:var(--cmp);stroke-width:2.6}.sq-m.added line,.sq-m.added path{stroke:var(--done);stroke-width:2.6}
+.sq-m.changed text{fill:var(--cmp);font-weight:700}.sq-m.added text{fill:var(--done);font-weight:700}
+.sq-ah{fill:var(--muted)}.sq-ahr{fill:none;stroke:var(--muted);stroke-width:1.3}
+.sq-r line{stroke:var(--muted);stroke-dasharray:5 4;stroke-width:1.1}.sq-r text{fill:var(--muted);font:11px var(--f-ui)}
+.sq-note rect{fill:color-mix(in srgb,var(--cmp) 12%,var(--surface));stroke:var(--cmp);stroke-width:1}.sq-note text{fill:var(--fg);font:11px var(--f-ui)}
+.sq-fr rect{fill:none;stroke:var(--muted);stroke-width:1.1}.sq-fr .tab{fill:var(--surface);stroke:var(--muted);stroke-width:1.1}.sq-fr .ft{fill:var(--fg);font:700 10.5px var(--f-ui)}.sq-fr .fg{fill:var(--muted);font:italic 11px var(--f-ui)}.sq-fr .sep{stroke:var(--muted);stroke-dasharray:5 4}
+.mp-e.sq-k.added{stroke:var(--done)}.mp-e.sq-k.changed{stroke:var(--cmp)}.mp-e.sq-k.hot{stroke:var(--accent)}
+.fc-n rect,.fc-n path{fill:var(--surface);stroke:var(--muted);stroke-width:1.2}.fc-n text,.fc-was text{fill:var(--fg);font:12px var(--f-mono)}.fc-n[data-line],.fc-n[data-dl],.fc-fr[data-line],.fc-fr[data-dl]{cursor:pointer}
+.fc-n[data-line]:hover rect,.fc-n[data-line]:hover path,.fc-n[data-dl]:hover rect,.fc-n[data-dl]:hover path{stroke:var(--accent);stroke-width:2}
+.fc-n.start rect,.fc-n.end rect{fill:var(--accent-soft);stroke:var(--accent)}.fc-n.ret rect{stroke:var(--done)}.fc-n.thr rect{stroke:var(--swap)}.fc-n.fc-if path{fill:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.fc-n.added rect,.fc-n.added path{fill:var(--done-soft);stroke:var(--done);stroke-width:2}.fc-n.changed rect,.fc-n.changed path{fill:var(--cmp-soft);stroke:var(--cmp);stroke-width:2}
+.fc-was rect{fill:var(--swap-soft);stroke:var(--swap);stroke-dasharray:4 3}.fc-was text{fill:var(--swap);font-size:11px}
+.fc-e{stroke:var(--muted);stroke-width:1.3;fill:none}.fc-ah{fill:var(--muted)}.fc-yn{fill:var(--muted);font:600 11px var(--f-ui)}
+.fc-fr rect{fill:color-mix(in srgb,var(--surface) 55%,transparent);stroke:var(--muted);stroke-width:1.1;stroke-dasharray:6 4}.fc-fr .fh,.fc-fh{fill:var(--muted);font:600 12px var(--f-mono)}.fc-fr.added rect{stroke:var(--done)}.fc-fr.changed rect{stroke:var(--cmp)}.fc-sep{stroke:var(--line);stroke-dasharray:4 4}
+.cd-b{cursor:pointer}.cd-b .box{fill:var(--surface);stroke:var(--line);stroke-width:1.3}.cd-b:hover .box{stroke:var(--accent);stroke-width:2}.cd-b.added .box{stroke:var(--done);stroke-width:2}.cd-b.changed .box{stroke:var(--cmp);stroke-width:2}
+.cd-b .sep{stroke:var(--line)}.cd-b .st{fill:var(--muted);font:italic 10.5px var(--f-ui)}.cd-b .nm{fill:var(--fg);font:600 13px var(--f-ui)}.cd-b .fd{fill:var(--fg);font:12px var(--f-mono)}
+.cd-b .fd.added{fill:var(--done);font-weight:600}.cd-b .fd.changed{fill:var(--cmp);font-weight:600}.cd-b .fd.removed{fill:var(--swap);text-decoration:line-through}
+.cd-e path{fill:none;stroke:var(--muted);stroke-width:1.3}.cd-e text{fill:var(--muted);font:11px var(--f-ui)}.cd-ah{fill:none;stroke:var(--muted);stroke-width:1.3}
+.mp-n.dimn{opacity:.5}
+.rv-top{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--surface)}
+.rv-steps{display:flex;align-items:center;gap:0;flex:1 1 420px;min-width:0;flex-wrap:wrap}
+.rv-step{display:flex;align-items:center;gap:6px;border:0;background:none;color:var(--muted);font:500 12.5px var(--f-ui);padding:4px 6px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.rv-step:hover{background:var(--surface-2);color:var(--fg)}.rv-step i{font:700 11px/20px var(--f-ui);font-style:normal;width:20px;height:20px;border-radius:50%;text-align:center;border:1.5px solid var(--line);flex:none}
+.rv-step small{font:500 11px var(--f-mono);color:var(--muted)}.rv-step.done i{background:var(--done);border-color:var(--done);color:var(--on-accent)}.rv-step.done span{color:var(--fg)}
+.rv-step.cur{color:var(--accent)}.rv-step.cur i{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}.rv-step.cur span{font-weight:700}
+.rv-stl{flex:0 1 18px;min-width:6px;height:1.5px;background:var(--line)}
+.rv-next{flex-direction:column;align-items:flex-start;gap:0;padding:6px 14px;max-width:460px;min-width:0}.rv-next span{font-weight:600;overflow:hidden;text-overflow:ellipsis;max-width:100%}.rv-next small{font-size:11px;opacity:.85;font-weight:400;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rv-where{display:flex;align-items:stretch;gap:6px;padding:6px 14px 8px;border-bottom:1px solid var(--line);overflow-x:auto;background:var(--surface)}
+.rv-where.off{padding:2px 14px}.rv-wtog{flex:none;border:0;background:none;color:var(--muted);font:600 10.5px var(--f-ui);text-transform:uppercase;letter-spacing:.06em;cursor:pointer;padding:0 6px 0 0;white-space:nowrap;align-self:center}
+.rv-wg{flex:none;display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:4px 7px;max-width:420px}
+.rv-wg.here{border-color:var(--accent);background:var(--accent-soft)}.rv-wl{font:600 10px var(--f-ui);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap}.rv-wg.here .rv-wl{color:var(--accent)}
+.rv-wg>div{display:flex;flex-wrap:wrap;gap:3px}
+.rv-wp{border:1px solid var(--line);background:var(--surface);color:var(--fg);font:500 11.5px var(--f-ui);padding:1px 7px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.rv-wp.changed{border-color:var(--cmp)}.rv-wp.added{border-color:var(--done)}.rv-wp.seen{color:var(--muted)}.rv-wp:hover{border-color:var(--accent);color:var(--accent)}
+.rv-wp.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.rv-warr{flex:none;align-self:center;color:var(--muted);font-style:normal}.rv-wout{align-self:center;font-size:12px;color:var(--cmp);white-space:nowrap}
+.rv-dir{display:flex;justify-content:space-between;font:600 10.5px var(--f-ui)!important;text-transform:uppercase;letter-spacing:.06em}.rv-dir span{font:500 10.5px var(--f-mono);letter-spacing:0}.rv-dir.here{color:var(--accent)}
+.rv-chk.looked{opacity:.6}.rv-chk .row{margin-top:6px}.rv-chk .row .btn{font-size:12px;padding:3px 10px}
+.rv-flow{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.rv-flow .btn{font-size:11.5px;padding:1px 8px}.rv-flow .ex-sub{flex-basis:100%}
+.rv-hh .sp{flex:1}.rv-hside{border:1px solid var(--line);background:var(--surface);color:var(--muted);font:500 11.5px var(--f-ui);border-radius:6px;padding:1px 7px;cursor:pointer}.rv-hside:hover,.rv-hside.on{border-color:var(--accent);color:var(--accent)}
+.rv-stabs button{padding:6px 8px;font-size:12px}.rv-stabs .ib-s{width:26px;height:26px}
+.rv-pick{display:flex;align-items:center;gap:6px}.rv-pick select{flex:1;min-width:0;font:12px var(--f-ui);padding:2px 4px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg)}
+.ex-body.side-dg{grid-template-columns:minmax(160px,210px) minmax(0,1fr) minmax(360px,42%)}
+.ex-body.side-dg.side-wide{grid-template-columns:0 minmax(0,1fr) minmax(420px,55%);gap:0 14px}.ex-body.side-wide>.ex-col:first-child{visibility:hidden;overflow:hidden}
+.rv-hh{flex-wrap:nowrap}.rv-hh>*{white-space:nowrap}.rv-hh .ex-m{min-width:0;overflow:hidden;text-overflow:ellipsis}.rv-hside{flex:none}
+.rv-step small{display:none}.rv-step.cur small{display:inline}@media (min-width:1700px){.rv-step small{display:inline}}
+.ex-body.side-dg .ex-center>.ex-tabs{flex-wrap:nowrap;overflow-x:auto}.ex-body.side-dg .ex-center>.ex-tabs button{padding:6px 7px;font-size:12.5px;white-space:nowrap}
+@media (max-width:1100px){.ex-body,.ex-body.side-dg,.ex-body.side-dg.side-wide{grid-template-columns:1fr;overflow:auto}.ex-col{overflow:visible}}
 .td-wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 .td-title{font:700 24px/1.2 var(--f-display);letter-spacing:-.01em;color:var(--fg);background:transparent;border:1px solid transparent;border-radius:8px;padding:4px 8px;margin-left:-9px;width:100%}
 .td-title:hover,.td-title:focus{border-color:var(--line);background:var(--surface-2)}
@@ -637,7 +695,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
           <button class="ib-s" id="skClearTb" title="Clear the board (⌘Z brings it back)" aria-label="Clear board"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5"/></svg></button>
         </div>
         <div data-for="custom"><span class="hint">Write <code>run(data, step)</code>, press <b>Run</b>. Every <code>step()</code> call becomes a frame.</span></div>
-        <div data-for="explore"><span class="hint">Click any method or type to go to it. <b>Alt + ←</b> / <b>→</b> go back and forward. Reviewing a merge request: <b>]</b> / <b>[</b> next / previous file, <b>n</b> next unviewed, <b>v</b> viewed, <b>c</b> note, <b>r</b> summary.</span></div>
+        <div data-for="explore"><span class="hint">Click any method or type to go to it. <b>Alt + ←</b> / <b>→</b> go back and forward. Reviewing a merge request: <b>n</b> does the next step, <b>]</b> / <b>[</b> next / previous file, <b>v</b> viewed, <b>c</b> note, <b>r</b> summary.</span></div>
         <div data-for="todo"><span class="hint"><b>Enter</b> adds the next task, <b>Backspace</b> on an empty one removes it, <b>Alt + ↑/↓</b> or the handle moves it.</span></div>
       </div>
       <div class="todo-view" data-for="todo">
@@ -3856,7 +3914,7 @@ const SK=(()=>{
        A method: who calls it, what it calls (a tree you open level by level), its statements, its code with every call a link.
        A type: its fields, methods, super and sub types, and where it is used. Back / forward like a browser. */
     {
-      const EX={focus:null,hist:[],hi:-1,tab:ui.exTab||'map',open:new Set(),hl:null,M:null,find:new Map(),scroll:0,rv:null,ned:null,exp:new Set(),whole:false,codeAt:new Map()};
+      const EX={focus:null,hist:[],hi:-1,tab:ui.exTab||'map',open:new Set(),hl:null,M:null,find:new Map(),scroll:0,rv:null,ned:null,exp:new Set(),whole:false,codeAt:new Map(),sideM:null,openCheck:null};
       const view=$('#exView');
       const RC={controller:'var(--accent)',service:'var(--done)',repository:'var(--cmp)',integration:'var(--swap)',data:'var(--ink)',library:'var(--muted)',other:'var(--fg)'};
       const RN={controller:'Controllers / API',service:'Services',repository:'Repositories',integration:'Messaging / HTTP clients',data:'Data types',other:'Other classes',library:'Libraries'};
@@ -3900,7 +3958,7 @@ const SK=(()=>{
             labels.push(`<text class="mp-el" data-a="${ia}" data-b="${ib}" x="${lx}" y="${ly}" text-anchor="${anc}">${esc(e.labelAt?fit(e.label,GX-14,"italic 400 10.5px"):cut(e.label,26))}</text>`); } }
         for(const [id,p] of pos){ const n=byId.get(id), room=p.w-15-(n.diff?(n.diff==='changed'?58:38):10), col=RC[n.role]||RC.other;
           const ly=n.sub?p.y+(n.center?21:18):p.y+p.h/2+4.5;
-          parts.push(`<g class="mp-n${n.center?' ctr':''}${n.ext?' ext':''}" ${n.ext?'':n.k==='m'?`data-m="${esc(id)}"`:`data-t="${esc(id)}"`} data-i="${idx.get(id)}" tabindex="${n.ext?-1:0}" role="${n.ext?'img':'link'}" aria-label="${esc(n.title||n.label)}"><title>${esc(n.title||n.label)}</title>
+          parts.push(`<g class="mp-n${n.center?' ctr':''}${n.ext?' ext':''}${n.dim?' dimn':''}" ${n.ext?'':n.k==='m'?`data-m="${esc(id)}"`:`data-t="${esc(id)}"`}${n.f?` data-f="${esc(n.f)}"`:''} data-i="${idx.get(id)}" tabindex="${n.ext?-1:0}" role="${n.ext?'img':'link'}" aria-label="${esc(n.title||n.label)}"><title>${esc(n.title||n.label)}</title>
             <rect class="box" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="9"/><rect x="${p.x+5}" y="${p.y+7}" width="3.5" height="${p.h-14}" rx="1.75" style="fill:${col}"/>
             <text class="lb" x="${p.x+15}" y="${ly}">${esc(fit(n.label,room,n.center?'600 13.5px':'600 12.5px'))}</text>${n.sub?`<text class="sb" x="${p.x+15}" y="${ly+(n.center?17:15)}">${esc(fit(n.sub,p.w-25,'400 11px'))}</text>`:''}
             ${n.diff?`<text class="tg ${n.diff}" x="${p.x+p.w-8}" y="${p.y+13}" text-anchor="end">${n.diff==='added'?'NEW':n.diff==='removed'?'GONE':'CHANGED'}</text>`:''}</g>`); }
@@ -4061,10 +4119,11 @@ const SK=(()=>{
           <h2>${esc(cut(inf.name==='<init>'?inf.ownerName+' constructor':inf.name,120))}(${inf.params.map(p=>esc(p.n)).join(', ')}) ${tag(inf.diff)}</h2>
           <div class="meta"><span title="${esc(where(inf))}">${esc(cut(where(inf),120))}</span>${inf.ret?`<span>returns ${typeHtml(inf.ret.text,inf.ret.ids)}</span>`:''}<span>${pl(inf.calls.length,'call')}, ${pl(inf.callers.length,'caller')}</span></div>
           <div class="meta"><span>Sketch it:</span><button class="btn" data-act="seq" title="Draw this method's calls as a sequence diagram in Sketch">Sequence diagram</button><button class="btn" data-act="flow" title="Draw this method as a flowchart in Sketch">Flowchart</button></div>${rvStrip(id,inf)}</div>`;
-        const tabs=`<div class="ex-tabs" role="tablist">${[['map','Map'],['calls','Calls'],['flow','Steps'],['code','Code']].map(([k,t])=>`<button role="tab" data-tab="${k}" aria-selected="${EX.tab===k}">${t}</button>`).join('')}<span class="sp"></span>
+        const tabs=`<div class="ex-tabs" role="tablist">${[['map','Map'],['seq','Sequence'],['chart','Flowchart'],['data','Classes'],['calls','Calls'],['flow','Steps'],['code',SQ.changes&&SQ.changes.methods.has(id)?'Code · diff':'Code']].map(([k,t])=>`<button role="tab" data-tab="${k}" aria-selected="${EX.tab===k}">${t}</button>`).join('')}<span class="sp"></span>
           ${EX.tab==='calls'?`<button class="btn" data-act="expand" title="Open the tree a few levels deep (Options)">Expand all</button><button class="btn" data-act="collapse">Collapse</button>`:''}</div>`;
         let body='';
         if(EX.tab==='map') body=methodMapHtml(id);
+        else if(EX.tab==='seq'||EX.tab==='chart'||EX.tab==='data') body=diagramHtml(EX.tab,id);
         else if(EX.tab==='calls'){ const out=[]; callRows(id,0,[id],'',out,700);
           body=out.length?`<div class="ex-list">${out.map(x=>x==='MORE'?'<p class="ex-empty">More calls than fit; collapse some branches.</p>':x).join('')}</div>`:`<p class="ex-empty">It makes no calls into the project${EX.libs?'':' (library calls are hidden; Options shows them)'}.</p>`; }
         else if(EX.tab==='flow') body=flowHtml(id);
@@ -4073,7 +4132,7 @@ const SK=(()=>{
         const r=`<h4>Takes</h4>${inf.params.length?`<div class="ex-kv">${inf.params.map(p=>`<span class="k">${esc(cut(p.n,30))}</span><span class="v">${typeHtml(cut(p.text,80),p.ids)}</span>`).join('')}</div>`:'<p class="ex-empty">No parameters.</p>'}
           <h4>Returns</h4>${inf.ret&&inf.ret.text?`<div class="ex-kv"><span class="v" style="grid-column:1/-1">${typeHtml(cut(inf.ret.text,100),inf.ret.ids)}</span></div>`:'<p class="ex-empty">Nothing (or not declared).</p>'}
           ${used.size?`<h4>Data it handles</h4><div class="ex-list">${[...used.keys()].map(t=>{ const T=SQ.graph.types.get(t); return T?`<div>${tLink(t,T.name)}</div>`:''; }).join('')}</div>`:''}`;
-        return {l,c:head+tabs+body,r}; }
+        return {l,c:head+tabs+body,r:sideHtml(r,id)}; }
 
       // on a method page of a review: viewed, how far it reaches, its place in the diff, a note, the next change
       function rvStrip(id,inf){ const R=rv(); if(!R) return ''; const RF=R.bySrc.get(inf.file), dk=SQ.changes.methods.get(id); if(!RF&&!dk) return '';
@@ -4093,6 +4152,222 @@ const SK=(()=>{
         const r=`<h4>Extends / implements</h4><div class="ex-list">${t.supers.map(s=>s.inProject?`<div>${tLink(s.id,s.name)}</div>`:`<div class="small muted">${esc(cut(s.name,60))} (library)</div>`).join('')||'<p class="ex-empty">Nothing.</p>'}</div>
           <h4>Subtypes (${t.subs.length})</h4><div class="ex-list">${t.subs.map(s=>`<div>${tLink(s.id,s.name)}</div>`).join('')||'<p class="ex-empty">None.</p>'}</div>`;
         return {l,c:head+typeMapHtml(fqn)+fields+consts+methods,r}; }
+
+      // ---- diagrams drawn right here as SVG (no board): sequence, flowchart, class boxes ----
+      const monoFont=getComputedStyle(document.documentElement).getPropertyValue('--f-mono').trim()||'monospace';
+      const tw=(t,font)=>{ fitCx.font=font; return fitCx.measureText(String(t??'')).width; };
+      const fitF=(t,px,font)=>{ t=String(t??''); if(tw(t,font)<=px) return t; let lo=0,hi=t.length; while(lo<hi){ const m=(lo+hi+1)>>1; if(tw(t.slice(0,m)+'…',font)<=px) lo=m; else hi=m-1; } return lo?t.slice(0,lo).trimEnd()+'…':'…'; };
+      // text in lines no wider than px (long tokens broken), at most max lines, the last one cut with …
+      function wrapPx(t,px,font,max=3){ const out=[]; let cur='';
+        for(let w of String(t??'').replace(/\s+/g,' ').trim().split(/(?<=[ ,(])/)){
+          while(tw(w,font)>px){ let k=w.length; while(k>1&&tw(w.slice(0,k),font)>px) k--; if(cur){ out.push(cur.trimEnd()); cur=''; } out.push(w.slice(0,k)); w=w.slice(k); }
+          if(cur&&tw(cur+w,font)>px){ out.push(cur.trimEnd()); cur=w; } else cur+=w; }
+        if(cur) out.push(cur.trimEnd());
+        if(out.length>max){ const rest=out.slice(max-1).join(' '); out.length=max-1; out.push(fitF(rest,px,font)); }
+        return out.length?out:['']; }
+      const tsp=(lines,x,y,anchor='middle',dy=15)=>`<text x="${x}" y="${y}" text-anchor="${anchor}">${lines.map((l,i)=>`<tspan x="${x}" dy="${i?dy:0}">${esc(l)}</tspan>`).join('')}</text>`;
+      const svgWrap=(cls,W,H,inner,defs,label)=>`<div class="dg-wrap${ui.exDgFit?' fit':''}"><svg class="${cls}" viewBox="0 0 ${Math.ceil(W)} ${Math.ceil(H)}" width="${Math.ceil(W)}" height="${Math.ceil(H)}" role="group" aria-label="${esc(label)}"><defs>${defs}</defs>${inner}</svg></div>`;
+
+      // sequence: participants as columns, calls as arrows (new green, changed amber, on the way to a change blue), alt / group frames
+      function seqSvg(d){
+        const P=d.participants, ix=new Map(P.map((p,i)=>[p.key,i])), F12='500 12px '+uiFont;
+        const maxL=Math.max(80,...d.events.filter(e=>e.t==='call').map(e=>tw(e.label||'',F12)));
+        const CW=Math.round(Math.min(250,Math.max(150,maxL*.7+30))), L0=56, X=i=>L0+i*CW+CW/2, HY=6, HH=42;
+        let y=HY+HH+30, lastY=y; const rows=[], bars=[], act=new Map(), frames=[], open=[];
+        const touch=(...is)=>{ for(const f of open) for(const i of is) if(i!=null&&i>=0){ f.min=Math.min(f.min,i); f.max=Math.max(f.max,i); } };
+        for(const e of d.events){
+          if(e.t==='call'){ const a=e.from==null?null:ix.get(e.from), b=ix.get(e.to); touch(a,b); lastY=y;
+            const cls=`sq-m${e.diff?' '+e.diff:e.hot?' hot':''}`, tt=esc((e.full||e.label||'')+(e.diff?` (${e.diff==='added'?'new':'changed'})`:e.hot?' (leads to a change)':'')+(e.line?`, line ${e.line}`:''));
+            const g=inner=>`<g class="${cls}"${e.target&&SQ.graph.methods.has(e.target)&&!SQ.graph.methods.get(e.target).external?` data-m="${esc(e.target)}"`:''}><title>${tt}</title>${inner}</g>`;
+            if(a===b&&a!=null){ const x=X(b)+6; rows.push(g(`<path d="M${x},${y} h28 v16 h-26" marker-end="url(#sqA)"/><text x="${x+34}" y="${y+12}">${esc(fitF(e.label,CW-44,F12))}</text>`)); y+=36; }
+            else { const right=a==null||b>a, x1=a==null?6:X(a)+(right?6:-6), x2=X(b)+(right?-7:7), room=Math.abs(x2-x1)-10;
+              rows.push(g(`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" marker-end="url(#sqA)"/><text x="${(x1+x2)/2}" y="${y-6}" text-anchor="middle">${esc(fitF(e.label,Math.max(50,room),F12))}</text>`)); y+=32; } }
+          else if(e.t==='return'){ const a=ix.get(e.from), b=e.to==null?null:ix.get(e.to); if(a==null||a===b) continue;
+            const left=b==null||b<a, x1=X(a)+(left?-6:6), x2=b==null?6:X(b)+(left?7:-7);
+            rows.push(`<g class="sq-r"><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" marker-end="url(#sqR)"/>${e.label?`<text x="${(x1+x2)/2}" y="${y-5}" text-anchor="middle">${esc(fitF(e.label,Math.max(40,Math.abs(x2-x1)-10),'11px '+uiFont))}</text>`:''}</g>`); y+=e.label?26:20; }
+          else if(e.t==='activate'){ const s=act.get(e.p)||[]; s.push(lastY); act.set(e.p,s); }
+          else if(e.t==='deactivate'){ const s=act.get(e.p)||[], y0=s.pop(); if(y0!=null) bars.push({x:X(ix.get(e.p))-5+s.length*5,y0:y0-4,y1:Math.max(y0+10,y-10)}); }
+          else if(e.t==='note'){ const i=ix.get(e.over), L=String(e.text).split('\n').map(l=>fitF(l,240,'11px '+uiFont)), w=Math.max(...L.map(l=>tw(l,'11px '+uiFont)))+16, h=L.length*14+10;
+            rows.push(`<g class="sq-note"><rect x="${X(i)+12}" y="${y-8}" width="${w}" height="${h}" rx="4"/>${tsp(L,X(i)+20,y+5,'start',14)}</g>`); y+=h+8; }
+          else if(e.t==='altStart'||e.t==='groupStart'){ open.push({y0:y-12,label:e.label||'',kind:e.t==='altStart'?'alt':'',min:1e9,max:-1,elses:[]}); y+=24; }
+          else if(e.t==='else'){ const f=open[open.length-1]; if(f){ f.elses.push({y:y-12,label:e.label||''}); y+=24; } }
+          else if(e.t==='altEnd'||e.t==='groupEnd'){ const f=open.pop(); if(!f) continue; f.y1=y-6; f.depth=open.length; touch(f.min,f.max); frames.push(f); y+=8; } }
+        const W=L0+P.length*CW+16, H=y+14, out=[];
+        P.forEach((p,i)=>{ const x=X(i), inP=SQ.graph.types.has(p.key)&&SQ.graph.types.get(p.key).file, col=RC[p.role]||RC.other;
+          out.push(`<line class="sq-life" x1="${x}" y1="${HY+HH}" x2="${x}" y2="${H-6}"/>`);
+          out.push(`<g class="sq-p${p.kind==='external'?' ext':''}"${inP?` data-t="${esc(p.key)}"`:''}><title>${esc(p.key+(p.kind!=='class'?' ('+p.kind+')':''))}</title><rect class="box" x="${x-CW/2+8}" y="${HY}" width="${CW-16}" height="${HH}" rx="8"/><rect x="${x-CW/2+13}" y="${HY+8}" width="3.5" height="${HH-16}" rx="1.75" style="fill:${col}"/>
+            <text class="lb" x="${x-CW/2+22}" y="${HY+19}">${esc(fitF(p.label,CW-(p.diff?78:40),'600 12.5px '+uiFont))}</text><text class="sb" x="${x-CW/2+22}" y="${HY+34}">${esc(fitF(p.kind==='class'?(RN[p.role]||''):p.kind,CW-40,'11px '+uiFont))}</text>${p.diff?`<text class="tg ${p.diff}" x="${x+CW/2-14}" y="${HY+15}" text-anchor="end">${p.diff==='added'?'NEW':'CHANGED'}</text>`:''}</g>`); });
+        for(const b of bars) out.push(`<rect class="sq-bar" x="${b.x}" y="${b.y0}" width="10" height="${b.y1-b.y0}" rx="2"/>`);
+        for(const f of frames){ if(f.min>f.max){ f.min=0; f.max=0; } const x0=X(f.min)-CW/2+4+f.depth*6, x1=X(f.max)+CW/2-4-f.depth*6, tag=f.kind||'group', guard=f.label?`[${f.label}]`:'';
+          out.push(`<g class="sq-fr"><rect x="${x0}" y="${f.y0}" width="${x1-x0}" height="${f.y1-f.y0}" rx="6"/><path class="tab" d="M${x0},${f.y0+18} h${tw(tag,'700 10.5px '+uiFont)+14} l6,-6 v-12"/><text class="ft" x="${x0+6}" y="${f.y0+13}">${tag}</text><text class="fg" x="${x0+tw(tag,'700 10.5px '+uiFont)+28}" y="${f.y0+13}">${esc(fitF(guard,x1-x0-80,'11px '+uiFont))}</text>
+            ${f.elses.map(el=>`<line class="sep" x1="${x0}" y1="${el.y}" x2="${x1}" y2="${el.y}"/><text class="fg" x="${x0+8}" y="${el.y+13}">${esc(fitF('['+el.label+']',x1-x0-16,'11px '+uiFont))}</text>`).join('')}</g>`); }
+        const defs=`<marker id="sqA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,1 L10,5 L0,9 z" class="sq-ah"/></marker><marker id="sqR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" class="sq-ahr"/></marker>`;
+        return svgWrap('sq',W,H,out.join('')+rows.join(''),defs,'Sequence diagram'); }
+
+      // flowchart: statements as boxes, if as a diamond with yes / no branches, loops / try / switch as frames; click a box for its line
+      function flowSvg(r,id,lineAttr){
+        const fl=r.flow, FM='12px '+monoFont, FH='600 12px '+monoFont, BW=250, GAP=22;
+        const at=s=>s.line?lineAttr(s.line):'';
+        const box=(s,text,cls)=>{ const L=wrapPx(text,BW,FM,3), w=Math.max(70,...L.map(l=>tw(l,FM)))+22, h=L.length*15+14, pill=/ret|thr|brk/.test(cls);
+          const was=s.was&&s.was.length?wrapPx((s.wasBefore?'before: ':'removed: ')+s.was.join(' ⏎ '),BW,'11px '+monoFont,3):null, ww=was?Math.max(...was.map(l=>tw(l,'11px '+monoFont)))+18:0, wh=was?was.length*14+10:0;
+          return {w:Math.max(w,ww),h:h+(was?wh+6:0),svg:(cx,y)=>`<g class="fc-n ${cls} ${s.diff||''}"${at(s)}><title>${esc((s.line?'line '+s.line+': ':'')+text)}</title><rect x="${cx-w/2}" y="${y}" width="${w}" height="${h}" rx="${pill?h/2:7}"/>${tsp(L,cx,y+h/2-(L.length-1)*7.5+4)}</g>`
+            +(was?`<g class="fc-was"><rect x="${cx-ww/2}" y="${y+h+6}" width="${ww}" height="${wh}" rx="5"/>${tsp(was,cx,y+h+6+wh/2-(was.length-1)*7+4,'middle',14)}</g>`:'')}; };
+        const seq=list=>{ const ns=(list||[]).map(node).filter(Boolean); if(!ns.length) return {w:40,h:0,svg:()=>''};
+          return {w:Math.max(...ns.map(n=>n.w)),h:ns.reduce((a,n)=>a+n.h,0)+(ns.length-1)*GAP,svg:(cx,y)=>{ let o='', yy=y; ns.forEach((n,i)=>{ if(i) o+=`<line class="fc-e" x1="${cx}" y1="${yy-GAP}" x2="${cx}" y2="${yy-2}" marker-end="url(#fcA)"/>`; o+=n.svg(cx,yy); yy+=n.h+GAP; }); return o; }}; };
+        const frame=(s,cls,head,secs)=>{ const bs=secs.map(x=>({lab:x.lab,b:seq(x.body)})), hd=fitF(head,BW+80,FH);
+          const w=Math.max(tw(hd,FH)+34,...bs.map(x=>Math.max(x.b.w+32,x.lab?Math.min(tw(x.lab,FH),BW)+30:0)));
+          const h=26+bs.reduce((a,x)=>a+(x.lab?22:0)+x.b.h+18,0);
+          return {w,h,svg:(cx,y)=>{ let o=`<g class="fc-fr ${cls} ${s.diff||''}"${at(s)}><title>${esc(head)}</title><rect x="${cx-w/2}" y="${y}" width="${w}" height="${h}" rx="10"/><text class="fh" x="${cx-w/2+12}" y="${y+17}">${esc(hd)}</text></g>`, yy=y+26;
+            bs.forEach((x,i)=>{ if(x.lab){ if(i) o+=`<line class="fc-sep" x1="${cx-w/2}" y1="${yy}" x2="${cx+w/2}" y2="${yy}"/>`; o+=`<text class="fc-fh" x="${cx-w/2+12}" y="${yy+15}">${esc(fitF(x.lab,w-24,FH))}</text>`; yy+=22; } o+=x.b.svg(cx,yy+4); yy+=x.b.h+18; });
+            return o; }}; };
+        const ifn=s=>{ const L=wrapPx(s.cond,190,FM,2), dw=Math.max(...L.map(l=>tw(l,FM)))+64, dh=L.length*15+30;
+          const T=seq(s.then), E=s.else&&s.else.length?seq(s.else):null, Tw=Math.max(T.w,60), bh=Math.max(T.h,E?E.h:0), H=dh+28+bh+26;
+          const dia=(cx,y)=>`<g class="fc-n fc-if ${s.diff||''}"${at(s)}><title>${esc('if '+s.cond)}</title><path d="M${cx},${y} L${cx+dw/2},${y+dh/2} L${cx},${y+dh} L${cx-dw/2},${y+dh/2} Z"/>${tsp(L,cx,y+dh/2-(L.length-1)*7.5+4)}</g>`;
+          if(!E){ // yes straight down, no around the right side
+            const rx=Math.max(dw/2,Tw/2)+22, W=2*rx+8;
+            return {w:W,h:H,svg:(cx,y)=>{ const by=y+dh+28, my=by+bh+14;
+              return dia(cx,y)+`<path class="fc-e" d="M${cx},${y+dh} V${by-2}" marker-end="url(#fcA)"/><text class="fc-yn" x="${cx+6}" y="${y+dh+15}">yes</text>`
+                +`<path class="fc-e" d="M${cx+dw/2},${y+dh/2} H${cx+rx} V${my} H${cx}"/><text class="fc-yn" x="${cx+dw/2+6}" y="${y+dh/2-6}">no</text>`
+                +T.svg(cx,by)+`<path class="fc-e" d="M${cx},${by+T.h} V${y+H}"/>`; }}; }
+          const Ew=Math.max(E.w,60), dl=Math.max(dw/2+14,Tw/2+12), dr=Math.max(dw/2+14,Ew/2+12), half=Math.max(dl+Tw/2,dr+Ew/2)+4, W=2*half;
+          return {w:W,h:H,svg:(cx,y)=>{ const tx=cx-dl, ex=cx+dr, by=y+dh+28, my=by+bh+14;
+            let o=dia(cx,y);
+            o+=`<path class="fc-e" d="M${cx-dw/2},${y+dh/2} H${tx} V${by-2}" marker-end="url(#fcA)"/><text class="fc-yn" x="${cx-dw/2-6}" y="${y+dh/2-6}" text-anchor="end">yes</text>`;
+            o+=`<path class="fc-e" d="M${cx+dw/2},${y+dh/2} H${ex} V${by-2}" marker-end="url(#fcA)"/><text class="fc-yn" x="${cx+dw/2+6}" y="${y+dh/2-6}">no</text>`;
+            o+=T.svg(tx,by)+E.svg(ex,by);
+            o+=`<path class="fc-e" d="M${tx},${by+T.h} V${my} H${ex} M${ex},${by+E.h} V${my} M${cx},${my} V${y+H}"/>`;
+            return o; }}; };
+        function node(s){ switch(s.k){
+          case 'stmt': return box(s,s.text,'');
+          case 'return': return box(s,s.text,'ret');
+          case 'throw': return box(s,s.text,'thr');
+          case 'break': case 'continue': return box(s,s.text,'brk');
+          case 'if': return ifn(s);
+          case 'loop': return frame(s,'loop','loop  '+s.head,[{body:s.body}]);
+          case 'try': return frame(s,'try',s.head==='try'?'try':s.head,[{body:s.body},...s.catches.map(c=>({lab:'on error  '+c.head,body:c.body})),...(s.fin?[{lab:'always (finally)',body:s.fin}]:[])]);
+          case 'switch': return frame(s,'sw','depending on  '+(s.subject||'the first condition that holds'),s.cases.map(c=>({lab:c.label||'else',body:c.body})));
+          case 'block': return frame(s,'blk',s.head,[{body:s.body}]);
+        } return null; }
+        const body=seq(fl.body), st={k:'stmt'}, start=box(st,fl.method||fl.title,'start'), end=box(st,'end','end');
+        const W=Math.max(body.w,start.w)+40, cx=W/2; let y=10, o=start.svg(cx,y); y+=start.h+GAP;
+        o+=`<line class="fc-e" x1="${cx}" y1="${y-GAP}" x2="${cx}" y2="${y-2}" marker-end="url(#fcA)"/>`+body.svg(cx,y); y+=body.h+(body.h?GAP:0);
+        if(body.h) o+=`<line class="fc-e" x1="${cx}" y1="${y-GAP}" x2="${cx}" y2="${y-2}" marker-end="url(#fcA)"/>`; o+=end.svg(cx,y); y+=end.h+10;
+        return svgWrap('fc',W,y,o,`<marker id="fcA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,1 L10,5 L0,9 z" class="fc-ah"/></marker>`,'Flowchart'); }
+
+      // class boxes: data types with their fields, arrows for the references between them (0..* for collections)
+      function dataSvg(data){
+        if(!data||!data.length) return '';
+        const F='12px '+monoFont, byKey=new Map(data.map(d=>[d.key,d])), lvl=new Map(data.map(d=>[d.key,0]));
+        for(let k=0;k<6;k++) for(const d of data) for(const f of d.fields) if(f.ref&&byKey.has(f.ref)&&f.ref!==d.key&&lvl.get(f.ref)<=lvl.get(d.key)&&lvl.get(d.key)<4) lvl.set(f.ref,lvl.get(d.key)+1);
+        const MAXF=14, rowsOf=d=>[...d.fields.slice(0,MAXF).map(f=>({t:`${f.n}: ${f.type}${f.many?' [*]':''}`,diff:f.diff,f})),...(d.fields.length>MAXF?[{t:`+${d.fields.length-MAXF} more`}]:[]),...(!d.fields.length&&d.constants.length?d.constants.slice(0,10).map(c=>({t:typeof c==='string'?c:c.n||c.name||''})):[])];
+        const box=new Map(); for(const d of data){ const R=rowsOf(d), w=Math.min(300,Math.max(150,tw(d.name,'600 13px '+uiFont)+60,...R.map(r=>tw(r.t,F)+24))); box.set(d.key,{d,R,w,h:40+Math.max(1,R.length)*17+8}); }
+        const cols=[]; for(const d of data){ const l=lvl.get(d.key); (cols[l]=cols[l]||[]).push(d.key); }
+        const CWd=Math.max(...[...box.values()].map(b=>b.w)), GX=90, pos=new Map(); let H=0;
+        cols.forEach((c,ci)=>{ let y=10; for(const k of c||[]){ const b=box.get(k); pos.set(k,{x:10+ci*(CWd+GX),y,...b}); y+=b.h+22; } H=Math.max(H,y); });
+        const out=[], lines=[];
+        for(const [k,p] of pos){ const d=p.d;
+          out.push(`<g class="cd-b ${d.diff||''}" data-t="${esc(k)}"><title>${esc(k)}</title><rect class="box" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="8"/><line class="sep" x1="${p.x}" y1="${p.y+38}" x2="${p.x+p.w}" y2="${p.y+38}"/>
+            ${d.stereo?`<text class="st" x="${p.x+p.w/2}" y="${p.y+13}" text-anchor="middle">«${esc(d.stereo)}»</text>`:''}<text class="nm" x="${p.x+p.w/2}" y="${p.y+(d.stereo?30:25)}" text-anchor="middle">${esc(fitF(d.name,p.w-60,'600 13px '+uiFont))}</text>${d.diff?`<text class="tg ${d.diff}" x="${p.x+p.w-6}" y="${p.y+12}" text-anchor="end">${d.diff==='added'?'NEW':'CHANGED'}</text>`:''}
+            ${p.R.map((r,i)=>`<text class="fd ${r.diff||''}" x="${p.x+10}" y="${p.y+54+i*17}">${r.diff==='added'?'+ ':r.diff==='removed'?'− ':r.diff==='changed'?'~ ':''}${esc(fitF(r.t,p.w-24,F))}</text>`).join('')}</g>`);
+          p.R.forEach((r,i)=>{ const f=r.f; if(!f||!f.ref||!pos.has(f.ref)||f.ref===k) return; const q=pos.get(f.ref), y1=p.y+50+i*17;
+            const fwd=q.x>p.x, x1=fwd?p.x+p.w:p.x, x2=fwd?q.x-2:q.x+q.w+2, y2=q.y+20, dx=Math.max(40,Math.abs(x2-x1)/2)*(fwd?1:-1);
+            lines.push(`<g class="cd-e"><path d="M${x1},${y1} C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}" marker-end="url(#cdA)"/>${f.many?`<text x="${x2+(fwd?-8:8)}" y="${y2-6}" text-anchor="${fwd?'end':'start'}">0..*</text>`:''}</g>`); }); }
+        const W=10+cols.length*(CWd+GX)-GX+20;
+        return svgWrap('cd',W,H+4,lines.join('')+out.join(''),`<marker id="cdA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" class="cd-ah"/></marker>`,'Class diagram'); }
+
+      // the analyses behind the diagrams, cached per method and settings
+      const dgCache=new Map();
+      const dgKey=(...a)=>a.join('|');
+      function seqFor(id){ const m=SQ.graph.methods.get(id); if(!m||m.external||!m.fn) return {ok:false,message:'Not a method of the project.'};
+        const depth=ui.exSeqDepth||4, ret=ui.exSeqRet!==false, only=!!SQ.changes&&ui.exSeqOnly!==false, k=dgKey('seq',id,depth,ret,only,EX.libs);
+        if(!dgCache.has(k)){ const run=o=>EX.M.sequence(SQ.graph,m.owner.name+'.'+m.sig,'',{maxDepth:depth,returns:ret,libraries:EX.libs,changes:SQ.changes,changedOnly:o,dataDepth:1,maxCalls:220});
+          let r=run(only); if(only&&r.ok&&r.diagram.events.filter(e=>e.t==='call').length<=1){ r=run(false); r.fellBack=true; }
+          dgCache.set(k,r); }
+        return dgCache.get(k); }
+      function flowFor(id){ const k=dgKey('flow',id); if(!dgCache.has(k)) dgCache.set(k,EX.M.detail(SQ.graph,null,{id,changes:SQ.changes})); return dgCache.get(k); }
+      function changedModelData(){ const k='model'; if(!dgCache.has(k)){ const r=SQ.changes?EX.M.changedModel(SQ.graph,SQ.changes,{depth:1}):{ok:false}; dgCache.set(k,r.ok?r.data:[]); } return dgCache.get(k); }
+      const DG={seq:'Sequence',chart:'Flowchart',data:'Classes',map:'Call map'};
+      // one diagram of one method with its toolbar; side: drawn in the side panel (smaller toolbar, lines point into the diff on file pages)
+      function diagramHtml(kind,id,{side=false,lineAttr=null}={}){
+        const m=SQ.graph.methods.get(id); if(!m) return '<p class="ex-empty">This method is not in the project.</p>';
+        const name=mRef(id).display, la=lineAttr||(n=>` data-line="${n}" data-in="${esc(id)}"`);
+        let bar=`${side?`<button class="ex-m" data-m="${esc(id)}" title="Open ${esc(name)}"><span>${esc(cut(name,48))}</span>${tag(SQ.changes?SQ.changes.methods.get(id):null)}</button><span class="sp"></span>`:''}`, body='';
+        if(kind==='seq'){ const r=seqFor(id);
+          bar+=`<label class="small" title="How many calls deep to follow">Depth <select data-dgopt="exSeqDepth">${[2,3,4,6,12].map(n=>`<option value="${n}"${(ui.exSeqDepth||4)===n?' selected':''}>${n}</option>`).join('')}</select></label>${SQ.changes?`<label class="small" title="Leave out calls that lead to nothing the merge request changed"><input type="checkbox" data-dgopt="exSeqOnly"${ui.exSeqOnly!==false?' checked':''}> Only paths to changes</label>`:''}<label class="small"><input type="checkbox" data-dgopt="exSeqRet"${ui.exSeqRet!==false?' checked':''}> Returns</label>`;
+          if(!r.ok) body=`<p class="ex-empty">${esc(r.message)}</p>`;
+          else body=(r.fellBack?'<p class="small muted" style="margin:0">Nothing below this method is changed, so every call is shown.</p>':'')+seqSvg(r.diagram)+`<div class="mp-key">${keyLine('sq-k added','new')}${keyLine('sq-k changed','changed')}${keyLine('sq-k hot','leads to a change')}<span>Click a message to open the method, a box to open the type.</span></div>`; }
+        else if(kind==='chart'){ const r=flowFor(id); body=r.ok?flowSvg(r,id,la)+`<div class="mp-key"><span><i class="ex-dot" style="background:var(--done)"></i> new</span><span><i class="ex-dot" style="background:var(--cmp)"></i> changed</span><span>Click a box to see its line.</span></div>`:`<p class="ex-empty">${esc(r.message)}</p>`; }
+        else if(kind==='data'){ const r=seqFor(id), d=r.ok&&r.diagram.data||[], ch=SQ.changes?changedModelData():[], useCh=ui.exDataSrc==='change'&&ch.length;
+          bar+=SQ.changes&&ch.length?`<span class="seg" role="group"><button data-dgsrc="flow" aria-pressed="${!useCh}">In this flow</button><button data-dgsrc="change" aria-pressed="${!!useCh}">Changed by the merge request</button></span>`:'';
+          const list=useCh?ch:d; body=list.length?dataSvg(list):`<p class="ex-empty">No entities, DTOs, records or enums are passed or returned in this flow.${ch.length?' Switch to <b>Changed by the merge request</b>.':''}</p>`; }
+        else body=methodMapHtml(id)||'<p class="ex-empty">Nothing to map.</p>';
+        bar+=`<span class="sp"></span><button class="btn" data-dgfit title="Shrink the diagram to the width of the panel, or show it at full size">${ui.exDgFit?'Actual size':'Fit width'}</button>${side?`<button class="btn" data-m="${esc(id)}" data-mtab="${kind}" title="Open this diagram on the method's page, full width">Full size</button>`:''}${kind==='seq'||kind==='chart'?`<button class="btn" data-act="${kind==='seq'?'seq':'flow'}" data-id="${esc(id)}" title="Draw it on a Sketch board, to edit or present">On a board</button>`:''}`;
+        return `<div class="dg-bar">${bar}</div>${body}`; }
+
+      // ---- the review as steps (understand, check findings, files, verdict, share); one button always does the next thing ----
+      const LN={controller:'API / controllers',service:'Services',other:'Other classes',integration:'Messaging / HTTP clients',repository:'Repositories',data:'Data model',test:'Tests',config:'Config and other files'};
+      function rvPlan(){ const R=rv(), st=rvSt(), p=rvProgress(), f=EX.focus;
+        const must=R.checks.filter(c=>c.sev==='high'||c.sev==='med'), chk=st.checked||{}, chDone=must.filter(c=>chk[c.id]).length;
+        const steps=[{k:'read',label:'Understand',info:'what it changes',done:!!st.read},
+          {k:'checks',label:'Check findings',info:must.length?`${chDone} / ${must.length}`:'none',done:chDone===must.length},
+          {k:'files',label:'Review files',info:`${p.n} / ${p.of}`,done:p.n===p.of},
+          {k:'verdict',label:'Verdict',info:st.verdict?{approve:'approve',changes:'changes',comment:'comment'}[st.verdict]:'',done:!!st.verdict},
+          {k:'share',label:'Share',info:'',done:!!st.shared}];
+        const F=f&&f.k==='f'?R.byPath.get(f.id):null, where=n=>`${LN[n.layer]||''} · file ${R.files.indexOf(n)+1} of ${R.files.length}`;
+        let next;
+        if(F&&seenF(F)!=='yes'){ const n=nextUnseen(F); next={act:'filedone',text:n?`Done with this file, next: ${n.path.split('/').pop()}`:'Done with this file',sub:n?where(n):'that was the last file'}; }
+        else { const s=steps.find(x=>!x.done);
+          if(!s) next={act:'done',text:'Review done ✓',sub:SQ.mrMeta&&SQ.mrMeta.info&&SQ.mrMeta.info.url?'open the merge request and paste it':'paste it where the change is discussed'};
+          else if(s.k==='read') next=f&&f.k==='rv'?{act:'read',text:'Got it, next step',sub:'read the description and the map of the change below'}:{act:'home',text:'Start: what does this change do?',sub:'its description and where it sits in the app'};
+          else if(s.k==='checks'){ const c=must.find(x=>!chk[x.id]); next={act:'check',id:c.id,text:`Check: ${c.title}`,sub:`${pl(c.items.length,'place')} · ${c.why.split(/[.:;]/)[0]}`}; }
+          else if(s.k==='files'){ const n=nextUnseen(F); next={act:'file',path:n.path,text:`Review ${n.path.split('/').pop()}`,sub:where(n)}; }
+          else if(s.k==='verdict') next={act:'verdict',text:'Choose your verdict',sub:'approve, request changes or comment, on the summary'};
+          else next={act:'share',text:'Copy your review as Markdown',sub:'your notes grouped by file, with links to the lines'}; }
+        return {steps,next,cur:steps.findIndex(x=>!x.done)}; }
+      const flash=sel=>setTimeout(()=>{ const el=view.querySelector(sel); if(!el) return; if(el.tagName==='DETAILS') el.open=true; el.scrollIntoView({block:'center',behavior:'smooth'}); el.animate([{outline:'2px solid var(--accent)'},{outline:'2px solid transparent'}],{duration:1500}); },80);
+      function rvCopy(){ const t=rvMd(), st=rvSt(); navigator.clipboard.writeText(t).then(()=>{ st.shared=true; rvSave(); render(); toast('Review copied as Markdown: paste it into the merge request'); },()=>toast('The browser did not allow copying; use Save .md')); }
+      function rvDoNext(act){ const N=act?{act}:rvPlan().next, st=rvSt(), onHome=EX.focus&&EX.focus.k==='rv';
+        if(N.act==='filedone'){ const F=rv().byPath.get(EX.focus.id); if(seenF(F)!=='yes') toggleF(F); const n=nextUnseen(F); if(n) go({k:'f',id:n.path}); else { go({k:'rv',id:'rv'}); toast('Every file viewed'); } }
+        else if(N.act==='read'){ st.read=true; rvSave(); rvDoNext(); }
+        else if(N.act==='home') go({k:'rv',id:'rv'});
+        else if(N.act==='check'){ const id=N.id||(rvPlan().next.id); EX.openCheck=id; if(onHome) render(); else go({k:'rv',id:'rv'}); flash(id?`[data-chkbox="${id}"]`:'.rv-checks'); }
+        else if(N.act==='file'){ const n=N.path?rv().byPath.get(N.path):nextUnseen(null); if(n) go({k:'f',id:n.path}); }
+        else if(N.act==='verdict'){ if(!onHome) go({k:'rv',id:'rv'}); flash('.rv-verdict'); }
+        else if(N.act==='share'){ if(!onHome) go({k:'rv',id:'rv'}); rvCopy(); }
+        else if(N.act==='done'){ const u=SQ.mrMeta&&SQ.mrMeta.info&&SQ.mrMeta.info.url; if(u) window.open(u,'_blank','noopener'); else toast('Paste the copied review where the change is discussed'); } }
+      function rvTopHtml(){ const R=rv(); if(!R) return ''; const P=rvPlan();
+        const steps=P.steps.map((s,i)=>`<button class="rv-step${s.done?' done':''}${i===P.cur?' cur':''}" data-step="${s.k}" title="${esc(s.label)}${s.done?' (done)':''}"><i>${s.done?'✓':i+1}</i><span>${s.label}</span>${s.info?`<small>${esc(s.info)}</small>`:''}</button>`).join('<b class="rv-stl"></b>');
+        return `<div class="rv-top"><div class="rv-steps" role="list" aria-label="Review steps">${steps}</div><button class="btn primary rv-next" data-next title="The next step of the review (n)"><span>${esc(P.next.text)}${P.next.act==='done'?'':' →'}</span><small>${esc(P.next.sub||'')}</small></button></div>${whereHtml()}`; }
+
+      // where in the app you are: the layers the change touches, its types in them, the one you are on highlighted
+      const cmap=()=>{ const R=rv(); if(!R.cmap) R.cmap=EX.M.changeMap(SQ.graph,SQ.changes,R.files); return R.cmap; };
+      function curTypes(){ const f=EX.focus, g=SQ.graph, s=new Set(); if(!f) return s;
+        if(f.k==='t') s.add(f.id); else if(f.k==='m'){ const m=g.methods.get(f.id); if(m) s.add(m.owner.fqn); }
+        else if(f.k==='f'){ const F=rv().byPath.get(f.id); if(F&&F.src) for(const t of g.types.values()) if(t.file&&t.file.path===F.src) s.add(t.fqn); }
+        return s; }
+      function whereHtml(){ if(ui.exWhere===false) return `<div class="rv-where off"><button class="rv-wtog" data-wtog title="Show where in the app the change is">Where am I? ▸</button></div>`;
+        const C=cmap(), cur=curTypes(), R=rv(); if(!C.cols.length) return '';
+        const groups=C.cols.map(c=>{ const ns=c.nodes.filter(n=>!n.ctx||cur.has(n.id)); if(!ns.length) return ''; const here=ns.some(n=>cur.has(n.id)), shown=ns.slice(0,8);
+          return `<div class="rv-wg${here?' here':''}"><span class="rv-wl">${esc(LN[c.role]||c.role)}${here?' · you are here':''}</span><div>${shown.map(n=>{ const F=n.file&&R.byPath.get(n.file), s=F?seenF(F):'';
+            return `<button class="rv-wp${cur.has(n.id)?' on':''}${s==='yes'?' seen':''}${n.diff?' '+n.diff:''}" ${F?`data-f="${esc(F.path)}"`:`data-t="${esc(n.id)}"`} title="${esc(n.id)}${F?'  ·  '+esc(F.path):''}${s==='yes'?'  ·  viewed':''}">${s==='yes'?'✓ ':''}${esc(cut(n.name,30))}</button>`; }).join('')}${ns.length>8?`<span class="small muted">+${ns.length-8}</span>`:''}</div></div>`; }).filter(Boolean);
+        const outside=cur.size&&![...cur].some(id=>C.cols.some(c=>c.nodes.some(n=>n.id===id)));
+        return `<div class="rv-where"><button class="rv-wtog" data-wtog title="Hide this strip">Where am I ▾</button>${groups.join('<i class="rv-warr">→</i>')}${outside?'<span class="rv-wout">You are outside the change (context)</span>':''}</div>`; }
+      // the same as a map on the summary: changed types by layer, calls between them, the callers around them faded
+      function changeMapHtml(){ const C=cmap(), R=rv(); if(!C.cols.length) return '';
+        const cols=C.cols.map(c=>({title:LN[c.role]||c.role,nodes:c.nodes.map(n=>{ const F=n.file&&R.byPath.get(n.file), s=F?seenF(F):'';
+          return {id:n.id,k:'t',label:n.name,sub:n.ctx?'calls into the change':(s==='yes'?'✓ viewed':'to review')+(F?' · '+F.path.split('/').pop():''),role:c.role==='test'||c.role==='config'?'other':c.role,diff:n.diff,f:F?F.path:null,dim:n.ctx,title:n.id+(F?'\n'+F.path:'')}; })}));
+        return mapSvg(cols,C.edges.map(e=>({...e,title:`${short(e.a)} → ${short(e.b)}: ${pl(e.n,'call')}`})),{label:'Where the change is',colW:176,gapX:60,minScale:.6,key:`${keyLine('','calls')}<span>Faded boxes are not changed but call into the change. Click a box to open its file.</span>`}); }
+
+      // the side panel next to the code: info, or a diagram of the method you are on
+      const SIDE=[['info','Info'],['seq','Sequence'],['chart','Flowchart'],['data','Classes'],['map','Map']];
+      const sideTab=()=>ui.exSide||'info';
+      function sideHtml(info,mid,{pick='',lineAttr=null}={}){ const t=sideTab();
+        const tabs=`<div class="ex-tabs rv-stabs" role="tablist" aria-label="Side panel">${SIDE.map(([k,n])=>`<button role="tab" data-side="${k}" aria-selected="${t===k}" title="${k==='info'?'What changed, notes, parameters':'Draw the method you are on: '+n}">${n}</button>`).join('')}<span class="sp"></span>${t!=='info'?`<button class="ib-s" data-sidewide title="${ui.exWide?'Show the file list again':'More room for the diagram (hides the file list)'}" aria-label="Side panel width">${ui.exWide?'⇥':'⇤'}</button>`:''}</div>`;
+        if(t==='info') return tabs+info;
+        return tabs+pick+(mid?diagramHtml(t,mid,{side:true,lineAttr}):'<p class="ex-empty">Click a line inside a method to draw it here.</p>'); }
+      // the methods a file's diff touches, in order; the one the side panel draws
+      function fileMethodIds(F){ const ids=F.methods.map(x=>x.id); if(F.src) for(const h of F.hunks){ const l=h.lines.find(x=>x.t!==' '); const m=l&&EX.M.methodAt(SQ.graph,F.src,l.n); if(m&&!ids.includes(m.id)) ids.push(m.id); } return ids; }
+      function fileSideM(F){ const ids=fileMethodIds(F); return EX.sideM&&(ids.includes(EX.sideM)||(F.src&&SQ.graph.methods.get(EX.sideM)&&SQ.graph.methods.get(EX.sideM).file===F.src))?EX.sideM:ids[0]||null; }
 
       // ---- Review: a merge request (or a diff) file by file, what you have viewed, your notes, things to check ----
       // Viewed marks and notes are kept per merge request in this browser (ui.exRv); a file or method whose code changed since you viewed it shows "!".
@@ -4133,8 +4408,9 @@ const SK=(()=>{
       // the changed files, folder by folder, with a tick for the ones you viewed
       function rvNavHtml(cur){ const R=rv(), p=rvProgress(), st=rvSt();
         let h=`<h4>Files · ${p.n} / ${p.of} viewed</h4><div class="rv-prog"><i style="width:${p.of?p.n/p.of*100:0}%"></i></div><button class="rv-file${EX.focus&&EX.focus.k==='rv'?' on':''}" data-rvhome title="Summary, things to check and your notes (r)"><i class="rv-ck home">≡</i><span class="nm">Summary</span></button><div class="rv-nav">`, dir=null;
-        for(const F of R.files){ const cut0=F.path.lastIndexOf('/'), d=cut0<0?'':F.path.slice(0,cut0), nm=F.path.slice(cut0+1), s=seenF(F);
-          if(d!==dir){ dir=d; h+=`<div class="rv-dir" title="${esc(d)}">${esc(d?cutL(d,34):'/')}</div>`; }
+        const names=new Map(); for(const F of R.files){ const n=F.path.split('/').pop(); names.set(n,(names.get(n)||0)+1); }
+        for(const F of R.files){ const cut0=F.path.lastIndexOf('/'), d=cut0<0?'':F.path.slice(0,cut0), base=F.path.slice(cut0+1), s=seenF(F), nm=names.get(base)>1&&d?d.split('/').pop()+'/'+base:base;
+          if(F.layer!==dir){ dir=F.layer; const inL=R.files.filter(x=>x.layer===F.layer), sl=inL.filter(x=>seenF(x)==='yes').length; h+=`<div class="rv-dir${cur&&inL.some(x=>x.path===cur)?' here':''}" title="Files in this layer">${esc(LN[F.layer]||F.layer)}<span>${sl}/${inL.length}</span></div>`; }
           const notes=st.notes.filter(n=>n.path===F.path).length, open=F.threads.filter(t=>t.resolved===false).length;
           h+=`<button class="rv-file${cur===F.path?' on':''}${s==='yes'?' seen':''}" data-f="${esc(F.path)}" title="${esc(F.path)}${s==='stale'?' (changed since you viewed it)':''}"><i class="rv-ck ${s}">${ckHtml(s)}</i><span class="nm">${esc(nm)}</span>${F.status!=='modified'?`<span class="st ${F.status}">${F.status==='added'?'new':F.status==='deleted'?'gone':'moved'}</span>`:''}${F.test?'<span class="st">test</span>':''}${notes?`<span class="cnt" title="${pl(notes,'note')} of yours">✎${notes}</span>`:''}${open?`<span class="cnt th" title="${pl(open,'unresolved discussion')}">●${open}</span>`:''}<span class="pm"><b class="rv-a">+${F.add}</b><b class="rv-d">−${F.del}</b></span></button>`; }
         return h+'</div>'; }
@@ -4181,7 +4457,7 @@ const SK=(()=>{
         F.hunks.forEach((h,hi)=>{
           gap(lastN+1,h.newStart-1,h.oldStart-h.newStart,'h'+hi);
           const fc=h.lines.find(l=>l.t!==' ')||h.lines[0], m=F.src&&fc?EX.M.methodAt(g,F.src,fc.n):null;
-          rows.push(`<div class="rv-hh">${m?`<span>in</span>${mLink(mRef(m.id))}`:''}<span class="small muted">@@ −${h.oldStart} +${h.newStart} @@</span></div>`);
+          rows.push(`<div class="rv-hh">${m?`<span>in</span>${mLink(mRef(m.id))}<button class="rv-hside${EX.sideM===m.id&&sideTab()!=='info'?' on':''}" data-sidem="${esc(m.id)}" title="Draw this method in the side panel: sequence, flowchart, classes">◧ Diagrams</button>`:''}<span class="sp"></span><span class="small muted">@@ −${h.oldStart} +${h.newStart} @@</span></div>`);
           const nl=h.lines.filter(l=>l.t!=='-'), ol=h.lines.filter(l=>l.t!=='+'), NT=toks(nl.map(l=>l.s)), OT=toks(ol.map(l=>l.s)); let ni=0, oi=0;
           for(const l of h.lines){
             if(l.t==='-'){ row('del',l.o,null,'−',(OT[oi++]||[]).map(HL.span).join(''),l.s); lastO=l.o; }
@@ -4199,7 +4475,10 @@ const SK=(()=>{
           ${F.methods.length||F.types.length?`<div class="meta rv-here"><span>Changed here:</span>${F.types.map(x=>{ const T=SQ.graph.types.get(x.id); return T?tLink(x.id,T.name)+tag(x.k):''; }).join('')}${F.methods.map(x=>mLink(mRef(x.id))).join('')}</div>`:''}
           <div class="rv-fbar"><button class="btn${s==='yes'?' on':''}" data-act="viewed" title="${ckTitle(s)} (v)">${s==='yes'?'✓ Viewed':'Mark viewed'}</button>${s!=='yes'&&nu?`<button class="btn primary" data-act="viewednext" title="Mark this file viewed and open ${esc(nu.path)}">Viewed, next file →</button>`:s==='yes'&&nu?`<button class="btn primary" data-f="${esc(nu.path)}" title="${esc(nu.path)} (n)">Next unviewed →</button>`:''}<span class="sp"></span>
             <button class="btn" ${prev?`data-f="${esc(prev.path)}"`:'disabled'} title="Previous file ([)">‹ Previous</button><button class="btn" ${next?`data-f="${esc(next.path)}"`:'disabled'} title="Next file (])">Next ›</button>${F.src?`<button class="btn" data-act="whole" aria-pressed="${!!EX.whole}" title="Show every line of the file, or only the changes">${EX.whole?'Changes only':'Whole file'}</button>`:''}</div></div>`;
-        return {l:rvNavHtml(F.path),c:head+diffHtml(F),r:rvSideFile(F)}; }
+        if(!rvSt().read){ rvSt().read=true; rvSave(); }   // opening a file means the overview is done
+        const sm=fileSideM(F), ids=fileMethodIds(F);
+        const pick=sideTab()!=='info'&&ids.length>1?`<label class="small rv-pick">Method <select data-sidepick aria-label="Method to draw">${ids.map(x=>`<option value="${esc(x)}"${x===sm?' selected':''}>${esc(mRef(x).display)}${SQ.changes.methods.get(x)?' ('+(SQ.changes.methods.get(x)==='added'?'new':'changed')+')':''}</option>`).join('')}</select></label>`:'';
+        return {l:rvNavHtml(F.path),c:head+diffHtml(F),r:sideHtml(rvSideFile(F),sm,{pick,lineAttr:n=>` data-dl="${n}"`})}; }
 
       function rvSideFile(F){ const st=rvSt(), notes=st.notes.map((n,i)=>({n,i})).filter(x=>x.n.path===F.path);
         const ms=F.methods.map(x=>{ const im=imp(x.id), s=seenM(x.id);
@@ -4219,7 +4498,7 @@ const SK=(()=>{
           <div class="row"><button class="btn primary" data-act="rvcopy" title="Your verdict, comment and notes, grouped by file, with links to the lines">Copy as Markdown</button><button class="btn" data-act="rvsave">Save .md</button></div>
           <p class="small muted" style="margin:0">Paste it into the merge request as a comment.${rv().link?' Each line links to the code at the reviewed commit.':''}</p>
           ${notes.length||st.summary||st.verdict?`<button class="btn" data-act="rvclear" style="align-self:flex-start">${EX.clearArm?'Click again to delete them':'Delete all notes'}</button>`:''}
-          <h4>Keys</h4><div class="rv-keys"><kbd>]</kbd><span>next file</span><kbd>[</kbd><span>previous file</span><kbd>n</kbd><span>next file you have not viewed</span><kbd>v</kbd><span>mark the file / method viewed</span><kbd>c</kbd><span>note on the clicked line</span><kbd>r</kbd><span>this summary</span><kbd>Alt ←</kbd><span>back</span></div>`; }
+          <h4>Keys</h4><div class="rv-keys"><kbd>]</kbd><span>next file</span><kbd>[</kbd><span>previous file</span><kbd>n</kbd><span>the next step (the blue button at the top)</span><kbd>v</kbd><span>mark the file / method viewed</span><kbd>c</kbd><span>note on the clicked line</span><kbd>r</kbd><span>this summary</span><kbd>Alt ←</kbd><span>back</span></div>`; }
 
       function rvHomeView(){ const R=rv(); if(!R) return {l:'',c:'<p class="ex-empty">No merge request or diff is loaded. Load one in the side panel.</p>',r:''};
         const I=SQ.mrMeta&&SQ.mrMeta.info, T=SQ.mrMeta&&SQ.mrMeta.threads, p=rvProgress(), ms=rvMethods();
@@ -4232,21 +4511,33 @@ const SK=(()=>{
         else head+=`<h2>Review: ${esc($('#seqDiffName').textContent||'diff')}</h2>`;
         head+=`<div class="rv-stats"><span><b>${R.files.length}</b> files</span><span class="rv-a">+${add}</span><span class="rv-d">−${del}</span><span><b>${nCh}</b> methods changed</span><span><b>${nNew}</b> new</span>${nRm?`<span><b>${nRm}</b> removed</span>`:''}${T?`<span><b>${T.length}</b> discussions${open?`, <b style="color:var(--accent)">${open} unresolved</b>`:''}</span>`:SQ.mrMeta?'<span>comments not loaded (they need an access token)</span>':''}</div>
           <div class="rv-go"><div class="rv-prog big"><i style="width:${p.of?p.n/p.of*100:0}%"></i></div><span>${p.n} of ${p.of} files viewed</span>${nx?`<button class="btn primary" data-f="${esc(nx.path)}">${p.n?'Continue':'Start reviewing'}: ${esc(cut(nx.path.split('/').pop(),40))} →</button>`:'<span class="rv-done">All files viewed ✓ Write your verdict on the right.</span>'}</div></div>`;
-        const SEV={high:'Look first',med:'Check',low:'Maybe',ok:'Good'};
-        const chk=R.checks.length?`<h4>Things to check (${R.checks.length})</h4><div class="rv-checks">${R.checks.map(c=>`<details class="rv-chk ${c.sev}"${c.sev==='high'||c.items.length<=3&&c.sev!=='ok'?' open':''}><summary><i class="sev">${SEV[c.sev]}</i><b>${esc(c.title)}</b><span class="n">${c.items.length}</span></summary><p>${esc(c.why)}</p><div class="ex-list">${c.items.map(rvItem).join('')}</div></details>`).join('')}</div>`
+        const SEV={high:'Look first',med:'Check',low:'Maybe',ok:'Good'}, chkd=c=>!!(rvSt().checked||{})[c.id];
+        const chk=R.checks.length?`<h4>Things to check (${R.checks.length})</h4><div class="rv-checks">${R.checks.map(c=>`<details class="rv-chk ${c.sev}${chkd(c)?' looked':''}" data-chkbox="${c.id}"${EX.openCheck===c.id||(!chkd(c)&&(c.sev==='high'||c.items.length<=3&&c.sev!=='ok'))?' open':''}><summary><i class="sev">${chkd(c)?'✓ Looked at':SEV[c.sev]}</i><b>${esc(c.title)}</b><span class="n">${c.items.length}</span></summary><p>${esc(c.why)}</p><div class="ex-list">${c.items.map(rvItem).join('')}</div>${c.sev==='ok'||c.sev==='low'?'':`<div class="row"><button class="btn${chkd(c)?'':' primary'}" data-chk="${c.id}" title="Tick it off once you have looked at every place">${chkd(c)?'Undo':'✓ Looked at it'}</button></div>`}</details>`).join('')}</div>`
           :'<h4>Things to check</h4><p class="ex-empty">Nothing stood out in the added lines and the calls. Still read the change.</p>';
         const rows=ms.map(x=>({...x,im:imp(x.id)})).sort((a,b)=>b.im.entries.length-a.im.entries.length||b.im.reach-a.im.reach||a.f.path.localeCompare(b.f.path));
         const mt=rows.length?`<h4>Changed methods, widest reach first</h4><div class="rv-mt">${rows.map(x=>{ const s=seenM(x.id), r=mRef(x.id);
           return `<div class="rv-mrow${s==='yes'?' seen':''}"><button class="rv-ckb ${s}" data-seenm="${esc(x.id)}" title="${ckTitle(s)}">${ckHtml(s)}</button><button class="ex-m" data-m="${esc(x.id)}" data-mtab="code" title="${esc(r.display+'  '+where(r))}"><i class="ex-dot" style="background:${RC[r.role]||RC.other}"></i><span>${esc(cut(r.display,70))}</span>${tag(x.k)}</button><span class="rv-imp" title="Methods that call it directly; entry points (controllers, jobs, main...) whose calls reach it">${pl(x.im.callers.length,'caller')}${x.k==='changed'&&x.im.untouched.length?` (${x.im.untouched.length} untouched)`:''} · ${pl(x.im.entries.length,'entry point')}</span><button class="btn" data-f="${esc(x.f.path)}" data-fl="n:${x.line}" title="Show it in the file's diff">Diff</button></div>`; }).join('')}</div>`:'';
         const ents=(SQ.entries||[]).slice(0,30);
-        const fl=ents.length?`<h4>Flows that reach a change</h4><div class="ex-list">${ents.map(en=>`<div>${mLink(mRef(en.id))}<div class="ex-sub">${esc(RN[en.role]||en.role||'')} · reaches ${pl(en.reaches,'change')}${en.changed?` · itself ${en.changed==='added'?'new':'changed'}`:''}</div></div>`).join('')}</div><p class="small muted" style="margin:0">Open one and press <b>Sequence diagram</b> to draw the whole flow with the changes highlighted.</p>`:'';
+        const fl=ents.length?`<h4>Flows that reach a change</h4><div class="ex-list">${ents.map(en=>`<div class="rv-flow">${mLink(mRef(en.id))}<button class="btn" data-m="${esc(en.id)}" data-mtab="seq" title="Its sequence diagram, only the paths that lead to changes">Sequence</button><div class="ex-sub">${esc(RN[en.role]||en.role||'')} · reaches ${pl(en.reaches,'change')}${en.changed?` · itself ${en.changed==='added'?'new':'changed'}`:''}</div></div>`).join('')}</div><p class="small muted" style="margin:0"><b>Sequence</b> draws the flow with the calls that lead to changes highlighted.</p>`:'';
+        const dm=changedModelData(), model=dm.length?`<h4>Data model changed</h4>${dataSvg(dm)}<div class="mp-key"><span>Changed types with what they reference and what references them. + new field, ~ changed, − removed. Click a box to open it.</span></div>`:'';
+        const cmHtml=changeMapHtml(), wh=cmHtml?`<h4>Where the change is</h4>${cmHtml}`:'';
         const th=T&&T.length?`<h4>Discussion (${T.length})</h4><div class="rv-conv">${[...T].sort((a,b)=>(b.resolved===false)-(a.resolved===false)).slice(0,60).map(t=>`<div>${t.path?rvItem({path:t.path,line:t.line||t.oldLine||0,text:t.path}):''}${thrHtml(t)}</div>`).join('')}</div>`:'';
-        return {l:rvNavHtml(null),c:head+chk+mt+fl+th,r:rvMineHtml()}; }
+        return {l:rvNavHtml(null),c:head+wh+chk+model+mt+fl+th,r:rvMineHtml()}; }
       const rvMd=()=>{ const R=rv(), I=SQ.mrMeta&&SQ.mrMeta.info; return EX.M.reviewMarkdown(rvSt(),{info:I||{ref:'',title:$('#seqDiffName').textContent||''},link:R&&R.link?(p,l)=>EX.M.permalink(R.link,p,l):null}); };
       // a review click; true when it was one
       function rvClick(e){
-        const b=e.target.closest('[data-f],[data-rvhome],[data-gap],[data-note],[data-nedit],[data-ndel],[data-nsave],[data-ncancel],[data-nkind],[data-seenm],[data-verdict],[data-mtab],[data-mline],.rv-l');
+        const b=e.target.closest('[data-f],[data-rvhome],[data-gap],[data-note],[data-nedit],[data-ndel],[data-nsave],[data-ncancel],[data-nkind],[data-seenm],[data-verdict],[data-mtab],[data-mline],[data-next],[data-step],[data-chk],[data-wtog],[data-side],[data-sidem],[data-sidewide],[data-dgfit],[data-dgsrc],[data-dl],.rv-l');
         if(!b||!view.contains(b)) return false; const D=b.dataset;
+        if(D.next!=null){ rvDoNext(); return true; }
+        if(D.step){ rvDoNext({read:'home',checks:'check',files:'file',verdict:'verdict',share:'home'}[D.step]); return true; }
+        if(D.chk){ const st=rvSt(), c=st.checked||(st.checked={}); if(c[D.chk]) delete c[D.chk]; else c[D.chk]=true; EX.openCheck=null; rvSave(); render(); return true; }
+        if(D.wtog!=null){ ui.exWhere=ui.exWhere===false; save(); render(); return true; }
+        if(D.side){ ui.exSide=D.side; save(); render(); return true; }
+        if(D.sidem){ EX.sideM=D.sidem; if(sideTab()==='info'){ ui.exSide='seq'; save(); } render(); return true; }
+        if(D.sidewide!=null){ ui.exWide=!ui.exWide; save(); render(); return true; }
+        if(D.dgfit!=null){ ui.exDgFit=!ui.exDgFit; save(); render(); return true; }
+        if(D.dgsrc){ ui.exDataSrc=D.dgsrc; save(); render(); return true; }
+        if(D.dl){ EX.hl='n:'+D.dl; render(true); return true; }
         if(D.f!=null){ if(!D.f) return true; const fl=D.fl||null; EX.ned=null; if(EX.focus&&EX.focus.k==='f'&&EX.focus.id===D.f&&fl){ EX.hl=fl; render(true); } else go({k:'f',id:D.f,line:fl}); return true; }
         if(D.rvhome!=null){ go({k:'rv',id:'rv'}); return true; }
         if(D.gap){ EX.exp.add(D.gap); render(); return true; }
@@ -4259,7 +4550,11 @@ const SK=(()=>{
         if(D.seenm){ toggleM(D.seenm); render(); return true; }
         if(D.verdict){ const st=rvSt(); st.verdict=st.verdict===D.verdict?'':D.verdict; rvSave(); render(); return true; }
         if(D.mtab||D.mline){ go({k:'m',id:D.m,tab:D.mtab||'code',line:D.mline?+D.mline:null}); return true; }
-        if(b.classList.contains('rv-l')){ if(e.target.closest('button,a')) return false; const k=b.dataset.rk; EX.hl=k; view.querySelectorAll('.rv-l.hl').forEach(x=>x.classList.remove('hl')); b.classList.add('hl'); return true; }
+        if(b.classList.contains('rv-l')){ if(e.target.closest('button,a')) return false; const k=b.dataset.rk; EX.hl=k; view.querySelectorAll('.rv-l.hl').forEach(x=>x.classList.remove('hl')); b.classList.add('hl');
+          // the side panel follows the method of the line you click
+          const F=EX.focus&&EX.focus.k==='f'&&rv().byPath.get(EX.focus.id), n=k.startsWith('n:')?+k.slice(2):null, m=F&&F.src&&n?EX.M.methodAt(SQ.graph,F.src,n):null;
+          if(m&&m.id!==fileSideM(F)&&sideTab()!=='info'){ EX.sideM=m.id; render(); } else if(m) EX.sideM=m.id;
+          return true; }
         return false; }
       // c: a note on the clicked line, else on the first changed line here
       function noteHere(){ const R=rv(), f=EX.focus; if(!R||!f) return;
@@ -4307,13 +4602,14 @@ const SK=(()=>{
         else if(f.k==='rv') v=rvHomeView();
         else if(f.k==='f') v=fileView(f.id);
         else v=typeView(f.id);
-        view.innerHTML=bar+(f?`<div class="ex-body"><div class="ex-col">${v.l}</div><div class="ex-col ex-center">${v.c}</div><div class="ex-col">${v.r}</div></div>`:`<div class="ex-body" style="grid-template-columns:1fr"><div class="ex-col ex-center">${v.c}</div></div>`);
+        const sideCls=f&&(f.k==='m'||f.k==='f')&&sideTab()!=='info'?' side-dg'+(ui.exWide?' side-wide':''):'';
+        view.innerHTML=bar+rvTopHtml()+(f?`<div class="ex-body${sideCls}"><div class="ex-col">${v.l}</div><div class="ex-col ex-center">${v.c}</div><div class="ex-col">${v.r}</div></div>`:`<div class="ex-body" style="grid-template-columns:1fr"><div class="ex-col ex-center">${v.c}</div></div>`);
         const c=view.querySelector('.ex-center'); if(c){ c.scrollTop=prevScroll; const h=c.querySelector('.hl'); if(h&&top) h.scrollIntoView({block:'center'}); }
         const on=view.querySelector('.rv-file.on'); if(on&&top) on.scrollIntoView({block:'nearest'});
         if(EX.nedFocus){ EX.nedFocus=false; const ta=view.querySelector('.rv-nta'); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); ta.closest('.rv-ned').scrollIntoView({block:'nearest'}); } }
         starts(); }
       const rvBtn=f=>{ if(!SQ.diff||!SQ.changes) return ''; const P=rvProgress(); return `<button class="btn${f&&(f.k==='rv'||f.k==='f')?' on':''}" data-rvhome title="The merge request file by file, things to check, your notes (r)">Review${P?` <span class="rv-badge">${P.n}/${P.of}</span>`:''}</button>`; };
-      EXR=why=>{ EX.rv=null; EX.ned=null; infoCache.clear();
+      EXR=why=>{ EX.rv=null; EX.ned=null; infoCache.clear(); dgCache.clear(); EX.sideM=null;
         if(why==='loaded'){ EX.M=null; EX.focus=null; EX.hist=[]; EX.hi=-1; EX.exp=new Set(); }
         if(SQ.changes&&SQ.diff&&!EX.focus){ EX.focus={k:'rv',id:'rv'}; EX.hist=EX.hist.slice(0,EX.hi+1); EX.hist.push(EX.focus); EX.hi=EX.hist.length-1; }   // a merge request just loaded: start on its review
         if(!SQ.diff&&EX.focus&&(EX.focus.k==='rv'||EX.focus.k==='f')){ EX.focus=null; EX.hist=EX.hist.filter(h=>h.k!=='rv'&&h.k!=='f'); EX.hi=EX.hist.length-1; }
@@ -4324,7 +4620,7 @@ const SK=(()=>{
         if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)||e.target.isContentEditable||e.metaKey||e.ctrlKey||e.altKey) return false;
         const R=rv(); if(!R) return false; const f=EX.focus, F=f&&f.k==='f'?R.byPath.get(f.id):null;
         if(e.key===']'||e.key==='['){ e.preventDefault(); const i=F?R.files.indexOf(F):-1, n=e.key===']'?R.files[i+1]:R.files[i<0?R.files.length-1:i-1]; if(n) go({k:'f',id:n.path}); else toast(e.key===']'?'That was the last file':'That was the first file'); return true; }
-        if(e.key==='n'){ e.preventDefault(); const n=nextUnseen(F); if(n) go({k:'f',id:n.path}); else toast('You have viewed every file'); return true; }
+        if(e.key==='n'){ e.preventDefault(); rvDoNext(); return true; }
         if(e.key==='v'){ if(F){ e.preventDefault(); const on=toggleF(F); render(); toast(on?'Viewed':'Not viewed'); return true; } if(f&&f.k==='m'&&SQ.changes.methods.has(f.id)){ e.preventDefault(); const on=toggleM(f.id); render(); toast(on?'Viewed':'Not viewed'); return true; } return false; }
         if(e.key==='c'){ e.preventDefault(); noteHere(); return true; }
         if(e.key==='r'){ e.preventDefault(); go({k:'rv',id:'rv'}); return true; }
@@ -4350,17 +4646,20 @@ const SK=(()=>{
           if(a==='viewed'){ toggleF(F); render(); } else { if(!was) toggleF(F); const n=nextUnseen(F); if(n) go({k:'f',id:n.path}); else { go({k:'rv',id:'rv'}); toast('Every file viewed: time for the verdict'); } } }
         else if(a==='whole'){ EX.whole=!EX.whole; render(); }
         else if(a==='note') noteHere();
-        else if(a==='rvcopy'){ const t=rvMd(); navigator.clipboard.writeText(t).then(()=>toast('Review copied as Markdown'),()=>toast('The browser did not allow copying; use Save .md')); }
+        else if(a==='rvcopy') rvCopy();
         else if(a==='rvsave'){ const I=SQ.mrMeta&&SQ.mrMeta.info, name=('review-'+(I?I.ref+'-'+I.title:'diff')).replace(/[^\w.-]+/g,'-').replace(/-+/g,'-').slice(0,80)+'.md';
-          const url=URL.createObjectURL(new Blob([rvMd()],{type:'text/markdown'})), x=document.createElement('a'); x.href=url; x.download=name; document.body.appendChild(x); x.click(); x.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000); }
+          const url=URL.createObjectURL(new Blob([rvMd()],{type:'text/markdown'})), x=document.createElement('a'); x.href=url; x.download=name; document.body.appendChild(x); x.click(); x.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000); rvSt().shared=true; rvSave(); render(); }
         else if(a==='rvclear'){ if(!EX.clearArm){ EX.clearArm=true; render(); setTimeout(()=>{ if(EX.clearArm){ EX.clearArm=false; render(); } },4000); return; } EX.clearArm=false; const st=rvSt(); st.notes=[]; st.summary=''; st.verdict=''; rvSave(); render(); toast('Notes deleted'); }
-        else if(a==='seq'||a==='flow'){ const m=SQ.graph.methods.get(EX.focus.id); if(!m) return;
+        else if(a==='seq'||a==='flow'){ const m=SQ.graph.methods.get(t.dataset.id||EX.focus.id); if(!m) return;
           setMode('sketch'); setTimeout(()=>{ if(a==='flow') seqDetail(m.id,'flow');
             else { const spec=m.owner.name+'.'+m.sig; $('#seqStart').value=spec; $('#seqEnd').value=''; ui.seqStart=spec; ui.seqEnd=''; save(); SQ.last=null; $('#seqDraw').click(); } },30); }
       });
       view.addEventListener('change',e=>{ if(e.target.id!=='exGo') return; const v=e.target.value.trim(), f=EX.find.get(v)||[...EX.find.entries()].find(([k])=>k.toLowerCase().startsWith(v.toLowerCase()))?.[1]; if(f) go(f); else toast('Nothing called that in the project'); });
       view.addEventListener('keydown',e=>{ if(e.target.id==='exGo'&&e.key==='Enter') e.target.dispatchEvent(new Event('change',{bubbles:true}));
         if(e.target.classList.contains('rv-nta')){ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); saveNote(); } else if(e.key==='Escape'){ e.preventDefault(); EX.ned=null; render(); } } });
+      view.addEventListener('change',e=>{ const t=e.target;
+        if(t.dataset.dgopt){ ui[t.dataset.dgopt]=t.type==='checkbox'?t.checked:+t.value; save(); render(); }
+        else if(t.dataset.sidepick!=null){ EX.sideM=t.value; render(); } });
       view.addEventListener('input',e=>{ if(e.target.id==='rvSummary'){ rvSt().summary=e.target.value; rvSave(); } else if(e.target.classList.contains('rv-nta')&&EX.ned) EX.ned.text=e.target.value; });
       $('#exPick').addEventListener('click',()=>$('#seqDir').click());
       // the merge request fields here drive the ones in Sketch's Code card (one loader, one token store)

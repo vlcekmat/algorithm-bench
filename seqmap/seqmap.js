@@ -21,7 +21,7 @@ const FRONTENDS = { java, kotlin, python, cpp };
 export const API = 7;   // 3: participant roles, data types (diagram.data); 4: diffs (review), argument labels, data depth; 5: explore, Python; 6: C++, explore maps; 7: review in Explore
 export { langOf, findMethods, symbolList, toPlantUML, toMermaid, parseTrace, ROLES, ROLE_STYLE, roleOf };
 export { exploreIndex, methodInfo, typeInfo, overview, layerMap, methodMap, typeMap } from './explore.js';
-export { reviewFiles, reviewChecks, reviewMarkdown, impact, methodAt, permalink, hash, NOTE_KINDS } from './review.js';
+export { reviewFiles, reviewChecks, reviewMarkdown, impact, methodAt, permalink, hash, NOTE_KINDS, changeMap, LAYERS } from './review.js';
 export { parseDiff };
 
 // directories that never hold the code you want to trace
