@@ -414,8 +414,8 @@ svg.hot .mp-e{opacity:.1}svg.hot .mp-e.on{opacity:1;stroke:var(--accent)}svg.hot
 .fc-e{stroke:var(--muted);stroke-width:1.3;fill:none}.fc-ah{fill:var(--muted)}.fc-yn{fill:var(--muted);font:600 11px var(--f-ui)}
 .fc-fr rect{fill:color-mix(in srgb,var(--surface) 55%,transparent);stroke:var(--muted);stroke-width:1.1;stroke-dasharray:6 4}.fc-fr .fh,.fc-fh{fill:var(--muted);font:600 12px var(--f-mono)}.fc-fr.added rect{stroke:var(--done)}.fc-fr.changed rect{stroke:var(--cmp)}.fc-sep{stroke:var(--line);stroke-dasharray:4 4}
 .cd-b{cursor:pointer}.cd-b .box{fill:var(--surface);stroke:var(--line);stroke-width:1.3}.cd-b:hover .box{stroke:var(--accent);stroke-width:2}.cd-b.added .box{stroke:var(--done);stroke-width:2}.cd-b.changed .box{stroke:var(--cmp);stroke-width:2}
-.cd-b .sep{stroke:var(--line)}.cd-b .st{fill:var(--muted);font:italic 10.5px var(--f-ui)}.cd-b .nm{fill:var(--fg);font:600 13px var(--f-ui)}.cd-b .fd{fill:var(--fg);font:12px var(--f-mono)}
-.cd-b .fd.added{fill:var(--done);font-weight:600}.cd-b .fd.changed{fill:var(--cmp);font-weight:600}.cd-b .fd.removed{fill:var(--swap);text-decoration:line-through}
+.cd-b .sep{stroke:var(--line)}.cd-b .st{fill:var(--muted);font:italic 10.5px var(--f-ui)}.cd-b .nm{fill:var(--fg);font:600 13px var(--f-ui)}.cd-b .fd,.cs .fd{fill:var(--fg);font:12px var(--f-mono)}
+.cd-b .fd.added,.cs .fd.added{fill:var(--done);font-weight:600}.cd-b .fd.changed,.cs .fd.changed{fill:var(--cmp);font-weight:600}.cd-b .fd.removed,.cs .fd.removed{fill:var(--swap);text-decoration:line-through}
 .kb:not(g){outline:2.5px solid var(--accent)!important;outline-offset:1px;border-radius:5px;background-color:color-mix(in srgb,var(--accent) 10%,transparent)}
 .kb:not(g):focus-visible{outline:2.5px solid var(--accent)}
 g.kb .box,g.kb>rect:first-child{stroke:var(--accent)!important;stroke-width:3!important}.cs .cs-r.kb rect{fill:color-mix(in srgb,var(--accent) 22%,transparent);stroke:var(--accent);stroke-width:1.5}
@@ -424,6 +424,7 @@ g.kb{outline:none}g:focus{outline:none}
 .kbh-card{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:18px 22px;max-width:860px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .kbh-card h3{margin:0 0 6px}.kbh-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 28px}
 .kbh-sec h4{margin:12px 0 6px}.kbh-grid{display:grid;grid-template-columns:max-content 1fr;gap:6px 12px;align-items:baseline;font-size:13.5px}.kbh-grid kbd,.kbh-card kbd{font:600 12px var(--f-mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--surface-2);white-space:nowrap}
+.ex-more{margin:4px 0;font-size:12.5px;padding:3px 10px;align-self:flex-start}
 .btn.danger{color:var(--swap);border-color:var(--swap);font-weight:600}
 .rt-sum{flex:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 20px;margin-bottom:6px}.rt-sum h4{margin:8px 0 6px}
 .rt-hooks{display:flex;flex-direction:column;gap:3px}.rt-hk{all:unset;cursor:pointer;font-size:12.5px;padding:2px 6px;border-radius:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rt-hk:hover{background:var(--surface-2)}.rt-hk b{color:#0d9488}.rt-hk code{color:var(--muted);font:11.5px var(--f-mono)}
@@ -4478,7 +4479,7 @@ const SK=(()=>{
         if(!vis.length) body=`<p class="ex-empty">${r.hits.length?'Nothing with these filters. Switch some back on above.':'Nothing in the project uses it.'+(T.k==='m'?' It may be called by the framework, through reflection, or from code that is not loaded (tests are skipped).':'')}</p>`;
         // left: who uses it, and what is not counted
         const U=EX.M.usedBySummary({hits:vis});
-        const l=`<h4>Used by (${U.length})</h4><div class="ex-list">${U.slice(0,60).map(x=>`<div>${x.k==='m'?mLink(mRef(x.id)):tLink(x.id,x.name)}<div class="ex-sub">${x.kinds.map(k=>UK[k]||k).join(', ')}${x.n>1?` · ${x.n}×`:''}</div></div>`).join('')||'<p class="ex-empty">No method or class among the sure ones.</p>'}</div>
+        const l=`<h4>Used by (${U.length})</h4><div class="ex-list">${moreList('ub:'+path,U.slice(0,60).map(x=>`<div>${x.k==='m'?mLink(mRef(x.id)):tLink(x.id,x.name)}<div class="ex-sub">${x.kinds.map(k=>UK[k]||k).join(', ')}${x.n>1?` · ${x.n}×`:''}</div></div>`))||'<p class="ex-empty">No method or class among the sure ones.</p>'}</div>
           <h4>Not counted</h4><p class="small muted" style="margin:0">${r.other?`${pl(r.other,'place')} where <code>${esc(r.target.name)}</code> means something else (another class, method or variable of the same name).`:'Nothing else has this name.'}${r.inside?` ${pl(r.inside,'use')} inside ${esc(T.display)} itself.`:''} Tests and files outside the analyzed languages are not searched.</p>`;
         // right: the code around the selected one
         const h=vis[F.sel]; let rt='';
@@ -4560,7 +4561,7 @@ const SK=(()=>{
 
       function methodView(id){
         const inf=minfo(id); if(!inf) return {l:'',c:`<p class="ex-empty">This method is not in the loaded project any more.</p>`,r:''};
-        const callers=inf.callers.length?inf.callers.map(c=>`<div>${mLink(c)}<div class="ex-sub">line ${c.atLine}</div></div>`).join(''):`<p class="ex-empty">Nothing in the project calls it. It is an entry point: a route, a job, a listener, a test, or something the framework calls.</p>`;
+        const callers=inf.callers.length?moreList('cb:'+id,inf.callers.map(c=>`<div>${mLink(c)}<div class="ex-sub">line ${c.atLine}</div></div>`)):`<p class="ex-empty">Nothing in the project calls it. It is an entry point: a route, a job, a listener, a test, or something the framework calls.</p>`;
         const R=rv(), dk=R&&SQ.changes.methods.get(id), IM=dk?imp(id):null;
         const l=(IM&&IM.entries.length?`<h4>Reached from (${IM.entries.length})</h4><div class="ex-list">${IM.entries.slice(0,40).map(x=>mLink(mRef(x))).join('')}</div><p class="small muted" style="margin:0">Entry points whose calls lead here: what this change can affect.</p>`:'')
           +`<h4>Called by (${inf.callers.length})</h4><div class="ex-list">${callers}</div>`+(()=>{ const UR=useRes('m:'+id); if(!UR) return ''; const n=UR.hits.filter(h=>h.sure!=='mention').length, refs=UR.hits.filter(h=>h.sure==='yes'&&(h.kind==='reference'||h.kind==='implements'||h.kind==='import'));
@@ -4597,7 +4598,7 @@ const SK=(()=>{
       function typeView(fqn){
         const t=EX.M.typeInfo(SQ.graph,fqn,{changes:SQ.changes}); if(!t) return {l:'',c:'<p class="ex-empty">This type is not in the loaded project any more.</p>',r:''};
         const UR=useRes('t:'+fqn), UB=UR?EX.M.usedBySummary({hits:UR.hits.filter(h=>h.sure==='yes')}):[], nU=UR?UR.hits.filter(h=>h.sure!=='mention').length:0;
-        const l=`<h4>Used by (${UB.length})</h4><div class="ex-list">${UB.slice(0,40).map(x=>`<div>${x.k==='m'?mLink(mRef(x.id)):tLink(x.id,x.name)}<div class="ex-sub">${x.kinds.map(k=>UK[k]||k).join(', ')}${x.n>1?` · ${x.n}×`:''}</div></div>`).join('')||`<p class="ex-empty">${t.facade?'No other file imports it.':'Nothing in the project uses it.'}</p>`}${UB.length>40?`<p class="small muted" style="margin:0">and ${UB.length-40} more</p>`:''}</div>
+        const l=`<h4>Used by (${UB.length})</h4><div class="ex-list">${moreList('ut:'+fqn,UB.slice(0,40).map(x=>`<div>${x.k==='m'?mLink(mRef(x.id)):tLink(x.id,x.name)}<div class="ex-sub">${x.kinds.map(k=>UK[k]||k).join(', ')}${x.n>1?` · ${x.n}×`:''}</div></div>`))||`<p class="ex-empty">${t.facade?'No other file imports it.':'Nothing in the project uses it.'}</p>`}${UB.length>40?`<p class="small muted" style="margin:0">and ${UB.length-40} more</p>`:''}</div>
           <button class="btn${nU?' primary':''}" data-usage="t:${esc(fqn)}" title="Every place, line by line (f)">${(nU)===1?'The one usage':`All ${nU} usages`}, line by line →</button>`
           +(t.heldBy.length?`<h4>Held by</h4><div class="ex-list">${t.heldBy.map(h=>`<div>${tLink(h.id,h.name)}<span class="small muted">.${esc(h.field)}</span></div>`).join('')}</div>`:'');
         const head=`<div class="ex-head"><div class="meta"><i class="ex-dot" style="background:${RC[t.role]||RC.other}"></i><span>${esc(RN[t.role]||'')}</span><span class="ex-chip">${esc(t.facade?'module':t.kind)}</span>${t.annotations.slice(0,4).map(a=>`<span class="ex-chip">@${esc(cut(a,30))}</span>`).join('')}</div>
@@ -4606,7 +4607,7 @@ const SK=(()=>{
         const consts=t.constants.length?`<h4>Values</h4><div class="ex-vars">${t.constants.slice(0,60).map(c=>`<span class="ex-var">${esc(cut(typeof c==='string'?c:c.n||c.name||'',40))}</span>`).join('')}</div>`:'';
         const methods=`<h4>Methods (${t.methods.length})</h4><div class="ex-list">${t.methods.map(m=>`<div>${mLink(m)}</div>`).join('')||'<p class="ex-empty">None.</p>'}</div>`;
         const r=`<h4>Extends / implements</h4><div class="ex-list">${t.supers.map(s=>s.inProject?`<div>${tLink(s.id,s.name)}</div>`:`<div class="small muted">${esc(cut(s.name,60))} (library)</div>`).join('')||'<p class="ex-empty">Nothing.</p>'}</div>
-          <h4>Subtypes (${t.subs.length})</h4><div class="ex-list">${t.subs.map(s=>`<div>${tLink(s.id,s.name)}</div>`).join('')||'<p class="ex-empty">None.</p>'}</div>`;
+          <h4>Subtypes (${t.subs.length})</h4><div class="ex-list">${moreList('st:'+fqn,t.subs.map(s=>`<div>${tLink(s.id,s.name)}</div>`))||'<p class="ex-empty">None.</p>'}</div>`;
         // the map folds away (remembered); below it the class as lists, as a diagram, or as code
         const open=ui.exTMap!==false, TT=ui.exTTab||'members', T=SQ.graph.types.get(fqn);
         const mapSec=`<div class="ex-fold"><button class="ex-foldh" data-act="tmap" aria-expanded="${open}"><span class="ar">${open?'▾':'▸'}</span>Map<span class="small muted">${open?'':`${pl(UB.length,'user')} · ${pl(t.supers.length+t.subs.length,'related type')}`}</span></button>${open?typeMapHtml(fqn):''}</div>`;
@@ -4624,6 +4625,10 @@ const SK=(()=>{
 
       // the class as a diagram: its fields and methods (with types) in one box, what it extends above, its subtypes below,
       // the project types its fields hold on the right; hover a method to see the fields it touches, a field to see who touches it
+      // a long side list: the first few, the rest behind "Show all" (remembered per page while you stay in the project)
+      const moreOpen=new Set();
+      function moreList(key,items,n=12){ if(items.length<=n+3||moreOpen.has(key)) return items.join('');
+        return items.slice(0,n).join('')+`<button class="btn ex-more" data-more="${esc(key)}">Show all ${items.length}</button>`; }
       function structHtml(fqn,t,T){
         if(!T) return '<p class="ex-empty">Not in the project.</p>';
         const F12='12px '+monoFont, NM='600 13px '+uiFont, RH=18, fu=fieldUse(fqn,t);
@@ -4632,15 +4637,19 @@ const SK=(()=>{
         const mRows=ms.map(({r,m},j)=>{ const inf=minfo(r.id), nm=m.ctor?(T.simple||T.name):m.name;
           const sig=`${nm}(${(inf&&inf.params||[]).map(p=>p.n+(p.text?': '+p.text:'')).join(', ')})${inf&&inf.ret&&inf.ret.text?': '+inf.ret.text:''}`;
           return {k:'m',j,id:r.id,t:`${m.isPrivate?'−':'+'} ${sig}`,st:m.isStatic&&!t.facade&&t.kind!=='object',ab:m.abstract,ctor:m.ctor,diff:r.diff}; });
+        // a huge class: the first fields and methods, the rest behind "Show all members"
+        const allRows=ui.exCsAll, MF=20, MM=30, fAll=fRows.length, mAll=mRows.length, cut0=!allRows&&(fAll>MF+4||mAll>MM+4);
+        if(cut0){ if(fAll>MF+4) fRows.length=MF; if(mAll>MM+4) mRows.length=MM; }
+        const fMore=fAll-fRows.length, mMore=mAll-mRows.length;
         const stereo=t.facade?'module':t.kind==='class'?(T.decl&&T.decl.data?'data':''):t.kind;
         const W=Math.round(Math.min(620,Math.max(260,tw(t.name,NM)+80,...[...fRows,...mRows].map(r=>tw(r.t,F12)+30))));
-        const HH=stereo?44:36, fH=Math.max(1,fRows.length)*RH+10, mH=Math.max(1,mRows.length)*RH+10, BH=HH+fH+mH;
+        const HH=stereo?44:36, fH=(Math.max(1,fRows.length)+(fMore?1:0))*RH+10, mH=(Math.max(1,mRows.length)+(mMore?1:0))*RH+10, BH=HH+fH+mH;
         // the boxes around it
         const small=(id,name,sub)=>({id,name,sub,w:Math.round(Math.min(230,Math.max(110,tw(name,NM)+30,sub?tw(sub,'11px '+uiFont)+30:0))),h:sub?44:32});
         const sup=t.supers.slice(0,6).map(x=>small(x.inProject?x.id:null,x.name.split('.').pop(),x.inProject?(SQ.graph.types.get(x.id)||{}).kind:'library'));
         const sub=t.subs.slice(0,8).map(x=>small(x.id,x.name.split('.').pop(),(SQ.graph.types.get(x.id)||{}).kind));
         const assoc=[]; const seen=new Set();
-        fRows.forEach(r=>{ for(const id of r.f.ids||[]) if(id!==fqn&&!seen.has(id)&&SQ.graph.types.has(id)){ seen.add(id); const T2=SQ.graph.types.get(id); assoc.push({...small(id,T2.name.split('.').pop(),T2.kind),row:r}); break; } });
+        fRows.forEach(r=>{ if(assoc.length>=12&&!allRows) return; for(const id of r.f.ids||[]) if(id!==fqn&&!seen.has(id)&&SQ.graph.types.has(id)){ seen.add(id); const T2=SQ.graph.types.get(id); assoc.push({...small(id,T2.name.split('.').pop(),T2.kind),row:r}); break; } });
         const rowW=a=>a.reduce((s,b)=>s+b.w,0)+Math.max(0,a.length-1)*16;
         const AX=assoc.length?W+90:0, AW=assoc.length?Math.max(...assoc.map(a=>a.w)):0;
         const TOP=sup.length?sup[0].h+56:8, BOT=sub.length?56+44:8;
@@ -4667,12 +4676,14 @@ const SK=(()=>{
           <line class="sep" x1="${cx}" y1="${fy}" x2="${cx+W}" y2="${fy}"/><line class="sep" x1="${cx}" y1="${my}" x2="${cx+W}" y2="${my}"/></g>`);
         fRows.forEach((r,i)=>out.push(row(r,fy+5+i*RH,fUse[i])));
         if(!fRows.length) out.push(`<text class="cs-none" x="${cx+12}" y="${fy+18}">no fields</text>`);
+        else if(fMore) out.push(`<text class="cs-none" x="${cx+12}" y="${fy+18+fRows.length*RH}">+${pl(fMore,'more field')}</text>`);
         mRows.forEach((r,j)=>out.push(row(r,my+5+j*RH,mUse[j])));
         if(!mRows.length) out.push(`<text class="cs-none" x="${cx+12}" y="${my+18}">no methods</text>`);
+        else if(mMore) out.push(`<text class="cs-none" x="${cx+12}" y="${my+18+mRows.length*RH}">+${pl(mMore,'more '+(t.facade?'function':'method'))}</text>`);
         const H=Math.max(sub.length?sy+44:0,ay,by+BH)+10;
         const svg=`<div class="mp-wrap cs-wrap"><svg class="cd cs" viewBox="0 0 ${Math.ceil(SW)} ${Math.ceil(H)}" width="${Math.ceil(SW)}" style="width:100%;max-width:${Math.ceil(SW)}px;min-width:${Math.round(SW*.62)}px" role="group" aria-label="${esc('Structure of '+t.name)}"><defs>`+`<marker id="csI" viewBox="0 0 12 12" refX="11" refY="6" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path class="cs-tri" d="M1,1 L11,6 L1,11 z"/></marker><marker id="csA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" class="cd-ah"/></marker></defs>${lines.join('')}${out.join('')}</svg></div>`;
         const busy=mRows.map((m,j)=>[m,mUse[j]?mUse[j].split(' ').length:0]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
-        return `<div class="dg-bar"><span class="small muted">${pl(fRows.length,'field')} · ${pl(mRows.length,t.facade?'function':'method')}${t.supers.length?` · extends / implements ${t.supers.length}`:''}${t.subs.length?` · ${pl(t.subs.length,'subtype')}`:''}</span></div>${svg}
+        return `<div class="dg-bar"><span class="small muted">${pl(fAll,'field')} · ${pl(mAll,t.facade?'function':'method')}${t.supers.length?` · extends / implements ${t.supers.length}`:''}${t.subs.length?` · ${pl(t.subs.length,'subtype')}`:''}</span><span class="sp"></span>${cut0||allRows&&(fAll>MF+4||mAll>MM+4)?`<button class="btn" data-act="csAll" title="A big class is drawn with its first ${MF} fields and ${MM} methods; the Members tab lists them all">${allRows?'Compact':'Show all members'}</button>`:''}</div>${svg}
           <div class="mp-key"><span><b>+</b> public · <b>−</b> private · <u>underlined</u> static · <i>italic</i> abstract</span>${keyLine('cs-k','extends / implements')}${keyLine('','holds it in a field')}<span>Hover a method to light up the fields it reads (blue) and writes (amber); hover a field to see which methods use it. Click to open.</span></div>
           ${busy.length?`<p class="small muted" style="margin:6px 0 0">Touches the most fields: ${busy.slice(0,3).map(([m,n])=>`<b>${esc(cut(m.t.slice(2).split('(')[0],30))}</b> (${pl(n,'field')})`).join(', ')}.</p>`:''}`; }
 
@@ -5443,6 +5454,7 @@ const SK=(()=>{
       view.addEventListener('click',e=>{
         if(rvClick(e)) return;
         const row=e.target.closest('[data-uhit]'); if(row&&!e.target.closest('button')){ const F=UF(), i=+row.dataset.uhit; if(F.sel===i&&e.detail>1){ const r=useRes(EX.focus.id); openHit(r&&useHits(r)[i]); return; } F.sel=i; render(); return; }
+        const mo=e.target.closest('[data-more]'); if(mo){ moreOpen.add(mo.dataset.more); render(); return; }
         const rx=e.target.closest('[data-rexp]'); if(rx){ ui.exRExp=+rx.dataset.rexp; save(); render(); return; }
         const tt=e.target.closest('[data-ttab]'); if(tt){ ui.exTTab=tt.dataset.ttab; save(); render(); return; }
         const tl=e.target.closest('[data-tl]'); if(tl&&!e.target.closest('button,a,[data-m]')&&EX.focus&&EX.focus.k==='t'){ const n=+tl.dataset.tl, T=SQ.graph.types.get(EX.focus.id), id=T&&T.file?EX.M.methodAtLine(SQ.graph,T.file.path,n):null; EX.hl=n; if(e.detail>1&&id){ go({k:'m',id,tab:'code',line:n}); return; } render(); return; }
@@ -5474,6 +5486,7 @@ const SK=(()=>{
         else if(a==='clearscope'){ setScope('',[]); render(); }
         else if(a==='allLayers'){ ui.exAllL=!ui.exAllL; save(); render(); }
         else if(a==='fAll'){ ui.exFAll=true; render(); }
+        else if(a==='csAll'){ ui.exCsAll=!ui.exCsAll; save(); render(); }
         else if(a==='tmap'){ ui.exTMap=ui.exTMap===false; save(); render(); }
         else if(a==='archTop'){ EX.archTop=true; render(); }
         else if(a==='pick') pickFolder();
