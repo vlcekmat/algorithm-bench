@@ -415,6 +415,26 @@ svg.hot .mp-e{opacity:.1}svg.hot .mp-e.on{opacity:1;stroke:var(--accent)}svg.hot
 .cd-b{cursor:pointer}.cd-b .box{fill:var(--surface);stroke:var(--line);stroke-width:1.3}.cd-b:hover .box{stroke:var(--accent);stroke-width:2}.cd-b.added .box{stroke:var(--done);stroke-width:2}.cd-b.changed .box{stroke:var(--cmp);stroke-width:2}
 .cd-b .sep{stroke:var(--line)}.cd-b .st{fill:var(--muted);font:italic 10.5px var(--f-ui)}.cd-b .nm{fill:var(--fg);font:600 13px var(--f-ui)}.cd-b .fd{fill:var(--fg);font:12px var(--f-mono)}
 .cd-b .fd.added{fill:var(--done);font-weight:600}.cd-b .fd.changed{fill:var(--cmp);font-weight:600}.cd-b .fd.removed{fill:var(--swap);text-decoration:line-through}
+.kb:not(g){outline:2.5px solid var(--accent)!important;outline-offset:1px;border-radius:5px;background-color:color-mix(in srgb,var(--accent) 10%,transparent)}
+.kb:not(g):focus-visible{outline:2.5px solid var(--accent)}
+g.kb .box,g.kb>rect:first-child{stroke:var(--accent)!important;stroke-width:3!important}.cs .cs-r.kb rect{fill:color-mix(in srgb,var(--accent) 22%,transparent);stroke:var(--accent);stroke-width:1.5}
+g.kb{outline:none}g:focus{outline:none}
+#kbHelp{position:fixed;inset:0;z-index:90;background:color-mix(in srgb,#000 35%,transparent);display:grid;place-items:center;padding:20px}
+.kbh-card{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:18px 22px;max-width:860px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.kbh-card h3{margin:0 0 6px}.kbh-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 28px}
+.kbh-sec h4{margin:12px 0 6px}.kbh-grid{display:grid;grid-template-columns:max-content 1fr;gap:6px 12px;align-items:baseline;font-size:13.5px}.kbh-grid kbd,.kbh-card kbd{font:600 12px var(--f-mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--surface-2);white-space:nowrap}
+.ex-fold{display:flex;flex-direction:column;gap:6px;flex:none}
+.ex-foldh{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:8px;font:600 11px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:2px 0}
+.ex-foldh:hover{color:var(--fg)}.ex-foldh:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}.ex-foldh .ar{width:10px;text-transform:none}.ex-foldh .small{text-transform:none;letter-spacing:0;font-weight:400}
+.cs .cs-r{cursor:pointer}.cs .cs-r rect{fill:transparent}.cs .cs-r:hover rect,.cs .cs-r.on rect{fill:color-mix(in srgb,var(--accent) 12%,transparent)}
+.cs .cs-r.rr rect{fill:color-mix(in srgb,var(--accent) 22%,transparent)}.cs .cs-r.rw rect{fill:color-mix(in srgb,var(--cmp) 30%,transparent)}
+.cs.hov .cs-r:not(.on):not(.rr):not(.rw) text{opacity:.45}
+.cs .fd.u{text-decoration:underline}.cs .fd.i{font-style:italic}.cs .fd.c{fill:var(--muted)}.cs .cs-none{fill:var(--muted);font:italic 11.5px var(--f-ui)}
+.cs .cs-me{cursor:default}.cs .cs-me:hover .box{stroke:var(--line);stroke-width:1.3}.cs .cd-b.ext{cursor:default}.cs .cd-b.ext .box{stroke-dasharray:4 3}
+.cs-inh{fill:none;stroke:var(--muted);stroke-width:1.4}.cs-tri{fill:var(--surface);stroke:var(--muted);stroke-width:1.3}
+.cs-as path{fill:none;stroke:var(--muted);stroke-width:1.3}.cs-as text{fill:var(--muted);font:11px var(--f-ui)}
+.mp-e.cs-k{stroke:var(--muted)}
+.ex-file>div.ms{border-top:1px dashed var(--line);grid-template-columns:40px 1fr auto}.ex-file .ex-mo{all:unset;cursor:pointer;margin-left:auto;padding:0 8px;font:11px var(--f-ui);color:var(--accent);opacity:0}.ex-file div:hover .ex-mo,.ex-file .ex-mo:focus-visible{opacity:1}
 .cd-e path{fill:none;stroke:var(--muted);stroke-width:1.3}.cd-e text{fill:var(--muted);font:11px var(--f-ui)}.cd-ah{fill:none;stroke:var(--muted);stroke-width:1.3}
 .mp-n.dimn{opacity:.5}
 .rv-top{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--surface)}
@@ -796,7 +816,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
           <button class="ib-s" id="skClearTb" title="Clear the board (⌘Z brings it back)" aria-label="Clear board"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5"/></svg></button>
         </div>
         <div data-for="custom"><span class="hint">Write <code>run(data, step)</code>, press <b>Run</b>. Every <code>step()</code> call becomes a frame.</span></div>
-        <div data-for="explore"><span class="hint">Click any method or type to go to it. <b>/</b> or <b>Ctrl K</b> search (<b>#</b> text in code), <b>p</b> pin, <b>f</b> find usages, a folder in a path shows only that folder (its file name opens the file). <b>[</b> / <b>]</b> (or <b>Alt + ←</b> / <b>→</b>) go back and forward. Reviewing a merge request or Claude's code: <b>n</b> does the next step, <b>u</b> line understood, <b>q</b> question, <b>}</b> / <b>{</b> next / previous file, <b>v</b> viewed, <b>c</b> note, <b>r</b> summary.</span></div>
+        <div data-for="explore"><span class="hint">Click any method or type to go to it. <b>/</b> or <b>Ctrl K</b> search (<b>#</b> text in code), <b>p</b> pin, <b>f</b> find usages, a folder in a path shows only that folder (its file name opens the file). <b>[</b> / <b>]</b> (or <b>Alt + ←</b> / <b>→</b>) go back and forward. Arrows move the cursor, <b>Enter</b> opens, <b>?</b> all keys. Reviewing a merge request or Claude's code: <b>n</b> does the next step, <b>u</b> line understood, <b>q</b> question, <b>}</b> / <b>{</b> next / previous file, <b>v</b> viewed, <b>c</b> note, <b>r</b> summary.</span></div>
         <div data-for="todo"><span class="hint"><b>Enter</b> adds the next task, <b>Backspace</b> on an empty one removes it, <b>Alt + ↑/↓</b> or the handle moves it.</span></div>
       </div>
       <div class="todo-view" data-for="todo">
@@ -4090,7 +4110,7 @@ const SK=(()=>{
       const view=$('#exView');
       const RC={controller:'var(--accent)',service:'var(--done)',repository:'var(--cmp)',integration:'var(--swap)',data:'var(--ink)',library:'var(--muted)',other:'var(--fg)'};
       const RN={controller:'Controllers / API',service:'Services',repository:'Repositories',integration:'Messaging / HTTP clients',data:'Data types',other:'Other classes',library:'Libraries'};
-      const cut=(t,n)=>{ t=String(t??''); return t.length>n?t.slice(0,n-1)+'…':t; }, pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+      const cut=(t,n)=>{ t=String(t??''); return t.length>n?t.slice(0,n-1)+'…':t; }, pl=(n,w)=>`${n} ${w}${n===1?'':/(s|x|ch|sh)$/.test(w)?'es':'s'}`;
       const tag=d=>d?`<span class="ex-tag ${d}">${d==='added'?'NEW':d==='removed'?'REMOVED':'CHANGED'}</span>`:'';
       const where=r=>r.file?`${r.file}${r.line?':'+r.line:''}`:'';
       const mLink=(r,extra='')=>r.external?`<span class="ex-m ext" title="library"><i class="ex-dot" style="background:var(--muted)"></i><span>${esc(cut(r.display,90))}</span></span>`
@@ -4113,6 +4133,7 @@ const SK=(()=>{
         for(const w of view.querySelectorAll('.mp-wrap[data-map]')){ const cs=getComputedStyle(w), r=Math.floor(w.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)), key=w.dataset.map;
           if(r>0&&Math.abs((MAPW[key]||0)-r)>6){ const cut=w.scrollWidth>w.clientWidth+1, old=MAPW[key]; MAPW[key]=r; if(cut||(old&&old<r)) again=true; }
           w.classList.toggle('scrolls',w.scrollWidth>w.clientWidth+1); }
+        for(const w of view.querySelectorAll('.mp-wrap:not([data-map])')) w.classList.toggle('scrolls',w.scrollWidth>w.clientWidth+1);
         return again; }
       { let t=0, lastW=0; new ResizeObserver(()=>{ const w=view.clientWidth; if(!w||Math.abs(w-lastW)<8) return; lastW=w; clearTimeout(t); t=setTimeout(()=>{ if(S.mode==='explore'&&view.querySelector('.mp-wrap[data-map]')&&fitMaps()) render(); },150); }).observe(view); }
       function mapSvg(cols,edges,o={}){
@@ -4182,7 +4203,10 @@ const SK=(()=>{
         for(const x of M.subs) E.push({a:x.id,b:M.center.id,kind:'inherit',title:`${x.name} extends / implements ${M.center.name}`});
         return mapSvg(cols,E,{label:'Type map',colW:184,gapX:72,minScale:.85,key:`${keyLine('','calls')}${keyLine('holds','holds it in a field (label: the field)')}${keyLine('inherit','extends / implements')}`}); }
       // hover: light up a box's lines and neighbours
-      view.addEventListener('mouseover',e=>{ const c=e.target.closest&&e.target.closest('.ex-fcard'); const box=view.querySelector('.ex-flevels');
+      view.addEventListener('mouseover',e=>{ const sv=e.target.closest&&e.target.closest('svg.cs'); if(sv){ const r=e.target.closest('.cs-r');
+          sv.querySelectorAll('.cs-r.on,.cs-r.rr,.cs-r.rw').forEach(x=>x.classList.remove('on','rr','rw')); sv.classList.toggle('hov',!!r);
+          if(r){ r.classList.add('on'); for(const u of (r.dataset.u||'').split(' ').filter(Boolean)){ const k=u.slice(0,-1), q=sv.querySelector(`.cs-r[data-k="${k}"]`); if(q) q.classList.add(u.endsWith('w')?'rw':'rr'); } } }
+        const c=e.target.closest&&e.target.closest('.ex-fcard'); const box=view.querySelector('.ex-flevels');
         if(box){ if(c&&c!==EX.hovC){ EX.hovC=c; const out=new Set(c.dataset.out.split('|')), inn=new Set(c.dataset.in.split('|')); box.classList.add('hov');
             box.querySelectorAll('.ex-fcard').forEach(x=>{ x.classList.toggle('h-me',x===c); x.classList.toggle('h-out',out.has(x.dataset.gk)); x.classList.toggle('h-in',inn.has(x.dataset.gk)); }); }
           else if(!c&&EX.hovC){ EX.hovC=null; box.classList.remove('hov'); box.querySelectorAll('.ex-fcard').forEach(x=>x.classList.remove('h-me','h-out','h-in')); } }
@@ -4427,7 +4451,8 @@ const SK=(()=>{
           <h2>${pathHtml(path,null,{big:true})}</h2>
           <div class="meta">${fac?`<button class="btn" data-usage="t:${esc(fac.fqn)}" title="Files that import this one, and calls to its functions (f)">Who uses this file</button>`:''}${ts.filter(t=>!t.facade).slice(0,4).map(t=>`<button class="btn" data-usage="t:${esc(t.fqn)}">Usages of ${esc(cut(t.name,30))}</button>`).join('')}</div></div>`;
         const MAX=4000, tl=lg?HL.lines(lines.slice(0,MAX).join('\n'),lg):null;
-        const code=lines.slice(0,MAX).map((t,i)=>`<div class="${EX.hl===i+1?'hl':''}" data-fl="${i+1}"><span class="ln">${i+1}</span><code>${tl?(tl[i]||[]).map(HL.span).join(''):esc(t)}</code></div>`).join('')+(lines.length>MAX?`<p class="ex-empty">${lines.length-MAX} more lines not shown.</p>`:'');
+        const byLine=new Map(); for(const m of g.methods.values()) if(!m.external&&m.file===path&&m.fn){ const inf=minfo(m.id); for(const c of (inf&&inf.calls)||[]) if(c.targets.length&&!c.external){ if(!byLine.has(c.line)) byLine.set(c.line,[]); byLine.get(c.line).push(c); } }
+        const code=lines.slice(0,MAX).map((t,i)=>`<div class="${EX.hl===i+1?'hl':''}" data-fl="${i+1}"><span class="ln">${i+1}</span><code>${tl?linkToks(tl[i]||[],byLine.get(i+1)):esc(t)}</code></div>`).join('')+(lines.length>MAX?`<p class="ex-empty">${lines.length-MAX} more lines not shown.</p>`:'');
         const l=`<h4>In this file</h4><div class="ex-list">${ts.filter(t=>!t.facade).map(t=>`<div>${tLink(t.fqn,t.name)} <button class="ex-pl" data-goline="${t.line}">:${t.line}</button></div>`).join('')}${ms.map(m=>`<div>${mLink(mRef(m.id))}<button class="ex-pl" data-goline="${m.line}">:${m.line}</button></div>`).join('')||'<p class="ex-empty">Nothing the analyzer understood.</p>'}</div>`;
         const sib=[...g.sources.keys()].filter(p=>p!==path&&p.startsWith(d)&&!p.slice(d.length).includes('/')).sort();
         const r=`<h4>Next to it in ${esc(cut(d||'/',40))}</h4><div class="ex-list">${sib.slice(0,80).map(p=>`<button class="ex-t" data-openfile="${esc(p)}">${esc(cut(p.slice(d.length),40))}</button>`).join('')||'<p class="ex-empty">Nothing else.</p>'}</div>`;
@@ -4529,7 +4554,89 @@ const SK=(()=>{
         const methods=`<h4>Methods (${t.methods.length})</h4><div class="ex-list">${t.methods.map(m=>`<div>${mLink(m)}</div>`).join('')||'<p class="ex-empty">None.</p>'}</div>`;
         const r=`<h4>Extends / implements</h4><div class="ex-list">${t.supers.map(s=>s.inProject?`<div>${tLink(s.id,s.name)}</div>`:`<div class="small muted">${esc(cut(s.name,60))} (library)</div>`).join('')||'<p class="ex-empty">Nothing.</p>'}</div>
           <h4>Subtypes (${t.subs.length})</h4><div class="ex-list">${t.subs.map(s=>`<div>${tLink(s.id,s.name)}</div>`).join('')||'<p class="ex-empty">None.</p>'}</div>`;
-        return {l,c:head+typeMapHtml(fqn)+fields+consts+methods,r}; }
+        // the map folds away (remembered); below it the class as lists, as a diagram, or as code
+        const open=ui.exTMap!==false, TT=ui.exTTab||'members', T=SQ.graph.types.get(fqn);
+        const mapSec=`<div class="ex-fold"><button class="ex-foldh" data-act="tmap" aria-expanded="${open}"><span class="ar">${open?'▾':'▸'}</span>Map<span class="small muted">${open?'':`${pl(UB.length,'user')} · ${pl(t.supers.length+t.subs.length,'related type')}`}</span></button>${open?typeMapHtml(fqn):''}</div>`;
+        const tabs=`<div class="ex-tabs" role="tablist">${[['members','Members'],['struct','Structure'],['code','Code']].map(([k,x])=>`<button role="tab" data-ttab="${k}" aria-selected="${TT===k}">${x}</button>`).join('')}</div>`;
+        const body=TT==='struct'?structHtml(fqn,t,T):TT==='code'?typeCodeHtml(T):fields+consts+methods;
+        return {l,c:head+mapSec+tabs+body,r}; }
+
+      // which methods of a class read or write each of its fields (from the usages engine), cached per class
+      function fieldUse(fqn,t){ const k=dgKey('fuse',fqn); if(dgCache.has(k)) return dgCache.get(k);
+        const out=new Map();
+        for(const f of t.fields.slice(0,40)){ const r=EX.M.usages(SQ.graph,'fd:'+fqn+'#'+f.n), m=new Map();
+          if(r) for(const h of r.hits) if(h.sure==='yes'&&h.where&&h.where.k==='m'&&(h.kind==='read'||h.kind==='write')) m.set(h.where.id,m.get(h.where.id)==='w'||h.kind==='write'?'w':'r');
+          out.set(f.n,m); }
+        dgCache.set(k,out); return out; }
+
+      // the class as a diagram: its fields and methods (with types) in one box, what it extends above, its subtypes below,
+      // the project types its fields hold on the right; hover a method to see the fields it touches, a field to see who touches it
+      function structHtml(fqn,t,T){
+        if(!T) return '<p class="ex-empty">Not in the project.</p>';
+        const F12='12px '+monoFont, NM='600 13px '+uiFont, RH=18, fu=fieldUse(fqn,t);
+        const ms=t.methods.map(r=>({r,m:SQ.graph.methods.get(r.id)})).filter(x=>x.m);
+        const fRows=t.fields.map((f,i)=>({k:'f',i,f,t:`${f.n}${f.text?': '+f.text:''}`,st:f.isStatic}));
+        const mRows=ms.map(({r,m},j)=>{ const inf=minfo(r.id), nm=m.ctor?(T.simple||T.name):m.name;
+          const sig=`${nm}(${(inf&&inf.params||[]).map(p=>p.n+(p.text?': '+p.text:'')).join(', ')})${inf&&inf.ret&&inf.ret.text?': '+inf.ret.text:''}`;
+          return {k:'m',j,id:r.id,t:`${m.isPrivate?'−':'+'} ${sig}`,st:m.isStatic&&!t.facade&&t.kind!=='object',ab:m.abstract,ctor:m.ctor,diff:r.diff}; });
+        const stereo=t.facade?'module':t.kind==='class'?(T.decl&&T.decl.data?'data':''):t.kind;
+        const W=Math.round(Math.min(620,Math.max(260,tw(t.name,NM)+80,...[...fRows,...mRows].map(r=>tw(r.t,F12)+30))));
+        const HH=stereo?44:36, fH=Math.max(1,fRows.length)*RH+10, mH=Math.max(1,mRows.length)*RH+10, BH=HH+fH+mH;
+        // the boxes around it
+        const small=(id,name,sub)=>({id,name,sub,w:Math.round(Math.min(230,Math.max(110,tw(name,NM)+30,sub?tw(sub,'11px '+uiFont)+30:0))),h:sub?44:32});
+        const sup=t.supers.slice(0,6).map(x=>small(x.inProject?x.id:null,x.name.split('.').pop(),x.inProject?(SQ.graph.types.get(x.id)||{}).kind:'library'));
+        const sub=t.subs.slice(0,8).map(x=>small(x.id,x.name.split('.').pop(),(SQ.graph.types.get(x.id)||{}).kind));
+        const assoc=[]; const seen=new Set();
+        fRows.forEach(r=>{ for(const id of r.f.ids||[]) if(id!==fqn&&!seen.has(id)&&SQ.graph.types.has(id)){ seen.add(id); const T2=SQ.graph.types.get(id); assoc.push({...small(id,T2.name.split('.').pop(),T2.kind),row:r}); break; } });
+        const rowW=a=>a.reduce((s,b)=>s+b.w,0)+Math.max(0,a.length-1)*16;
+        const AX=assoc.length?W+90:0, AW=assoc.length?Math.max(...assoc.map(a=>a.w)):0;
+        const TOP=sup.length?sup[0].h+56:8, BOT=sub.length?56+44:8;
+        const SW=Math.max(W+(assoc.length?90+AW:0),rowW(sup),rowW(sub))+16, cx=8;
+        const out=[], lines=[], by=TOP, fy=by+HH, my=fy+fH;
+        const boxAt=(b,x,y)=>`<g class="cd-b${b.id?'':' ext'}"${b.id?` data-t="${esc(b.id)}"`:''}><title>${esc(b.name)}</title><rect class="box" x="${x}" y="${y}" width="${b.w}" height="${b.h}" rx="8"/><text class="nm" x="${x+b.w/2}" y="${y+(b.sub?19:21)}" text-anchor="middle">${esc(fitF(b.name,b.w-16,NM))}</text>${b.sub?`<text class="st" x="${x+b.w/2}" y="${y+35}" text-anchor="middle">${esc(b.sub)}</text>`:''}</g>`;
+        // supers above, arrows up with an open triangle (extends / implements)
+        let x0=cx+(W-rowW(sup))/2; if(x0<cx) x0=cx;
+        for(const b of sup){ out.push(boxAt(b,x0,8)); lines.push(`<path class="cs-inh" d="M${cx+W/2},${by} C${cx+W/2},${by-26} ${x0+b.w/2},${8+b.h+26} ${x0+b.w/2},${8+b.h+2}" marker-end="url(#csI)"/>`); x0+=b.w+16; }
+        x0=cx+(W-rowW(sub))/2; if(x0<cx) x0=cx; const sy=by+BH+56;
+        for(const b of sub){ out.push(boxAt(b,x0,sy)); lines.push(`<path class="cs-inh" d="M${x0+b.w/2},${sy} C${x0+b.w/2},${sy-26} ${cx+W/2},${by+BH+26} ${cx+W/2},${by+BH+2}" marker-end="url(#csI)"/>`); x0+=b.w+16; }
+        if(t.subs.length>sub.length) out.push(`<text class="mp-more" x="${x0}" y="${sy+24}">+${t.subs.length-sub.length} more</text>`);
+        // what the fields hold, on the right, next to their field
+        let ay=fy; for(const a of assoc){ const ry=fy+8+a.row.i*RH+RH/2-3, y=Math.max(ay,ry-a.h/2); out.push(boxAt(a,cx+AX,y)); ay=y+a.h+10;
+          lines.push(`<g class="cs-as"><path d="M${cx+W},${ry} C${cx+W+45},${ry} ${cx+AX-45},${y+a.h/2} ${cx+AX-2},${y+a.h/2}" marker-end="url(#csA)"/><text x="${cx+W+8}" y="${ry-5}">${esc(fitF(a.row.f.n,80,'11px '+uiFont))}</text></g>`); }
+        // the class itself
+        const fUse=fRows.map(r=>[...(fu.get(r.f.n)||new Map())].map(([id,rw])=>{ const j=mRows.findIndex(m=>m.id===id); return j<0?'':'m'+j+rw; }).filter(Boolean).join(' '));
+        const mUse=mRows.map(m=>fRows.map((r,i)=>{ const rw=(fu.get(r.f.n)||new Map()).get(m.id); return rw?'f'+i+rw:''; }).filter(Boolean).join(' '));
+        const row=(r,y,u)=>{ const tx=fitF(r.t,W-24,F12);
+          return r.k==='f'?`<g class="cs-r" data-k="f${r.i}" data-u="${u}" data-usage="fd:${esc(fqn+'#'+r.f.n)}"><title>${esc(r.t)}: click for every place it is read and written${u?`\nused by ${u.split(' ').length} method(s) here`:''}</title><rect x="${cx+1}" y="${y}" width="${W-2}" height="${RH}"/><text class="fd${r.st?' u':''} ${r.f.diff||''}" x="${cx+12}" y="${y+13}">${esc(tx)}</text></g>`
+            :`<g class="cs-r" data-k="m${r.j}" data-u="${u}" data-m="${esc(r.id)}"><title>${esc(r.t)}${r.ab?' (abstract)':''}: click to open</title><rect x="${cx+1}" y="${y}" width="${W-2}" height="${RH}"/><text class="fd${r.st?' u':''}${r.ab?' i':''}${r.ctor?' c':''} ${r.diff||''}" x="${cx+12}" y="${y+13}">${esc(tx)}</text></g>`; };
+        out.push(`<g class="cd-b cs-me"><rect class="box" x="${cx}" y="${by}" width="${W}" height="${BH}" rx="8"/>
+          ${stereo?`<text class="st" x="${cx+W/2}" y="${by+15}" text-anchor="middle">«${esc(stereo)}»</text>`:''}<text class="nm" x="${cx+W/2}" y="${by+(stereo?32:24)}" text-anchor="middle">${esc(fitF(t.name,W-30,NM))}</text>
+          <line class="sep" x1="${cx}" y1="${fy}" x2="${cx+W}" y2="${fy}"/><line class="sep" x1="${cx}" y1="${my}" x2="${cx+W}" y2="${my}"/></g>`);
+        fRows.forEach((r,i)=>out.push(row(r,fy+5+i*RH,fUse[i])));
+        if(!fRows.length) out.push(`<text class="cs-none" x="${cx+12}" y="${fy+18}">no fields</text>`);
+        mRows.forEach((r,j)=>out.push(row(r,my+5+j*RH,mUse[j])));
+        if(!mRows.length) out.push(`<text class="cs-none" x="${cx+12}" y="${my+18}">no methods</text>`);
+        const H=Math.max(sub.length?sy+44:0,ay,by+BH)+10;
+        const svg=`<div class="mp-wrap cs-wrap"><svg class="cd cs" viewBox="0 0 ${Math.ceil(SW)} ${Math.ceil(H)}" width="${Math.ceil(SW)}" style="width:100%;max-width:${Math.ceil(SW)}px;min-width:${Math.round(SW*.62)}px" role="group" aria-label="${esc('Structure of '+t.name)}"><defs>`+`<marker id="csI" viewBox="0 0 12 12" refX="11" refY="6" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path class="cs-tri" d="M1,1 L11,6 L1,11 z"/></marker><marker id="csA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" class="cd-ah"/></marker></defs>${lines.join('')}${out.join('')}</svg></div>`;
+        const busy=mRows.map((m,j)=>[m,mUse[j]?mUse[j].split(' ').length:0]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+        return `<div class="dg-bar"><span class="small muted">${pl(fRows.length,'field')} · ${pl(mRows.length,t.facade?'function':'method')}${t.supers.length?` · extends / implements ${t.supers.length}`:''}${t.subs.length?` · ${pl(t.subs.length,'subtype')}`:''}</span></div>${svg}
+          <div class="mp-key"><span><b>+</b> public · <b>−</b> private · <u>underlined</u> static · <i>italic</i> abstract</span>${keyLine('cs-k','extends / implements')}${keyLine('','holds it in a field')}<span>Hover a method to light up the fields it reads (blue) and writes (amber); hover a field to see which methods use it. Click to open.</span></div>
+          ${busy.length?`<p class="small muted" style="margin:6px 0 0">Touches the most fields: ${busy.slice(0,3).map(([m,n])=>`<b>${esc(cut(m.t.slice(2).split('(')[0],30))}</b> (${pl(n,'field')})`).join(', ')}.</p>`:''}`; }
+
+      // the class's own code (its lines of the file), in colour, calls linked; double-click a line to open its method there
+      function typeCodeHtml(T){
+        if(!T||!T.file) return '<p class="ex-empty">No code for this type.</p>';
+        const path=T.file.path, src=SQ.graph.sources.get(path); if(src==null) return '<p class="ex-empty">The file is not loaded.</p>';
+        const all=src.split(/\r?\n/), a=T.facade?1:Math.max(1,T.line||1), b=T.facade?all.length:Math.min(all.length,(T.decl&&T.decl.endLine)||all.length);
+        const lg=self.HL?HL.langOf(path):'', toks=lg?HL.lines(all.slice(0,b).join('\n'),lg):null;
+        const byLine=new Map(); for(const m of T.methods) if(!m.external){ const inf=minfo(m.id); for(const c of (inf&&inf.calls)||[]) if(c.targets.length&&!c.external){ if(!byLine.has(c.line)) byLine.set(c.line,[]); byLine.get(c.line).push(c); } }
+        const starts=new Map(T.methods.filter(m=>!m.external&&m.fn).map(m=>[m.line,m]));
+        const MAX=3000, rows=[];
+        for(let n=a;n<=b&&n-a<MAX;n++){ const st=starts.get(n);
+          rows.push(`<div class="${EX.hl===n?'hl':''}${st?' ms':''}" data-tl="${n}"><span class="ln">${n}</span><code>${toks?linkToks(toks[n-1]||[],byLine.get(n)):esc(all[n-1])}</code>${st?`<button class="ex-mo" data-m="${esc(st.id)}" title="Open ${esc(st.name)}">open →</button>`:''}</div>`); }
+        return `<div class="dg-bar"><span class="small muted">${pathHtml(path,a)} · lines ${a}–${b}${T.facade?' (the whole file)':''}</span><span class="sp"></span><button class="btn" data-openfile="${esc(path)}" data-fline="${a}">Whole file</button></div>
+          <div class="ex-file">${rows.join('')}${b-a+1>MAX?`<p class="ex-empty">${b-a+1-MAX} more lines; open the whole file.</p>`:''}</div>
+          <p class="small muted" style="margin:6px 0 0">Click a name to open what it calls; double-click a line to open its method there.</p>`; }
 
       // ---- diagrams drawn right here as SVG (no board): sequence, flowchart, class boxes ----
       const monoFont=getComputedStyle(document.documentElement).getPropertyValue('--f-mono').trim()||'monospace';
@@ -5103,7 +5210,8 @@ const SK=(()=>{
         const on=view.querySelector('.rv-file.on'); if(on&&top) on.scrollIntoView({block:'nearest'});
         if(EX.nedFocus){ EX.nedFocus=false; const ta=view.querySelector('.rv-nta'); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); ta.closest('.rv-ned').scrollIntoView({block:'nearest'}); } }
         starts();
-        if(fitMaps()&&!render.fitting){ render.fitting=true; try{ render(); } finally{ render.fitting=false; } } }
+        if(fitMaps()&&!render.fitting){ render.fitting=true; try{ render(); } finally{ render.fitting=false; } }
+        if(!render.fitting) kbRestore(); }
       const rvBtn=f=>{ if(!SQ.diff||!SQ.changes) return ''; const P=rvProgress(); return `<button class="btn${f&&(f.k==='rv'||f.k==='f')?' on':''}" data-rvhome title="${SQ.bp?'Claude\'s code, line by line':'The merge request file by file, things to check, your notes'} (r)">${SQ.bp?`Claude's code <span class="rv-badge">${bpProg().n}/${bpProg().of}</span>`:`Review${P?` <span class="rv-badge">${P.n}/${P.of}</span>`:''}`}</button>`; };
       EXR=why=>{ EX.rv=null; EX.ned=null; infoCache.clear(); dgCache.clear(); EX.sideM=null;
         // a front end (JavaScript / TypeScript only): its layers are UI components, hooks, API clients and stores
@@ -5114,15 +5222,103 @@ const SK=(()=>{
         if(SQ.changes&&SQ.diff&&!EX.focus){ EX.focus={k:'rv',id:'rv'}; EX.hist=EX.hist.slice(0,EX.hi+1); EX.hist.push(EX.focus); EX.hi=EX.hist.length-1; }   // a merge request just loaded: start on its review
         if(!SQ.diff&&EX.focus&&(EX.focus.k==='rv'||EX.focus.k==='f')){ EX.focus=null; EX.hist=EX.hist.filter(h=>h.k!=='rv'&&h.k!=='f'); EX.hi=EX.hist.length-1; }
         render(true); };
+      // ---- the keyboard cursor: everything clickable in Explore can be reached and opened from the keyboard ----
+      // arrows (or h j k l) move it to the nearest thing in that direction (lists, columns, cards, boxes in diagrams, lines of code),
+      // Tab / Shift Tab in reading order, Enter opens; it is remembered per page, so going back returns to where you were
+      const KBSEL='button:not([disabled]),a[href],select,input:not([type=hidden]),summary,[data-m],[data-t],[data-usage],[data-openfile],[data-scope],[data-fl],[data-tl],[data-rk],[data-cl],[data-uhit],.cs-r,[data-line],[data-dl]';
+      const KBROW='[data-fl],[data-tl],[data-rk],[data-cl],[data-uhit]';
+      const KB={el:null,on:false,page:null,mem:new Map()};
+      const kbPage=()=>EX.focus?EX.focus.k+':'+EX.focus.id:'home';
+      const kbTyping=t=>t&&(['INPUT','TEXTAREA','SELECT'].includes(t.tagName)||t.isContentEditable);
+      function kbList(){ const out=[];
+        for(const el of view.querySelectorAll(KBSEL)){
+          const up=el.parentElement&&el.parentElement.closest(KBSEL); if(up&&view.contains(up)) continue;   // only the outermost: a line of code, not the links in it
+          if(!el.getClientRects().length) continue;                                                           // folded away or hidden
+          out.push(el); }
+        return out; }
+      const kbSig=el=>{ const d=el.dataset||{}; return el.tagName+'|'+Object.keys(d).filter(k=>k!=='u').sort().map(k=>k+'='+d[k]).join('&')+'|'+(el.textContent||'').trim().slice(0,40); };
+      function kbShow(el,{scroll=true,focus=true}={}){
+        view.querySelectorAll('.kb').forEach(x=>x.classList.remove('kb'));
+        KB.el=el; KB.page=kbPage(); if(!el) return;
+        el.classList.add('kb'); KB.on=true;
+        if(el.matches('[data-uhit]')&&EX.focus&&EX.focus.k==='u'){ const F=UF(); if(F.sel!==+el.dataset.uhit){ F.sel=+el.dataset.uhit; render(); return; } }
+        const L=kbList(), sg=kbSig(el); KB.mem.set(KB.page,{sg,idx:L.filter(x=>kbSig(x)===sg).indexOf(el)});
+        if(focus&&!kbTyping(document.activeElement)){ if(!el.matches('button,a,select,input,summary,[tabindex]')) el.setAttribute('tabindex','-1'); el.focus({preventScroll:true}); }
+        if(scroll) el.scrollIntoView({block:'nearest',inline:'nearest'});
+        el.dispatchEvent(new MouseEvent('mouseover',{bubbles:true})); }   // what hover shows (lit-up neighbours, fields a method touches) shows for the cursor too
+      function kbClear(){ view.querySelectorAll('.kb').forEach(x=>x.classList.remove('kb')); KB.el=null; KB.on=false; }
+      // where the cursor starts on a page: where it was last time, else the first thing below the page's header
+      function kbFind(L){ const m=KB.mem.get(kbPage());
+        if(m){ const same=L.filter(x=>kbSig(x)===m.sg); if(same.length) return same[Math.min(Math.max(0,m.idx),same.length-1)]; }
+        return L.find(x=>x.closest('.ex-center')&&!x.closest('.ex-head,.ex-bar,.ex-tabs,.ex-foldh,.ex-path,.dg-bar'))||L.find(x=>!x.closest('.ex-bar'))||L[0]||null; }
+      // after every render: put the cursor back (on the same thing, or the line the review moved to, or the chosen usage)
+      function kbRestore(){ if(!KB.on) return; const L=kbList(); let el=null;
+        if(KB.page===kbPage()&&KB.el){ const was=KB.el;
+          if(was.matches&&was.matches('[data-uhit]')) el=view.querySelector('.ex-urow.on');
+          else if(was.matches&&was.matches(KBROW)) el=view.querySelector('.rv-l.hl,[data-tl].hl,[data-fl].hl,.ex-code .l.hl');
+          if(!el){ const sg=kbSig(was), m=KB.mem.get(KB.page), same=L.filter(x=>kbSig(x)===sg); if(same.length) el=same[Math.min(Math.max(0,m?m.idx:0),same.length-1)]; } }
+        kbShow(el||kbFind(L),{scroll:true}); }
+      // the nearest one in a direction: gap along the direction, plus three times the sideways offset
+      function kbNear(cur,dir,L){ const a=cur.getBoundingClientRect(); let best=null,bs=Infinity;
+        const ov=(a1,a2,b1,b2)=>Math.max(0,Math.max(a1,b1)-Math.min(a2,b2));
+        for(const el of L){ if(el===cur||el.contains(cur)||cur.contains(el)) continue; const b=el.getBoundingClientRect(); let main,side;
+          if(dir==='down'){ if(b.top<a.top+3||b.top+b.height/2<=a.top+a.height/2) continue; main=Math.max(0,b.top-a.bottom); side=ov(a.left,a.right,b.left,b.right); }
+          else if(dir==='up'){ if(b.bottom>a.bottom-3||b.top+b.height/2>=a.top+a.height/2) continue; main=Math.max(0,a.top-b.bottom); side=ov(a.left,a.right,b.left,b.right); }
+          else if(dir==='right'){ if(b.left<a.left+3||b.left+b.width/2<=a.left+a.width/2) continue; main=Math.max(0,b.left-a.right); side=ov(a.top,a.bottom,b.top,b.bottom); }
+          else { if(b.right>a.right-3||b.left+b.width/2>=a.left+a.width/2) continue; main=Math.max(0,a.left-b.right); side=ov(a.top,a.bottom,b.top,b.bottom); }
+          const sc=main+3*side+(dir==='down'||dir==='up'?Math.abs(b.left-a.left)*.02:Math.abs(b.top-a.top)*.02); if(sc<bs){ bs=sc; best=el; } }
+        return best; }
+      // Enter: what a click does; on a line of code, go to what its first call calls (Shift: open the method the line is in)
+      function kbOpen(el,shift){
+        if(el.matches('[data-uhit]')){ const r=useRes(EX.focus.id), vis=r?useHits(r):[]; openHit(vis[+el.dataset.uhit]); return; }
+        if(el.matches('[data-fl],[data-tl],[data-cl]')){ const call=el.querySelector('.ex-cl[data-m]');
+          if(call&&!shift){ go({k:'m',id:call.dataset.m}); return; }
+          if(el.matches('[data-cl]')){ EX.hl=+el.dataset.cl; render(); return; }
+          el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1})); const again=view.querySelector(`[data-${el.matches('[data-tl]')?'tl':'fl'}="${el.dataset.tl||el.dataset.fl}"]`); if(again) again.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:2})); return; }
+        if(el.matches('input,select')){ el.focus(); return; }
+        if(el instanceof HTMLElement) el.click(); else el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1})); }
+      function kbHelp(show){ let d=$('#kbHelp'); if(show===false||(show==null&&d)){ if(d) d.remove(); return; }
+        d=document.createElement('div'); d.id='kbHelp'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','Keyboard keys in Explore');
+        const K=(k,t)=>`<kbd>${k}</kbd><span>${t}</span>`;
+        d.innerHTML=`<div class="kbh-card"><h3>Explore from the keyboard</h3><div class="kbh-cols">
+          <div class="kbh-sec"><h4>Move</h4><div class="kbh-grid">${K('← ↑ → ↓','the cursor to the nearest thing that way (or h j k l)')}${K('Tab / Shift Tab','next / previous in reading order')}${K('Enter','open it (a line of code: what it calls)')}${K('Shift Enter','a line of code: the method it is in')}${K('Esc','hide the cursor')}</div></div>
+          <div class="kbh-sec"><h4>Go</h4><div class="kbh-grid">${K('[ / ]','back / forward (also Alt ← / →, Backspace back)')}${K('o','overview')}${K('/ or Ctrl K','search')}${K('f','usages of what the cursor is on (or of this page)')}${K('p','pin this page')}</div></div>
+          <div class="kbh-sec"><h4>This page</h4><div class="kbh-grid">${K('t / Shift T','next / previous tab')}${K('m','fold or open the map (class page)')}${K('a','architecture: Folders ↔ Layers (overview)')}</div></div>
+          <div class="kbh-sec"><h4>Review</h4><div class="kbh-grid">${K('n','the next step')}${K('u / q / c','line understood / question / note (on the cursor\'s line)')}${K('} / {','next / previous file')}${K('v','viewed')}${K('r','summary')}</div></div>
+        </div><p class="small muted">Press <kbd>?</kbd> or Esc to close.</p></div>`;
+        d.addEventListener('click',e=>{ if(e.target===d) kbHelp(false); });
+        document.body.appendChild(d); }
+      function kbKey(e){ const k=e.key, mine=!document.activeElement||document.activeElement===document.body||view.contains(document.activeElement);
+        if($('#kbHelp')){ if(k==='Escape'||k==='?'){ e.preventDefault(); kbHelp(false); return true; } return false; }
+        if(k==='?'){ e.preventDefault(); kbHelp(true); return true; }
+        if(e.metaKey||e.ctrlKey||e.altKey) return false;
+        const dir={ArrowDown:'down',ArrowUp:'up',ArrowLeft:'left',ArrowRight:'right',j:'down',k:'up',h:'left',l:'right'}[k];
+        if(k==='Tab'&&!mine) return false;
+        if(dir||k==='Tab'){ const L=kbList(); if(!L.length) return false;
+          if(!KB.on||!KB.el||!KB.el.isConnected||KB.page!==kbPage()){ e.preventDefault(); kbShow(kbFind(L)); return true; }
+          let n=null; if(k==='Tab'){ const i=L.indexOf(KB.el); n=L[(i+(e.shiftKey?-1:1)+L.length)%L.length]; } else n=kbNear(KB.el,dir,L);
+          e.preventDefault(); if(n) kbShow(n); return true; }
+        if(k==='Enter'&&mine&&KB.on&&KB.el&&KB.el.isConnected){ if(e.defaultPrevented) return true; e.preventDefault(); const el=KB.el; kbOpen(el,e.shiftKey); return true; }
+        if(k==='Escape'&&KB.on&&!EX.ned){ kbClear(); if(view.contains(document.activeElement)) document.activeElement.blur(); return true; }
+        if(k==='Backspace'){ e.preventDefault(); back(); return true; }
+        if(k==='o'){ const b=view.querySelector('.ex-bar [data-act="home"]'); if(b){ e.preventDefault(); b.click(); return true; } }
+        if(k==='t'||k==='T'){ const tabs=[...view.querySelectorAll('.ex-tabs [role="tab"],.ex-seg [role="tab"]')].filter(x=>x.getClientRects().length); if(tabs.length){ e.preventDefault();
+            const i=tabs.findIndex(x=>x.getAttribute('aria-selected')==='true'), n=tabs[(i+(k==='T'?-1:1)+tabs.length)%tabs.length]; n.click(); const nb=[...view.querySelectorAll('.ex-tabs [role="tab"],.ex-seg [role="tab"]')].find(x=>x.getAttribute('aria-selected')==='true'); if(nb&&KB.on) kbShow(nb,{scroll:false}); return true; } }
+        if(k==='m'){ const b=view.querySelector('[data-act="tmap"]'); if(b){ e.preventDefault(); b.click(); return true; } }
+        if(k==='a'&&!EX.focus){ const seg=[...view.querySelectorAll('[data-arch]')]; const off=seg.find(x=>x.getAttribute('aria-selected')!=='true'); if(off){ e.preventDefault(); off.click(); return true; } }
+        if((k==='f'||k==='F')&&KB.on&&KB.el&&KB.el.isConnected){ const d=KB.el.dataset, key=d.usage||(d.t?'t:'+d.t:d.m?'m:'+d.m:null); if(key){ e.preventDefault(); go({k:'u',id:key}); return true; } }
+        return false; }
+      view.addEventListener('mousedown',e=>{ const el=e.target.closest&&e.target.closest(KBSEL); kbClear(); if(el&&view.contains(el)){ const L=kbList(), sg=kbSig(el); KB.mem.set(kbPage(),{sg,idx:L.filter(x=>kbSig(x)===sg).indexOf(el)}); } });
       EXK=e=>{ if(e.altKey&&e.key==='ArrowLeft'){ e.preventDefault(); back(); return true; } if(e.altKey&&e.key==='ArrowRight'){ e.preventDefault(); fwd(); return true; }
         if((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey)&&!e.altKey){ e.preventDefault(); palOpen(); return true; }
         if(!$('#exPal')?.hidden&&$('#exPal')) return false;
         if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)&&!e.target.isContentEditable){ e.preventDefault(); palOpen(); return true; }
         const typing=['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)||e.target.isContentEditable||e.metaKey||e.ctrlKey||e.altKey;
-        if(!typing&&EX.focus&&EX.focus.k==='u'){ const r=useRes(EX.focus.id), vis=r?useHits(r):[], F=UF();
+        if(!typing&&EX.focus&&EX.focus.k==='u'&&(!KB.on||!KB.el||KB.el.matches('[data-uhit]'))&&['ArrowDown','ArrowUp','j','k','Enter'].includes(e.key)){ if(!KB.on){ const L=kbList(); KB.on=true; KB.page=kbPage(); KB.el=view.querySelector('.ex-urow.on')||kbFind(L); } const r=useRes(EX.focus.id), vis=r?useHits(r):[], F=UF();
           if(e.key==='ArrowDown'||e.key==='j'){ e.preventDefault(); F.sel=Math.min(vis.length-1,F.sel+1); render(); view.querySelector('.ex-urow.on')?.scrollIntoView({block:'nearest'}); return true; }
           if(e.key==='ArrowUp'||e.key==='k'){ e.preventDefault(); F.sel=Math.max(0,F.sel-1); render(); view.querySelector('.ex-urow.on')?.scrollIntoView({block:'nearest'}); return true; }
           if(e.key==='Enter'){ e.preventDefault(); openHit(vis[F.sel]); return true; } }
+        if(!typing&&!e.target.closest('.kbh-card')&&kbKey(e)) return true;
         if(!typing&&(e.key==='f'||e.key==='F')&&SQ.graph&&EX.focus){ const f=EX.focus; let key=f.k==='t'?'t:'+f.id:f.k==='m'?'m:'+f.id:null;
           if(f.k==='f'){ const fac=[...SQ.graph.types.values()].find(t=>t.facade&&t.file&&t.file.path===f.id), one=EX.M.fileType(SQ.graph,f.id); key=fac?'t:'+fac.fqn:one?'t:'+one:null; }
           if(key){ e.preventDefault(); go({k:'u',id:key}); return true; } }
@@ -5132,6 +5328,7 @@ const SK=(()=>{
         if(e.key==='['||e.key===']'){ e.preventDefault(); if(e.key==='[') back(); else fwd(); return true; }
         // review keys: } { files, n next unviewed, v viewed, c note, r the summary
         const R=rv(); if(!R) return false; const f=EX.focus, F=f&&f.k==='f'?R.byPath.get(f.id):null;
+        if(KB.on&&KB.el&&KB.el.isConnected&&['u','q','c'].includes(e.key)){ if(KB.el.dataset.rk) EX.hl=KB.el.dataset.rk; else if(KB.el.dataset.cl) EX.hl=+KB.el.dataset.cl; }
         if(e.key==='}'||e.key==='{'){ e.preventDefault(); const i=F?R.files.indexOf(F):-1, n=e.key==='}'?R.files[i+1]:R.files[i<0?R.files.length-1:i-1]; if(n) go({k:'f',id:n.path}); else toast(e.key==='}'?'That was the last file':'That was the first file'); return true; }
         if(e.key==='n'){ e.preventDefault(); rvDoNext(null,true); return true; }
         if(e.key==='v'){ if(F){ e.preventDefault(); const on=toggleF(F); render(); toast(on?'Viewed':'Not viewed'); return true; } if(f&&f.k==='m'&&SQ.changes.methods.has(f.id)){ e.preventDefault(); const on=toggleM(f.id); render(); toast(on?'Viewed':'Not viewed'); return true; } return false; }
@@ -5148,6 +5345,8 @@ const SK=(()=>{
       view.addEventListener('click',e=>{
         if(rvClick(e)) return;
         const row=e.target.closest('[data-uhit]'); if(row&&!e.target.closest('button')){ const F=UF(), i=+row.dataset.uhit; if(F.sel===i&&e.detail>1){ const r=useRes(EX.focus.id); openHit(r&&useHits(r)[i]); return; } F.sel=i; render(); return; }
+        const tt=e.target.closest('[data-ttab]'); if(tt){ ui.exTTab=tt.dataset.ttab; save(); render(); return; }
+        const tl=e.target.closest('[data-tl]'); if(tl&&!e.target.closest('button,a,[data-m]')&&EX.focus&&EX.focus.k==='t'){ const n=+tl.dataset.tl, T=SQ.graph.types.get(EX.focus.id), id=T&&T.file?EX.M.methodAtLine(SQ.graph,T.file.path,n):null; EX.hl=n; if(e.detail>1&&id){ go({k:'m',id,tab:'code',line:n}); return; } render(); return; }
         const fl=e.target.closest('[data-fl]'); if(fl&&!e.target.closest('button')&&EX.focus&&EX.focus.k==='f'){ const n=+fl.dataset.fl, id=EX.M.methodAtLine(SQ.graph,EX.focus.id,n); EX.hl=n; if(e.detail>1&&id){ go({k:'m',id,tab:'code',line:n}); return; } render(); return; }
         const t=e.target.closest('button,[data-line],g[data-m],g[data-t],i[data-role]'); if(!t) return;
         if(t.dataset.arch){ ui.exArch=t.dataset.arch; save(); render(); return; }
@@ -5175,6 +5374,7 @@ const SK=(()=>{
         else if(a==='pin'){ const P=focusPin(); if(P) togglePin(P.k,P.id); }
         else if(a==='clearscope'){ setScope('',[]); render(); }
         else if(a==='allLayers'){ ui.exAllL=!ui.exAllL; save(); render(); }
+        else if(a==='tmap'){ ui.exTMap=ui.exTMap===false; save(); render(); }
         else if(a==='archTop'){ EX.archTop=true; render(); }
         else if(a==='pick') pickFolder();
         else if(a==='expand') expandAll(+$('#exDepth').value||3);
