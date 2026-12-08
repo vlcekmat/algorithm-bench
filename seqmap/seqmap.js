@@ -18,9 +18,11 @@ import { flowOf, annotateFlow, flowPlantUML, flowMermaid, flowPseudo, flowSteps 
 
 const FRONTENDS = { java, kotlin, python, cpp };
 // what the page can rely on; bump when the page starts using something new (2: an empty end draws the whole call tree)
-export const API = 6;   // 3: participant roles, data types (diagram.data); 4: diffs (review), argument labels, data depth; 5: explore, Python; 6: C++, explore maps
+export const API = 7;   // 3: participant roles, data types (diagram.data); 4: diffs (review), argument labels, data depth; 5: explore, Python; 6: C++, explore maps; 7: review in Explore
 export { langOf, findMethods, symbolList, toPlantUML, toMermaid, parseTrace, ROLES, ROLE_STYLE, roleOf };
 export { exploreIndex, methodInfo, typeInfo, overview, layerMap, methodMap, typeMap } from './explore.js';
+export { reviewFiles, reviewChecks, reviewMarkdown, impact, methodAt, permalink, hash, NOTE_KINDS } from './review.js';
+export { parseDiff };
 
 // directories that never hold the code you want to trace
 export const SKIP_DIR = /^(\.git|\.gradle|\.idea|build|out|target|node_modules|bin|generated|\.kotlin|cmake-build-[\w-]+|_deps|third_party|3rdparty|\.vs|\.cache|__pycache__|\.venv|venv|\.env|env|\.tox|\.nox|\.mypy_cache|\.pytest_cache|site-packages|dist|\.eggs|[\w.-]+\.egg-info|migrations)$/;
@@ -131,7 +133,9 @@ export function review(graph, files, text) {
   if (dataTypes.length) lines.push(`Data model: ${dataTypes.slice(0, 8).join(', ')}${dataTypes.length > 8 ? ` and ${dataTypes.length - 8} more` : ''}.`);
   if (changes.files.other.length) lines.push(`Other files (not analyzed): ${changes.files.other.slice(0, 6).join(', ')}${changes.files.other.length > 6 ? '...' : ''}.`);
   if (changes.files.deleted.length) lines.push(`Deleted: ${changes.files.deleted.join(', ')}.`);
-  if (changes.files.unmatched.length) lines.push(`Not in the picked folder: ${changes.files.unmatched.slice(0, 4).join(', ')}${changes.files.unmatched.length > 4 ? '...' : ''}.`);
+  // tests are left out of the analysis on purpose: only other missing files are worth a warning
+  const missing = changes.files.unmatched.filter(p => !isTestPath(p) && !/(^|\/)(tests?|__tests__|spec)\//.test(p) && !/(Test|Tests|IT|Spec|_test)\.\w+$/.test(p));
+  if (missing.length) lines.push(`Not in the picked folder: ${missing.slice(0, 4).join(', ')}${missing.length > 4 ? '...' : ''}.`);
   if (changes.mismatched) lines.push(`Warning: ${changes.mismatched} of ${changes.hunks} changed blocks do not match the code in the folder. Pick the folder with the merge request's source branch checked out, or the marks will land on the wrong lines.`);
   if (seenTwice) lines.push('Warning: some files appear more than once, which happens with a series of patches (GitLab "Email patches"). Use "Plain diff" instead, so line numbers refer to the final version.');
   return { ok: true, changes, entries, message: lines.join('\n') };

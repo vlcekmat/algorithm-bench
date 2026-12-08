@@ -18,7 +18,7 @@ const DEPTH = 12;
 
 export function buildGraph(files) {
   const types = new Map(), byPkg = new Map(), topFns = new Map();
-  const stats = { files: files.length, types: 0, methods: 0, calls: 0, resolved: 0, unresolved: 0, external: 0, unresolvedSamples: [] };
+  const stats = { files: files.length, types: 0, methods: 0, calls: 0, resolved: 0, unresolved: 0, external: 0, unresolvedSamples: [], unresolvedCalls: [] };
 
   // ---- 1. types ----
   function addType(d, fm, outer, fqnAs) {
@@ -449,6 +449,7 @@ export function buildGraph(files) {
       } else if (!R.ctor) {
         stats.unresolved++;
         if (stats.unresolvedSamples.length < 400) stats.unresolvedSamples.push(`${m.display}:${c.line} ${c.n}()`);
+        if (stats.unresolvedCalls.length < 5000) stats.unresolvedCalls.push({ from: m.id, line: c.line, name: c.n, argc: c.argc ?? null });   // (review: callers a changed signature left behind)
       }
     }
     edges.set(m.id, list);

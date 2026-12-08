@@ -309,6 +309,81 @@ svg.hot .mp-e{opacity:.1}svg.hot .mp-e.on{opacity:1;stroke:var(--accent)}svg.hot
 .ex-rolebar{display:flex;height:12px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
 .ex-rolebar i{display:block;height:100%;min-width:3px;cursor:pointer}.ex-rolebar i:hover{filter:brightness(1.15)}
 .ex-starts details>summary{font:600 11px var(--f-ui);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);cursor:pointer;padding:4px 0}
+/* Explore review: changed files, their diff, viewed marks, notes, things to check */
+.rv-prog{height:6px;border-radius:3px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;flex:none}.rv-prog i{display:block;height:100%;background:var(--done);transition:width .2s}
+.rv-prog.big{height:8px;flex:1 1 120px;max-width:240px}
+.rv-nav{display:flex;flex-direction:column;gap:1px}
+.rv-dir{font:500 11px var(--f-mono);color:var(--muted);padding:7px 6px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv-file{display:flex;align-items:center;gap:6px;border:0;background:none;color:var(--fg);font:500 12.5px var(--f-ui);padding:4px 6px;border-radius:6px;cursor:pointer;text-align:left;min-width:0;width:100%}
+.rv-file:hover{background:var(--surface-2)}.rv-file.on{background:var(--accent-soft);color:var(--accent)}
+.rv-file .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rv-file.seen:not(.on) .nm{color:var(--muted)}
+.rv-ck{flex:none;width:14px;height:14px;box-sizing:border-box;border:1.5px solid var(--line);border-radius:4px;display:grid;place-items:center;font:700 10px/1 var(--f-ui);font-style:normal;color:var(--on-accent)}
+.rv-ck.yes{background:var(--done);border-color:var(--done)}.rv-ck.stale{border-color:var(--cmp);color:var(--cmp)}.rv-ck.home{border:0;color:var(--muted);font-size:13px}
+.rv-file .st{flex:none;font:700 9.5px var(--f-ui);text-transform:uppercase;padding:0 4px;border-radius:3px;background:var(--surface-2);color:var(--muted)}.rv-file .st.added{color:var(--done)}.rv-file .st.deleted{color:var(--swap)}
+.rv-file .cnt{flex:none;font-size:11px;color:var(--muted)}.rv-file .cnt.th{color:var(--accent)}
+.rv-file .pm{flex:none;display:flex;gap:4px;font:500 11px var(--f-mono)}
+.rv-a{color:var(--done);font-family:var(--f-mono)}.rv-d{color:var(--swap);font-family:var(--f-mono)}
+.ex-bar .btn.on,.ex-head .btn.on{border-color:var(--done);color:var(--done);background:var(--done-soft)}.ex-bar .btn.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.rv-badge{font:600 11px var(--f-mono);padding:0 6px;border-radius:999px;background:var(--done-soft);color:var(--done)}
+.rv-banner{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--accent);background:var(--accent-soft);border-radius:12px;padding:10px 14px;flex-wrap:wrap}
+.rv-stats{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);font-size:12.5px}.rv-stats b{color:var(--fg);font-weight:600}
+.rv-go{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}.rv-done{color:var(--done);font-weight:600}
+.rv-head a{color:var(--accent)}.rv-head code,.rv-fhead code{font:12px var(--f-mono)}
+.rv-desc summary{cursor:pointer;font:600 12px var(--f-ui);color:var(--muted)}.rv-desc .rv-md{max-height:340px;overflow:auto;margin-top:6px}
+.rv-md{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 var(--f-ui);color:var(--fg)}.rv-md code{font:12px var(--f-mono);background:var(--surface-2);padding:0 3px;border-radius:3px}
+.rv-md pre{font:12px var(--f-mono);background:var(--surface-2);padding:6px 8px;border-radius:6px;overflow:auto;margin:4px 0;white-space:pre}.rv-md a{color:var(--accent)}
+.rv-checks{display:flex;flex-direction:column;gap:6px;flex:none}
+.rv-chk{border:1px solid var(--line);border-left:4px solid var(--k);border-radius:8px;padding:6px 10px;background:var(--surface)}
+.rv-chk.high{--k:var(--swap)}.rv-chk.med{--k:var(--cmp)}.rv-chk.low{--k:var(--muted)}.rv-chk.ok{--k:var(--done)}
+.rv-chk summary{cursor:pointer;display:flex;align-items:center;gap:10px;font-size:13px}.rv-chk .sev{font:700 10px var(--f-ui);text-transform:uppercase;letter-spacing:.05em;color:var(--k);font-style:normal;min-width:70px}
+.rv-chk summary .n{margin-left:auto;font:600 11.5px var(--f-ui);color:var(--muted)}.rv-chk p{margin:4px 0;color:var(--muted);font-size:12px}
+.rv-it{display:flex;gap:8px;align-items:baseline;border:0;background:none;color:var(--fg);text-align:left;font:12.5px var(--f-ui);padding:3px 6px;border-radius:6px;cursor:pointer;min-width:0;width:100%}
+.rv-it:hover{background:var(--accent-soft)}div.rv-it{cursor:default}div.rv-it:hover{background:none}
+.rv-it>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rv-it .loc{flex:none;font:500 11.5px var(--f-mono);color:var(--accent)}
+.rv-mt{display:flex;flex-direction:column;gap:1px;flex:none}
+.rv-mrow{display:grid;grid-template-columns:20px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:2px 4px;border-radius:6px}.rv-mrow:hover{background:var(--surface-2)}.rv-mrow.seen>.ex-m{opacity:.6}
+.rv-mrow .btn{font-size:11.5px;padding:2px 8px}
+.rv-ckb{flex:none;width:18px;height:18px;box-sizing:border-box;border:1.5px solid var(--muted);border-radius:5px;background:var(--surface);cursor:pointer;display:grid;place-items:center;font:700 11px/1 var(--f-ui);color:var(--on-accent);padding:0}
+.rv-ckb.yes{background:var(--done);border-color:var(--done)}.rv-ckb.stale{border-color:var(--cmp);color:var(--cmp)}.rv-ckb:hover{border-color:var(--done)}
+.rv-imp{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.rv-sm{display:flex;gap:6px;align-items:flex-start}.rv-sm>div{min-width:0}.rv-sm .ex-sub{padding-left:6px}
+.rv-fbar,.rv-strip{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.rv-fbar .sp,.rv-strip .sp{flex:1}
+.rv-strip{border-top:1px dashed var(--line);padding-top:8px;font-size:12px;color:var(--muted)}
+.rv-fhead h2 .dir{color:var(--muted);font-weight:400;font-size:14px}.rv-fhead h2 .fn{display:inline-block;overflow-wrap:anywhere}.rv-stale{color:var(--cmp);font-weight:600}.rv-here .ex-m,.rv-here .ex-t{font-size:12px;padding:1px 5px}
+.rv-conv{display:flex;flex-direction:column;gap:8px}.rv-conv .rv-thr{margin:2px 0 0}
+.rv-diff{font:12.5px/1.6 var(--f-mono);border:1px solid var(--line);border-radius:10px;overflow:auto;background:var(--surface);flex:none}
+.rv-l{display:flex;white-space:pre-wrap;position:relative;cursor:text}.rv-l .c{flex:1;min-width:0;overflow-wrap:anywhere;padding-left:3ch;text-indent:-3ch}
+.rv-l .o,.rv-l .n{flex:none;width:44px;text-align:right;padding-right:8px;color:var(--muted);user-select:none;font-size:11.5px}
+.rv-l .g{flex:none;width:22px;color:var(--muted);user-select:none;text-align:center}
+.rv-l.add{background:var(--done-soft)}.rv-l.del{background:var(--swap-soft)}.rv-l.add .g{color:var(--done)}.rv-l.del .g{color:var(--swap)}
+.rv-l.hl{outline:2px solid var(--accent);outline-offset:-2px}
+.rv-plus{position:absolute;left:90px;top:2px;width:18px;height:18px;border-radius:5px;border:0;background:var(--accent);color:var(--on-accent);font:700 13px/18px var(--f-ui);padding:0;cursor:pointer;opacity:0;z-index:1}
+.rv-l:hover .rv-plus,.ex-code .l:hover>.rv-plus,.rv-plus:focus-visible{opacity:1}
+.ex-code .l{position:relative}.ex-code .rv-plus{left:44px}
+.rv-hh{display:flex;gap:8px;align-items:center;padding:3px 10px;background:var(--surface-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:12px var(--f-ui);color:var(--muted)}
+.rv-hh .ex-m{font-size:12px;padding:1px 5px}.rv-diff>.rv-hh:first-child{border-top:0}
+.rv-gap{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--accent-soft);color:var(--accent);font:500 12px var(--f-ui);padding:3px 10px 3px 100px;cursor:pointer}
+.rv-gap:hover{filter:brightness(1.05)}.rv-gap:disabled{background:var(--surface-2);color:var(--muted);cursor:default}
+.rv-thr,.rv-note,.rv-ned{font:13px var(--f-ui);white-space:normal;margin:4px 12px 6px 100px;border-radius:8px;padding:7px 10px;max-width:720px}
+.ex-code .rv-thr,.ex-code .rv-note,.ex-code .rv-ned{margin-left:70px}.rv-fthr .rv-thr{margin-left:12px}
+.rv-thr{border:1px solid var(--accent);background:var(--accent-soft)}.rv-thr.res{border-color:var(--line);background:var(--surface-2);opacity:.75}
+.rv-thr>div+div{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
+.rv-res{float:right;font:700 10px var(--f-ui);text-transform:uppercase;color:var(--muted)}.rv-res.open{color:var(--accent)}
+.rv-note{border:1px solid var(--k);border-left-width:4px;background:var(--surface);display:flex;gap:10px;align-items:flex-start}
+.rv-note .rv-md{flex:1;min-width:0}.rv-note .kb{font:700 10px var(--f-ui);text-transform:uppercase;letter-spacing:.04em;color:var(--k);font-style:normal;padding-top:3px;min-width:74px}
+.rv-note .acts{display:flex;gap:4px}.rv-note .acts .btn{padding:1px 7px;font-size:11.5px}
+.k-issue{--k:var(--swap)}.k-suggestion{--k:var(--accent)}.k-question{--k:var(--cmp)}.k-nit{--k:var(--muted)}.k-praise{--k:var(--done)}
+.rv-ned{border:1.5px solid var(--accent);background:var(--surface);display:flex;flex-direction:column;gap:6px}
+.rv-ned textarea,#rvSummary{width:100%;box-sizing:border-box;font:13px var(--f-ui);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--fg);resize:vertical}
+.rv-kinds,.rv-verdict{display:flex;flex-wrap:wrap;gap:4px}
+.rv-kinds button,.rv-verdict button{border:1.5px solid var(--line);background:var(--surface);color:var(--muted);font:600 11.5px var(--f-ui);padding:2px 9px;border-radius:999px;cursor:pointer}
+.rv-verdict .v-approve{--k:var(--done)}.rv-verdict .v-changes{--k:var(--swap)}.rv-verdict .v-comment{--k:var(--accent)}
+.rv-kinds button[aria-checked=true],.rv-verdict button[aria-checked=true]{border-color:var(--k);color:var(--k);background:color-mix(in srgb,var(--k) 14%,transparent)}
+.rv-notes{display:flex;flex-direction:column;gap:2px}
+.rv-nl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;border:0;background:none;text-align:left;color:var(--fg);padding:4px 6px;border-radius:6px;cursor:pointer;font:12px var(--f-ui);width:100%}.rv-nl:hover{background:var(--surface-2)}
+.rv-nl i{font:700 9.5px var(--f-ui);text-transform:uppercase;color:var(--k,var(--muted));font-style:normal;align-self:center}.rv-nl .loc{font:11px var(--f-mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:center}.rv-nl .tx{grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv-tally{text-transform:none;letter-spacing:0;font-weight:500}.rv-tally i{font-style:normal;color:var(--k)}
+.rv-keys{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;font-size:12px;color:var(--muted);align-items:center}.rv-keys kbd{font:500 10.5px var(--f-mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--surface);color:var(--fg);justify-self:start}
 @media (max-width:1100px){.ex-body{grid-template-columns:1fr;overflow:auto}.ex-col{overflow:visible}}
 .td-wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 .td-title{font:700 24px/1.2 var(--f-display);letter-spacing:-.01em;color:var(--fg);background:transparent;border:1px solid transparent;border-radius:8px;padding:4px 8px;margin-left:-9px;width:100%}
@@ -470,8 +545,8 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
       <button role="tab" data-mode="grid" id="tab-grid">Grid <kbd>3</kbd></button>
       <button role="tab" data-mode="custom" id="tab-custom"><span class="long">Your code</span><span class="short">Code</span> <kbd>4</kbd></button>
       <button role="tab" data-mode="sketch" id="tab-sketch">Sketch <kbd>5</kbd></button>
-      <button role="tab" data-mode="todo" id="tab-todo">Todo <kbd>6</kbd></button>
-      <button role="tab" data-mode="explore" id="tab-explore">Explore <kbd>7</kbd></button>
+      <button role="tab" data-mode="explore" id="tab-explore">Explore <kbd>6</kbd></button>
+      <button role="tab" data-mode="todo" id="tab-todo">Todo <kbd>7</kbd></button>
     </nav>
     <div class="spacer"></div>
     <button class="btn primary" id="installBtn" hidden title="Install as an app on this device">Install app</button>
@@ -562,7 +637,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
           <button class="ib-s" id="skClearTb" title="Clear the board (⌘Z brings it back)" aria-label="Clear board"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5"/></svg></button>
         </div>
         <div data-for="custom"><span class="hint">Write <code>run(data, step)</code>, press <b>Run</b>. Every <code>step()</code> call becomes a frame.</span></div>
-        <div data-for="explore"><span class="hint">Click any method or type to go to it. <b>Alt + ←</b> / <b>→</b> go back and forward. Nothing here is drawn; <b>Sketch it</b> puts the current view on a board.</span></div>
+        <div data-for="explore"><span class="hint">Click any method or type to go to it. <b>Alt + ←</b> / <b>→</b> go back and forward. Reviewing a merge request: <b>]</b> / <b>[</b> next / previous file, <b>n</b> next unviewed, <b>v</b> viewed, <b>c</b> note, <b>r</b> summary.</span></div>
         <div data-for="todo"><span class="hint"><b>Enter</b> adds the next task, <b>Backspace</b> on an empty one removes it, <b>Alt + ↑/↓</b> or the handle moves it.</span></div>
       </div>
       <div class="todo-view" data-for="todo">
@@ -599,7 +674,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
       <div class="card" id="todoSide">
         <h3>
           <button class="td-collapse" id="tdCollapse" aria-expanded="true" aria-controls="tdSide"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3l3.5 4 3.5-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Todo <span class="td-badge" id="tdSideCount"></span></button>
-          <span class="td-side-act"><select id="tdSideList" aria-label="Todo list"></select><button class="btn" id="tdOpenTab" title="Open this list in the Todo tab (6)">Open</button></span>
+          <span class="td-side-act"><select id="tdSideList" aria-label="Todo list"></select><button class="btn" id="tdOpenTab" title="Open this list in the Todo tab (7)">Open</button></span>
         </h3>
         <div class="td-list td-compact" id="tdSide">
           <form class="td-add"><input placeholder="Add a task…" aria-label="New task" autocomplete="off"><button class="btn">Add</button></form>
@@ -844,8 +919,14 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
         <h3>Project</h3>
         <p class="small muted" id="exRepo" style="margin:0">No project loaded. Java, Kotlin, Python or C++.</p>
         <div class="row" style="align-items:center"><button class="btn primary" id="exPick">Project folder</button><span class="small muted">or a merge request:</span></div>
-        <div class="joined"><input type="url" id="exMr" placeholder="Merge request or pull request link" aria-label="Merge request link"><button class="btn" id="exMrLoad">Load</button></div>
-        <p class="small muted" id="exMsg" style="margin:0;white-space:pre-wrap"></p>
+        <div class="joined"><input type="url" id="exMr" placeholder="Merge request or pull request link" aria-label="Merge request link" spellcheck="false"><button class="btn" id="exMrLoad">Load</button></div>
+        <details class="sub" id="exMrAuth"><summary>Private project: access token</summary>
+          <input type="password" id="exMrToken" placeholder="Personal access token" aria-label="Access token" autocomplete="off" spellcheck="false">
+          <label class="check" title="Keeps the token in this browser's storage for this host only; it is sent nowhere else"><input type="checkbox" id="exMrRemember"> Remember for this host</label>
+          <p class="small muted" style="margin:0">GitLab: a personal access token with the <b>read_api</b> scope (also needed for comments on gitlab.com). GitHub: a token that can read the repository. It is sent only to that server.</p>
+        </details>
+        <div class="row" style="align-items:center"><span class="small muted">or review a local diff:</span><button class="btn" id="exDiffPick" title="A unified diff (git diff, GitLab Plain diff); then open the project folder on the source branch">Diff file</button><button class="btn" id="exDiffClear" hidden title="Stop reviewing; keep the project">Close review</button></div>
+        <p class="small muted" id="exMsg" style="margin:0;white-space:pre-wrap" aria-live="polite"></p>
         <p class="small muted" style="margin:0">Shared with Sketch: the project and merge request loaded here are the ones Sketch draws from.</p>
       </div>
       <div class="card" data-for="explore">
@@ -1011,7 +1092,7 @@ function defaultSketch(){
 /* new todo lists are named after the day they were made, e.g. "Tue 24 Nov 2026" */
 function todayName(){ return new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'}); }
 function defaultTodo(){ return {lists:[{id:1,name:todayName(),cat:'',items:[]}],active:1,nextId:2,hideDone:false,panel:{collapsed:false},closedCats:[]}; }
-const MODES=['array','graph','grid','custom','sketch','todo','explore'];
+const MODES=['array','graph','grid','custom','sketch','explore','todo'];
 const DEF = {
   mode:'array', speed:3,
   todo:defaultTodo(),
@@ -3649,15 +3730,17 @@ const SK=(()=>{
     /* review: a diff marks what changed; the entry points whose flows reach a change become buttons */
     // the board's drawings read the merge request and its comments through RV
     function setRV(){ RV=SQ.mrMeta?{...SQ.mrMeta,range:id=>{ const m=SQ.graph&&SQ.graph.methods.get(id); return m&&m.fn?{path:m.file,from:m.fn.line,to:m.fn.endLine||m.fn.line,name:m.display}:null; }}:null; }
+    // review messages show in Sketch's Code card and in Explore's Project card
+    const rvMsg=(t,bad)=>{ for(const m of [$('#seqDiffMsg'),$('#exMsg')]){ m.textContent=t; m.style.color=bad?'var(--swap)':''; } };
     async function seqReviewRun(){
       $('#seqReview').hidden=!SQ.diff;
       const box=$('#seqEntries'); box.innerHTML=''; $('#seqModel').disabled=true; SQ.changes=null; SQ.last=null;
-      const dm=(t,bad)=>{ const m=$('#seqDiffMsg'); m.textContent=t; m.style.color=bad?'var(--swap)':''; };
+      const dm=rvMsg; $('#exDiffClear').hidden=!SQ.diff;
       if(!SQ.diff){ dm(''); return; }
       if(!SQ.graph){ dm('Diff loaded. Now choose the project folder (on the merge request\'s source branch).'); return; }
       const M=await seqMod(); if(!(M.API>=4)){ dm('The app was updated but this page still has the old analyzer loaded. Reload the page.',true); return; }
       const r=M.review(SQ.graph,SQ.files,SQ.diff); if(!r.ok){ dm(r.message,true); return; }
-      SQ.changes=r.changes; $('#seqModel').disabled=false; if(EXR) EXR();
+      SQ.changes=r.changes; SQ.entries=r.entries; $('#seqModel').disabled=false; if(EXR) EXR();
       // what changed, then where to look: whole flows that reach a change, and each changed method on its own
       const C=r.changes, meth=[...C.methods].filter(([id])=>SQ.graph.methods.has(id)), nCh=meth.filter(x=>x[1]==='changed').length, nNew=meth.length-nCh, nRm=(C.removedMethods||[]).length;
       dm(r.message.split('\n').slice(1).join('\n'));   // warnings only; the counts are the chips below
@@ -3689,7 +3772,7 @@ const SK=(()=>{
     $('#seqMrCode').checked=ui.seqMrCode!==false; $('#seqMrCode').addEventListener('change',e=>{ ui.seqMrCode=e.target.checked; save(); });
     $('#seqMrUrl').addEventListener('change',showToken);
     $('#seqMrRemember').addEventListener('change',e=>{ const h=tokenHost(); if(!h) return; if(e.target.checked&&$('#seqMrToken').value) tokens()[h]=$('#seqMrToken').value; else delete tokens()[h]; save(); });
-    async function loadMr(){ const url=$('#seqMrUrl').value.trim(), dm=(t,bad)=>{ $('#seqReview').hidden=false; const m=$('#seqDiffMsg'); m.textContent=t; m.style.color=bad?'var(--swap)':''; };
+    async function loadMr(){ const url=$('#seqMrUrl').value.trim(), dm=(t,bad)=>{ $('#seqReview').hidden=false; rvMsg(t,bad); };
       if(!url){ dm('Paste the merge request link first.',true); return; }
       const M=await seqMod(); if(!M.fetchReviewDiff){ dm('The app was updated but this page still has the old analyzer loaded. Reload the page.',true); return; }
       if(!M.parseReviewUrl(url)){ dm('That is not a merge request link: expected https://<gitlab host>/<group>/<project>/-/merge_requests/<number> (or a GitHub pull request).',true); return; }
@@ -3712,11 +3795,11 @@ const SK=(()=>{
           SQ.src=src; dm(`${mr.label}\nParsing ${src.files.length} files...`);
           await useProject(M,src.files,src.root,`${mr.sourceBranch} @ ${mr.headSha.slice(0,8)}, from the server`);
           if(!$('#seqNewSketch').checked) toast('Tip: tick "New sketch per drawing" to keep each review drawing in its own sketch');
-          const m=$('#seqDiffMsg'); m.textContent=(big?big.trim()+'\n':'')+m.textContent; }
+          rvMsg((big?big.trim()+'\n':'')+$('#seqDiffMsg').textContent); }
         else { loadDiff(mr.text,mr.label,true);
           SQ.mrNote=`${mr.label}: ${mr.sourceBranch} → ${mr.targetBranch}. The project folder should be on ${mr.sourceBranch}${mr.headSha?` (commit ${mr.headSha.slice(0,8)})`:''}.`+big;
           $('#seqDiffMsg').textContent=SQ.mrNote+'\n'+$('#seqDiffMsg').textContent; } }
-      catch(err){ dm(err.message,true); if(/access denied|not found|token/i.test(err.message)) $('#seqMrAuth').open=true; }
+      catch(err){ dm(err.message,true); if(/access denied|not found|token/i.test(err.message)){ $('#seqMrAuth').open=true; $('#exMrAuth').open=true; } }
       finally{ $('#seqMrLoad').disabled=false; } }
     $('#seqMrLoad').addEventListener('click',loadMr);
     $('#seqMrUrl').addEventListener('keydown',e=>{ if(e.key==='Enter') loadMr(); });
@@ -3773,7 +3856,7 @@ const SK=(()=>{
        A method: who calls it, what it calls (a tree you open level by level), its statements, its code with every call a link.
        A type: its fields, methods, super and sub types, and where it is used. Back / forward like a browser. */
     {
-      const EX={focus:null,hist:[],hi:-1,tab:ui.exTab||'map',open:new Set(),hl:null,M:null,find:new Map(),scroll:0};
+      const EX={focus:null,hist:[],hi:-1,tab:ui.exTab||'map',open:new Set(),hl:null,M:null,find:new Map(),scroll:0,rv:null,ned:null,exp:new Set(),whole:false,codeAt:new Map()};
       const view=$('#exView');
       const RC={controller:'var(--accent)',service:'var(--done)',repository:'var(--cmp)',integration:'var(--swap)',data:'var(--ink)',library:'var(--muted)',other:'var(--fg)'};
       const RN={controller:'Controllers / API',service:'Services',repository:'Repositories',integration:'Messaging / HTTP clients',data:'Data types',other:'Other classes',library:'Libraries'};
@@ -3875,7 +3958,7 @@ const SK=(()=>{
         if(f.tab) EX.tab=f.tab; render(true); }
       const back=()=>{ if(EX.hi>0){ EX.hi--; go(EX.hist[EX.hi],false); } };
       const fwd=()=>{ if(EX.hi<EX.hist.length-1){ EX.hi++; go(EX.hist[EX.hi],false); } };
-      const nameOf=f=>{ const g=SQ.graph; if(!g) return ''; if(f.k==='m'){ const m=g.methods.get(f.id); return m?m.display:'?'; } const t=g.types.get(f.id); return t?t.name:'?'; };
+      const nameOf=f=>{ const g=SQ.graph; if(!g) return ''; if(f.k==='rv') return 'Review'; if(f.k==='f') return f.id.split('/').pop(); if(f.k==='m'){ const m=g.methods.get(f.id); return m?m.display:'?'; } const t=g.types.get(f.id); return t?t.name:'?'; };
 
       // ---- the call tree: every call of the method, each opening into the calls it makes ----
       function callRows(id,depth,path,key,out,limit){
@@ -3934,18 +4017,22 @@ const SK=(()=>{
         const byLine=new Map(); for(const c of inf.calls) if(c.targets.length&&!c.external){ if(!byLine.has(c.line)) byLine.set(c.line,[]); byLine.get(c.line).push(c); }
         const lg=HL.langOf(r.flow.file)||langOfM(id), toks=HL.lines(C.lines,lg);
         // the line in colour; the first use of each called name on it is a link to what it calls
-        const linkify=(i,line)=>{ const cs=byLine.get(line), want=new Map();
-          for(const c of cs||[]){ const t=c.targets[0], nm=c.name==='<init>'?String(t.ownerName||'').split('.').pop():c.name; if(nm&&!want.has(nm)) want.set(nm,c); }
-          const ts=toks[i]||[], out=[];
-          ts.forEach(([k,x],j)=>{ const c=want.get(x), next=ts.slice(j+1).map(y=>y[1]).join('');
-            if(c&&k!=='s'&&k!=='c'&&/^\s*\(/.test(next)){ want.delete(x); const t=c.targets[0];
-              out.push(`<button class="ex-cl" data-m="${esc(t.id)}" title="${esc(c.targets.length>1?c.targets.length+' implementations: '+c.targets.map(x=>x.display).join(', '):t.display)}">${esc(x)}</button>`); }
-            else out.push(HL.span([k,x])); });
-          return out.join(''); };
+        const linkify=(i,line)=>linkToks(toks[i]||[],byLine.get(line));
+        const R=rv(), RF=R&&R.bySrc.get(r.flow.file), src=RF&&SQ.graph.sources.get(r.flow.file), srcL=src?src.split(/\r?\n/):null;
         C.lines.forEach((l,i)=>{ for(const x of C.removed[i]||[]) rows.push(`<div class="l rm"><span class="n"></span><span class="g">-</span>${esc(x)}</div>`);
-          const n=C.start+i, k=C.kinds[i]; rows.push(`<div class="l ${k||''}${EX.hl===n?' hl':''}" data-cl="${n}"><span class="n" data-line="${n}" data-in="${esc(id)}">${n}</span><span class="g">${k==='added'?'+':k==='changed'?'~':''}</span>${linkify(i,n)}</div>`); });
+          const n=C.start+i, k=C.kinds[i]; if(RF) EX.codeAt.set(RF.path+'|n:'+n,srcL[n-1]||l);
+          rows.push(`<div class="l ${k||''}${EX.hl===n||EX.hl==='n:'+n?' hl':''}" data-cl="${n}"><span class="n" data-line="${n}" data-in="${esc(id)}">${n}</span>${RF?`<button class="rv-plus" data-note="n:${n}" data-np="${esc(RF.path)}" title="Add a review note on this line (c)" aria-label="Add a note on this line">+</button>`:''}<span class="g">${k==='added'?'+':k==='changed'?'~':''}</span>${linkify(i,n)}</div>`+(RF?(x=>x?`<div class="rv-under">${x}</div>`:'')(afterLine(RF,'n:'+n)):'')); });
         return `<div class="ex-code">${rows.join('')}</div>`; }
 
+      // a line's tokens in colour, the first use of each called name a link to what it calls (cs: the calls on that line)
+      const linkToks=(ts,cs)=>{ const want=new Map();
+        for(const c of cs||[]){ const t=c.targets[0], nm=c.name==='<init>'?String(t.ownerName||'').split('.').pop():c.name; if(nm&&!want.has(nm)) want.set(nm,c); }
+        const out=[];
+        ts.forEach(([k,x],j)=>{ const c=want.get(x), next=ts.slice(j+1).map(y=>y[1]).join('');
+          if(c&&k!=='s'&&k!=='c'&&/^\s*\(/.test(next)){ want.delete(x); const t=c.targets[0];
+            out.push(`<button class="ex-cl" data-m="${esc(t.id)}" title="${esc(c.targets.length>1?c.targets.length+' implementations: '+c.targets.map(x=>x.display).join(', '):t.display)}">${esc(x)}</button>`); }
+          else out.push(HL.span([k,x])); });
+        return out.join(''); };
       function overviewHtml(){
         const o=EX.M.overview(SQ.graph), g=SQ.graph, st=g.stats;
         const entries=o.entries.slice(0,60).map(e=>`<div>${mLink({...e,diff:SQ.changes?SQ.changes.methods.get(e.id)||null:null})}<div class="ex-sub" title="${esc(e.file+':'+e.line)}">${esc(cut(e.file+':'+e.line,70))}</div></div>`).join('')||'<p class="ex-empty">No controllers or other entry points found.</p>';
@@ -3955,7 +4042,9 @@ const SK=(()=>{
         const tiles=`<div class="ex-tiles">${tile(st.files,'files')}${tile(nTypes,'types')}${tile([...g.methods.values()].filter(m=>!m.external).length,'methods')}${tile(st.resolved,'calls inside')}${tile(st.external,'library calls')}${tile(o.entries.length,'entry points')}</div>`;
         const bar=`<div class="ex-rolebar" role="img" aria-label="Types by role">${roles.map(r=>`<i data-role="${r}" style="flex:${o.byRole[r].length};background:${RC[r]}" title="${RN[r]}: ${o.byRole[r].length}"></i>`).join('')}</div>
           <div class="legend">${roles.map(r=>`<span><i class="ex-dot" style="background:${RC[r]};display:inline-block;margin-right:4px"></i>${RN[r]} ${o.byRole[r].length}</span>`).join('')}</div>`;
-        return `<div class="ex-head"><h2>${esc(SQ.root||'Project')}</h2><div class="meta">${esc((g.lang||[]).join(', '))}${st.unresolved?` · ${pl(st.unresolved,'call')} not resolved`:''}${st.parseErrors&&st.parseErrors.length?` · ${pl(st.parseErrors.length,'file')} only partly parsed`:''}</div>${tiles}${bar}</div>
+        const R=rv(), P=R&&rvProgress();
+        const banner=R?`<div class="rv-banner"><div><b>${SQ.mrMeta&&SQ.mrMeta.info?esc(SQ.mrMeta.info.ref+' '+cut(SQ.mrMeta.info.title,80)):'A diff is loaded'}</b><div class="small muted">${pl(R.files.length,'file')} changed · ${P.n} viewed · ${pl(rvSt().notes.length,'note')}</div></div><button class="btn primary" data-rvhome>Open the review →</button></div>`:'';
+        return banner+`<div class="ex-head"><h2>${esc(SQ.root||'Project')}</h2><div class="meta">${esc((g.lang||[]).join(', '))}${st.unresolved?` · ${pl(st.unresolved,'call')} not resolved`:''}${st.parseErrors&&st.parseErrors.length?` · ${pl(st.parseErrors.length,'file')} only partly parsed`:''}</div>${tiles}${bar}</div>
           <h4>Architecture map</h4>${layerMapHtml()}
           <h4>Where flows start</h4><div class="ex-ov">${entries}</div>
           <h4>All types</h4><div class="ex-ov">${roles.map(r=>`<section data-sec="${r}"><h4><i class="ex-dot" style="background:${RC[r]}"></i>${RN[r]} (${o.byRole[r].length})</h4>${o.byRole[r].slice(0,80).map(t=>`<div>${tLink(t.id,t.name)}${SQ.changes&&SQ.changes.types.get(t.id)?tag(SQ.changes.types.get(t.id)):''} <span class="small muted">${t.facade?(g.types.get(t.id)&&g.types.get(t.id).file.lang==='cpp'?'functions':'module'):t.kind}${t.methods?', '+pl(t.methods,'method'):''}</span></div>`).join('')}</section>`).join('')}</div>`; }
@@ -3963,13 +4052,15 @@ const SK=(()=>{
       function methodView(id){
         const inf=minfo(id); if(!inf) return {l:'',c:`<p class="ex-empty">This method is not in the loaded project any more.</p>`,r:''};
         const callers=inf.callers.length?inf.callers.map(c=>`<div>${mLink(c)}<div class="ex-sub">line ${c.atLine}</div></div>`).join(''):`<p class="ex-empty">Nothing in the project calls it. It is an entry point: a route, a job, a listener, a test, or something the framework calls.</p>`;
-        const l=`<h4>Called by (${inf.callers.length})</h4><div class="ex-list">${callers}</div>`
+        const R=rv(), dk=R&&SQ.changes.methods.get(id), IM=dk?imp(id):null;
+        const l=(IM&&IM.entries.length?`<h4>Reached from (${IM.entries.length})</h4><div class="ex-list">${IM.entries.slice(0,40).map(x=>mLink(mRef(x))).join('')}</div><p class="small muted" style="margin:0">Entry points whose calls lead here: what this change can affect.</p>`:'')
+          +`<h4>Called by (${inf.callers.length})</h4><div class="ex-list">${callers}</div>`
           +(inf.overrides.length?`<h4>Implements / overrides</h4><div class="ex-list">${inf.overrides.map(x=>mLink(x)).join('')}</div>`:'')
           +(inf.impls.length?`<h4>Implementations (${inf.impls.length})</h4><div class="ex-list">${inf.impls.map(x=>mLink(x)).join('')}</div>`:'');
         const head=`<div class="ex-head"><div class="meta"><i class="ex-dot" style="background:${RC[inf.role]||RC.other}"></i>${tLink(inf.owner,inf.ownerName)}<span>${esc(RN[inf.role]||'')}</span>${inf.isStatic&&inf.ownerKind!=='file'?'<span class="ex-chip">static</span>':''}${inf.abstract?'<span class="ex-chip">abstract</span>':''}${inf.annotations.slice(0,4).map(a=>`<span class="ex-chip">@${esc(cut(a,30))}</span>`).join('')}</div>
           <h2>${esc(cut(inf.name==='<init>'?inf.ownerName+' constructor':inf.name,120))}(${inf.params.map(p=>esc(p.n)).join(', ')}) ${tag(inf.diff)}</h2>
           <div class="meta"><span title="${esc(where(inf))}">${esc(cut(where(inf),120))}</span>${inf.ret?`<span>returns ${typeHtml(inf.ret.text,inf.ret.ids)}</span>`:''}<span>${pl(inf.calls.length,'call')}, ${pl(inf.callers.length,'caller')}</span></div>
-          <div class="meta"><span>Sketch it:</span><button class="btn" data-act="seq" title="Draw this method's calls as a sequence diagram in Sketch">Sequence diagram</button><button class="btn" data-act="flow" title="Draw this method as a flowchart in Sketch">Flowchart</button></div></div>`;
+          <div class="meta"><span>Sketch it:</span><button class="btn" data-act="seq" title="Draw this method's calls as a sequence diagram in Sketch">Sequence diagram</button><button class="btn" data-act="flow" title="Draw this method as a flowchart in Sketch">Flowchart</button></div>${rvStrip(id,inf)}</div>`;
         const tabs=`<div class="ex-tabs" role="tablist">${[['map','Map'],['calls','Calls'],['flow','Steps'],['code','Code']].map(([k,t])=>`<button role="tab" data-tab="${k}" aria-selected="${EX.tab===k}">${t}</button>`).join('')}<span class="sp"></span>
           ${EX.tab==='calls'?`<button class="btn" data-act="expand" title="Open the tree a few levels deep (Options)">Expand all</button><button class="btn" data-act="collapse">Collapse</button>`:''}</div>`;
         let body='';
@@ -3984,6 +4075,12 @@ const SK=(()=>{
           ${used.size?`<h4>Data it handles</h4><div class="ex-list">${[...used.keys()].map(t=>{ const T=SQ.graph.types.get(t); return T?`<div>${tLink(t,T.name)}</div>`:''; }).join('')}</div>`:''}`;
         return {l,c:head+tabs+body,r}; }
 
+      // on a method page of a review: viewed, how far it reaches, its place in the diff, a note, the next change
+      function rvStrip(id,inf){ const R=rv(); if(!R) return ''; const RF=R.bySrc.get(inf.file), dk=SQ.changes.methods.get(id); if(!RF&&!dk) return '';
+        const ms=rvMethods(), i=ms.findIndex(x=>x.id===id), nx=ms.slice(i+1).find(x=>seenM(x.id)!=='yes')||ms.slice(0,Math.max(0,i)).find(x=>seenM(x.id)!=='yes'), s=dk?seenM(id):'';
+        const im=dk?imp(id):null;
+        return `<div class="rv-strip">${dk?`<button class="btn${s==='yes'?' on':''}" data-seenm="${esc(id)}" title="${ckTitle(s)} (v)">${s==='yes'?'✓ Viewed':'Mark viewed'}</button>`:''}${im?`<span>${pl(im.callers.length,'caller')}${dk==='changed'&&im.untouched.length?` (<b>${im.untouched.length}</b> not in this change)`:''} · reached from ${pl(im.entries.length,'entry point')}</span>`:'<span>Not changed itself; its file is in the merge request.</span>'}<span class="sp"></span>
+          ${RF?`<button class="btn" data-f="${esc(RF.path)}" data-fl="n:${inf.line}" title="This method in the file's diff">In the file diff</button>`:''}${RF?'<button class="btn" data-act="note" title="A review note on the highlighted line, or the first changed one (c)">Add note</button>':''}${nx&&nx.id!==id?`<button class="btn primary" data-m="${esc(nx.id)}" data-mtab="code" title="${esc(mRef(nx.id).display)}">Next change →</button>`:''}</div>`; }
       function typeView(fqn){
         const t=EX.M.typeInfo(SQ.graph,fqn,{changes:SQ.changes}); if(!t) return {l:'',c:'<p class="ex-empty">This type is not in the loaded project any more.</p>',r:''};
         const l=`<h4>Used by (${t.usedBy.length})</h4><div class="ex-list">${t.usedBy.map(x=>mLink(x)).join('')||'<p class="ex-empty">No method takes or returns it.</p>'}</div>`
@@ -3997,15 +4094,196 @@ const SK=(()=>{
           <h4>Subtypes (${t.subs.length})</h4><div class="ex-list">${t.subs.map(s=>`<div>${tLink(s.id,s.name)}</div>`).join('')||'<p class="ex-empty">None.</p>'}</div>`;
         return {l,c:head+typeMapHtml(fqn)+fields+consts+methods,r}; }
 
+      // ---- Review: a merge request (or a diff) file by file, what you have viewed, your notes, things to check ----
+      // Viewed marks and notes are kept per merge request in this browser (ui.exRv); a file or method whose code changed since you viewed it shows "!".
+      const md=t=>String(t||'').split(/```[\w+-]*\n?/).map((p,i)=>i%2?`<pre>${esc(p.replace(/\n$/,''))}</pre>`:esc(p).replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')).join('');
+      // a long folder keeps its first and last parts: src/main/…/petclinic/owner
+      const cutL=(t,n)=>{ t=String(t??''); if(t.length<=n) return t; const p=t.split('/'); let a=p.slice(0,2).join('/'), b=p.slice(-2).join('/'); if(a.length+b.length+2>n) a=p[0]; if(a.length+b.length+2>n) return '…'+t.slice(t.length-n+1); return a+'/…/'+b; };
+      const fmtAt=s=>{ const d=new Date(s); return isNaN(d)?'':d.toLocaleDateString(undefined,{day:'numeric',month:'short'}); };
+      const RVK=()=>{ if(!SQ.diff) return null; const u=SQ.mrMeta&&SQ.mrMeta.info&&SQ.mrMeta.info.url; return u?'mr:'+u.replace(/[#?].*$/,''):'diff:'+EX.M.hash(SQ.diff); };
+      function rvSt(){ const k=RVK(); if(!k) return {seen:{},notes:[],verdict:'',summary:''}; const all=ui.exRv||(ui.exRv={});
+        if(!all[k]){ all[k]={seen:{},notes:[],verdict:'',summary:'',at:Date.now()}; Object.keys(all).sort((a,b)=>(all[b].at||0)-(all[a].at||0)).slice(20).forEach(x=>delete all[x]); }
+        return all[k]; }
+      const rvSave=()=>{ rvSt().at=Date.now(); save(); };
+      function rv(){ if(!SQ.diff||!SQ.graph||!SQ.changes||!EX.M||!EX.M.reviewFiles) return null;
+        if(EX.rv&&EX.rv.diff===SQ.diff&&EX.rv.changes===SQ.changes&&EX.rv.g===SQ.graph&&EX.rv.meta===SQ.mrMeta) return EX.rv;
+        const threads=SQ.mrMeta&&SQ.mrMeta.threads||null, files=EX.M.reviewFiles(SQ.graph,SQ.changes,SQ.diff,{threads});
+        const ref=SQ.mrMeta&&SQ.mrMeta.info&&SQ.mrMeta.info.url?EX.M.parseReviewUrl(SQ.mrMeta.info.url):null;
+        EX.rv={diff:SQ.diff,changes:SQ.changes,g:SQ.graph,meta:SQ.mrMeta,files,byPath:new Map(files.map(f=>[f.path,f])),bySrc:new Map(files.filter(f=>f.src).map(f=>[f.src,f])),
+          checks:EX.M.reviewChecks(SQ.graph,SQ.changes,files,{threads,skipped:SQ.mrMeta&&SQ.mr?SQ.mr.skipped:[]}),impact:new Map(),
+          link:ref&&SQ.mr&&SQ.mr.headSha?{...ref,sha:SQ.mr.headSha}:null};
+        return EX.rv; }
+      const KN=()=>EX.M.NOTE_KINDS;
+      const rvMethods=()=>{ const R=rv(); return R?R.files.flatMap(f=>f.methods.map(m=>({...m,f}))):[]; };
+      const imp=id=>{ const R=rv(); if(!R.impact.has(id)) R.impact.set(id,EX.M.impact(SQ.graph,id,SQ.changes)); return R.impact.get(id); };
+      const mHash=id=>{ const m=SQ.graph.methods.get(id), t=m&&m.fn&&SQ.graph.sources.get(m.file); return t?EX.M.hash(t.split(/\r?\n/).slice(m.fn.line-1,m.fn.endLine||m.fn.line).join('\n')):'x'; };
+      // viewed: 'yes', 'stale' (viewed, but its code changed since), or ''
+      const seenF=F=>{ const v=rvSt().seen['f:'+F.path]; return !v?'':v===F.hash?'yes':'stale'; };
+      const seenM=id=>{ const v=rvSt().seen['m:'+id]; return !v?'':v===mHash(id)?'yes':'stale'; };
+      const setSeen=(k,v)=>{ const s=rvSt(); if(v) s.seen[k]=v; else delete s.seen[k]; rvSave(); };
+      const toggleF=F=>{ const on=seenF(F)!=='yes'; setSeen('f:'+F.path,on?F.hash:null); if(on) for(const x of F.methods) setSeen('m:'+x.id,mHash(x.id)); return on; };
+      const toggleM=id=>{ const on=seenM(id)!=='yes'; setSeen('m:'+id,on?mHash(id):null); return on; };
+      const rvProgress=()=>{ const R=rv(); if(!R) return null; return {n:R.files.filter(f=>seenF(f)==='yes').length,of:R.files.length}; };
+      const nextUnseen=after=>{ const R=rv(), i=after?R.files.indexOf(after):-1; return R.files.slice(i+1).find(f=>seenF(f)!=='yes')||R.files.slice(0,Math.max(0,i)).find(f=>seenF(f)!=='yes')||null; };
+      const ckHtml=s=>s==='yes'?'✓':s==='stale'?'!':'';
+      const ckTitle=s=>s==='yes'?'Viewed (click to undo)':s==='stale'?'Changed since you viewed it: mark viewed again':'Mark viewed';
+      const mRef=id=>minfo(id)||{id,display:String(id).split('#')[0],external:true};
+      const rvMsgClear=()=>{ EX.clearArm=false; };
+
+      // the changed files, folder by folder, with a tick for the ones you viewed
+      function rvNavHtml(cur){ const R=rv(), p=rvProgress(), st=rvSt();
+        let h=`<h4>Files · ${p.n} / ${p.of} viewed</h4><div class="rv-prog"><i style="width:${p.of?p.n/p.of*100:0}%"></i></div><button class="rv-file${EX.focus&&EX.focus.k==='rv'?' on':''}" data-rvhome title="Summary, things to check and your notes (r)"><i class="rv-ck home">≡</i><span class="nm">Summary</span></button><div class="rv-nav">`, dir=null;
+        for(const F of R.files){ const cut0=F.path.lastIndexOf('/'), d=cut0<0?'':F.path.slice(0,cut0), nm=F.path.slice(cut0+1), s=seenF(F);
+          if(d!==dir){ dir=d; h+=`<div class="rv-dir" title="${esc(d)}">${esc(d?cutL(d,34):'/')}</div>`; }
+          const notes=st.notes.filter(n=>n.path===F.path).length, open=F.threads.filter(t=>t.resolved===false).length;
+          h+=`<button class="rv-file${cur===F.path?' on':''}${s==='yes'?' seen':''}" data-f="${esc(F.path)}" title="${esc(F.path)}${s==='stale'?' (changed since you viewed it)':''}"><i class="rv-ck ${s}">${ckHtml(s)}</i><span class="nm">${esc(nm)}</span>${F.status!=='modified'?`<span class="st ${F.status}">${F.status==='added'?'new':F.status==='deleted'?'gone':'moved'}</span>`:''}${F.test?'<span class="st">test</span>':''}${notes?`<span class="cnt" title="${pl(notes,'note')} of yours">✎${notes}</span>`:''}${open?`<span class="cnt th" title="${pl(open,'unresolved discussion')}">●${open}</span>`:''}<span class="pm"><b class="rv-a">+${F.add}</b><b class="rv-d">−${F.del}</b></span></button>`; }
+        return h+'</div>'; }
+
+      // a finding in "Things to check": opens the file at the line, the method, or the type
+      const rvItem=it=>{ const R=rv(), txt=`<span>${esc(cut(it.text,150))}</span>`;
+        if(it.m) return `<button class="rv-it" data-m="${esc(it.m)}" data-mtab="code"${it.line?` data-mline="${it.line}"`:''} title="${esc(it.text)}">${txt}</button>`;
+        if(it.t) return `<button class="rv-it" data-t="${esc(it.t)}" title="${esc(it.text)}">${txt}</button>`;
+        if(it.path&&R.byPath.has(it.path)) return `<button class="rv-it" data-f="${esc(it.path)}"${it.line?` data-fl="n:${it.line}"`:''} title="${esc(it.path+(it.line?':'+it.line:''))}"><span class="loc">${esc(it.path.split('/').pop())}${it.line?':'+it.line:''}</span>${txt}</button>`;
+        return `<div class="rv-it"${it.path?` title="${esc(it.path)}"`:''}>${it.path&&it.line?`<span class="loc">${esc(it.path.split('/').pop())}:${it.line}</span>`:''}${txt}</div>`; };
+      const thrHtml=t=>`<div class="rv-thr${t.resolved===true?' res':''}">${t.verdict?`<span class="rv-res open">${esc(t.verdict)}</span>`:t.resolved===true?'<span class="rv-res">resolved</span>':t.resolved===false?'<span class="rv-res open">unresolved</span>':''}${t.notes.slice(0,4).map(n=>`<div><b>${esc(n.author)}</b> <span class="muted small">${esc(fmtAt(n.at))}</span><div class="rv-md">${md(n.body)}</div></div>`).join('')}${t.notes.length>4?`<div class="muted small">+${t.notes.length-4} more replies</div>`:''}</div>`;
+      const noteHtml=(n,i)=>`<div class="rv-note k-${esc(n.kind)}"><i class="kb">${esc(KN()[n.kind]||'Note')}</i><div class="rv-md">${md(n.text)}</div><span class="acts"><button class="btn" data-nedit="${i}">Edit</button><button class="btn" data-ndel="${i}">Delete</button></span></div>`;
+      const nedHtml=()=>{ const kind=EX.ned.kind; return `<div class="rv-ned"><div class="rv-kinds" role="radiogroup" aria-label="Kind of note">${Object.entries(KN()).map(([k,t])=>`<button role="radio" data-nkind="${k}" aria-checked="${k===kind}" class="k-${k}">${t}</button>`).join('')}</div><textarea class="rv-nta" rows="3" aria-label="Note" placeholder="What should change, or what is unclear? (⌘/Ctrl + Enter saves, Esc cancels)">${esc(EX.ned.text||'')}</textarea><div class="row"><button class="btn primary" data-nsave>Save note</button><button class="btn" data-ncancel>Cancel</button><span class="small muted">Kept in this browser; Copy as Markdown on the Summary page.</span></div></div>`; };
+      // what hangs under a line: discussions from the server, your notes, the open note editor
+      function afterLine(F,k){ const st=rvSt(); let h='';
+        for(const t of F.threads) if((t.line?'n:'+t.line:t.oldLine?'o:'+t.oldLine:'')===k) h+=thrHtml(t);
+        st.notes.forEach((n,i)=>{ if(n.path===F.path&&(n.side==='old'?'o:':'n:')+n.line===k&&!(EX.ned&&EX.ned.i===i)) h+=noteHtml(n,i); });
+        if(EX.ned&&EX.ned.path===F.path&&EX.ned.k===k) h+=nedHtml();
+        return h; }
+      const openNote=(path,k,code)=>{ EX.ned={path,k,code:code||'',kind:ui.rvKind||'issue',text:''}; EX.nedFocus=true; render(); };
+      function saveNote(){ const ta=view.querySelector('.rv-nta'); if(!EX.ned||!ta) return; const text=ta.value.trim(), st=rvSt(), N=EX.ned;
+        if(!text){ toast('Write something first (or Cancel)'); ta.focus(); return; }
+        const [side,ln]=N.k.split(':'), note={path:N.path,line:+ln,side:side==='o'?'old':'new',kind:N.kind,text,code:N.code,at:Date.now()};
+        if(N.i!=null&&st.notes[N.i]) st.notes[N.i]={...st.notes[N.i],kind:N.kind,text}; else st.notes.push(note);
+        ui.rvKind=N.kind; EX.ned=null; rvSave(); render(); toast('Note saved'); }
+
+      // one file's diff: removed and added lines with both line numbers, unchanged stretches folded (click to show them)
+      function diffHtml(F){
+        if(!F.hunks.length) return `<p class="ex-empty">${F.status==='renamed'?'Moved or renamed only; no lines changed.':'No text changes to show (a binary file, or one the server sent no diff for).'}</p>`;
+        const g=SQ.graph, lg=HL.langOf(F.path), toks=a=>HL.has(lg)?HL.lines(a,lg):a.map(x=>x?[['',x]]:[]);
+        const srcL=F.src&&g.sources.get(F.src)!=null?g.sources.get(F.src).split(/\r?\n/):null;
+        const callsAt=new Map(); if(F.src) for(const m of g.methods.values()){ if(m.external||!m.fn||m.file!==F.src) continue; const inf=minfo(m.id); if(!inf) continue;
+          for(const c of inf.calls) if(c.targets.length&&!c.external){ if(!callsAt.has(c.line)) callsAt.set(c.line,[]); callsAt.get(c.line).push(c); } }
+        const rows=[];
+        const top=F.threads.filter(t=>!t.line&&!t.oldLine); if(top.length) rows.push(`<div class="rv-fthr">${top.map(thrHtml).join('')}</div>`);
+        const row=(cls,o,n,sign,html,code)=>{ const k=n!=null?'n:'+n:'o:'+o; EX.codeAt.set(F.path+'|'+k,code);
+          rows.push(`<div class="rv-l ${cls}${EX.hl===k?' hl':''}" data-rk="${k}"><span class="o">${o??''}</span><span class="n">${n??''}</span><button class="rv-plus" data-note="${k}" data-np="${esc(F.path)}" title="Add a note on this line (c)" aria-label="Add a note on this line">+</button><span class="g">${sign}</span><span class="c">${html}</span></div>`+afterLine(F,k)); };
+        const ctx=(from,to,shift)=>{ const T=toks(srcL.slice(from-1,to)); for(let n=from;n<=to;n++) row('ctx',n+shift,n,'',linkToks(T[n-from]||[],callsAt.get(n)),srcL[n-1]); };
+        const hlN=typeof EX.hl==='string'&&EX.hl.startsWith('n:')?+EX.hl.slice(2):0;
+        const gap=(from,to,shift,key)=>{ if(srcL) to=Math.min(to,srcL.length); if(to<from) return;
+          if(srcL&&(EX.whole||EX.exp.has(F.path+'|'+key)||(hlN>=from&&hlN<=to))) ctx(from,to,shift);
+          else rows.push(`<button class="rv-gap" ${srcL?`data-gap="${esc(F.path+'|'+key)}" title="Show these lines"`:'disabled'}>${srcL?'⋯ Show ':'⋯ '}${pl(to-from+1,'unchanged line')}</button>`); };
+        let lastN=0, lastO=0;
+        F.hunks.forEach((h,hi)=>{
+          gap(lastN+1,h.newStart-1,h.oldStart-h.newStart,'h'+hi);
+          const fc=h.lines.find(l=>l.t!==' ')||h.lines[0], m=F.src&&fc?EX.M.methodAt(g,F.src,fc.n):null;
+          rows.push(`<div class="rv-hh">${m?`<span>in</span>${mLink(mRef(m.id))}`:''}<span class="small muted">@@ −${h.oldStart} +${h.newStart} @@</span></div>`);
+          const nl=h.lines.filter(l=>l.t!=='-'), ol=h.lines.filter(l=>l.t!=='+'), NT=toks(nl.map(l=>l.s)), OT=toks(ol.map(l=>l.s)); let ni=0, oi=0;
+          for(const l of h.lines){
+            if(l.t==='-'){ row('del',l.o,null,'−',(OT[oi++]||[]).map(HL.span).join(''),l.s); lastO=l.o; }
+            else if(l.t==='+'){ row('add',null,l.n,'+',linkToks(NT[ni++]||[],callsAt.get(l.n)),l.s); lastN=l.n; }
+            else { oi++; row('ctx',l.o,l.n,'',linkToks(NT[ni++]||[],callsAt.get(l.n)),l.s); lastN=l.n; lastO=l.o; } }
+          if(!nl.length) lastN=Math.max(lastN,h.newStart-1); });
+        if(srcL) gap(lastN+1,srcL.length,lastO-lastN,'end');
+        return `<div class="rv-diff">${rows.join('')}</div>`; }
+
+      function fileView(path){ const R=rv(), F=R&&R.byPath.get(path);
+        if(!F) return {l:R?rvNavHtml(null):'',c:'<p class="ex-empty">This file is not part of the loaded merge request.</p>',r:''};
+        const s=seenF(F), i=R.files.indexOf(F), prev=R.files[i-1], next=R.files[i+1], nu=nextUnseen(F), d=F.path.slice(0,F.path.lastIndexOf('/')+1);
+        const head=`<div class="ex-head rv-fhead"><div class="meta"><span>File ${i+1} of ${R.files.length}</span>${F.status!=='modified'?`<span class="ex-chip">${F.status==='added'?'new file':F.status==='deleted'?'deleted':'moved from '+esc(cut(F.old,60))}</span>`:''}${F.test?'<span class="ex-chip">test</span>':''}<span class="rv-a">+${F.add}</span><span class="rv-d">−${F.del}</span>${s==='stale'?'<span class="rv-stale">changed since you viewed it</span>':''}${!F.code?'<span>not analyzed (not Java, Kotlin, Python or C++)</span>':F.test?'<span>tests are not analyzed</span>':''}</div>
+          <h2><span class="dir">${esc(d)}</span><span class="fn">${esc(F.path.slice(d.length))}</span></h2>
+          ${F.methods.length||F.types.length?`<div class="meta rv-here"><span>Changed here:</span>${F.types.map(x=>{ const T=SQ.graph.types.get(x.id); return T?tLink(x.id,T.name)+tag(x.k):''; }).join('')}${F.methods.map(x=>mLink(mRef(x.id))).join('')}</div>`:''}
+          <div class="rv-fbar"><button class="btn${s==='yes'?' on':''}" data-act="viewed" title="${ckTitle(s)} (v)">${s==='yes'?'✓ Viewed':'Mark viewed'}</button>${s!=='yes'&&nu?`<button class="btn primary" data-act="viewednext" title="Mark this file viewed and open ${esc(nu.path)}">Viewed, next file →</button>`:s==='yes'&&nu?`<button class="btn primary" data-f="${esc(nu.path)}" title="${esc(nu.path)} (n)">Next unviewed →</button>`:''}<span class="sp"></span>
+            <button class="btn" ${prev?`data-f="${esc(prev.path)}"`:'disabled'} title="Previous file ([)">‹ Previous</button><button class="btn" ${next?`data-f="${esc(next.path)}"`:'disabled'} title="Next file (])">Next ›</button>${F.src?`<button class="btn" data-act="whole" aria-pressed="${!!EX.whole}" title="Show every line of the file, or only the changes">${EX.whole?'Changes only':'Whole file'}</button>`:''}</div></div>`;
+        return {l:rvNavHtml(F.path),c:head+diffHtml(F),r:rvSideFile(F)}; }
+
+      function rvSideFile(F){ const st=rvSt(), notes=st.notes.map((n,i)=>({n,i})).filter(x=>x.n.path===F.path);
+        const ms=F.methods.map(x=>{ const im=imp(x.id), s=seenM(x.id);
+          return `<div class="rv-sm"><button class="rv-ckb ${s}" data-seenm="${esc(x.id)}" title="${ckTitle(s)}">${ckHtml(s)}</button><div>${mLink(mRef(x.id))}<div class="ex-sub">${pl(im.callers.length,'caller')}${x.k==='changed'&&im.untouched.length?`, ${im.untouched.length} not in this change`:''} · ${pl(im.entries.length,'entry point')}</div></div></div>`; }).join('');
+        return `<h4>Changed in this file</h4>${ms?`<div class="ex-list">${ms}</div>`:'<p class="ex-empty">No methods: only fields, imports or comments, or a file that is not analyzed.</p>'}
+          <h4>Your notes here (${notes.length})</h4>${notes.length?`<div class="rv-notes">${notes.map(({n,i})=>noteLink(n,i)).join('')}</div>`:'<p class="ex-empty">Hover a line and click <b>+</b>, or click a line and press <b>c</b>.</p>'}
+          ${F.threads.length?`<h4>Discussions here (${F.threads.length})</h4><div class="rv-notes">${F.threads.map(t=>`<button class="rv-nl" data-f="${esc(F.path)}" data-fl="${t.line?'n:'+t.line:t.oldLine?'o:'+t.oldLine:''}"><i style="--k:var(--accent)">${t.resolved?'resolved':t.resolved===false?'open':'comment'}</i><span class="loc">${t.line||t.oldLine?'line '+(t.line||t.oldLine):'file'} · ${esc(t.notes[0].author)}</span><span class="tx">${esc(cut(t.notes[0].body.replace(/\s+/g,' '),90))}</span></button>`).join('')}</div>`:''}`; }
+      const noteLink=(n,i)=>`<button class="rv-nl k-${esc(n.kind)}" data-f="${esc(n.path)}" data-fl="${n.side==='old'?'o':'n'}:${n.line}" title="${esc(n.text)}"><i>${esc(KN()[n.kind]||'Note')}</i><span class="loc">${esc(n.path.split('/').pop())}:${n.line}${n.side==='old'?' (removed)':''}</span><span class="tx">${esc(cut(n.text.replace(/\s+/g,' '),90))}</span></button>`;
+
+      function rvMineHtml(){ const st=rvSt(), notes=st.notes.map((n,i)=>({n,i})).sort((a,b)=>a.n.path.localeCompare(b.n.path)||a.n.line-b.n.line);
+        const kc=k=>notes.filter(x=>x.n.kind===k).length;
+        return `<h4>Your review</h4>
+          <div class="rv-verdict" role="radiogroup" aria-label="Verdict">${[['approve','Approve'],['changes','Request changes'],['comment','Comment']].map(([k,t])=>`<button role="radio" aria-checked="${st.verdict===k}" data-verdict="${k}" class="v-${k}">${t}</button>`).join('')}</div>
+          <textarea id="rvSummary" rows="4" placeholder="Overall comment (optional)" aria-label="Overall comment">${esc(st.summary||'')}</textarea>
+          <h4>Notes (${notes.length})${notes.length?` <span class="rv-tally">${Object.keys(KN()).filter(kc).map(k=>`<i class="k-${k}">${kc(k)} ${KN()[k].toLowerCase()}</i>`).join(' ')}</span>`:''}</h4>
+          ${notes.length?`<div class="rv-notes">${notes.map(({n,i})=>noteLink(n,i)).join('')}</div>`:'<p class="ex-empty">Open a file, hover a line and click <b>+</b> (or click the line and press <b>c</b>) to write a note: an issue, a suggestion, a question, a nit or praise.</p>'}
+          <div class="row"><button class="btn primary" data-act="rvcopy" title="Your verdict, comment and notes, grouped by file, with links to the lines">Copy as Markdown</button><button class="btn" data-act="rvsave">Save .md</button></div>
+          <p class="small muted" style="margin:0">Paste it into the merge request as a comment.${rv().link?' Each line links to the code at the reviewed commit.':''}</p>
+          ${notes.length||st.summary||st.verdict?`<button class="btn" data-act="rvclear" style="align-self:flex-start">${EX.clearArm?'Click again to delete them':'Delete all notes'}</button>`:''}
+          <h4>Keys</h4><div class="rv-keys"><kbd>]</kbd><span>next file</span><kbd>[</kbd><span>previous file</span><kbd>n</kbd><span>next file you have not viewed</span><kbd>v</kbd><span>mark the file / method viewed</span><kbd>c</kbd><span>note on the clicked line</span><kbd>r</kbd><span>this summary</span><kbd>Alt ←</kbd><span>back</span></div>`; }
+
+      function rvHomeView(){ const R=rv(); if(!R) return {l:'',c:'<p class="ex-empty">No merge request or diff is loaded. Load one in the side panel.</p>',r:''};
+        const I=SQ.mrMeta&&SQ.mrMeta.info, T=SQ.mrMeta&&SQ.mrMeta.threads, p=rvProgress(), ms=rvMethods();
+        const nCh=ms.filter(x=>x.k==='changed').length, nNew=ms.length-nCh, nRm=(SQ.changes.removedMethods||[]).length, add=R.files.reduce((a,f)=>a+f.add,0), del=R.files.reduce((a,f)=>a+f.del,0);
+        const nx=nextUnseen(null), open=T?T.filter(t=>t.resolved===false).length:0;
+        let head='<div class="ex-head rv-head">';
+        if(I) head+=`<div class="meta"><span class="ex-chip">${esc(I.ref)}</span>${I.state?`<span class="ex-chip">${esc(I.state)}</span>`:''}${I.author?`<span>by <b>${esc(I.author)}</b></span>`:''}${I.source?`<span><code>${esc(cut(I.source,50))}</code> → <code>${esc(cut(I.target||'',40))}</code></span>`:''}${I.url?`<a href="${esc(I.url)}" target="_blank" rel="noopener noreferrer">Open on the server ↗</a>`:''}</div>
+          <h2>${esc(I.title||'')}</h2>${(I.labels||[]).length||(I.reviewers||[]).length?`<div class="meta">${(I.labels||[]).map(l=>`<span class="ex-chip">${esc(l)}</span>`).join('')}${(I.reviewers||[]).length?`<span>Reviewers: ${esc(I.reviewers.join(', '))}</span>`:''}</div>`:''}
+          ${I.description&&I.description.trim()?`<details class="rv-desc"${I.description.length<700?' open':''}><summary>Description</summary><div class="rv-md">${md(I.description.trim())}</div></details>`:'<div class="meta">No description.</div>'}`;
+        else head+=`<h2>Review: ${esc($('#seqDiffName').textContent||'diff')}</h2>`;
+        head+=`<div class="rv-stats"><span><b>${R.files.length}</b> files</span><span class="rv-a">+${add}</span><span class="rv-d">−${del}</span><span><b>${nCh}</b> methods changed</span><span><b>${nNew}</b> new</span>${nRm?`<span><b>${nRm}</b> removed</span>`:''}${T?`<span><b>${T.length}</b> discussions${open?`, <b style="color:var(--accent)">${open} unresolved</b>`:''}</span>`:SQ.mrMeta?'<span>comments not loaded (they need an access token)</span>':''}</div>
+          <div class="rv-go"><div class="rv-prog big"><i style="width:${p.of?p.n/p.of*100:0}%"></i></div><span>${p.n} of ${p.of} files viewed</span>${nx?`<button class="btn primary" data-f="${esc(nx.path)}">${p.n?'Continue':'Start reviewing'}: ${esc(cut(nx.path.split('/').pop(),40))} →</button>`:'<span class="rv-done">All files viewed ✓ Write your verdict on the right.</span>'}</div></div>`;
+        const SEV={high:'Look first',med:'Check',low:'Maybe',ok:'Good'};
+        const chk=R.checks.length?`<h4>Things to check (${R.checks.length})</h4><div class="rv-checks">${R.checks.map(c=>`<details class="rv-chk ${c.sev}"${c.sev==='high'||c.items.length<=3&&c.sev!=='ok'?' open':''}><summary><i class="sev">${SEV[c.sev]}</i><b>${esc(c.title)}</b><span class="n">${c.items.length}</span></summary><p>${esc(c.why)}</p><div class="ex-list">${c.items.map(rvItem).join('')}</div></details>`).join('')}</div>`
+          :'<h4>Things to check</h4><p class="ex-empty">Nothing stood out in the added lines and the calls. Still read the change.</p>';
+        const rows=ms.map(x=>({...x,im:imp(x.id)})).sort((a,b)=>b.im.entries.length-a.im.entries.length||b.im.reach-a.im.reach||a.f.path.localeCompare(b.f.path));
+        const mt=rows.length?`<h4>Changed methods, widest reach first</h4><div class="rv-mt">${rows.map(x=>{ const s=seenM(x.id), r=mRef(x.id);
+          return `<div class="rv-mrow${s==='yes'?' seen':''}"><button class="rv-ckb ${s}" data-seenm="${esc(x.id)}" title="${ckTitle(s)}">${ckHtml(s)}</button><button class="ex-m" data-m="${esc(x.id)}" data-mtab="code" title="${esc(r.display+'  '+where(r))}"><i class="ex-dot" style="background:${RC[r.role]||RC.other}"></i><span>${esc(cut(r.display,70))}</span>${tag(x.k)}</button><span class="rv-imp" title="Methods that call it directly; entry points (controllers, jobs, main...) whose calls reach it">${pl(x.im.callers.length,'caller')}${x.k==='changed'&&x.im.untouched.length?` (${x.im.untouched.length} untouched)`:''} · ${pl(x.im.entries.length,'entry point')}</span><button class="btn" data-f="${esc(x.f.path)}" data-fl="n:${x.line}" title="Show it in the file's diff">Diff</button></div>`; }).join('')}</div>`:'';
+        const ents=(SQ.entries||[]).slice(0,30);
+        const fl=ents.length?`<h4>Flows that reach a change</h4><div class="ex-list">${ents.map(en=>`<div>${mLink(mRef(en.id))}<div class="ex-sub">${esc(RN[en.role]||en.role||'')} · reaches ${pl(en.reaches,'change')}${en.changed?` · itself ${en.changed==='added'?'new':'changed'}`:''}</div></div>`).join('')}</div><p class="small muted" style="margin:0">Open one and press <b>Sequence diagram</b> to draw the whole flow with the changes highlighted.</p>`:'';
+        const th=T&&T.length?`<h4>Discussion (${T.length})</h4><div class="rv-conv">${[...T].sort((a,b)=>(b.resolved===false)-(a.resolved===false)).slice(0,60).map(t=>`<div>${t.path?rvItem({path:t.path,line:t.line||t.oldLine||0,text:t.path}):''}${thrHtml(t)}</div>`).join('')}</div>`:'';
+        return {l:rvNavHtml(null),c:head+chk+mt+fl+th,r:rvMineHtml()}; }
+      const rvMd=()=>{ const R=rv(), I=SQ.mrMeta&&SQ.mrMeta.info; return EX.M.reviewMarkdown(rvSt(),{info:I||{ref:'',title:$('#seqDiffName').textContent||''},link:R&&R.link?(p,l)=>EX.M.permalink(R.link,p,l):null}); };
+      // a review click; true when it was one
+      function rvClick(e){
+        const b=e.target.closest('[data-f],[data-rvhome],[data-gap],[data-note],[data-nedit],[data-ndel],[data-nsave],[data-ncancel],[data-nkind],[data-seenm],[data-verdict],[data-mtab],[data-mline],.rv-l');
+        if(!b||!view.contains(b)) return false; const D=b.dataset;
+        if(D.f!=null){ if(!D.f) return true; const fl=D.fl||null; EX.ned=null; if(EX.focus&&EX.focus.k==='f'&&EX.focus.id===D.f&&fl){ EX.hl=fl; render(true); } else go({k:'f',id:D.f,line:fl}); return true; }
+        if(D.rvhome!=null){ go({k:'rv',id:'rv'}); return true; }
+        if(D.gap){ EX.exp.add(D.gap); render(); return true; }
+        if(D.note){ const p=D.np, k=D.note; EX.hl=k; openNote(p,k,EX.codeAt.get(p+'|'+k)); return true; }
+        if(D.nedit!=null){ const n=rvSt().notes[+D.nedit]; if(!n) return true; EX.ned={path:n.path,k:(n.side==='old'?'o:':'n:')+n.line,i:+D.nedit,kind:n.kind,text:n.text,code:n.code}; EX.nedFocus=true; if(!(EX.focus&&EX.focus.k==='f'&&EX.focus.id===n.path)) go({k:'f',id:n.path,line:EX.ned.k}); else render(); return true; }
+        if(D.ndel!=null){ const st=rvSt(), i=+D.ndel, old=st.notes[i]; if(!old) return true; st.notes.splice(i,1); rvSave(); render(); toast('Note deleted'); return true; }
+        if(D.nsave!=null){ saveNote(); return true; }
+        if(D.ncancel!=null){ EX.ned=null; render(); return true; }
+        if(D.nkind){ if(EX.ned){ EX.ned.kind=D.nkind; b.parentNode.querySelectorAll('[data-nkind]').forEach(x=>x.setAttribute('aria-checked',String(x===b))); const ta=view.querySelector('.rv-nta'); if(ta) ta.focus(); } return true; }
+        if(D.seenm){ toggleM(D.seenm); render(); return true; }
+        if(D.verdict){ const st=rvSt(); st.verdict=st.verdict===D.verdict?'':D.verdict; rvSave(); render(); return true; }
+        if(D.mtab||D.mline){ go({k:'m',id:D.m,tab:D.mtab||'code',line:D.mline?+D.mline:null}); return true; }
+        if(b.classList.contains('rv-l')){ if(e.target.closest('button,a')) return false; const k=b.dataset.rk; EX.hl=k; view.querySelectorAll('.rv-l.hl').forEach(x=>x.classList.remove('hl')); b.classList.add('hl'); return true; }
+        return false; }
+      // c: a note on the clicked line, else on the first changed line here
+      function noteHere(){ const R=rv(), f=EX.focus; if(!R||!f) return;
+        if(f.k==='f'){ const F=R.byPath.get(f.id); if(!F) return; let k=typeof EX.hl==='string'?EX.hl:null;
+          if(!k){ const h=F.hunks[0], l=h&&h.lines.find(x=>x.t!==' '); if(!l){ toast('Click a line first'); return; } k=l.t==='-'?'o:'+l.o:'n:'+l.n; }
+          openNote(F.path,k,EX.codeAt.get(F.path+'|'+k)); return; }
+        if(f.k==='m'){ const m=SQ.graph.methods.get(f.id), F=m&&R.bySrc.get(m.file); if(!F){ toast('This method is not in a file the merge request changes'); return; }
+          let line=typeof EX.hl==='number'?EX.hl:null; const ch=SQ.changes.lines.get(m.file);
+          if(!line&&ch&&m.fn) for(let n=m.fn.line;n<=(m.fn.endLine||m.fn.line);n++) if(ch.kinds.get(n)){ line=n; break; }
+          line=line||(m.fn?m.fn.line:m.line); EX.tab='code'; EX.hl=line; const src=SQ.graph.sources.get(m.file);
+          openNote(F.path,'n:'+line,src?src.split(/\r?\n/)[line-1]||'':''); } }
+
       function starts(){ const box=$('#exStarts'); if(!SQ.graph||!EX.M){ box.innerHTML='<p class="small muted" style="margin:0">Load a project to see its entry points.</p>'; return; }
         const q=$('#exFind').value.trim().toLowerCase(), o=EX.M.overview(SQ.graph), hit=s=>!q||s.toLowerCase().includes(q);
         const es=o.entries.filter(e=>hit(e.display)).slice(0,80);
         let h=es.length?`<div class="ex-list">${es.map(e=>`<div>${mLink(e)}</div>`).join('')}</div>`:'';
+        const R=rv(); if(R){ const P=rvProgress(), fs=R.files.filter(f=>hit(f.path));
+          h=`<button class="btn primary" data-rvhome style="justify-content:center">Review · ${P.n} / ${P.of} files viewed</button><details open><summary>Changed files (${fs.length})</summary><div class="ex-list">${fs.map(f=>{ const s=seenF(f); return `<button class="rv-file" data-f="${esc(f.path)}" title="${esc(f.path)}"><i class="rv-ck ${s}">${ckHtml(s)}</i><span class="nm">${esc(f.path.split('/').pop())}</span><span class="pm"><b class="rv-a">+${f.add}</b><b class="rv-d">−${f.del}</b></span></button>`; }).join('')}</div></details>`+h; }
         for(const r of ['controller','service','repository','integration','data','other']){ const ts=(o.byRole[r]||[]).filter(t=>hit(t.name)); if(!ts.length) continue;
           h+=`<details${q?' open':''}><summary>${RN[r]} (${ts.length})</summary><div class="ex-list">${ts.slice(0,150).map(t=>`<div>${tLink(t.id,t.name)}</div>`).join('')}</div></details>`; }
         box.innerHTML=h||'<p class="small muted" style="margin:0">Nothing matches.</p>'; }
       $('#exFind').addEventListener('input',starts);
-      $('#exStarts').addEventListener('click',e=>{ const m=e.target.closest('[data-m]'), t=e.target.closest('[data-t]'); if(m) go({k:'m',id:m.dataset.m}); else if(t) go({k:'t',id:t.dataset.t}); });
+      $('#exStarts').addEventListener('click',e=>{ const m=e.target.closest('[data-m]'), t=e.target.closest('[data-t]'), f=e.target.closest('[data-f]'), h=e.target.closest('[data-rvhome]');
+        if(h) go({k:'rv',id:'rv'}); else if(f) go({k:'f',id:f.dataset.f}); else if(m) go({k:'m',id:m.dataset.m}); else if(t) go({k:'t',id:t.dataset.t}); });
 
       // the search box: any method or type by name
       function indexNames(){ EX.find=new Map(); const dl=document.getElementById('exSyms')||Object.assign(document.createElement('datalist'),{id:'exSyms'}); if(!dl.parentNode) document.body.appendChild(dl); dl.innerHTML='';
@@ -4015,24 +4293,45 @@ const SK=(()=>{
 
       function render(top){
         if(S.mode!=='explore') return;
-        if(!SQ.graph){ view.innerHTML=`<div class="ex-hero"><h2>Explore a codebase</h2><p>Open a Java, Kotlin, Python or C++ project (or a merge request) and click through it on maps: the architecture by layer, who calls a method and what it calls, how a type fits with the others, plus every method's steps and code. Nothing is drawn on the board until you ask for it.</p><button class="btn primary" data-act="pick">Project folder</button></div>`; starts(); return; }
-        if(!EX.M){ seqMod().then(M=>{ EX.M=M; if(!(M.API>=6)){ view.innerHTML='<div class="ex-hero"><h2>Reload the page</h2><p>The app was updated, but this page still has the old analyzer loaded.</p></div>'; return; } indexNames(); render(true); }); return; }
+        if(!SQ.graph){ view.innerHTML=SQ.diff?`<div class="ex-hero"><h2>A diff is loaded</h2><p>Now open the project folder, checked out on the merge request's source branch, so the review can show what each change calls and what reaches it.</p><button class="btn primary" data-act="pick">Project folder</button></div>`
+          :`<div class="ex-hero"><h2>Explore a codebase, or review a merge request</h2><p>Open a Java, Kotlin, Python or C++ project and click through it on maps: the architecture by layer, who calls a method and what it calls, how a type fits with the others, plus every method's steps and code.</p><p><b>Reviewing?</b> Paste the merge request or pull request link in the side panel. You get its files one by one with the diff, what each change reaches, things worth a second look, and your notes ready to paste back.</p><button class="btn primary" data-act="pick">Project folder</button></div>`; starts(); return; }
+        if(!EX.M){ seqMod().then(M=>{ EX.M=M; if(!(M.API>=7)){ view.innerHTML='<div class="ex-hero"><h2>Reload the page</h2><p>The app was updated, but this page still has the old analyzer loaded.</p></div>'; return; } indexNames(); render(true); }); return; }
         const prevScroll=top?0:(view.querySelector('.ex-center')||{}).scrollTop||0;
         const f=EX.focus, crumbs=EX.hist.slice(Math.max(0,EX.hi-5),EX.hi+1).map((h,i,a)=>`<button data-hist="${EX.hi-(a.length-1-i)}" class="${i===a.length-1?'on':''}" title="${esc(nameOf(h))}">${esc(cut(nameOf(h),40))}</button>`).join('<i>›</i>');
         const bar=`<div class="ex-bar"><button class="ib-s" data-act="back" ${EX.hi>0?'':'disabled'} title="Back (Alt + ←)" aria-label="Back">‹</button><button class="ib-s" data-act="fwd" ${EX.hi<EX.hist.length-1?'':'disabled'} title="Forward (Alt + →)" aria-label="Forward">›</button>
-          <button class="btn" data-act="home" title="The project overview">Overview</button><div class="ex-crumbs">${crumbs}</div>
+          <button class="btn${!f?' on':''}" data-act="home" title="The project overview">Overview</button>${rvBtn(f)}<div class="ex-crumbs">${crumbs}</div>
           <input type="search" id="exGo" list="exSyms" placeholder="Go to a class or method…" aria-label="Go to a class or method"></div>`;
         let v;
         if(!f) v={l:'',c:overviewHtml(),r:''};
         else if(f.k==='m') v=methodView(f.id);
+        else if(f.k==='rv') v=rvHomeView();
+        else if(f.k==='f') v=fileView(f.id);
         else v=typeView(f.id);
         view.innerHTML=bar+(f?`<div class="ex-body"><div class="ex-col">${v.l}</div><div class="ex-col ex-center">${v.c}</div><div class="ex-col">${v.r}</div></div>`:`<div class="ex-body" style="grid-template-columns:1fr"><div class="ex-col ex-center">${v.c}</div></div>`);
         const c=view.querySelector('.ex-center'); if(c){ c.scrollTop=prevScroll; const h=c.querySelector('.hl'); if(h&&top) h.scrollIntoView({block:'center'}); }
+        const on=view.querySelector('.rv-file.on'); if(on&&top) on.scrollIntoView({block:'nearest'});
+        if(EX.nedFocus){ EX.nedFocus=false; const ta=view.querySelector('.rv-nta'); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); ta.closest('.rv-ned').scrollIntoView({block:'nearest'}); } }
         starts(); }
-      EXR=why=>{ if(why==='loaded'){ EX.M=null; EX.focus=null; EX.hist=[]; EX.hi=-1; infoCache.clear(); } else infoCache.clear(); render(true); };
+      const rvBtn=f=>{ if(!SQ.diff||!SQ.changes) return ''; const P=rvProgress(); return `<button class="btn${f&&(f.k==='rv'||f.k==='f')?' on':''}" data-rvhome title="The merge request file by file, things to check, your notes (r)">Review${P?` <span class="rv-badge">${P.n}/${P.of}</span>`:''}</button>`; };
+      EXR=why=>{ EX.rv=null; EX.ned=null; infoCache.clear();
+        if(why==='loaded'){ EX.M=null; EX.focus=null; EX.hist=[]; EX.hi=-1; EX.exp=new Set(); }
+        if(SQ.changes&&SQ.diff&&!EX.focus){ EX.focus={k:'rv',id:'rv'}; EX.hist=EX.hist.slice(0,EX.hi+1); EX.hist.push(EX.focus); EX.hi=EX.hist.length-1; }   // a merge request just loaded: start on its review
+        if(!SQ.diff&&EX.focus&&(EX.focus.k==='rv'||EX.focus.k==='f')){ EX.focus=null; EX.hist=EX.hist.filter(h=>h.k!=='rv'&&h.k!=='f'); EX.hi=EX.hist.length-1; }
+        render(true); };
       EXK=e=>{ if(e.altKey&&e.key==='ArrowLeft'){ e.preventDefault(); back(); return true; } if(e.altKey&&e.key==='ArrowRight'){ e.preventDefault(); fwd(); return true; }
-        if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)){ const i=$('#exGo'); if(i){ e.preventDefault(); i.focus(); return true; } } return false; };
+        if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)){ const i=$('#exGo'); if(i){ e.preventDefault(); i.focus(); return true; } }
+        // review keys: ] [ files, n next unviewed, v viewed, c note, r the summary
+        if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)||e.target.isContentEditable||e.metaKey||e.ctrlKey||e.altKey) return false;
+        const R=rv(); if(!R) return false; const f=EX.focus, F=f&&f.k==='f'?R.byPath.get(f.id):null;
+        if(e.key===']'||e.key==='['){ e.preventDefault(); const i=F?R.files.indexOf(F):-1, n=e.key===']'?R.files[i+1]:R.files[i<0?R.files.length-1:i-1]; if(n) go({k:'f',id:n.path}); else toast(e.key===']'?'That was the last file':'That was the first file'); return true; }
+        if(e.key==='n'){ e.preventDefault(); const n=nextUnseen(F); if(n) go({k:'f',id:n.path}); else toast('You have viewed every file'); return true; }
+        if(e.key==='v'){ if(F){ e.preventDefault(); const on=toggleF(F); render(); toast(on?'Viewed':'Not viewed'); return true; } if(f&&f.k==='m'&&SQ.changes.methods.has(f.id)){ e.preventDefault(); const on=toggleM(f.id); render(); toast(on?'Viewed':'Not viewed'); return true; } return false; }
+        if(e.key==='c'){ e.preventDefault(); noteHere(); return true; }
+        if(e.key==='r'){ e.preventDefault(); go({k:'rv',id:'rv'}); return true; }
+        if(e.key==='Escape'&&EX.ned){ EX.ned=null; render(); return true; }
+        return false; };
       view.addEventListener('click',e=>{
+        if(rvClick(e)) return;
         const t=e.target.closest('button,[data-line],g[data-m],g[data-t],i[data-role]'); if(!t) return;
         if(t.dataset.role){ const sec=view.querySelector(`section[data-sec="${t.dataset.role}"]`); if(sec){ sec.scrollIntoView({block:'center',behavior:'smooth'}); sec.animate([{outline:'2px solid var(--accent)'},{outline:'2px solid transparent'}],{duration:1200}); } return; }
         if(t.dataset.k!=null){ const k=t.dataset.k; EX.open.has(k)?EX.open.delete(k):EX.open.add(k); render(); return; }
@@ -4047,14 +4346,32 @@ const SK=(()=>{
         else if(a==='pick') $('#seqDir').click();
         else if(a==='expand') expandAll(+$('#exDepth').value||3);
         else if(a==='collapse'){ EX.open.clear(); render(); }
+        else if(a==='viewed'||a==='viewednext'){ const F=rv()&&rv().byPath.get(EX.focus.id); if(!F) return; const was=seenF(F)==='yes';
+          if(a==='viewed'){ toggleF(F); render(); } else { if(!was) toggleF(F); const n=nextUnseen(F); if(n) go({k:'f',id:n.path}); else { go({k:'rv',id:'rv'}); toast('Every file viewed: time for the verdict'); } } }
+        else if(a==='whole'){ EX.whole=!EX.whole; render(); }
+        else if(a==='note') noteHere();
+        else if(a==='rvcopy'){ const t=rvMd(); navigator.clipboard.writeText(t).then(()=>toast('Review copied as Markdown'),()=>toast('The browser did not allow copying; use Save .md')); }
+        else if(a==='rvsave'){ const I=SQ.mrMeta&&SQ.mrMeta.info, name=('review-'+(I?I.ref+'-'+I.title:'diff')).replace(/[^\w.-]+/g,'-').replace(/-+/g,'-').slice(0,80)+'.md';
+          const url=URL.createObjectURL(new Blob([rvMd()],{type:'text/markdown'})), x=document.createElement('a'); x.href=url; x.download=name; document.body.appendChild(x); x.click(); x.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000); }
+        else if(a==='rvclear'){ if(!EX.clearArm){ EX.clearArm=true; render(); setTimeout(()=>{ if(EX.clearArm){ EX.clearArm=false; render(); } },4000); return; } EX.clearArm=false; const st=rvSt(); st.notes=[]; st.summary=''; st.verdict=''; rvSave(); render(); toast('Notes deleted'); }
         else if(a==='seq'||a==='flow'){ const m=SQ.graph.methods.get(EX.focus.id); if(!m) return;
           setMode('sketch'); setTimeout(()=>{ if(a==='flow') seqDetail(m.id,'flow');
             else { const spec=m.owner.name+'.'+m.sig; $('#seqStart').value=spec; $('#seqEnd').value=''; ui.seqStart=spec; ui.seqEnd=''; save(); SQ.last=null; $('#seqDraw').click(); } },30); }
       });
       view.addEventListener('change',e=>{ if(e.target.id!=='exGo') return; const v=e.target.value.trim(), f=EX.find.get(v)||[...EX.find.entries()].find(([k])=>k.toLowerCase().startsWith(v.toLowerCase()))?.[1]; if(f) go(f); else toast('Nothing called that in the project'); });
-      view.addEventListener('keydown',e=>{ if(e.target.id==='exGo'&&e.key==='Enter') e.target.dispatchEvent(new Event('change',{bubbles:true})); });
+      view.addEventListener('keydown',e=>{ if(e.target.id==='exGo'&&e.key==='Enter') e.target.dispatchEvent(new Event('change',{bubbles:true}));
+        if(e.target.classList.contains('rv-nta')){ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); saveNote(); } else if(e.key==='Escape'){ e.preventDefault(); EX.ned=null; render(); } } });
+      view.addEventListener('input',e=>{ if(e.target.id==='rvSummary'){ rvSt().summary=e.target.value; rvSave(); } else if(e.target.classList.contains('rv-nta')&&EX.ned) EX.ned.text=e.target.value; });
       $('#exPick').addEventListener('click',()=>$('#seqDir').click());
-      $('#exMrLoad').addEventListener('click',()=>{ const v=$('#exMr').value.trim(); if(!v){ $('#exMr').focus(); return; } $('#seqMrUrl').value=v; $('#seqMrUrl').dispatchEvent(new Event('change')); $('#seqMrLoad').click(); });
+      // the merge request fields here drive the ones in Sketch's Code card (one loader, one token store)
+      const exSyncUrl=()=>{ const v=$('#exMr').value.trim(); if(!v) return; $('#seqMrUrl').value=v; $('#seqMrUrl').dispatchEvent(new Event('change'));
+        if($('#seqMrToken').value&&!$('#exMrToken').value){ $('#exMrToken').value=$('#seqMrToken').value; $('#exMrRemember').checked=$('#seqMrRemember').checked; } };
+      $('#exMr').addEventListener('change',exSyncUrl);
+      $('#exMrToken').addEventListener('input',e=>{ $('#seqMrToken').value=e.target.value; });
+      $('#exMrRemember').addEventListener('change',e=>{ $('#seqMrRemember').checked=e.target.checked; $('#seqMrRemember').dispatchEvent(new Event('change')); });
+      $('#exMrLoad').addEventListener('click',()=>{ const v=$('#exMr').value.trim(); if(!v){ $('#exMr').focus(); return; } exSyncUrl(); if($('#exMrToken').value) $('#seqMrToken').value=$('#exMrToken').value; $('#seqMrLoad').click(); });
+      $('#exDiffPick').addEventListener('click',()=>$('#seqDiff').click());
+      $('#exDiffClear').addEventListener('click',()=>$('#seqDiffClear').click());
       $('#exMr').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#exMrLoad').click(); });
     }
     if(!MAC){ const k=$('#skOpKeys'); if(k) k.innerHTML=k.innerHTML.replace('<b>⌥ Option</b> (Alt)','<b>Alt</b>').replace('<b>⇧I</b>','<b>Shift+I</b>'); }
