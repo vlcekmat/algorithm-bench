@@ -796,7 +796,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
           <button class="ib-s" id="skClearTb" title="Clear the board (⌘Z brings it back)" aria-label="Clear board"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5"/></svg></button>
         </div>
         <div data-for="custom"><span class="hint">Write <code>run(data, step)</code>, press <b>Run</b>. Every <code>step()</code> call becomes a frame.</span></div>
-        <div data-for="explore"><span class="hint">Click any method or type to go to it. <b>/</b> or <b>Ctrl K</b> search (<b>#</b> text in code), <b>p</b> pin, <b>f</b> find usages, a folder in a path shows only that folder (its file name opens the file). <b>Alt + ←</b> / <b>→</b> go back and forward. Reviewing a merge request or Claude's code: <b>n</b> does the next step, <b>u</b> line understood, <b>q</b> question, <b>]</b> / <b>[</b> next / previous file, <b>v</b> viewed, <b>c</b> note, <b>r</b> summary.</span></div>
+        <div data-for="explore"><span class="hint">Click any method or type to go to it. <b>/</b> or <b>Ctrl K</b> search (<b>#</b> text in code), <b>p</b> pin, <b>f</b> find usages, a folder in a path shows only that folder (its file name opens the file). <b>[</b> / <b>]</b> (or <b>Alt + ←</b> / <b>→</b>) go back and forward. Reviewing a merge request or Claude's code: <b>n</b> does the next step, <b>u</b> line understood, <b>q</b> question, <b>}</b> / <b>{</b> next / previous file, <b>v</b> viewed, <b>c</b> note, <b>r</b> summary.</span></div>
         <div data-for="todo"><span class="hint"><b>Enter</b> adds the next task, <b>Backspace</b> on an empty one removes it, <b>Alt + ↑/↓</b> or the handle moves it.</span></div>
       </div>
       <div class="todo-view" data-for="todo">
@@ -4906,7 +4906,7 @@ const SK=(()=>{
           <div class="row"><button class="btn primary" data-act="rvcopy" title="Your verdict, comment and notes, grouped by file, with links to the lines">Copy as Markdown</button><button class="btn" data-act="rvsave">Save .md</button></div>
           <p class="small muted" style="margin:0">${SQ.bp?'Your notes as Markdown, with the lines they are about.':'Paste it into the merge request as a comment.'}${rv().link?' Each line links to the code at the reviewed commit.':''}</p>
           ${notes.length||st.summary||st.verdict?`<button class="btn" data-act="rvclear" style="align-self:flex-start">${EX.clearArm?'Click again to delete them':'Delete all notes'}</button>`:''}
-          <h4>Keys</h4><div class="rv-keys"><kbd>]</kbd><span>next file</span><kbd>[</kbd><span>previous file</span><kbd>n</kbd><span>the next step (the blue button at the top)</span>${SQ.bp?'<kbd>u</kbd><span>the line is understood (and on to the next)</span><kbd>q</kbd><span>a question about the line</span>':''}<kbd>v</kbd><span>mark the file / method viewed</span><kbd>c</kbd><span>note on the clicked line</span><kbd>r</kbd><span>this summary</span><kbd>Alt ←</kbd><span>back</span></div>`; }
+          <h4>Keys</h4><div class="rv-keys"><kbd>}</kbd><span>next file (Shift ])</span><kbd>{</kbd><span>previous file (Shift [)</span><kbd>[</kbd><span>back</span><kbd>]</kbd><span>forward</span><kbd>n</kbd><span>the next step (the blue button at the top)</span>${SQ.bp?'<kbd>u</kbd><span>the line is understood (and on to the next)</span><kbd>q</kbd><span>a question about the line</span>':''}<kbd>v</kbd><span>mark the file / method viewed</span><kbd>c</kbd><span>note on the clicked line</span><kbd>r</kbd><span>this summary</span><kbd>Alt ←</kbd><span>back</span></div>`; }
 
       function rvHomeView(){ const R=rv(); if(!R) return {l:'',c:'<p class="ex-empty">No merge request or diff is loaded. Load one in the side panel.</p>',r:''};
         const I=SQ.mrMeta&&SQ.mrMeta.info, T=SQ.mrMeta&&SQ.mrMeta.threads, p=rvProgress(), ms=rvMethods();
@@ -5085,7 +5085,7 @@ const SK=(()=>{
         if(!EX.M){ seqMod().then(M=>{ EX.M=M; if(!(M.API>=11)){ view.innerHTML='<div class="ex-hero"><h2>Reload the page</h2><p>The app was updated, but this page still has the old analyzer loaded.</p></div>'; return; } indexNames(); render(true); }); return; }
         const prevScroll=top?0:(view.querySelector('.ex-center')||{}).scrollTop||0;
         const f=EX.focus, crumbs=EX.hist.slice(Math.max(0,EX.hi-5),EX.hi+1).map((h,i,a)=>`<button data-hist="${EX.hi-(a.length-1-i)}" class="${i===a.length-1?'on':''}" title="${esc(nameOf(h))}">${esc(cut(nameOf(h),40))}</button>`).join('<i>›</i>');
-        const bar=`<div class="ex-bar"><button class="ib-s" data-act="back" ${EX.hi>0?'':'disabled'} title="Back (Alt + ←)" aria-label="Back">‹</button><button class="ib-s" data-act="fwd" ${EX.hi<EX.hist.length-1?'':'disabled'} title="Forward (Alt + →)" aria-label="Forward">›</button>
+        const bar=`<div class="ex-bar"><button class="ib-s" data-act="back" ${EX.hi>0?'':'disabled'} title="Back ([ or Alt + ←)" aria-label="Back">‹</button><button class="ib-s" data-act="fwd" ${EX.hi<EX.hist.length-1?'':'disabled'} title="Forward (] or Alt + →)" aria-label="Forward">›</button>
           <button class="btn${!f?' on':''}" data-act="home" title="The project overview">Overview</button>${rvBtn(f)}<div class="ex-crumbs">${crumbs}</div>
           ${(()=>{ const S=scope(); return S&&S.active?`<span class="ex-scopechip" title="The overview, Where to start and search show only this"><button data-act="home">${S.dir?esc(cut(S.dir.split('/').pop(),22))+'/':'filtered'}${S.off.length?` <i>−${S.off.length} layer${S.off.length>1?'s':''}</i>`:''}</button><button data-act="clearscope" title="Show everything" aria-label="Show everything">×</button></span>`:''; })()}
           ${(()=>{ const P=focusPin(); if(!P) return ''; const on=pinned(P.k,P.id); return `<button class="ib-s ex-pinbtn${on?' on':''}" data-act="pin" title="${on?'Unpin':'Pin'} ${esc(P.k==='d'?P.id+'/':nameOf(P))} (p)" aria-label="${on?'Unpin':'Pin'}">${on?'★':'☆'}</button>`; })()}
@@ -5127,10 +5127,12 @@ const SK=(()=>{
           if(f.k==='f'){ const fac=[...SQ.graph.types.values()].find(t=>t.facade&&t.file&&t.file.path===f.id), one=EX.M.fileType(SQ.graph,f.id); key=fac?'t:'+fac.fqn:one?'t:'+one:null; }
           if(key){ e.preventDefault(); go({k:'u',id:key}); return true; } }
         if((e.key==='p'||e.key==='P')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)&&!e.target.isContentEditable&&SQ.graph){ const P=focusPin(); if(P){ e.preventDefault(); togglePin(P.k,P.id); return true; } }
-        // review keys: ] [ files, n next unviewed, v viewed, c note, r the summary
         if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)||e.target.isContentEditable||e.metaKey||e.ctrlKey||e.altKey) return false;
+        // [ ] back and forward, like Alt + ← / →
+        if(e.key==='['||e.key===']'){ e.preventDefault(); if(e.key==='[') back(); else fwd(); return true; }
+        // review keys: } { files, n next unviewed, v viewed, c note, r the summary
         const R=rv(); if(!R) return false; const f=EX.focus, F=f&&f.k==='f'?R.byPath.get(f.id):null;
-        if(e.key===']'||e.key==='['){ e.preventDefault(); const i=F?R.files.indexOf(F):-1, n=e.key===']'?R.files[i+1]:R.files[i<0?R.files.length-1:i-1]; if(n) go({k:'f',id:n.path}); else toast(e.key===']'?'That was the last file':'That was the first file'); return true; }
+        if(e.key==='}'||e.key==='{'){ e.preventDefault(); const i=F?R.files.indexOf(F):-1, n=e.key==='}'?R.files[i+1]:R.files[i<0?R.files.length-1:i-1]; if(n) go({k:'f',id:n.path}); else toast(e.key==='}'?'That was the last file':'That was the first file'); return true; }
         if(e.key==='n'){ e.preventDefault(); rvDoNext(null,true); return true; }
         if(e.key==='v'){ if(F){ e.preventDefault(); const on=toggleF(F); render(); toast(on?'Viewed':'Not viewed'); return true; } if(f&&f.k==='m'&&SQ.changes.methods.has(f.id)){ e.preventDefault(); const on=toggleM(f.id); render(); toast(on?'Viewed':'Not viewed'); return true; } return false; }
         if(e.key==='c'){ e.preventDefault(); noteHere(); return true; }
