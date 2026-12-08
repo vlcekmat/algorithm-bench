@@ -86,10 +86,10 @@ export function typeInfo(graph, fqn, { changes = null } = {}) {
 }
 
 // where to start: the project's types by role, entry points (controllers) first, each with its public methods
-export function overview(graph) {
+export function overview(graph, { keep = null } = {}) {
   const by = {};
   for (const t of graph.types.values()) {
-    if (!t.file) continue;
+    if (!t.file || (keep && !keep(t.fqn))) continue;
     const r = roleOf(graph, t.fqn);
     (by[r] = by[r] || []).push({ id: t.fqn, name: t.name, kind: t.kind, facade: !!t.facade, file: t.file.path, methods: t.methods.filter(m => !m.external && !m.ctor).length });
   }
@@ -98,7 +98,7 @@ export function overview(graph) {
   // entry points: methods of controllers, and project methods nothing in the project calls that call into it
   const entries = [];
   for (const m of graph.methods.values()) {
-    if (m.external || m.ctor || !m.fn) continue;
+    if (m.external || m.ctor || !m.fn || (keep && !keep(m.owner.fqn))) continue;
     const r = roleOf(graph, m.owner.fqn);
     const called = (ex.callers.get(m.id) || []).length > 0, calls = (graph.edges.get(m.id) || []).some(e => !e.external && e.targets.length);
     if (r === 'controller' && !m.isPrivate) entries.push({ id: m.id, display: m.display, role: r, controller: true, file: m.file, line: m.line });
@@ -137,11 +137,11 @@ function untangle(cols, edges) {
 
 // the whole project by layer: controllers / routes -> services -> ... -> data, each type a box, calls between types as lines
 // -> { cols: [{ role, nodes: [typeRef + { deg }], more }], edges: [{ a, b, n }] }
-export function layerMap(graph, { perCol = 14, changes = null } = {}) {
+export function layerMap(graph, { perCol = 14, changes = null, keep = null } = {}) {
   const { pair, deg } = typeCalls(graph);
   const ORDER = ['controller', 'service', 'other', 'integration', 'repository', 'data'];
   const by = {};
-  for (const t of graph.types.values()) { if (!t.file) continue; const r = roleOf(graph, t.fqn); (by[r] = by[r] || []).push({ ...typeRef(graph, t.fqn, changes), deg: deg.get(t.fqn) || 0 }); }
+  for (const t of graph.types.values()) { if (!t.file || (keep && !keep(t.fqn))) continue; const r = roleOf(graph, t.fqn); (by[r] = by[r] || []).push({ ...typeRef(graph, t.fqn, changes), deg: deg.get(t.fqn) || 0 }); }
   // roles say little (most code is 'other', typical for C++ and plain Python): lay the code out by who calls whom instead
   const code = ORDER.filter(r => r !== 'data').reduce((n, r) => n + (by[r] ? by[r].length : 0), 0);
   if (by.other && code > 6 && by.other.length / code > 0.6) return depthMap(graph, by, pair, perCol);
@@ -222,4 +222,109 @@ export function typeMap(graph, fqn, { per = 10, changes = null } = {}) {
   const L = top(left), R = top(right);
   return { center: typeRef(graph, fqn, changes), supers: t.supers.map(s => graph.types.has(s.id) ? typeRef(graph, s.id, changes) : { id: s.id, name: idText(s), role: 'library', inProject: false, kind: 'library' }),
     subs: t.subs.slice(0, per).map(s => typeRef(graph, s.fqn, changes)), subsMore: Math.max(0, t.subs.length - per), left: L.list, leftMore: L.more, right: R.list, rightMore: R.more };
+}
+
+// ---------------- finding things in a large project ----------------
+const inDir = (p, dir) => !dir || p === dir || (p && p.startsWith(dir + '/'));
+// a view filter: a folder (path prefix) and roles switched off -> { active, type(fqn), path(p), method(id) }
+export function scopeFilter(graph, { dir = '', off = [] } = {}) {
+  const offS = new Set(off || []), active = !!dir || offS.size > 0;
+  const type = fqn => { const t = graph.types.get(fqn); if (!t || !t.file) return false; return inDir(t.file.path, dir) && !offS.has(roleOf(graph, fqn)); };
+  return { active, dir, off: [...offS], type, path: p => inDir(p, dir), method: id => { const m = graph.methods.get(id); return !!m && !m.external && type(m.owner.fqn); } };
+}
+// every folder that holds analyzed code, with how many code files are under it
+export function folders(graph) {
+  if (graph._dirs) return graph._dirs;
+  const n = new Map();
+  for (const p of graph.sources.keys()) { const parts = p.split('/'); for (let i = 1; i < parts.length; i++) { const d = parts.slice(0, i).join('/'); n.set(d, (n.get(d) || 0) + 1); } }
+  graph._dirs = [...n].map(([dir, files]) => ({ dir, files })).sort((a, b) => a.dir.localeCompare(b.dir));
+  return graph._dirs;
+}
+// is s[i] the start of a word: after a separator, a lower -> upper step (camelCase) or a letter <-> digit step
+const isB = (s, i) => i === 0 || !/[A-Za-z0-9]/.test(s[i - 1]) || (/[A-Z]/.test(s[i]) && /[a-z]/.test(s[i - 1])) || (/[0-9]/.test(s[i]) !== /[0-9]/.test(s[i - 1]));
+// fuzzy match of one query term against a name -> { score, at: [matched indices] } or null.
+// whole name > prefix > start of a word > anywhere > initials and other letters in order (ordSvc, os -> OrderService)
+export function fuzzy(q, s) {
+  if (!q) return { score: 0, at: [] };
+  s = String(s || ''); const ql = q.toLowerCase(), sl = s.toLowerCase();
+  const i = sl.indexOf(ql);
+  if (i >= 0) {
+    // a later occurrence at a word start beats an earlier one inside a word
+    let j = i; if (!isB(s, i)) for (let x = sl.indexOf(ql, i + 1); x >= 0; x = sl.indexOf(ql, x + 1)) if (isB(s, x)) { j = x; break; }
+    const at = Array.from({ length: ql.length }, (_, k) => j + k);
+    return { score: (sl === ql ? 1000 : j === 0 ? 900 : isB(s, j) ? 800 : 600) + (s.slice(j, j + q.length) === q ? 20 : 0) - j * 0.5 - s.length * 0.2, at };
+  }
+  const at = []; let prev = -1, sc = 0;
+  for (const c of ql) {
+    let pos = -1;
+    if (prev >= 0 && sl[prev + 1] === c) pos = prev + 1;
+    else { for (let x = prev + 1; x < sl.length; x++) if (sl[x] === c && isB(s, x)) { pos = x; break; } if (pos < 0) pos = sl.indexOf(c, prev + 1); }
+    if (pos < 0) return null;
+    sc += pos === prev + 1 && prev >= 0 ? 5 : isB(s, pos) ? 8 : 0;
+    if (!(pos === prev + 1) && !isB(s, pos)) sc -= Math.min(6, pos - prev);
+    at.push(pos); prev = pos;
+  }
+  return { score: 300 + sc * 8 / ql.length - s.length * 0.2, at };
+}
+// what search looks through: types, methods, files and folders (built once per project)
+export function searchIndex(graph) {
+  if (graph._si) return graph._si;
+  const items = [];
+  for (const t of graph.types.values()) if (t.file) items.push({ k: 't', id: t.fqn, name: t.name, full: t.fqn, path: t.file.path, line: t.line, role: roleOf(graph, t.fqn), kind: t.facade ? 'module' : t.kind });
+  for (const m of graph.methods.values()) if (!m.external && !m.ctor && m.fn) items.push({ k: 'm', id: m.id, name: m.name, full: m.display, path: m.file, line: m.line, role: roleOf(graph, m.owner.fqn), owner: m.owner.fqn });
+  for (const p of graph.sources.keys()) items.push({ k: 'f', id: p, name: p.split('/').pop(), full: p, path: p });
+  for (const d of folders(graph)) items.push({ k: 'd', id: d.dir, name: d.dir.split('/').pop(), full: d.dir, path: d.dir, files: d.files });
+  graph._si = items; return items;
+}
+const KW = { t: 8, m: 0, f: 4, d: 2 };
+// search by name: every term must match the name, the dotted name (Owner.method) or, for terms with a '/', the path
+// -> [{ ...item, score, at }] best first. kinds: which of t m f d; keep: an item filter (the scope)
+export function search(graph, query, { kinds = 'tmfd', keep = null, limit = 60 } = {}) {
+  const terms = String(query || '').trim().split(/\s+/).filter(Boolean); if (!terms.length) return [];
+  const out = [];
+  for (const it of searchIndex(graph)) {
+    if (!kinds.includes(it.k) || (keep && !keep(it))) continue;
+    let score = 0, at = null, ok = true;
+    for (const [i, q] of terms.entries()) {
+      let best = null;
+      if (q.includes('/')) { const r = fuzzy(q, it.path); if (r) best = { score: r.score - 100 }; }
+      else {
+        const r = fuzzy(q, it.name); if (r) best = { score: r.score, at: i === terms.length - 1 || !at ? r.at : null };
+        if (q.includes('.') || !best) { const f = fuzzy(q, it.full); if (f && (!best || f.score - 60 > best.score)) best = { score: f.score - 60 }; }
+        if (!best && terms.length > 1) { const pp = fuzzy(q, it.path); if (pp && pp.score >= 600) best = { score: pp.score - 300 }; }
+      }
+      if (!best) { ok = false; break; }
+      score += best.score; if (best.at && !at) at = best.at;
+    }
+    if (ok) out.push({ ...it, score: score + KW[it.k], at: at || [] });
+  }
+  out.sort((a, b) => b.score - a.score || a.name.length - b.name.length || a.full.localeCompare(b.full));
+  return out.slice(0, limit);
+}
+// text in the code: case only matters when the query has a capital letter -> [{ path, line, col, len, text }]
+export function searchText(graph, query, { keep = null, limit = 200 } = {}) {
+  const q = String(query || ''); if (q.trim().length < 2) return { hits: [], files: 0, more: false };
+  const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), /[A-Z]/.test(q) ? 'g' : 'gi');
+  const hits = []; let files = 0, more = false;
+  for (const [path, text] of graph.sources) {
+    if (keep && !keep(path)) continue;
+    re.lastIndex = 0; if (!re.test(text)) continue; files++;
+    if (hits.length >= limit) { more = true; continue; }
+    const lines = text.split(/\r?\n/);
+    for (let i = 0; i < lines.length && hits.length < limit; i++) { re.lastIndex = 0; const m = re.exec(lines[i]); if (m) hits.push({ path, line: i + 1, col: m.index, len: m[0].length, text: lines[i] }); }
+    if (hits.length >= limit) more = true;
+  }
+  return { hits, files, more };
+}
+// the innermost method around a line of a file, and the type a file is mainly about
+export function methodAtLine(graph, path, line) {
+  let best = null;
+  for (const m of graph.methods.values()) { if (m.external || m.file !== path || !m.fn) continue; const a = m.fn.line, b = m.fn.endLine || a;
+    if (a <= line && line <= b && (!best || b - a < best.b - best.a)) best = { id: m.id, a, b }; }
+  return best && best.id;
+}
+export function fileType(graph, path) {
+  const ts = [...graph.types.values()].filter(t => t.file && t.file.path === path); if (!ts.length) return null;
+  const base = path.split('/').pop().replace(/\.[^.]+$/, '').toLowerCase();
+  return (ts.find(t => t.name.toLowerCase() === base) || ts.find(t => t.facade) || ts.sort((a, b) => (a.line || 0) - (b.line || 0))[0]).fqn;
 }
