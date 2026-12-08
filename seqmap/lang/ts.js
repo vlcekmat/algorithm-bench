@@ -198,8 +198,20 @@ function jhooks(fnN) { const b = field(fnN, 'body'); if (!b || b.type !== 'state
     else if (s.type === 'expression_statement') { const v = unparen(kids(s)[0]); if (v && v.type === 'call_expression') call = v; }
     if (!call) continue; const f = field(call, 'function'), nm = f ? f.text.split('.').pop() : '';
     if (!/^use[A-Z0-9]?/.test(nm)) continue;
-    const isEff = /^use(Layout)?Effect$/.test(nm), args = kids(field(call, 'arguments')), deps = isEff && args[1] ? jshort(args[1].text, 40) : null;
-    out.push({ n: nm, line: line(s), t: isEff ? `${nm}(…${deps ? ', ' + deps : ''})` : jshort(s.text.replace(/;$/, ''), 90) });
+    const isEff = /^use(Layout|Insertion)?Effect$/.test(nm), args = kids(field(call, 'arguments')), deps = isEff && args[1] ? jshort(args[1].text, 40) : null;
+    const h = { n: nm, line: line(s), endLine: s.endPosition.row + 1, t: isEff ? `${nm}(…${deps ? ', ' + deps : ''})` : jshort(s.text.replace(/;$/, ''), 90) };
+    // state: const [open, setOpen] = useState(false) / const [state, dispatch] = useReducer(...)
+    if (s.type !== 'expression_statement') { const dcl = kids(s).find(c => c.type === 'variable_declarator'), nmN = dcl && field(dcl, 'name');
+      if (nmN && nmN.type === 'array_pattern') { const ids = kids(nmN).filter(c => c.type === 'identifier').map(c => c.text); h.vars = ids; }
+      else if (nmN && nmN.type === 'object_pattern') h.vars = kids(nmN).map(c => c.type === 'shorthand_property_identifier_pattern' ? c.text : c.type === 'pair_pattern' ? (field(c, 'value') || c).text : null).filter(x => x && /^[\w$]+$/.test(x)).slice(0, 12);
+      else if (nmN && nmN.type === 'identifier') h.vars = [nmN.text];
+      if (/^use(State|Reducer|Ref|Memo|Callback)$/.test(nm) && args[0]) h.init = jshort(args[0].text, 40); }
+    // an effect: what it waits for, and whether it hands back a cleanup (run before the next run and on unmount)
+    if (isEff) { h.deps = args[1] ? args[1].text.replace(/\s+/g, ' ').slice(0, 80) : null; const cb = args[0];
+      const body = cb && isFnNode(cb) ? field(cb, 'body') : null;
+      h.cleanup = !!(body && body.type === 'statement_block' && kids(body).some(st => st.type === 'return_statement' && kids(st).some(x => isFnNode(x) || x.type === 'identifier' || x.type === 'call_expression')));
+      h.what = body ? jshort((body.type === 'statement_block' ? kids(body).filter(x => x.type !== '{' && x.type !== '}' && x.type !== 'comment').map(x => x.text).join(' ') : body.text), 70) : ''; }
+    out.push(h);
     if (out.length > 40) break; }
   return out; }
 const hasJsx = n => { let found = false; (function go(x, d) { if (found || d > 60) return; if (/^jsx_(element|self_closing_element|fragment)$/.test(x.type)) { found = true; return; } for (const c of kids(x)) go(c, d + 1); })(n, 0); return found; };

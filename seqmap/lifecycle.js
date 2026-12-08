@@ -123,3 +123,74 @@ export function lifecycle(graph, fqn) {
   return { fqn, name: t.name, kind: t.kind, lang, role: roleOf(graph, fqn), framework, destructor: dtor ? dtor.id : null,
     stages: st, more, own: ownKinds, states, gc: !st.ended.length && /^(java|kotlin|python|ts|tsx|js|jsx)$/.test(lang) && !isComp };
 }
+
+// ---- a React component's life: where it is mounted and under which conditions, its state and what sets it,
+// what makes it render again, its effects, and what unmounts it (with the cleanups that run then)
+const SUB_RE = /^use(Query|InfiniteQuery|SuspenseQuery|Queries|Mutation|Selector|Store|Context|SyncExternalStore|Atom|AtomValue|RecoilState|RecoilValue|Observable|Subscription|Swr|SWR|Params|SearchParams|Location|Navigate|Form|FormContext|Watch|Media|Theme)$|^use[A-Z]/;
+export function componentLifecycle(graph, id) {
+  const m = graph.methods.get(id); if (!m || !m.fn) return null;
+  const fn = m.fn, name = m.name, src = (graph.sources.get(m.file) || '').split(/\r?\n/);
+  const inf = methodInfo(graph, id); if (!inf) return null;
+  const lineText = (path, line) => ((graph.sources.get(path) || '').split(/\r?\n/)[line - 1] || '').trim();
+  // ---- mounted: every place a parent's JSX has <Name ...>, with the conditions on the way there
+  const mounts = [], seenLine = new Set();
+  const parents = [...new Set(inf.callers.map(c => c.id))].map(pid => graph.methods.get(pid)).filter(p => p && p.fn && p.fn.jsx);
+  for (const p of parents) {
+    const found = [];
+    const neg = t => /^!(?!!)/.test(t) && !/[|&?]/.test(t) ? t.slice(1).replace(/^\((.*)\)$/, '$1') : null;   // !x -> x
+    const IF = t => neg(t) != null ? { k: 'not', t: neg(t) } : { k: 'if', t }, NOT = t => neg(t) != null ? { k: 'if', t: neg(t) } : { k: 'not', t };
+    const walk = (nodes, conds, depth) => { if (depth > 40 || found.length > 12) return; let gate = conds;
+      for (const n of nodes || []) {
+        if (n.k === 'el') { const here = n.tag === name || n.tag.endsWith('.' + name);
+          if (here) found.push({ line: n.line, conds: gate, props: n.props, key: (n.props.find(x => /^key=/.test(x)) || '').replace(/^key=/, '') || null });
+          for (const sl of n.slots || []) walk(sl.then, [...gate, { k: 'slot', t: `${sl.n} of <${n.tag}>` }], depth + 1);
+          walk(n.kids, n.comp && !here ? [...gate, { k: 'in', t: `<${n.tag}>` }] : gate, depth + 1); }
+        else if (n.k === 'if') { walk(n.then, [...gate, IF(n.c)], depth + 1); if (n.else) walk(n.else, [...gate, NOT(n.c)], depth + 1);
+          if (n.ret) gate = [...gate, { ...NOT(n.c), early: true }]; }   // returned early above: everything below needs the opposite
+        else if (n.k === 'or') walk(n.then, [...gate, NOT(n.c)], depth + 1);
+        else if (n.k === 'each') walk(n.then, [...gate, { k: 'each', t: `${n.as || 'item'} in ${n.of}` }], depth + 1);
+        else if (n.k === 'switch') for (const c of n.cases) walk(c.then, [...gate, { k: 'case', t: c.c === 'default' ? `${n.of} is none of the cases` : `${n.of} is ${c.c}` }], depth + 1);
+      } };
+    walk(p.fn.jsx, [], 0);
+    for (const f of found) { seenLine.add(p.file + ':' + f.line); mounts.push({ parent: { id: p.id, name: p.display }, path: p.file, line: f.line, conds: f.conds, props: f.props, key: f.key, text: lineText(p.file, f.line) }); }
+  }
+  // the rest: routes (element: <X/>, Component: X), lazy imports, renders outside a component's returned JSX
+  const refs = [], U = usages(graph, 'm:' + id);
+  for (const h of (U && U.hits) || []) { if (h.sure === 'mention' || h.kind === 'import' || seenLine.has(h.path + ':' + h.line)) continue;
+    if (h.where && h.where.k === 'm' && graph.methods.get(h.where.id) === m) continue;
+    if (/^\s*export\s*(\{|default\s+[\w$]+\s*;?\s*$)/.test(h.text) || /^\s*(export\s+)?(type|interface)\b/.test(h.text) || /\)\s*:\s*[\w$.<>]+\s*;?\s*$/.test(h.text)) continue;   // re-exports and type positions are not mounts
+    const route = /\b(path|element|Component|component|lazy|route|children)\b\s*[:=(]/.test(h.text) || /\blazy\s*\(/.test(h.text);
+    const asValue = new RegExp(`(?:[:=(,\\[]\\s*|\\{\\s*)${name}\\s*(?:[,)}\\]]|$)`).test(h.text);
+    if (h.kind === 'render' || (route && (h.kind === 'render' || asValue)) || (h.kind === 'reference' && asValue)) { seenLine.add(h.path + ':' + h.line);
+      refs.push({ how: route ? 'route' : h.kind === 'render' ? 'render' : 'passed', where: h.where, path: h.path, line: h.line, text: h.text.trim() }); }
+    if (refs.length > 40) break; }
+  // ---- state, and every place in the component that sets it (with the handler or effect it sits in)
+  const hooks = fn.hooks || [], from = fn.line, to = fn.endLine || fn.line;
+  const ctxAt = ln => { for (let i = ln; i >= Math.max(from, ln - 12); i--) { const L = src[i - 1] || '';
+      let x = L.match(/\b(on[A-Z][\w$]*)\s*=\s*\{/); if (x) return x[1];
+      x = L.match(/\buse(Layout)?Effect\s*\(/); if (x) return 'an effect';
+      x = L.match(/\b(?:const|let|function)\s+([\w$]+)\s*(?:=\s*(?:useCallback\s*\(\s*)?(?:async\s*)?(?:\(|[\w$]+\s*=>|function)|\()/); if (x && i < ln + 1 && x[1] !== name) return x[1] + '()'; }
+    return 'while rendering'; };
+  const state = [];
+  for (const h of hooks) { if (!/^use(State|Reducer)$/.test(h.n) || !h.vars || !h.vars.length) continue;
+    const [v, setter] = h.vars, sets = [], passed = [];
+    if (setter) { const re = new RegExp(`\\b${setter.replace(/\$/g, '\\$')}\\b`);
+      for (let ln = from; ln <= to; ln++) { if (ln >= h.line && ln <= (h.endLine || h.line)) continue; const L = src[ln - 1] || ''; if (!re.test(L)) continue;
+        if (new RegExp(`\\b${setter.replace(/\$/g, '\\$')}\\s*\\(`).test(L)) { if (sets.length < 20) sets.push({ line: ln, by: ctxAt(ln), text: L.trim() }); }
+        else if (passed.length < 10) passed.push({ line: ln, text: L.trim(), to: (L.match(/([\w$]+)\s*=\s*\{\s*[\w$.]*$/) || L.match(/([\w$]+)=\{/) || [])[1] || null }); } }
+    state.push({ hook: h.n, state: v, setter: setter || null, init: h.init || null, line: h.line, sets, passed }); }
+  const subs = hooks.filter(h => !/^use(State|Reducer|Effect|LayoutEffect|InsertionEffect|Ref|Memo|Callback|Id|Transition|DeferredValue|ImperativeHandle|DebugValue)$/.test(h.n) && SUB_RE.test(h.n))
+    .map(h => ({ n: h.n, line: h.line, vars: h.vars || [], t: h.t }));
+  const refsH = hooks.filter(h => h.n === 'useRef').map(h => ({ n: (h.vars || [])[0] || 'ref', line: h.line, init: h.init }));
+  const effects = hooks.filter(h => /^use(Layout|Insertion)?Effect$/.test(h.n)).map(h => {
+    const d = h.deps == null ? null : h.deps.trim();
+    const when = d == null ? 'after every render' : /^\[\s*\]$/.test(d) ? 'once, after it mounts' : `after it mounts and whenever ${d.replace(/^\[|\]$/g, '').trim()} change${/,/.test(d) ? '' : 's'}`;
+    return { n: h.n, line: h.line, endLine: h.endLine, deps: d, when, cleanup: !!h.cleanup, what: h.what || '' }; });
+  // ---- unmounted: the opposite of each mount's conditions, the parent going away, a new key
+  const ends = [];
+  for (const mt of mounts) { const c = mt.conds.filter(x => x.k !== 'in' && x.k !== 'slot');
+    const why = c.map(x => x.k === 'if' ? `${x.t} becomes false` : x.k === 'not' ? `${x.t} becomes true` : x.k === 'each' ? `its item leaves ${x.t.split(' in ').pop()}` : x.k === 'case' ? `${x.t.replace(' is ', ' is no longer ')}` : x.t);
+    ends.push({ parent: mt.parent, path: mt.path, line: mt.line, why: why.length ? why : [], key: mt.key }); }
+  return { id, name, file: m.file, line: fn.line, props: inf.params.map(p => ({ n: p.n, text: p.text, ids: p.ids })), mounts, refs, state, subs, refs2: refsH, effects, ends,
+    cleanups: effects.filter(e => e.cleanup) };
+}

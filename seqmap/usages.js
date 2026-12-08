@@ -217,6 +217,9 @@ function classifyMethod(graph, X, T, h, before, after, fm, A, lang) {
   }
   const unres = (X.unresAt.get(key) || []).some(u => u.name === M.name);
   if (unres && callNext) return { kind: 'call', sure: 'maybe', note: 'the call could not be resolved' };
+  // <Name /> outside any function (a route table, a top-level element): a render of the imported component
+  if (/<\s*$/.test(before) && /^[\s/>]/.test(after) && !calls.length && fm && (fm.imports.some(im => im.alias === M.name && (im.path === M.owner.fqn + '.' + M.name || im.path === M.id)) || (M.owner.facade && M.owner.file === fm)))
+    return { kind: 'render', sure: 'yes', note: A.m ? null : 'outside a component' };
   if (callNext) return 'other';   // a call the analyzer resolved to something else, or a local function of the same name
   // a reference without a call: obj::name, this.name passed on, onClick={name}, .then(name), { name } shorthand
   const owner = M.owner, inOwn = A.t && (A.t === owner || isAncestor(graph, A.t.fqn, owner.fqn));

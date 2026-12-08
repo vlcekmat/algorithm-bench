@@ -439,6 +439,9 @@ g.kb{outline:none}g:focus{outline:none}
 .lc-none{font:italic 12px var(--f-ui);color:var(--muted);padding:2px}
 .lc-more{all:unset;cursor:pointer;font:12px var(--f-ui);color:var(--accent);padding:0 4px}
 .lc-h{font:normal 600 10.5px var(--f-ui);padding:0 5px;border-radius:4px;background:color-mix(in srgb,var(--lcc,var(--muted)) 16%,transparent);color:var(--fg);margin-right:4px}
+.lc-wrap{white-space:normal!important;font-family:var(--f-ui)!important;font-size:11.5px}.lc-wrap code{font:11px var(--f-mono);color:var(--fg)}
+.lc-chips{display:flex;flex-wrap:wrap;gap:4px;width:100%;align-items:flex-start;align-self:center}.lc-b .nm{white-space:normal}.lc-chip{font:12px var(--f-ui);padding:3px 8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line)}.lc-chip b{font-family:var(--f-mono);font-weight:600}
+button.lc-chipb{cursor:pointer;color:inherit}button.lc-chipb:hover{border-color:var(--accent)}
 .lc-states{margin:8px 0 4px}.lc-chain{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px}
 .lc-st{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:5px 9px;border:1.5px solid var(--line);border-radius:999px 999px 999px 999px/14px;background:var(--surface);font-size:12.5px}.lc-st b{font:700 12px var(--f-mono)}
 .lc-st.init{border-color:var(--done)}.lc-st.never{opacity:.6;border-style:dashed}
@@ -4598,10 +4601,12 @@ const SK=(()=>{
           <div class="meta">${pathHtml(inf.file,inf.line)}${inf.ret?`<span>returns ${typeHtml(inf.ret.text,inf.ret.ids)}</span>`:''}<span>${pl(inf.calls.length,'call')}, ${pl(inf.callers.length,'caller')}</span></div>
           <div class="meta"><span>Sketch it:</span><button class="btn" data-act="seq" title="Draw this method's calls as a sequence diagram in Sketch">Sequence diagram</button><button class="btn" data-act="flow" title="Draw this method as a flowchart in Sketch">Flowchart</button></div>${rvStrip(id,inf)}</div>`;
         const jsx=!!(SQ.graph.methods.get(id)&&SQ.graph.methods.get(id).fn&&SQ.graph.methods.get(id).fn.jsx); if(EX.tab==='render'&&!jsx) EX.tab='map';
-        const tabs=`<div class="ex-tabs" role="tablist">${[...(jsx?[['render','Render']]:[]),['map','Map'],['seq','Sequence'],['chart','Flowchart'],['data','Classes'],['calls','Calls'],['flow','Steps'],['code',SQ.changes&&SQ.changes.methods.has(id)?'Code · diff':'Code']].map(([k,t])=>`<button role="tab" data-tab="${k}" aria-selected="${EX.tab===k}">${t}</button>`).join('')}<span class="sp"></span>
+        const life=jsx&&!!EX.M.componentLifecycle; if(EX.tab==='life'&&!life) EX.tab='map';
+        const tabs=`<div class="ex-tabs" role="tablist">${[...(jsx?[['render','Render']]:[]),...(life?[['life','Lifecycle']]:[]),['map','Map'],['seq','Sequence'],['chart','Flowchart'],['data','Classes'],['calls','Calls'],['flow','Steps'],['code',SQ.changes&&SQ.changes.methods.has(id)?'Code · diff':'Code']].map(([k,t])=>`<button role="tab" data-tab="${k}" aria-selected="${EX.tab===k}">${t}</button>`).join('')}<span class="sp"></span>
           ${EX.tab==='calls'?`<button class="btn" data-act="expand" title="Open the tree a few levels deep (Options)">Expand all</button><button class="btn" data-act="collapse">Collapse</button>`:''}</div>`;
         let body='';
         if(EX.tab==='render') body=renderTreeHtml(id);
+        else if(EX.tab==='life') body=compLifeHtml(id);
         else if(EX.tab==='map') body=methodMapHtml(id);
         else if(EX.tab==='seq'||EX.tab==='chart'||EX.tab==='data') body=diagramHtml(EX.tab,id);
         else if(EX.tab==='calls'){ const out=[]; callRows(id,0,[id],'',out,700);
@@ -4671,6 +4676,55 @@ const SK=(()=>{
         const sum=[S.born.length?`made in ${pl(new Set(S.born.map(e=>e.where&&e.where.id)).size,'place')}`:'',S.kept.length?`kept in ${pl(S.kept.length,'field')}`:'',S.changed.length?`changed from ${pl(S.changed.length,'place')}`:'',S.ended.length?`ended in ${pl(S.ended.length,'place')}`:L.gc?'no explicit end':''].filter(Boolean).join(' · ');
         return `<div class="dg-bar"><span class="small muted">Objects of ${nm}: ${sum||'not used elsewhere in the project'}</span></div>${flow}${states}${own}${rows}
           <div class="mp-key"><span>Found from the code: <b>new</b> / constructor calls, methods that return or take one, fields that hold one, calls of its methods (a method that writes a field <i>changes</i> it; close(), dispose(), cancel()… with no arguments <i>end</i> it), delete… / remove…(it) calls and try-with-resources. Click any place to see its line.</span></div>`; }
+
+      // ---- a React component's life: mounted where and when → props → state → what renders it again → effects → unmounted ----
+      function compLifeHtml(id){
+        const k=dgKey('clife',id); if(!dgCache.has(k)) dgCache.set(k,EX.M.componentLifecycle(SQ.graph,id)); const L=dgCache.get(k);
+        if(!L) return '<p class="ex-empty">Not a component of the project.</p>';
+        const ln=(mid,line)=>` data-line="${line}" data-in="${esc(mid)}"`, nm=esc(L.name);
+        const cond=c=>c.k==='if'?`when <code>${esc(cut(c.t,50))}</code>`:c.k==='not'?`when not <code>${esc(cut(c.t,50))}</code>`:c.k==='each'?`once per <code>${esc(cut(c.t,50))}</code>`:c.k==='case'?`when <code>${esc(cut(c.t,50))}</code>`:c.k==='slot'?`as ${esc(cut(c.t,40))}`:`inside ${esc(cut(c.t,30))}`;
+        const box=(attrs,title,sub,tip='')=>`<button class="lc-b"${attrs} title="${esc(tip)}"><span class="nm">${title}</span>${sub?`<span class="sub lc-wrap">${sub}</span>`:''}</button>`;
+        const stub=(t,sub)=>`<div class="lc-b lc-gc"><span class="nm">${t}</span>${sub?`<span class="sub">${sub}</span>`:''}</div>`;
+        const row=(k,label,tip,items,n)=>`<div class="lc-col lc-${k}${n?'':' empty'}"><div class="lc-hd" title="${esc(tip)}"><span>${label}</span><span class="ct">${n||''}</span></div><div class="lc-bs">${items||'<div class="lc-none">nothing</div>'}</div></div>`;
+        // mounted
+        const routed=/(^|\/)(pages|app|routes|views|screens)\//.test(L.file||'');
+        const mounts=L.mounts.slice(0,8).map(mt=>box(ln(mt.parent.id,mt.line),`in ${esc(cut(mt.parent.name,30))}`,mt.conds.length?mt.conds.map(cond).join(' · '):'always, when the parent renders',mt.text)).join('')
+          +L.refs.slice(0,6).map(r=>box(r.where&&r.where.k==='m'?ln(r.where.id,r.line):r.path?` data-openfile="${esc(r.path)}"`:'',r.how==='route'?'a route':esc(cut(r.where?r.where.name:r.path,30)),`<code>${esc(cut(r.text,60))}</code>`,r.path+':'+r.line)).join('')
+          +(L.mounts.length+L.refs.length>14?`<span class="small muted">+${L.mounts.length+L.refs.length-14}</span>`:'');
+        const mountsN=L.mounts.length+L.refs.length;
+        const mountEmpty=routed?stub('by the router','a page: the router mounts it from its file (no &lt;'+nm+'/&gt; in the code)'):stub('not found','nothing in the project renders &lt;'+nm+'/&gt;');
+        // props: what it takes, and what each parent passes
+        const pr=L.props.length?L.props.map(p=>`<span class="lc-chip"><b>${esc(cut(p.n,30))}</b>${p.text?` <span class="muted">${esc(cut(p.text,40))}</span>`:''}</span>`).join(''):'';
+        const passed=L.mounts.filter(mt=>mt.props.length).slice(0,4).map(mt=>box(ln(mt.parent.id,mt.line),`from ${esc(cut(mt.parent.name,26))}`,`<code>${esc(cut(mt.props.join(' '),80))}</code>`)).join('');
+        // state
+        const st=L.state.map(x=>box(ln(id,x.line),`<code>${esc(x.state)}</code> <span class="muted small">${esc(x.hook)}(${esc(cut(x.init||'',20))})</span>`,x.sets.length?'set by '+[...new Set(x.sets.map(s0=>s0.by))].slice(0,4).map(b=>`<b>${esc(b)}</b>`).join(', '):x.passed.length?'its setter is passed to '+x.passed.map(p0=>esc(p0.to||'a child')).join(', '):'never set after the start')).join('')
+          +L.refs2.slice(0,4).map(r=>box(ln(id,r.line),`<code>${esc(r.n)}</code> <span class="muted small">useRef</span>`,'kept between renders, changing it does not render again')).join('');
+        // renders again when
+        const again=[...L.state.filter(x=>x.setter&&(x.sets.length||x.passed.length)).map(x=>`<span class="lc-chip">${esc(x.setter)}(…) is called</span>`),
+          ...(L.mounts.length||L.refs.length?['<span class="lc-chip">its parent renders again (new props)</span>']:[]),
+          ...L.subs.map(s0=>`<button class="lc-chip lc-chipb"${ln(id,s0.line)}>what <b>${esc(s0.n)}</b> returns changes${s0.vars.length?` <span class="muted">(${esc(cut(s0.vars.join(', '),40))})</span>`:''}</button>`)].join('');
+        // effects
+        const eff=L.effects.map(e=>box(ln(id,e.line),`${esc(e.when)}${e.cleanup?' <i class="lc-h h-end">cleanup</i>':''}`,`<code>${esc(cut(e.what,70))}</code>`)).join('');
+        // unmounted
+        const ends=L.ends.slice(0,8).map(e=>box(ln(e.parent.id,e.line),`from ${esc(cut(e.parent.name,30))}`,[...e.why.map(w=>`when <code>${esc(cut(w,60))}</code>`),e.key?`when its key <code>${esc(cut(e.key,30))}</code> changes (mounted anew)`:'','when the parent unmounts'].filter(Boolean).join(' · '))).join('')
+          +L.cleanups.map(c=>box(ln(id,c.line),'runs the cleanup','of the effect at line '+c.line+' (also before each new run)')).join('');
+        const flow=`<div class="lc-flow">${[
+          row('born','Mounted','where it is rendered, and under which conditions',mountsN?mounts:mountEmpty,mountsN),
+          row('passed','Gets props','what it takes, and what each parent passes',(pr?`<div class="lc-chips">${pr}</div>`:'')+passed,L.props.length),
+          row('kept','State','useState / useReducer / useRef, and what sets each',st,L.state.length+L.refs2.length),
+          row('changed','Renders again when','a state setter is called, the parent renders, or a hook it reads from changes',again?`<div class="lc-chips">${again}</div>`:'',L.state.length+L.subs.length+(L.mounts.length?1:0)),
+          row('read','Effects','useEffect: what runs after it renders, and when',eff,L.effects.length),
+          row('ended','Unmounted','when it leaves the page; the cleanups that run then',ends||stub('when the page changes',''),L.ends.length+L.cleanups.length)
+        ].join('<div class="lc-ar" aria-hidden="true">↓</div>')}</div>`;
+        // every line
+        const lines=[];
+        for(const x of L.state) for(const s0 of x.sets) lines.push({g:`Sets ${x.state}`,a:ln(id,s0.line),w:s0.by,t:s0.text});
+        for(const mt of L.mounts) lines.push({g:'Mounted',a:ln(mt.parent.id,mt.line),w:mt.parent.name,t:mt.text});
+        for(const r of L.refs) lines.push({g:'Mounted',a:r.where&&r.where.k==='m'?ln(r.where.id,r.line):r.path?` data-openfile="${esc(r.path)}"`:'',w:r.how==='route'?'route · '+(r.path||''):(r.where?r.where.name:r.path),t:r.text});
+        const groups=[...new Set(lines.map(x=>x.g))];
+        const det=groups.map(g=>{ const xs=lines.filter(x=>x.g===g); return `<h4>${esc(g)} (${xs.length})</h4><div class="lc-rows">${moreList('cl'+g+':'+id,xs.map(x=>`<button class="lc-r"${x.a}><span class="w">${esc(cut(x.w||'',48))}</span><code>${esc(cut(x.t||'',110))}</code></button>`),10)}</div>`; }).join('');
+        return `<div class="dg-bar"><span class="small muted">&lt;${nm}/&gt;: ${[mountsN?`mounted in ${pl(mountsN,'place')}`:'',L.state.length?pl(L.state.length,'piece')+' of state':'',L.effects.length?pl(L.effects.length,'effect'):'',L.cleanups.length?pl(L.cleanups.length,'cleanup'):''].filter(Boolean).join(' · ')||'no state, no effects'}</span></div>${flow}${det}
+          <div class="mp-key"><span>Read from the code: the parents' JSX (with the <code>if</code>, <code>&amp;&amp;</code>, ternaries, early <code>return</code>s and <code>.map</code> around <code>&lt;${nm}&gt;</code>), its hooks, the calls of its state setters and the effects' dependency lists. Click anything to see its line.</span></div>`; }
 
       // which methods of a class read or write each of its fields (from the usages engine), cached per class
       function fieldUse(fqn,t){ const k=dgKey('fuse',fqn); if(dgCache.has(k)) return dgCache.get(k);
