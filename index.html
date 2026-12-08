@@ -424,6 +424,31 @@ g.kb{outline:none}g:focus{outline:none}
 .kbh-card{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:18px 22px;max-width:860px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .kbh-card h3{margin:0 0 6px}.kbh-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 28px}
 .kbh-sec h4{margin:12px 0 6px}.kbh-grid{display:grid;grid-template-columns:max-content 1fr;gap:6px 12px;align-items:baseline;font-size:13.5px}.kbh-grid kbd,.kbh-card kbd{font:600 12px var(--f-mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--surface-2);white-space:nowrap}
+.lc-flow{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:4px 0 8px;flex:none}
+.lc-col{display:grid;grid-template-columns:118px 1fr;gap:5px;padding:7px 8px 7px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.lc-bs{display:flex;flex-wrap:wrap;gap:5px;align-items:stretch;min-width:0}
+.lc-col>.lc-hd{flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;border-bottom:0;border-right:3px solid var(--lcc,var(--line));padding:2px 10px;margin-right:4px}
+.lc-bs>.lc-b{flex:0 1 auto;max-width:280px}
+.lc-col.empty{opacity:.75;background:transparent;border-style:dashed}
+.lc-hd{display:flex;justify-content:space-between;align-items:baseline;font:700 11px var(--f-ui);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:0 2px 3px;border-bottom:3px solid var(--lcc,var(--line))}.lc-hd .ct{font:600 12px var(--f-ui);color:var(--fg)}
+.lc-born{--lcc:var(--done)}.lc-kept{--lcc:#8b5cf6}.lc-passed{--lcc:var(--muted)}.lc-changed{--lcc:var(--cmp)}.lc-read{--lcc:var(--accent)}.lc-ended{--lcc:var(--swap)}
+.lc-ar{align-self:flex-start;margin-left:52px;color:var(--muted);font-size:14px;line-height:16px;flex:none}
+.lc-b{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:1px;padding:5px 7px;border-radius:7px;background:var(--surface-2);border-left:3px solid var(--lcc,var(--line));min-width:0}.lc-b:hover{outline:1.5px solid var(--lcc,var(--accent))}
+.lc-b .nm{font:600 12.5px var(--f-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lc-b .sub{font:11.5px var(--f-mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc-gc{cursor:default;border-left-style:dashed}.lc-gc:hover{outline:none}.lc-gc .nm{font-style:italic;font-weight:500}.lc-gc .sub{font-family:var(--f-ui);white-space:normal}
+.lc-none{font:italic 12px var(--f-ui);color:var(--muted);padding:2px}
+.lc-more{all:unset;cursor:pointer;font:12px var(--f-ui);color:var(--accent);padding:0 4px}
+.lc-h{font:normal 600 10.5px var(--f-ui);padding:0 5px;border-radius:4px;background:color-mix(in srgb,var(--lcc,var(--muted)) 16%,transparent);color:var(--fg);margin-right:4px}
+.lc-states{margin:8px 0 4px}.lc-chain{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px}
+.lc-st{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:5px 9px;border:1.5px solid var(--line);border-radius:999px 999px 999px 999px/14px;background:var(--surface);font-size:12.5px}.lc-st b{font:700 12px var(--f-mono)}
+.lc-st.init{border-color:var(--done)}.lc-st.never{opacity:.6;border-style:dashed}
+.lc-by{all:unset;cursor:pointer;font:11.5px var(--f-mono);color:var(--accent)}.lc-by:hover{text-decoration:underline}
+.lc-start{color:var(--fg);font-size:13px}.lc-sa{color:var(--muted)}
+.lc-own{display:flex;flex-direction:column;gap:4px;margin:10px 0 2px;font-size:12.5px}.lc-own>div{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.lc-ok{font:700 10.5px var(--f-ui);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);min-width:84px}.lc-ok.k-change{color:var(--cmp)}.lc-ok.k-end{color:var(--swap)}.lc-ok.k-ctor{color:var(--done)}
+.lc-rows{display:flex;flex-direction:column;gap:2px}
+.lc-r{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(180px,38%) 1fr;gap:2px 12px;padding:4px 8px;border-radius:6px;font-size:12.5px;align-items:baseline}.lc-r:hover{background:var(--surface-2)}
+.lc-r .w{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lc-r code{font:11.5px var(--f-mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lc-r>.small{grid-column:2}
 .ex-more{margin:4px 0;font-size:12.5px;padding:3px 10px;align-self:flex-start}
 .btn.danger{color:var(--swap);border-color:var(--swap);font-weight:600}
 .rt-sum{flex:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 20px;margin-bottom:6px}.rt-sum h4{margin:8px 0 6px}
@@ -4609,11 +4634,43 @@ const SK=(()=>{
         const r=`<h4>Extends / implements</h4><div class="ex-list">${t.supers.map(s=>s.inProject?`<div>${tLink(s.id,s.name)}</div>`:`<div class="small muted">${esc(cut(s.name,60))} (library)</div>`).join('')||'<p class="ex-empty">Nothing.</p>'}</div>
           <h4>Subtypes (${t.subs.length})</h4><div class="ex-list">${moreList('st:'+fqn,t.subs.map(s=>`<div>${tLink(s.id,s.name)}</div>`))||'<p class="ex-empty">None.</p>'}</div>`;
         // the map folds away (remembered); below it the class as lists, as a diagram, or as code
-        const open=ui.exTMap!==false, TT=ui.exTTab||'members', T=SQ.graph.types.get(fqn);
+        const canLife=!t.facade&&!!EX.M.lifecycle; let TT=ui.exTTab||'members'; if(TT==='life'&&!canLife) TT='members';
+        const open=ui.exTMap!==false, T=SQ.graph.types.get(fqn);
         const mapSec=`<div class="ex-fold"><button class="ex-foldh" data-act="tmap" aria-expanded="${open}"><span class="ar">${open?'▾':'▸'}</span>Map<span class="small muted">${open?'':`${pl(UB.length,'user')} · ${pl(t.supers.length+t.subs.length,'related type')}`}</span></button>${open?typeMapHtml(fqn):''}</div>`;
-        const tabs=`<div class="ex-tabs" role="tablist">${[['members','Members'],['struct','Structure'],['code','Code']].map(([k,x])=>`<button role="tab" data-ttab="${k}" aria-selected="${TT===k}">${x}</button>`).join('')}</div>`;
-        const body=TT==='struct'?structHtml(fqn,t,T):TT==='code'?typeCodeHtml(T):fields+consts+methods;
+        const tabs=`<div class="ex-tabs" role="tablist">${[['members','Members'],['struct','Structure'],...(canLife?[['life','Lifecycle']]:[]),['code','Code']].map(([k,x])=>`<button role="tab" data-ttab="${k}" aria-selected="${TT===k}">${x}</button>`).join('')}</div>`;
+        const body=TT==='struct'?structHtml(fqn,t,T):TT==='code'?typeCodeHtml(T):TT==='life'?lifecycleHtml(fqn,t):fields+consts+methods;
         return {l,c:head+mapSec+tabs+body,r}; }
+
+      // ---- the life of a class's objects: created (or loaded) → kept → passed along → changed → read → ended, and the states of its status field ----
+      const LC=[['born','Created','where objects of it come into being: new, a factory, loaded from storage, rendered'],['kept','Kept in','fields of other classes that hold one (or many)'],['passed','Passed along','methods that take one as a parameter or hand one out'],['changed','Changed','calls of its methods that change its fields'],['read','Read','calls of its methods that only read or compute'],['ended','Ends','closed, disposed, cancelled, deleted, or dropped for the garbage collector']];
+      const LCHOW={new:'new',factory:'factory',loaded:'loaded',render:'rendered',in:'takes it',out:'gets it',end:'ends it',deleted:'deletes it',auto:'auto-closed'};
+      function lifecycleOf(fqn){ const k=dgKey('life',fqn); if(!dgCache.has(k)) dgCache.set(k,EX.M.lifecycle(SQ.graph,fqn)); return dgCache.get(k); }
+      function lifecycleHtml(fqn,t){
+        const L=lifecycleOf(fqn); if(!L) return '<p class="ex-empty">Not in the project.</p>';
+        const S=L.stages, nm=esc(t.name);
+        const at=e=>e.where&&e.where.k==='m'?` data-line="${e.line}" data-in="${esc(e.where.id)}"`:e.where&&e.where.k==='t'?` data-t="${esc(e.where.id)}"`:'';
+        const whoName=e=>e.where?cut(e.where.name,34):cutMid(e.path||'?',34);
+        // the graph: one column per stage, the first few places in each
+        const box=(st,e)=>`<button class="lc-b"${at(e)} title="${esc((e.where?e.where.name:'')+(e.line?' · line '+e.line:'')+(e.text?'\n'+e.text:'')+(e.note?'\n'+e.note:''))}"><span class="nm">${esc(whoName(e))}</span><span class="sub">${e.how&&LCHOW[e.how]?`<i class="lc-h h-${e.how}">${LCHOW[e.how]}</i> `:''}${e.via?`${esc(cut(e.via,22))}()`:''}${e.field?`.${esc(cut(e.field,22))}${e.many?' <b title="a collection: many of them">[*]</b>':''}`:''}</span></button>`;
+        const PER=6;
+        const col=([k,label,tip])=>{ const l=S[k], n=l.length+L.more[k];
+          let inner=l.slice(0,PER).map(e=>box(k,e)).join('')+(n>PER?`<button class="lc-more" data-lcgo="${k}">+${n-PER} more</button>`:'');
+          if(!n&&k==='ended') inner=L.gc?`<div class="lc-b lc-gc"><span class="nm">garbage collected</span><span class="sub">once nothing refers to it${S.kept.length?' (see Kept in)':''}</span></div>`:L.destructor?`<button class="lc-b" data-m="${esc(L.destructor)}"><span class="nm">destructor</span><span class="sub">when it goes out of scope or is deleted</span></button>`:'<div class="lc-none">not found</div>';
+          if(!n&&k==='born') inner=L.framework==='bean'?`<div class="lc-b lc-gc"><span class="nm">by the framework</span><span class="sub">a bean: created once and injected</span></div>`:L.framework==='entity'?`<div class="lc-b lc-gc"><span class="nm">by the persistence layer</span><span class="sub">an entity: loaded from the database</span></div>`:'<div class="lc-none">not in this project</div>';
+          if(!inner) inner='<div class="lc-none">nowhere</div>';
+          return `<div class="lc-col lc-${k}${n?'':' empty'}"><div class="lc-hd" title="${esc(tip)}"><span>${label}</span><span class="ct">${n||''}</span></div><div class="lc-bs">${inner}</div></div>`; };
+        const flow=`<div class="lc-flow">${LC.map((c,i)=>(i?'<div class="lc-ar" aria-hidden="true">↓</div>':'')+col(c)).join('')}</div>`;
+        // its states: the values of an enum field, in the order they are declared, and what sets each
+        const states=L.states.map(s0=>`<div class="lc-states"><div class="small muted"><b>${esc(s0.field)}</b>: the states of <button class="ex-t" data-t="${esc(s0.enumId)}">${esc(s0.enumName)}</button>, in the order they are declared, with the methods that set each${s0.initial?`; it starts as <b>${esc(s0.initial)}</b>`:''}</div>
+          <div class="lc-chain">${s0.initial?'<span class="lc-start" title="start">●</span><span class="lc-sa">→</span>':''}${s0.list.map((x,i)=>`${i?'<span class="lc-sa">→</span>':''}<div class="lc-st${x.name===s0.initial?' init':''}${x.setBy.length||x.name===s0.initial?'':' never'}"><b>${esc(x.name)}</b>${x.setBy.length?x.setBy.slice(0,4).map(b=>`<button class="lc-by" data-line="${b.line}" data-in="${esc(b.id)}" title="${esc(b.name)} · line ${b.line}">${esc(cut(b.own?b.short:b.name,26))}()</button>`).join('')+(x.setBy.length>4?`<span class="small muted">+${x.setBy.length-4}</span>`:''):`<span class="small muted">${x.name===s0.initial?'at the start':'never set'}</span>`}</div>`).join('')}</div></div>`).join('');
+        // its own methods by what they do to it
+        const grp=(k,lab)=>{ const xs=L.own.filter(o=>o.kind===k); return xs.length?`<div><span class="lc-ok k-${k}">${lab}</span> ${xs.slice(0,14).map(o=>`<button class="ex-t" data-m="${esc(o.id)}" title="${o.fields.length?'writes '+esc(o.fields.join(', ')):''}">${esc(cut(o.name,26))}</button>`).join('')}${xs.length>14?` <span class="small muted">+${xs.length-14}</span>`:''}</div>`:''; };
+        const own=`<div class="lc-own">${grp('ctor','creates')}${grp('change','changes it')}${grp('end','ends it')}${grp('read','only reads')}</div>`;
+        // every place, stage by stage
+        const rows=LC.map(([k,label])=>{ const l=S[k]; if(!l.length) return ''; return `<h4 id="lc-${k}">${label} (${l.length+L.more[k]})</h4><div class="lc-rows">${moreList('lc'+k+':'+fqn,l.map(e=>`<button class="lc-r"${at(e)}><span class="w">${e.how&&LCHOW[e.how]?`<i class="lc-h h-${e.how}">${LCHOW[e.how]}</i>`:''}${esc(cut(e.where?e.where.name:e.path,48))}${e.via?` <span class="muted">· ${esc(cut(e.via,26))}()</span>`:''}${e.field?` <span class="muted">· field ${esc(e.field)}</span>`:''}</span><code>${esc(cut(e.text||'',110))}</code>${e.note?`<span class="small muted">${esc(e.note)}</span>`:''}</button>`),10)}${L.more[k]?`<p class="small muted">and ${L.more[k]} more not listed.</p>`:''}</div>`; }).join('');
+        const sum=[S.born.length?`made in ${pl(new Set(S.born.map(e=>e.where&&e.where.id)).size,'place')}`:'',S.kept.length?`kept in ${pl(S.kept.length,'field')}`:'',S.changed.length?`changed from ${pl(S.changed.length,'place')}`:'',S.ended.length?`ended in ${pl(S.ended.length,'place')}`:L.gc?'no explicit end':''].filter(Boolean).join(' · ');
+        return `<div class="dg-bar"><span class="small muted">Objects of ${nm}: ${sum||'not used elsewhere in the project'}</span></div>${flow}${states}${own}${rows}
+          <div class="mp-key"><span>Found from the code: <b>new</b> / constructor calls, methods that return or take one, fields that hold one, calls of its methods (a method that writes a field <i>changes</i> it; close(), dispose(), cancel()… with no arguments <i>end</i> it), delete… / remove…(it) calls and try-with-resources. Click any place to see its line.</span></div>`; }
 
       // which methods of a class read or write each of its fields (from the usages engine), cached per class
       function fieldUse(fqn,t){ const k=dgKey('fuse',fqn); if(dgCache.has(k)) return dgCache.get(k);
@@ -5454,6 +5511,7 @@ const SK=(()=>{
       view.addEventListener('click',e=>{
         if(rvClick(e)) return;
         const row=e.target.closest('[data-uhit]'); if(row&&!e.target.closest('button')){ const F=UF(), i=+row.dataset.uhit; if(F.sel===i&&e.detail>1){ const r=useRes(EX.focus.id); openHit(r&&useHits(r)[i]); return; } F.sel=i; render(); return; }
+        const lg=e.target.closest('[data-lcgo]'); if(lg){ const h=view.querySelector('#lc-'+lg.dataset.lcgo); if(h) h.scrollIntoView({block:'start',behavior:'smooth'}); return; }
         const mo=e.target.closest('[data-more]'); if(mo){ moreOpen.add(mo.dataset.more); render(); return; }
         const rx=e.target.closest('[data-rexp]'); if(rx){ ui.exRExp=+rx.dataset.rexp; save(); render(); return; }
         const tt=e.target.closest('[data-ttab]'); if(tt){ ui.exTTab=tt.dataset.ttab; save(); render(); return; }

@@ -1,0 +1,125 @@
+// The life of one class: where objects of it are created (or loaded), where they are kept, passed along, changed and read,
+// and where they end (closed, disposed, deleted, or simply dropped for the garbage collector). Plus the states an enum
+// status field moves through, and which methods move it there.
+import { usages } from './usages.js';
+import { methodInfo, typeInfo } from './explore.js';
+import { roleOf } from './core.js';
+
+// methods whose call ends an object's life
+const END_RE = /^(close|dispose|destroy|release|shutdown|shutdownNow|stop|cancel|terminate|disconnect|unsubscribe|free|finish|complete|cleanup|cleanUp|teardown|tearDown|unmount|invalidate|expire|abort|kill|quit|exit|__exit__|__del__|finalize|~.*)$/;
+// methods elsewhere that take one and remove it for good
+const DEL_RE = /^(delete|remove|destroy|evict|purge|drop|discard|unregister|detach|erase|archive)/i;
+// methods elsewhere that hand back one that already exists (from storage, a cache, a registry)
+const LOAD_RE = /^(find|get|load|fetch|read|query|lookup|search|select|retrieve)/i;
+const BEAN_RE = /^(Component|Service|Repository|Controller|RestController|Configuration|Singleton|ApplicationScoped|RequestScoped|Named|Injectable|Module)$/;
+const ENTITY_RE = /^(Entity|Table|Document|Embeddable|MappedSuperclass)$/;
+const MANY_RE = /\b(List|Set|Map|Collection|Iterable|Queue|Deque|Stack|Array|Seq|Sequence|MutableList|MutableSet|MutableMap|Vec|vector|list|dict|set)\b|\[\]/;
+
+const CAP = 60;
+
+// for every type: the methods that take it and the ones that return it (built once per project)
+const SIG = new WeakMap();
+function sigIndex(graph) { let X = SIG.get(graph); if (X) return X; X = { takes: new Map(), gives: new Map() };
+  const put = (map, id, mid) => { if (!map.has(id)) map.set(id, new Set()); map.get(id).add(mid); };
+  for (const m of graph.methods.values()) { if (m.external || !m.fn) continue; const inf = methodInfo(graph, m.id); if (!inf) continue;
+    for (const p of inf.params) for (const id of p.ids) put(X.takes, id, m.id);
+    if (inf.ret) for (const id of inf.ret.ids) put(X.gives, id, m.id); }
+  SIG.set(graph, X); return X; }   // entries per stage: a class used in hundreds of places keeps the first ones and a count
+
+export function lifecycle(graph, fqn) {
+  const t = graph.types.get(fqn); if (!t || !t.file) return null;
+  const lang = t.file.lang, mine = m => m && m.owner === t;
+  const ti = typeInfo(graph, fqn), U = usages(graph, 't:' + fqn) || { hits: [] };
+  const ref = id => { const m = graph.methods.get(id); return m ? { k: 'm', id, name: m.display, file: m.file } : null; };
+  const st = { born: [], kept: [], passed: [], changed: [], read: [], ended: [] }, more = { born: 0, kept: 0, passed: 0, changed: 0, read: 0, ended: 0 };
+  const seen = new Set();
+  const add = (stage, e) => { const k = stage + '|' + (e.path || '') + ':' + (e.line || 0) + '|' + (e.via || '') + '|' + (e.how || ''); if (seen.has(k)) return; seen.add(k);
+    if (st[stage].length >= CAP) { more[stage]++; return; } st[stage].push(e); };
+  const lineText = (path, line) => ((graph.sources.get(path) || '').split(/\r?\n/)[line - 1] || '').trim();
+
+  // ---- its own methods: which change it (write a field), which end it, which only read
+  const own = t.methods.filter(m => !m.external);
+  const writes = new Map();   // method id -> fields it writes, read from the class's own code (no project-wide search)
+  const src = (graph.sources.get(t.file.path) || '').split(/\r?\n/), names = [...t.fields.keys()].slice(0, 60).filter(n => /^[\w$]+$/.test(n));
+  const implicitThis = /^(java|kotlin|cpp)$/.test(lang);
+  if (names.length) { const alt = names.join('|');
+    const reSelf = new RegExp(`\\b(?:this|self)\\s*\\.\\s*(${alt})\\s*(?:=(?!=)|\\+=|-=|\\*=|\\/=|\\?\\?=|\\|\\|=|&&=|\\+\\+|--)`, 'g');
+    const reBare = new RegExp(`(?<![\\w$.]\\s*)(?<![\\w$]\\s)\\b(${alt})\\s*(?:=(?!=)|\\+=|-=|\\*=|\\/=|\\+\\+|--)`, 'g');
+    for (const m of own) { if (!m.fn || m.file !== t.file.path) continue; const set = new Set();
+      const locals = new Set([...(m.params || []).map(p => p.n), ...Object.keys(m.fn.locals || {})]);
+      for (let i = m.fn.line - 1; i < (m.fn.endLine || m.fn.line) && i < src.length; i++) { const L = src[i].replace(/\/\/.*$/, '');
+        for (const x of L.matchAll(reSelf)) set.add(x[1]);
+        if (implicitThis) for (const x of L.matchAll(reBare)) if (!locals.has(x[1])) set.add(x[1]); }
+      if (set.size) writes.set(m.id, set); } }
+  const kindOf = m => m.ctor ? 'ctor' : END_RE.test(m.name) && !(m.params || []).length && !m.isStatic ? 'end' : writes.has(m.id) ? 'change' : 'read';
+  const ownKinds = own.map(m => ({ id: m.id, name: m.name, kind: kindOf(m), fields: writes.has(m.id) ? [...writes.get(m.id)] : [], isStatic: !!m.isStatic }));
+
+  // ---- created: `new X(...)`, X(...) in Kotlin / Python / C++, <X/> for a component, calls of its constructor
+  const bornIn = new Set();
+  for (const h of U.hits) { if (h.sure === 'mention') continue;
+    const viaCtor = h.kind === 'call' && /the constructor/.test(h.note || '');
+    if (h.kind === 'new' || viaCtor || h.kind === 'render') {
+      const tryRes = /\btry\s*\(/.test(h.text) && lang === 'java', withRes = /^\s*(async\s+)?with\b/.test(h.text) && lang === 'python';
+      add('born', { how: h.kind === 'render' ? 'render' : 'new', where: h.where, path: h.path, line: h.line, text: h.text.trim() });
+      if (h.where && h.where.k === 'm') bornIn.add(h.where.id);
+      if (tryRes || withRes) add('ended', { how: 'auto', where: h.where, path: h.path, line: h.line, text: h.text.trim(), note: tryRes ? 'closed by try-with-resources at the end of the block' : 'closed when the with block ends' });
+    } }
+
+  // ---- methods anywhere that take one or give one back
+  const takers = [], givers = [], factories = new Set(), IX = sigIndex(graph);
+  for (const id of IX.takes.get(fqn) || []) { const m = graph.methods.get(id); if (!mine(m)) takers.push({ m, inf: methodInfo(graph, id) }); }
+  for (const id of IX.gives.get(fqn) || []) givers.push({ m: graph.methods.get(id), inf: methodInfo(graph, id) });
+  // a method that returns one it made is a factory: its callers create one through it
+  for (const { m, inf } of givers) {
+    const made = bornIn.has(m.id), loads = !made && LOAD_RE.test(m.name) && !mine(m); if (made) factories.add(m.id);
+    for (const c of inf.callers) { if (mine(graph.methods.get(c.id)) && !made) continue;
+      if (made) add('born', { how: 'factory', where: ref(c.id), path: c.file, line: c.atLine, via: m.name, viaId: m.id, text: lineText(c.file, c.atLine) });
+      else if (loads) add('born', { how: 'loaded', where: ref(c.id), path: c.file, line: c.atLine, via: m.name, viaId: m.id, text: lineText(c.file, c.atLine) });
+      else add('passed', { how: 'out', where: ref(c.id), path: c.file, line: c.atLine, via: m.name, viaId: m.id, text: lineText(c.file, c.atLine) }); } }
+  // one that takes it and deletes it ends it; the rest pass it along
+  for (const { m, inf } of takers) {
+    if (DEL_RE.test(m.name) && /^[a-z_]/.test(m.name)) { for (const c of inf.callers) add('ended', { how: 'deleted', where: ref(c.id), path: c.file, line: c.atLine, via: m.name, viaId: m.id, text: lineText(c.file, c.atLine) });
+      if (!inf.callers.length) add('ended', { how: 'deleted', where: ref(m.id), path: m.file, line: m.fn.line, via: m.name, viaId: m.id, text: lineText(m.file, m.fn.line) }); }
+    else add('passed', { how: 'in', where: ref(m.id), path: m.file, line: m.fn.line, text: lineText(m.file, m.fn.line) }); }
+
+  // ---- calls to its own methods from outside: change, read or end it
+  for (const o of ownKinds) { if (o.kind === 'ctor' || factories.has(o.id)) continue;
+    const inf = methodInfo(graph, o.id); if (!inf) continue;
+    for (const c of inf.callers) { if (mine(graph.methods.get(c.id))) continue;
+      const e = { where: ref(c.id), path: c.file, line: c.atLine, via: o.name, viaId: o.id, fields: o.fields, text: lineText(c.file, c.atLine), isStatic: o.isStatic };
+      if (o.kind === 'end') add('ended', { ...e, how: 'end' }); else if (o.kind === 'change') add('changed', e); else add('read', e); } }
+
+  // ---- kept: fields of other classes holding one (or many)
+  for (const h of ti.heldBy) { const o = graph.types.get(h.id), f = o && o.fields.get ? o.fields.get(h.field) : null;
+    const txt = f ? lineText(o.file.path, f.line) : '';
+    add('kept', { where: { k: 't', id: h.id, name: h.name }, field: h.field, many: MANY_RE.test(txt.replace(new RegExp('\\b' + t.name + '\\b', 'g'), '')), path: o && o.file ? o.file.path : null, line: f ? f.line : null, text: txt }); }
+
+  // ---- the states of a status field: an enum of the project, the values it is set to and where
+  const states = [];
+  for (const f of t.fields.values()) {
+    const fi = ti.fields.find(x => x.n === f.n), E = fi && fi.ids.map(id => graph.types.get(id)).find(x => x && x.kind === 'enum');
+    if (!E) continue; const consts = (E.decl && E.decl.constants) || E.constants || []; if (!consts.length || consts.length > 30) continue;
+    const cap = f.n[0].toUpperCase() + f.n.slice(1);
+    const re = new RegExp(`(?:\\b${f.n}\\s*=(?!=)|\\bset${cap}\\s*\\()\\s*(?:[\\w$.]*\\b${E.name}\\s*\\.\\s*)?(${consts.join('|')})\\b`);
+    const by = new Map(consts.map(c => [c, []])); let initial = null;
+    const fileOf = new Map(); for (const m of graph.methods.values()) if (!m.external && m.fn) { if (!fileOf.has(m.file)) fileOf.set(m.file, []); fileOf.get(m.file).push(m); }
+    const at = (path, line) => { let best = null; for (const m of fileOf.get(path) || []) { const a = m.fn.line, b = m.fn.endLine || a; if (a <= line && line <= b && (!best || b - a < (best.fn.endLine || best.fn.line) - best.fn.line)) best = m; } return best; };
+    for (const [path, text] of graph.sources) { if (text.indexOf(E.name) < 0 && !consts.some(c => text.includes(c))) continue;
+      const lines = text.split(/\r?\n/);
+      for (let i = 0; i < lines.length; i++) { const mt = lines[i].match(re); if (!mt) continue;
+        const m = at(path, i + 1);
+        if (!m && path === t.file.path && f.line === i + 1) { initial = mt[1]; continue; }
+        if (!m) continue;
+        if (m.ctor && mine(m)) { initial = initial || mt[1]; }
+        const l = by.get(mt[1]); if (l.length < 12 && !l.some(x => x.id === m.id)) l.push({ id: m.id, name: m.display, short: m.name, path, line: i + 1, own: mine(m) }); } }
+    states.push({ field: f.n, enumId: E.fqn, enumName: E.name, initial, list: consts.map(c => ({ name: c, setBy: by.get(c) })) });
+    if (states.length >= 2) break; }
+
+  // ---- who makes it when nobody in the code does
+  const ann = (t.annotations || []).map(a => String(a.name || a).replace(/^@/, '').split('(')[0].split('.').pop());
+  const framework = ann.some(a => BEAN_RE.test(a)) ? 'bean' : ann.some(a => ENTITY_RE.test(a)) ? 'entity' : null;
+  const dtor = own.find(m => /^~/.test(m.name) || m.name === '__del__' || m.name === 'finalize');
+  const isComp = t.kind === 'component';
+  return { fqn, name: t.name, kind: t.kind, lang, role: roleOf(graph, fqn), framework, destructor: dtor ? dtor.id : null,
+    stages: st, more, own: ownKinds, states, gc: !st.ended.length && /^(java|kotlin|python|ts|tsx|js|jsx)$/.test(lang) && !isComp };
+}
