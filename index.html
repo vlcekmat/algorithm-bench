@@ -288,6 +288,9 @@ ol.steps li.on{background:var(--accent-soft)}
 /* Explore maps: boxes in columns, lines between them; every box opens its page */
 .mp-wrap{flex:none;border:1px solid var(--line);border-radius:12px;overflow-x:auto;overflow-y:hidden;padding:10px 12px 6px;background:var(--surface-2);background-image:radial-gradient(color-mix(in srgb,var(--muted) 22%,transparent) 1px,transparent 1px);background-size:16px 16px}
 .mp-wrap svg{display:block;height:auto;margin:0 auto;overflow:visible}
+.mp-wrap.scrolls{scrollbar-width:thin;scrollbar-color:var(--muted) transparent;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.mp-wrap.scrolls:hover{-webkit-mask-image:none;mask-image:none}
+.mp-wrap.scrolls::-webkit-scrollbar{height:8px}.mp-wrap.scrolls::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--muted) 55%,transparent);border-radius:4px}
 .mp-ct{fill:var(--muted);font:700 10.5px var(--f-ui);letter-spacing:.08em;text-transform:uppercase}
 .mp-more{fill:var(--muted);font:500 11.5px var(--f-ui)}
 .mp-n{cursor:pointer;outline:none}.mp-n.ext{cursor:default}
@@ -4104,9 +4107,19 @@ const SK=(()=>{
         const w=s=>fitCx.measureText(s).width+track*s.length; if(w(t)<=px) return t;
         let lo=0, hi=t.length; while(lo<hi){ const m=(lo+hi+1)>>1; if(w(t.slice(0,m)+'…')<=px) lo=m; else hi=m-1; }
         return lo?t.slice(0,lo).trimEnd()+'…':'…'; };
+      // how wide each kind of map may be (the inside of its frame, measured after each render); a change re-renders once so it fits
+      const MAPW={};
+      function fitMaps(){ let again=false;
+        for(const w of view.querySelectorAll('.mp-wrap[data-map]')){ const cs=getComputedStyle(w), r=Math.floor(w.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)), key=w.dataset.map;
+          if(r>0&&Math.abs((MAPW[key]||0)-r)>6){ const cut=w.scrollWidth>w.clientWidth+1, old=MAPW[key]; MAPW[key]=r; if(cut||(old&&old<r)) again=true; }
+          w.classList.toggle('scrolls',w.scrollWidth>w.clientWidth+1); }
+        return again; }
+      { let t=0, lastW=0; new ResizeObserver(()=>{ const w=view.clientWidth; if(!w||Math.abs(w-lastW)<8) return; lastW=w; clearTimeout(t); t=setTimeout(()=>{ if(S.mode==='explore'&&view.querySelector('.mp-wrap[data-map]')&&fitMaps()) render(); },150); }).observe(view); }
       function mapSvg(cols,edges,o={}){
         cols=cols.filter(c=>c.nodes.length); if(!cols.length) return '';
-        const W0=o.colW||188, GX=o.gapX||70, GY=12, TOP=28, pos=new Map(), byId=new Map(), parts=[], lines=[], labels=[];
+        // fit the columns into the room the map had last time (measured after each render, see fitMaps); boxes and gaps shrink before anything is cut off
+        const room=(MAPW[o.label]||1e9)-16, n=cols.length, want=n*(o.colW||188)+(n-1)*(o.gapX||70), k=Math.min(1,room/want);
+        const W0=Math.max(118,Math.round((o.colW||188)*k)), GX=Math.max(46,Math.round((o.gapX||70)*k)), GY=12, TOP=28, pos=new Map(), byId=new Map(), parts=[], lines=[], labels=[];
         const hOf=n=>n.center?50:n.sub?42:32;
         const heights=cols.map(c=>c.nodes.reduce((h,n)=>h+hOf(n)+GY,0)-GY+(c.more?24:0)), maxH=Math.max(60,...heights);
         cols.forEach((c,ci)=>{ const x=ci*(W0+GX); let y=TOP+(maxH-heights[ci])/2;
@@ -4132,7 +4145,7 @@ const SK=(()=>{
             <text class="lb" x="${p.x+15}" y="${ly}">${esc(fit(n.label,room,n.center?'600 13.5px':'600 12.5px'))}</text>${n.sub?`<text class="sb" x="${p.x+15}" y="${ly+(n.center?17:15)}">${esc(fit(n.sub,p.w-25,'400 11px'))}</text>`:''}
             ${n.diff?`<text class="tg ${n.diff}" x="${p.x+p.w-8}" y="${p.y+13}" text-anchor="end">${n.diff==='added'?'NEW':n.diff==='removed'?'GONE':'CHANGED'}</text>`:''}</g>`); }
         const minW=Math.round(W*(o.minScale||.7));
-        return `<div class="mp-wrap"><svg class="mp" viewBox="-8 0 ${W+16} ${H}" width="${W+16}" style="width:100%;min-width:${minW}px;max-width:${W+16}px" role="group" aria-label="${esc(o.label||'Map')}">
+        return `<div class="mp-wrap" data-map="${esc(o.label||'Map')}"><svg class="mp" viewBox="-8 0 ${W+16} ${H}" width="${W+16}" style="width:100%;min-width:${minW}px;max-width:${W+16}px" role="group" aria-label="${esc(o.label||'Map')}">
           <defs><marker id="mpA" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path class="mp-ah" d="M0,1 L10,5 L0,9 z"/></marker>
           <marker id="mpAi" viewBox="0 0 12 12" refX="11" refY="6" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path class="mp-ahi" d="M1,1 L11,6 L1,11 z"/></marker></defs>
           ${lines.join('')}${parts.join('')}${labels.join('')}</svg></div>${o.key?`<div class="mp-key">${o.key}</div>`:''}`; }
@@ -5089,7 +5102,8 @@ const SK=(()=>{
         const c=view.querySelector('.ex-center'); if(c){ c.scrollTop=prevScroll; const h=c.querySelector('.hl'); if(h&&top) h.scrollIntoView({block:'center'}); }
         const on=view.querySelector('.rv-file.on'); if(on&&top) on.scrollIntoView({block:'nearest'});
         if(EX.nedFocus){ EX.nedFocus=false; const ta=view.querySelector('.rv-nta'); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); ta.closest('.rv-ned').scrollIntoView({block:'nearest'}); } }
-        starts(); }
+        starts();
+        if(fitMaps()&&!render.fitting){ render.fitting=true; try{ render(); } finally{ render.fitting=false; } } }
       const rvBtn=f=>{ if(!SQ.diff||!SQ.changes) return ''; const P=rvProgress(); return `<button class="btn${f&&(f.k==='rv'||f.k==='f')?' on':''}" data-rvhome title="${SQ.bp?'Claude\'s code, line by line':'The merge request file by file, things to check, your notes'} (r)">${SQ.bp?`Claude's code <span class="rv-badge">${bpProg().n}/${bpProg().of}</span>`:`Review${P?` <span class="rv-badge">${P.n}/${P.of}</span>`:''}`}</button>`; };
       EXR=why=>{ EX.rv=null; EX.ned=null; infoCache.clear(); dgCache.clear(); EX.sideM=null;
         // a front end (JavaScript / TypeScript only): its layers are UI components, hooks, API clients and stores
