@@ -330,7 +330,89 @@ function inferCpp(v) {
   return null;
 }
 
-const FRONT = { java, kotlin, python, cpp };
+
+// ---------------- JavaScript / TypeScript ----------------
+// a statement's text with function bodies shrunk to { ... } and JSX to its outer tag (<OrderCard …/>)
+const tsShort = n => { let s = n.text;
+  for (const c of descendants(n, x => (/^(arrow_function|function_expression|function)$/.test(x.type) && field(x, 'body') && field(x, 'body').type === 'statement_block') || /^jsx_(element|self_closing_element|fragment)$/.test(x.type))) {
+    if (/^jsx_/.test(c.type)) { const o = c.type === 'jsx_element' ? field(c, 'open_tag') : c, nm = o && field(o, 'name'); s = s.replace(c.text, nm ? `<${nm.text} …/>` : '<>…</>'); }
+    else s = s.replace(field(c, 'body').text, '{ ... }'); }
+  return clip(s); };
+const tsVar = (d, V, L) => { const nm = field(d, 'name'), ty = field(d, 'type'), v = field(d, 'value');
+  const t = ty ? ty.text.replace(/^:\s*/, '') : v ? inferTs(v) || 'let' : 'let';
+  if (nm && nm.type === 'identifier') V.push({ n: nm.text, t, line: L });
+  else if (nm) for (const id of descendants(nm, x => x.type === 'identifier' || x.type === 'shorthand_property_identifier_pattern')) V.push({ n: id.text, t: nm.type === 'array_pattern' && /^use(State|Reducer)\b/.test(v ? (field(v, 'function') || v).text : '') ? 'state' : '?', line: L });
+  return nm ? nm.text : '?'; };
+function inferTs(v) {
+  if (v.type === 'new_expression') return (field(v, 'constructor') || v).text;
+  if (v.type === 'string' || v.type === 'template_string') return 'string';
+  if (v.type === 'number') return 'number';
+  if (v.type === 'true' || v.type === 'false') return 'boolean';
+  if (v.type === 'array') return 'array';
+  if (v.type === 'object') return 'object';
+  if (/^(arrow_function|function_expression)$/.test(v.type)) return 'function';
+  if (v.type === 'as_expression' && kids(v)[1]) return kids(v)[1].text;
+  if (v.type === 'await_expression') return inferTs(kids(v)[0] || v) === 'Promise' ? null : null;
+  if (v.type === 'call_expression') { const f = field(v, 'function'), t = f ? f.text : ''; if (/^use(State|Ref|Memo|Callback|Reducer|Context)$/.test(t.split('.').pop())) return t.split('.').pop().replace(/^use/, '').toLowerCase(); }
+  return null;
+}
+const ts = {
+  method: n => /^(function_declaration|generator_function_declaration|method_definition|arrow_function|function_expression|function)$/.test(n.type),
+  params(m) { const ps = field(m, 'parameters'); if (!ps && field(m, 'parameter')) return [{ n: field(m, 'parameter').text, t: '?' }];
+    return kids(ps).filter(p => /parameter|pattern|identifier/.test(p.type)).map(p => { const pat = field(p, 'pattern') || p, ty = field(p, 'type');
+      return { n: pat.type === 'object_pattern' ? '{ ' + kids(pat).map(x => (field(x, 'key') || field(x, 'left') || x).text).join(', ') + ' }' : pat.text, t: ty ? ty.text.replace(/^\??:\s*/, '') : field(p, 'value') ? 'value' : '?' }; }); },
+  body: m => field(m, 'body'),
+  stmts(n, V) { if (!n) return []; if (n.type === 'statement_block' || n.type === 'switch_body') return kids(n).flatMap(c => ts.stmt(c, V));
+    // an arrow function with an expression body returns it
+    if (!/statement|declaration/.test(n.type)) return [{ k: 'return', text: 'return ' + tsShort(n), line: line(n), endLine: n.endPosition.row + 1 }];
+    return ts.stmt(n, V); },
+  stmt(n, V) { return withEnd(n, ts.stmt0(n, V)); },
+  stmt0(n, V) {
+    const L = line(n), cond = c => clip(unparen(c ? c.text : ''));
+    switch (n.type) {
+      case 'statement_block': return ts.stmts(n, V);
+      case 'comment': case 'empty_statement': case 'import_statement': case 'type_alias_declaration': case 'interface_declaration': return [];
+      case 'labeled_statement': return ts.stmt(field(n, 'body') || kids(n).at(-1), V);
+      case 'lexical_declaration': case 'variable_declaration': {
+        const names = kids(n).filter(c => c.type === 'variable_declarator').map(d => tsVar(d, V, L));
+        return [{ k: 'stmt', text: tsShort(n).replace(/;$/, ''), line: L, assign: names.join(', ') }]; }
+      case 'function_declaration': return [{ k: 'stmt', text: tsShort(n), line: L, assign: field(n, 'name') ? field(n, 'name').text : null }];
+      case 'expression_statement': { const e = kids(n)[0]; const a = e && /assignment_expression/.test(e.type) ? field(e, 'left').text : e && e.type === 'update_expression' ? (field(e, 'argument') || kids(e)[0]).text : null;
+        return [{ k: 'stmt', text: tsShort(n).replace(/;$/, ''), line: L, assign: a }]; }
+      case 'if_statement': { const alt = field(n, 'alternative');
+        return [{ k: 'if', cond: cond(field(n, 'condition')), then: ts.stmts(field(n, 'consequence'), V), else: alt ? ts.stmts(kids(alt)[0], V) : null, line: L }]; }
+      case 'for_in_statement': { const left = field(n, 'left'), right = field(n, 'right'), of = /\bof\b/.test(n.text.slice(0, right ? right.startIndex - n.startIndex : 40));
+        for (const id of left ? (left.type === 'identifier' ? [left] : descendants(left, x => x.type === 'identifier' || x.type === 'shorthand_property_identifier_pattern')) : []) V.push({ n: id.text, t: of ? 'element' : 'key', line: L });
+        return [{ k: 'loop', kind: 'foreach', head: headOf(n, field(n, 'body')), var: left ? left.text : '?', body: ts.stmts(field(n, 'body'), V), line: L }]; }
+      case 'for_statement': { const init = field(n, 'initializer'); if (init && /declaration/.test(init.type)) for (const d of kids(init).filter(c => c.type === 'variable_declarator')) tsVar(d, V, L);
+        return [{ k: 'loop', kind: 'for', head: headOf(n, field(n, 'body')), body: ts.stmts(field(n, 'body'), V), line: L }]; }
+      case 'while_statement': return [{ k: 'loop', kind: 'while', head: 'while ' + cond(field(n, 'condition')), body: ts.stmts(field(n, 'body'), V), line: L }];
+      case 'do_statement': return [{ k: 'loop', kind: 'do', head: 'do ... while ' + cond(field(n, 'condition')), body: ts.stmts(field(n, 'body'), V), line: L }];
+      case 'try_statement': { const h = field(n, 'handler'), fin = field(n, 'finalizer');
+        const catches = h ? [(() => { const p = field(h, 'parameter'); if (p) V.push({ n: p.text, t: field(h, 'type') ? field(h, 'type').text.replace(/^:\s*/, '') : 'error', line: line(h) });
+          return { head: 'catch' + (p ? ' (' + clip(p.text) + ')' : ''), body: ts.stmts(field(h, 'body'), V) }; })()] : [];
+        return [{ k: 'try', head: 'try', body: ts.stmts(field(n, 'body'), V), catches, fin: fin ? ts.stmts(field(fin, 'body'), V) : null, line: L }]; }
+      case 'switch_statement': {
+        const cases = []; let pend = [];
+        for (const c of kids(field(n, 'body'))) {
+          if (c.type !== 'switch_case' && c.type !== 'switch_default') continue;
+          const label = c.type === 'switch_default' ? 'else' : clip(field(c, 'value') ? field(c, 'value').text : '?');
+          const body = []; for (let i = 0; i < c.childCount; i++) if (c.fieldNameForChild(i) === 'body') body.push(c.child(i));
+          if (!body.length) { pend.push(label); continue; }   // case 1: case 2: share a body
+          cases.push({ label: [...pend, label].join(', '), body: body.flatMap(x => ts.stmt(x, V)) }); pend = [];
+        }
+        if (pend.length) cases.push({ label: pend.join(', '), body: [] });
+        return [{ k: 'switch', subject: cond(field(n, 'value')), cases, line: L }]; }
+      case 'return_statement': return [{ k: 'return', text: tsShort(n).replace(/;$/, ''), line: L }];
+      case 'throw_statement': return [{ k: 'throw', text: tsShort(n).replace(/;$/, ''), line: L }];
+      case 'break_statement': return [{ k: 'break', text: n.text.replace(/;$/, ''), line: L }];
+      case 'continue_statement': return [{ k: 'continue', text: n.text.replace(/;$/, ''), line: L }];
+      default: return [{ k: 'stmt', text: tsShort(n).replace(/;$/, ''), line: L }];
+    }
+  },
+};
+
+const FRONT = { java, kotlin, python, cpp, ts, tsx: ts };
 
 // tree: a parsed file; fn: the method's model (line, endLine); lang: 'java' | 'kotlin'
 export function flowOf(tree, lang, fn) {

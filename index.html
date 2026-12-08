@@ -437,6 +437,12 @@ svg.hot .mp-e{opacity:.1}svg.hot .mp-e.on{opacity:1;stroke:var(--accent)}svg.hot
 .rv-hh .sp{flex:1}.rv-hside{border:1px solid var(--line);background:var(--surface);color:var(--muted);font:500 11.5px var(--f-ui);border-radius:6px;padding:1px 7px;cursor:pointer}.rv-hside:hover,.rv-hside.on{border-color:var(--accent);color:var(--accent)}
 .rv-stabs button{padding:6px 8px;font-size:12px}.rv-stabs .ib-s{width:26px;height:26px}
 .rv-pick{display:flex;align-items:center;gap:6px}.rv-pick select{flex:1;min-width:0;font:12px var(--f-ui);padding:2px 4px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg)}
+.rv-ok{width:20px;height:18px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--muted);font:700 11px/16px var(--f-ui);cursor:pointer;vertical-align:middle}
+.rv-ok:hover{border-color:var(--done);color:var(--done)}.rv-ok.on{background:var(--done);border-color:var(--done);color:var(--on-accent)}
+.rv-l.add.okd{background:color-mix(in srgb,var(--done) 5%,transparent)}.rv-l.add.okd .c{opacity:.78}
+.rv-bpn{font-size:12.5px;color:var(--muted);align-self:center}.rv-bpn b{color:var(--fg)}.rv-bpn.done,.rv-bpn.done b{color:var(--done)}
+.rv-bpwhy{margin:4px 0 6px;font-size:13px;color:var(--muted);line-height:1.5}.rv-bpwhy code{font:12px var(--f-mono);color:var(--fg)}
+.rv-bpbox{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}.rv-bpbox .row .btn{width:100%;justify-content:center}
 .ex-body.side-dg{grid-template-columns:minmax(160px,210px) minmax(0,1fr) minmax(360px,42%)}
 .ex-body.side-dg.side-wide{grid-template-columns:0 minmax(0,1fr) minmax(420px,55%);gap:0 14px}.ex-body.side-wide>.ex-col:first-child{visibility:hidden;overflow:hidden}
 .rv-hh{flex-wrap:nowrap}.rv-hh>*{white-space:nowrap}.rv-hh .ex-m{min-width:0;overflow:hidden;text-overflow:ellipsis}.rv-hside{flex:none}
@@ -695,7 +701,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
           <button class="ib-s" id="skClearTb" title="Clear the board (⌘Z brings it back)" aria-label="Clear board"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5"/></svg></button>
         </div>
         <div data-for="custom"><span class="hint">Write <code>run(data, step)</code>, press <b>Run</b>. Every <code>step()</code> call becomes a frame.</span></div>
-        <div data-for="explore"><span class="hint">Click any method or type to go to it. <b>Alt + ←</b> / <b>→</b> go back and forward. Reviewing a merge request: <b>n</b> does the next step, <b>]</b> / <b>[</b> next / previous file, <b>v</b> viewed, <b>c</b> note, <b>r</b> summary.</span></div>
+        <div data-for="explore"><span class="hint">Click any method or type to go to it. <b>Alt + ←</b> / <b>→</b> go back and forward. Reviewing a merge request or Claude's code: <b>n</b> does the next step, <b>u</b> line understood, <b>q</b> question, <b>]</b> / <b>[</b> next / previous file, <b>v</b> viewed, <b>c</b> note, <b>r</b> summary.</span></div>
         <div data-for="todo"><span class="hint"><b>Enter</b> adds the next task, <b>Backspace</b> on an empty one removes it, <b>Alt + ↑/↓</b> or the handle moves it.</span></div>
       </div>
       <div class="todo-view" data-for="todo">
@@ -882,7 +888,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
       </div>
       <div class="card" data-for="sketch" data-ptab="code" id="seqCard">
         <h3>Diagrams from code</h3>
-        <p class="small muted" style="margin:0">Java, Kotlin, Python or C++: call sequences, a method in detail, and merge request reviews.</p>
+        <p class="small muted" style="margin:0">Java, Kotlin, Python, C++, JavaScript or TypeScript (React too): call sequences, a method in detail, and merge request reviews.</p>
         <div class="seq-step"><b>1</b><span>Open the code</span></div>
         <div class="row" style="align-items:center"><label class="btn" id="seqPick">Project folder<input type="file" id="seqDir" webkitdirectory multiple hidden></label><span class="small muted">or a merge request:</span></div>
         <div class="joined"><input type="url" id="seqMrUrl" placeholder="Merge request or pull request link" aria-label="Merge request link" spellcheck="false"><button class="btn" id="seqMrLoad">Load</button></div>
@@ -975,7 +981,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
       <!-- SHARED -->
       <div class="card" data-for="explore" id="exProj">
         <h3>Project</h3>
-        <p class="small muted" id="exRepo" style="margin:0">No project loaded. Java, Kotlin, Python or C++.</p>
+        <p class="small muted" id="exRepo" style="margin:0">No project loaded. Java, Kotlin, Python, C++, JavaScript or TypeScript.</p>
         <div class="row" style="align-items:center"><button class="btn primary" id="exPick">Project folder</button><span class="small muted">or a merge request:</span></div>
         <div class="joined"><input type="url" id="exMr" placeholder="Merge request or pull request link" aria-label="Merge request link" spellcheck="false"><button class="btn" id="exMrLoad">Load</button></div>
         <details class="sub" id="exMrAuth"><summary>Private project: access token</summary>
@@ -984,6 +990,11 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
           <p class="small muted" style="margin:0">GitLab: a personal access token with the <b>read_api</b> scope (also needed for comments on gitlab.com). GitHub: a token that can read the repository. It is sent only to that server.</p>
         </details>
         <div class="row" style="align-items:center"><span class="small muted">or review a local diff:</span><button class="btn" id="exDiffPick" title="A unified diff (git diff, GitLab Plain diff); then open the project folder on the source branch">Diff file</button><button class="btn" id="exDiffClear" hidden title="Stop reviewing; keep the project">Close review</button></div>
+        <div class="row" style="align-items:center"><span class="small muted">or code Claude wrote:</span><button class="btn" id="exBp" disabled title="Review the parts of the project Claude marked with the marker comment, line by line">Review Claude's code</button><span class="small muted" id="exBpInfo"></span></div>
+        <details class="sub"><summary>Marker comment</summary>
+          <input type="text" id="exBpMarker" placeholder="TODO: review claude boilerplate" aria-label="Marker comment" spellcheck="false">
+          <p class="small muted" style="margin:0">Ask Claude to put this comment above every part of the code it writes or changes (<code>// TODO: review claude boilerplate</code>, <code># ...</code> in Python), or at the end of a line it changes. A part runs to the end of the block that starts under the marker, else to the next blank line; <code>// END review claude boilerplate</code> ends it explicitly. Tests and other text files count too.</p>
+        </details>
         <p class="small muted" id="exMsg" style="margin:0;white-space:pre-wrap" aria-live="polite"></p>
         <p class="small muted" style="margin:0">Shared with Sketch: the project and merge request loaded here are the ones Sketch draws from.</p>
       </div>
@@ -3763,7 +3774,10 @@ const SK=(()=>{
         const M=await seqMod(); const root=(all[0].webkitRelativePath||all[0].name).split('/')[0]; SQ.root=all[0].webkitRelativePath?root:'';
         const relOf=f=>f.webkitRelativePath?f.webkitRelativePath.split('/').slice(1).join('/'):f.name;
         const picked=all.filter(f=>{ const rel=relOf(f); return M.langOf(rel)&&!rel.split('/').slice(0,-1).some(d=>M.SKIP_DIR.test(d))&&!M.isTestPath(rel); });
-        if(!picked.length){ seqMsg(`No .java, .kt, .py or C++ files in ${root} (outside build and test folders).`,true); return; }
+        if(!picked.length){ seqMsg(`No .java, .kt, .py, C++, .js or .ts files in ${root} (outside build and test folders).`,true); return; }
+        // other text files (tests, config, styles): searched for Claude's markers only
+        const pk=new Set(picked), TXT=/\.(java|kts?|py|c|cc|cpp|cxx|h|hh|hpp|hxx|cs|go|rs|rb|php|swift|scala|m|mm|[mc]?[jt]sx?|vue|svelte|html?|css|scss|sass|less|sql|ya?ml|json|xml|toml|ini|properties|gradle|sh|bash|zsh|ps1|tf|graphql|proto)$|(^|\/)(Dockerfile|Makefile)$/i;
+        SQ.dirFiles=all.filter(f=>{ if(pk.has(f)||f.size>400000) return false; const rel=relOf(f); return TXT.test(rel)&&!rel.split('/').slice(0,-1).some(d=>M.SKIP_DIR.test(d)); }).slice(0,10000).map(f=>({f,rel:relOf(f)})); SQ.dirTexts=null;
         seqMsg(`Reading ${picked.length} files...`);
         const files=await Promise.all(picked.map(async f=>({path:relOf(f),text:await f.text()})));
         await useProject(M,files,root); SQ.root=all[0].webkitRelativePath?root:''; SQ.src=null;
@@ -3777,8 +3791,10 @@ const SK=(()=>{
         $('#seqRepo').textContent=`${root}${via?` (${via})`:''}: ${st.files} files (${g.lang.join(', ')}), ${st.types} types, ${st.methods} methods. ${st.resolved} calls resolved inside the project, ${st.unresolved} not resolved.`+(st.parseErrors.length?` ${st.parseErrors.length} files had syntax the parser did not fully follow.`:'');
         seqMsg(S.mode==='explore'?'Loaded. Pick an entry point to start exploring.':'Now name the start method, e.g. OrdersController.finalizeOrder, and an end method or leave it empty for every call it makes.');
         $('#exRepo').textContent=$('#seqRepo').textContent;
-        if(SQ.diff) await seqReviewRun();   // a diff loaded before the project: map it now
+        if(SQ.bp&&SQ.bpHook) await SQ.bpHook('reload');   // reviewing Claude's code: read the markers again
+        else if(SQ.diff) await seqReviewRun();   // a diff loaded before the project: map it now
         if(EXR) EXR('loaded');
+        if(!SQ.bp&&SQ.bpHook) SQ.bpHook('count');
     }
     $('#seqTrace').addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
       try{ const M=await seqMod(); SQ.trace=M.parseTrace(JSON.parse(await f.text())); SQ.last=null;
@@ -3843,12 +3859,12 @@ const SK=(()=>{
         SQ.mrMeta={info:{...mr.info,url:/^https?:\/\//.test(mr.info.url||'')?mr.info.url:''},threads}; setRV();
         const big=mr.skipped.length?` No diff sent for ${mr.skipped.length} large file(s): ${mr.skipped.slice(0,3).join(', ')}.`:'';
         const fromServer=$('#seqMrCode').checked&&mr.headSha;
-        if(fromServer){ SQ.diff=mr.text; $('#seqDiffName').textContent=mr.label; $('#seqDiffName').title=mr.label; $('#seqDiffClear').hidden=false;
+        if(fromServer){ SQ.bp=null; SQ.dirFiles=null; SQ.dirTexts=null; SQ.diff=mr.text; $('#seqDiffName').textContent=mr.label; $('#seqDiffName').title=mr.label; $('#seqDiffClear').hidden=false;
           const key=url.replace(/[#?].*$/,'')+'@'+mr.headSha;
           let src=SQ.src&&SQ.src.key===key?SQ.src:null;
           if(!src){ const want=p=>M.langOf(p)&&!p.split('/').slice(0,-1).some(d=>M.SKIP_DIR.test(d))&&!M.isTestPath(p);
             const got=await M.fetchReviewSource(url,{token:tok,sha:mr.headSha,want,onProgress:t=>dm(`${mr.label}\n${t}`)});
-            if(!got.files.length) throw new Error(`No .java, .kt, .py or C++ files at commit ${mr.headSha.slice(0,8)} (outside build and test folders).`);
+            if(!got.files.length) throw new Error(`No .java, .kt, .py, C++, .js or .ts files at commit ${mr.headSha.slice(0,8)} (outside build and test folders).`);
             src={key,...got}; }
           SQ.src=src; dm(`${mr.label}\nParsing ${src.files.length} files...`);
           await useProject(M,src.files,src.root,`${mr.sourceBranch} @ ${mr.headSha.slice(0,8)}, from the server`);
@@ -3861,11 +3877,11 @@ const SK=(()=>{
       finally{ $('#seqMrLoad').disabled=false; } }
     $('#seqMrLoad').addEventListener('click',loadMr);
     $('#seqMrUrl').addEventListener('keydown',e=>{ if(e.key==='Enter') loadMr(); });
-    const loadDiff=(text,name,keepMr)=>{ if(!keepMr){ SQ.mrMeta=null; setRV(); } SQ.diff=text; $('#seqDiffName').textContent=name; $('#seqDiffClear').hidden=false; $('#seqDiffText').hidden=true; $('#seqDiffUseRow').hidden=true; seqReviewRun(); };
+    const loadDiff=(text,name,keepMr)=>{ SQ.bp=null; if(!keepMr){ SQ.mrMeta=null; setRV(); } SQ.diff=text; $('#seqDiffName').textContent=name; $('#seqDiffClear').hidden=false; $('#seqDiffText').hidden=true; $('#seqDiffUseRow').hidden=true; seqReviewRun(); };
     $('#seqDiff').addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(f) loadDiff(await f.text(),f.name); });
     $('#seqDiffPaste').addEventListener('click',()=>{ const t=$('#seqDiffText'); t.hidden=!t.hidden; $('#seqDiffUseRow').hidden=t.hidden; if(!t.hidden) t.focus(); });
     $('#seqDiffUse').addEventListener('click',()=>{ const v=$('#seqDiffText').value; if(v.trim()) loadDiff(v,'pasted diff'); });
-    $('#seqDiffClear').addEventListener('click',()=>{ SQ.mrMeta=null; setRV(); SQ.diff=null; SQ.changes=null; SQ.last=null; if(EXR) EXR(); $('#seqDiffName').textContent=''; $('#seqDiffClear').hidden=true; seqReviewRun(); });
+    $('#seqDiffClear').addEventListener('click',()=>{ SQ.bp=null; SQ.mrMeta=null; setRV(); SQ.diff=null; SQ.changes=null; SQ.last=null; if(EXR) EXR(); $('#seqDiffName').textContent=''; $('#seqDiffClear').hidden=true; seqReviewRun(); });
     $('#seqModel').addEventListener('click',async()=>{ if(!SQ.changes) return; const M=await seqMod(); const r=M.changedModel(SQ.graph,SQ.changes,{depth:+$('#seqDataDepth').value});
       if(!r.ok){ toast(r.message); return; } sketchFor('Review: changed data model'); insertData(r.data,r.diagram.title); $('#seqDiffMsg').textContent+='\n'+r.message; });
     const drawOpts=()=>({colors:$('#seqColors').checked,data:$('#seqData').checked,levels:+$('#seqLevels').value||0,argTypes:$('#seqArgTypes').checked,collapseUnchanged:!!SQ.changes&&$('#seqCollapse').checked});
@@ -4308,6 +4324,7 @@ const SK=(()=>{
       const LN={controller:'API / controllers',service:'Services',other:'Other classes',integration:'Messaging / HTTP clients',repository:'Repositories',data:'Data model',test:'Tests',config:'Config and other files'};
       function rvPlan(){ const R=rv(), st=rvSt(), p=rvProgress(), f=EX.focus;
         const must=R.checks.filter(c=>c.sev==='high'||c.sev==='med'), chk=st.checked||{}, chDone=must.filter(c=>chk[c.id]).length;
+        if(SQ.bp) return bpPlan(R,st,f,must,chDone);
         const steps=[{k:'read',label:'Understand',info:'what it changes',done:!!st.read},
           {k:'checks',label:'Check findings',info:must.length?`${chDone} / ${must.length}`:'none',done:chDone===must.length},
           {k:'files',label:'Review files',info:`${p.n} / ${p.of}`,done:p.n===p.of},
@@ -4324,6 +4341,25 @@ const SK=(()=>{
           else if(s.k==='verdict') next={act:'verdict',text:'Choose your verdict',sub:'approve, request changes or comment, on the summary'};
           else next={act:'share',text:'Copy your review as Markdown',sub:'your notes grouped by file, with links to the lines'}; }
         return {steps,next,cur:steps.findIndex(x=>!x.done)}; }
+      function bpPlan(R,st,f,must,chDone){ const L=bpProg(), q=bpQuestions().length, F=f&&f.k==='f'?R.byPath.get(f.id):null;
+        const steps=[{k:'read',label:'Overview',info:'what Claude wrote',done:!!st.read},
+          {k:'checks',label:'Check findings',info:must.length?`${chDone} / ${must.length}`:'none',done:chDone===must.length},
+          {k:'lines',label:'Understand every line',info:`${L.n} / ${L.of}`,done:L.n===L.of},
+          ...(q?[{k:'ask',label:'Ask Claude',info:pl(q,'question'),done:!!st.asked}]:[]),
+          {k:'push',label:'Remove the markers',info:'',done:!!st.stripped}];
+        const at=t=>t.F===F?'line '+t.x.n:t.F.path.split('/').pop()+', line '+t.x.n;
+        let next;
+        const hx=F&&hlLine()!=null?bpLine(F,hlLine()):null;
+        if(hx&&!okL(hx)) next={act:'okline',text:`I understand line ${hx.n}, next →`,sub:`${L.n} of ${L.of} lines understood · u does the same · q asks Claude about it`};
+        else if(F&&bpLines(F).some(x=>!okL(x))){ const t=bpNext(F,hlLine()); next={act:'line',text:`Next line to understand: ${at(t)}`,sub:`${L.n} of ${L.of} lines understood · u ticks the highlighted line, q asks about it`}; }
+        else { const s=steps.find(x=>!x.done);
+          if(!s) next={act:'done',text:'Ready to push ✓',sub:'every line understood, markers removed: open the folder again to check none are left'};
+          else if(s.k==='read') next=f&&f.k==='rv'?{act:'read',text:'Got it, next step',sub:'read where Claude\'s code sits and what it touches, below'}:{act:'home',text:'Start: what did Claude write?',sub:'the marked parts and where they sit in the app'};
+          else if(s.k==='checks'){ const c=must.find(x=>!(st.checked||{})[x.id]); next={act:'check',id:c.id,text:`Check: ${c.title}`,sub:`${pl(c.items.length,'place')} · ${c.why.split(/[.:;]/)[0]}`}; }
+          else if(s.k==='lines'){ const t=bpNext(F,null); next={act:'line',text:`Understand ${at(t)}`,sub:`${L.of-L.n} lines left · ${LN[t.F.layer]||''}`}; }
+          else if(s.k==='ask') next={act:'ask',text:`Copy your ${pl(q,'question')} for Claude`,sub:'ask, let it explain or simplify the code, then open the folder again'};
+          else next={act:'strip',text:'Copy the command that removes the markers',sub:'run it in the project folder, then push'}; }
+        return {steps,next,cur:steps.findIndex(x=>!x.done)}; }
       const flash=sel=>setTimeout(()=>{ const el=view.querySelector(sel); if(!el) return; if(el.tagName==='DETAILS') el.open=true; el.scrollIntoView({block:'center',behavior:'smooth'}); el.animate([{outline:'2px solid var(--accent)'},{outline:'2px solid transparent'}],{duration:1500}); },80);
       function rvCopy(){ const t=rvMd(), st=rvSt(); navigator.clipboard.writeText(t).then(()=>{ st.shared=true; rvSave(); render(); toast('Review copied as Markdown: paste it into the merge request'); },()=>toast('The browser did not allow copying; use Save .md')); }
       function rvDoNext(act){ const N=act?{act}:rvPlan().next, st=rvSt(), onHome=EX.focus&&EX.focus.k==='rv';
@@ -4334,10 +4370,15 @@ const SK=(()=>{
         else if(N.act==='file'){ const n=N.path?rv().byPath.get(N.path):nextUnseen(null); if(n) go({k:'f',id:n.path}); }
         else if(N.act==='verdict'){ if(!onHome) go({k:'rv',id:'rv'}); flash('.rv-verdict'); }
         else if(N.act==='share'){ if(!onHome) go({k:'rv',id:'rv'}); rvCopy(); }
+        else if(N.act==='line') bpGo(bpNext(curF(),hlLine()));
+        else if(N.act==='okline'){ const F=curF(), x=F&&bpLine(F,hlLine()); if(x){ setOk([x],true); const t=bpNext(F,x.n); if(t) bpGo(t); else { render(); toast('Every line understood ✓'); } } }
+        else if(N.act==='ask') bpAsk();
+        else if(N.act==='strip'){ if(!onHome) go({k:'rv',id:'rv'}); bpStrip(); }
+        else if(N.act==='done'&&SQ.bp) toast('Every line understood and the markers removed: ready to push');
         else if(N.act==='done'){ const u=SQ.mrMeta&&SQ.mrMeta.info&&SQ.mrMeta.info.url; if(u) window.open(u,'_blank','noopener'); else toast('Paste the copied review where the change is discussed'); } }
       function rvTopHtml(){ const R=rv(); if(!R) return ''; const P=rvPlan();
         const steps=P.steps.map((s,i)=>`<button class="rv-step${s.done?' done':''}${i===P.cur?' cur':''}" data-step="${s.k}" title="${esc(s.label)}${s.done?' (done)':''}"><i>${s.done?'✓':i+1}</i><span>${s.label}</span>${s.info?`<small>${esc(s.info)}</small>`:''}</button>`).join('<b class="rv-stl"></b>');
-        return `<div class="rv-top"><div class="rv-steps" role="list" aria-label="Review steps">${steps}</div><button class="btn primary rv-next" data-next title="The next step of the review (n)"><span>${esc(P.next.text)}${P.next.act==='done'?'':' →'}</span><small>${esc(P.next.sub||'')}</small></button></div>${whereHtml()}`; }
+        return `<div class="rv-top"><div class="rv-steps" role="list" aria-label="Review steps">${steps}</div><button class="btn primary rv-next" data-next title="The next step of the review (n)"><span>${esc(P.next.text)}${P.next.act==='done'||P.next.act==='okline'?'':' →'}</span><small>${esc(P.next.sub||'')}</small></button></div>${whereHtml()}`; }
 
       // where in the app you are: the layers the change touches, its types in them, the one you are on highlighted
       const cmap=()=>{ const R=rv(); if(!R.cmap) R.cmap=EX.M.changeMap(SQ.graph,SQ.changes,R.files); return R.cmap; };
@@ -4375,7 +4416,7 @@ const SK=(()=>{
       // a long folder keeps its first and last parts: src/main/…/petclinic/owner
       const cutL=(t,n)=>{ t=String(t??''); if(t.length<=n) return t; const p=t.split('/'); let a=p.slice(0,2).join('/'), b=p.slice(-2).join('/'); if(a.length+b.length+2>n) a=p[0]; if(a.length+b.length+2>n) return '…'+t.slice(t.length-n+1); return a+'/…/'+b; };
       const fmtAt=s=>{ const d=new Date(s); return isNaN(d)?'':d.toLocaleDateString(undefined,{day:'numeric',month:'short'}); };
-      const RVK=()=>{ if(!SQ.diff) return null; const u=SQ.mrMeta&&SQ.mrMeta.info&&SQ.mrMeta.info.url; return u?'mr:'+u.replace(/[#?].*$/,''):'diff:'+EX.M.hash(SQ.diff); };
+      const RVK=()=>{ if(!SQ.diff) return null; if(SQ.bp) return 'bp:'+(SQ.root||'project'); const u=SQ.mrMeta&&SQ.mrMeta.info&&SQ.mrMeta.info.url; return u?'mr:'+u.replace(/[#?].*$/,''):'diff:'+EX.M.hash(SQ.diff); };
       function rvSt(){ const k=RVK(); if(!k) return {seen:{},notes:[],verdict:'',summary:''}; const all=ui.exRv||(ui.exRv={});
         if(!all[k]){ all[k]={seen:{},notes:[],verdict:'',summary:'',at:Date.now()}; Object.keys(all).sort((a,b)=>(all[b].at||0)-(all[a].at||0)).slice(20).forEach(x=>delete all[x]); }
         return all[k]; }
@@ -4387,16 +4428,19 @@ const SK=(()=>{
         EX.rv={diff:SQ.diff,changes:SQ.changes,g:SQ.graph,meta:SQ.mrMeta,files,byPath:new Map(files.map(f=>[f.path,f])),bySrc:new Map(files.filter(f=>f.src).map(f=>[f.src,f])),
           checks:EX.M.reviewChecks(SQ.graph,SQ.changes,files,{threads,skipped:SQ.mrMeta&&SQ.mr?SQ.mr.skipped:[]}),impact:new Map(),
           link:ref&&SQ.mr&&SQ.mr.headSha?{...ref,sha:SQ.mr.headSha}:null};
+        // Claude's code: its own markers are not findings
+        if(SQ.bp){ const re=new RegExp(SQ.bp.marker.replace(/^(\/\/|#|\/\*|--)\s*/,'').split(/[\s:]+/).map(w=>w.replace(/[^\w-]/g,'')).filter(Boolean).join('[\\s:]*'),'i');
+          EX.rv.checks=EX.rv.checks.map(c=>({...c,items:c.items.filter(it=>!re.test(it.text||''))})).filter(c=>c.items.length); }
         return EX.rv; }
       const KN=()=>EX.M.NOTE_KINDS;
       const rvMethods=()=>{ const R=rv(); return R?R.files.flatMap(f=>f.methods.map(m=>({...m,f}))):[]; };
       const imp=id=>{ const R=rv(); if(!R.impact.has(id)) R.impact.set(id,EX.M.impact(SQ.graph,id,SQ.changes)); return R.impact.get(id); };
       const mHash=id=>{ const m=SQ.graph.methods.get(id), t=m&&m.fn&&SQ.graph.sources.get(m.file); return t?EX.M.hash(t.split(/\r?\n/).slice(m.fn.line-1,m.fn.endLine||m.fn.line).join('\n')):'x'; };
       // viewed: 'yes', 'stale' (viewed, but its code changed since), or ''
-      const seenF=F=>{ const v=rvSt().seen['f:'+F.path]; return !v?'':v===F.hash?'yes':'stale'; };
+      const seenF=F=>{ if(SQ.bp){ const ls=bpLines(F); return ls.length&&ls.every(okL)?'yes':''; } const v=rvSt().seen['f:'+F.path]; return !v?'':v===F.hash?'yes':'stale'; };
       const seenM=id=>{ const v=rvSt().seen['m:'+id]; return !v?'':v===mHash(id)?'yes':'stale'; };
       const setSeen=(k,v)=>{ const s=rvSt(); if(v) s.seen[k]=v; else delete s.seen[k]; rvSave(); };
-      const toggleF=F=>{ const on=seenF(F)!=='yes'; setSeen('f:'+F.path,on?F.hash:null); if(on) for(const x of F.methods) setSeen('m:'+x.id,mHash(x.id)); return on; };
+      const toggleF=F=>{ if(SQ.bp){ const on=seenF(F)!=='yes'; setOk(bpLines(F),on); return on; } const on=seenF(F)!=='yes'; setSeen('f:'+F.path,on?F.hash:null); if(on) for(const x of F.methods) setSeen('m:'+x.id,mHash(x.id)); return on; };
       const toggleM=id=>{ const on=seenM(id)!=='yes'; setSeen('m:'+id,on?mHash(id):null); return on; };
       const rvProgress=()=>{ const R=rv(); if(!R) return null; return {n:R.files.filter(f=>seenF(f)==='yes').length,of:R.files.length}; };
       const nextUnseen=after=>{ const R=rv(), i=after?R.files.indexOf(after):-1; return R.files.slice(i+1).find(f=>seenF(f)!=='yes')||R.files.slice(0,Math.max(0,i)).find(f=>seenF(f)!=='yes')||null; };
@@ -4447,7 +4491,9 @@ const SK=(()=>{
         const rows=[];
         const top=F.threads.filter(t=>!t.line&&!t.oldLine); if(top.length) rows.push(`<div class="rv-fthr">${top.map(thrHtml).join('')}</div>`);
         const row=(cls,o,n,sign,html,code)=>{ const k=n!=null?'n:'+n:'o:'+o; EX.codeAt.set(F.path+'|'+k,code);
-          rows.push(`<div class="rv-l ${cls}${EX.hl===k?' hl':''}" data-rk="${k}"><span class="o">${o??''}</span><span class="n">${n??''}</span><button class="rv-plus" data-note="${k}" data-np="${esc(F.path)}" title="Add a note on this line (c)" aria-label="Add a note on this line">+</button><span class="g">${sign}</span><span class="c">${html}</span></div>`+afterLine(F,k)); };
+          const bx=SQ.bp&&cls==='add'?bpLine(F,n):null, ok=bx&&okL(bx);
+          if(bx) sign=`<button class="rv-ok${ok?' on':''}" data-okl="${n}" title="${ok?'Understood (click to undo)':'Click when you understand this line (u)'}" aria-label="${ok?'Understood':'Not understood yet'}">${ok?'✓':'○'}</button>`;
+          rows.push(`<div class="rv-l ${cls}${ok?' okd':''}${EX.hl===k?' hl':''}" data-rk="${k}"><span class="o">${o??''}</span><span class="n">${n??''}</span><button class="rv-plus" data-note="${k}" data-np="${esc(F.path)}" title="Add a note on this line (c)" aria-label="Add a note on this line">+</button><span class="g">${sign}</span><span class="c">${html}</span></div>`+afterLine(F,k)); };
         const ctx=(from,to,shift)=>{ const T=toks(srcL.slice(from-1,to)); for(let n=from;n<=to;n++) row('ctx',n+shift,n,'',linkToks(T[n-from]||[],callsAt.get(n)),srcL[n-1]); };
         const hlN=typeof EX.hl==='string'&&EX.hl.startsWith('n:')?+EX.hl.slice(2):0;
         const gap=(from,to,shift,key)=>{ if(srcL) to=Math.min(to,srcL.length); if(to<from) return;
@@ -4457,7 +4503,7 @@ const SK=(()=>{
         F.hunks.forEach((h,hi)=>{
           gap(lastN+1,h.newStart-1,h.oldStart-h.newStart,'h'+hi);
           const fc=h.lines.find(l=>l.t!==' ')||h.lines[0], m=F.src&&fc?EX.M.methodAt(g,F.src,fc.n):null;
-          rows.push(`<div class="rv-hh">${m?`<span>in</span>${mLink(mRef(m.id))}<button class="rv-hside${EX.sideM===m.id&&sideTab()!=='info'?' on':''}" data-sidem="${esc(m.id)}" title="Draw this method in the side panel: sequence, flowchart, classes">◧ Diagrams</button>`:''}<span class="sp"></span><span class="small muted">@@ −${h.oldStart} +${h.newStart} @@</span></div>`);
+          rows.push(`<div class="rv-hh">${m?`<span>in</span>${mLink(mRef(m.id))}<button class="rv-hside${EX.sideM===m.id&&sideTab()!=='info'?' on':''}" data-sidem="${esc(m.id)}" title="Draw this method in the side panel: sequence, flowchart, classes">◧ Diagrams</button>`:''}<span class="sp"></span>${SQ.bp?bpHunkBtn(F,h):''}<span class="small muted">@@ −${h.oldStart} +${h.newStart} @@</span></div>`);
           const nl=h.lines.filter(l=>l.t!=='-'), ol=h.lines.filter(l=>l.t!=='+'), NT=toks(nl.map(l=>l.s)), OT=toks(ol.map(l=>l.s)); let ni=0, oi=0;
           for(const l of h.lines){
             if(l.t==='-'){ row('del',l.o,null,'−',(OT[oi++]||[]).map(HL.span).join(''),l.s); lastO=l.o; }
@@ -4470,10 +4516,10 @@ const SK=(()=>{
       function fileView(path){ const R=rv(), F=R&&R.byPath.get(path);
         if(!F) return {l:R?rvNavHtml(null):'',c:'<p class="ex-empty">This file is not part of the loaded merge request.</p>',r:''};
         const s=seenF(F), i=R.files.indexOf(F), prev=R.files[i-1], next=R.files[i+1], nu=nextUnseen(F), d=F.path.slice(0,F.path.lastIndexOf('/')+1);
-        const head=`<div class="ex-head rv-fhead"><div class="meta"><span>File ${i+1} of ${R.files.length}</span>${F.status!=='modified'?`<span class="ex-chip">${F.status==='added'?'new file':F.status==='deleted'?'deleted':'moved from '+esc(cut(F.old,60))}</span>`:''}${F.test?'<span class="ex-chip">test</span>':''}<span class="rv-a">+${F.add}</span><span class="rv-d">−${F.del}</span>${s==='stale'?'<span class="rv-stale">changed since you viewed it</span>':''}${!F.code?'<span>not analyzed (not Java, Kotlin, Python or C++)</span>':F.test?'<span>tests are not analyzed</span>':''}</div>
+        const head=`<div class="ex-head rv-fhead"><div class="meta"><span>File ${i+1} of ${R.files.length}</span>${F.status!=='modified'?`<span class="ex-chip">${F.status==='added'?'new file':F.status==='deleted'?'deleted':'moved from '+esc(cut(F.old,60))}</span>`:''}${F.test?'<span class="ex-chip">test</span>':''}<span class="rv-a">+${F.add}</span><span class="rv-d">−${F.del}</span>${s==='stale'?'<span class="rv-stale">changed since you viewed it</span>':''}${!F.code?'<span>not analyzed (not Java, Kotlin, Python, C++, JavaScript or TypeScript)</span>':F.test?'<span>tests are not analyzed</span>':''}</div>
           <h2><span class="dir">${esc(d)}</span><span class="fn">${esc(F.path.slice(d.length))}</span></h2>
           ${F.methods.length||F.types.length?`<div class="meta rv-here"><span>Changed here:</span>${F.types.map(x=>{ const T=SQ.graph.types.get(x.id); return T?tLink(x.id,T.name)+tag(x.k):''; }).join('')}${F.methods.map(x=>mLink(mRef(x.id))).join('')}</div>`:''}
-          <div class="rv-fbar"><button class="btn${s==='yes'?' on':''}" data-act="viewed" title="${ckTitle(s)} (v)">${s==='yes'?'✓ Viewed':'Mark viewed'}</button>${s!=='yes'&&nu?`<button class="btn primary" data-act="viewednext" title="Mark this file viewed and open ${esc(nu.path)}">Viewed, next file →</button>`:s==='yes'&&nu?`<button class="btn primary" data-f="${esc(nu.path)}" title="${esc(nu.path)} (n)">Next unviewed →</button>`:''}<span class="sp"></span>
+          <div class="rv-fbar">${SQ.bp?bpFileBar(F):''}<button class="btn${s==='yes'?' on':''}"${SQ.bp?' hidden':''} data-act="viewed" title="${ckTitle(s)} (v)">${s==='yes'?'✓ Viewed':'Mark viewed'}</button>${SQ.bp?'':s!=='yes'&&nu?`<button class="btn primary" data-act="viewednext" title="Mark this file viewed and open ${esc(nu.path)}">Viewed, next file →</button>`:s==='yes'&&nu?`<button class="btn primary" data-f="${esc(nu.path)}" title="${esc(nu.path)} (n)">Next unviewed →</button>`:''}<span class="sp"></span>
             <button class="btn" ${prev?`data-f="${esc(prev.path)}"`:'disabled'} title="Previous file ([)">‹ Previous</button><button class="btn" ${next?`data-f="${esc(next.path)}"`:'disabled'} title="Next file (])">Next ›</button>${F.src?`<button class="btn" data-act="whole" aria-pressed="${!!EX.whole}" title="Show every line of the file, or only the changes">${EX.whole?'Changes only':'Whole file'}</button>`:''}</div></div>`;
         if(!rvSt().read){ rvSt().read=true; rvSave(); }   // opening a file means the overview is done
         const sm=fileSideM(F), ids=fileMethodIds(F);
@@ -4491,14 +4537,14 @@ const SK=(()=>{
       function rvMineHtml(){ const st=rvSt(), notes=st.notes.map((n,i)=>({n,i})).sort((a,b)=>a.n.path.localeCompare(b.n.path)||a.n.line-b.n.line);
         const kc=k=>notes.filter(x=>x.n.kind===k).length;
         return `<h4>Your review</h4>
-          <div class="rv-verdict" role="radiogroup" aria-label="Verdict">${[['approve','Approve'],['changes','Request changes'],['comment','Comment']].map(([k,t])=>`<button role="radio" aria-checked="${st.verdict===k}" data-verdict="${k}" class="v-${k}">${t}</button>`).join('')}</div>
-          <textarea id="rvSummary" rows="4" placeholder="Overall comment (optional)" aria-label="Overall comment">${esc(st.summary||'')}</textarea>
+          ${SQ.bp?bpBoxHtml():''}<div class="rv-verdict"${SQ.bp?' hidden':''} role="radiogroup" aria-label="Verdict">${[['approve','Approve'],['changes','Request changes'],['comment','Comment']].map(([k,t])=>`<button role="radio" aria-checked="${st.verdict===k}" data-verdict="${k}" class="v-${k}">${t}</button>`).join('')}</div>
+          <textarea id="rvSummary"${SQ.bp?' hidden':''} rows="4" placeholder="Overall comment (optional)" aria-label="Overall comment">${esc(st.summary||'')}</textarea>
           <h4>Notes (${notes.length})${notes.length?` <span class="rv-tally">${Object.keys(KN()).filter(kc).map(k=>`<i class="k-${k}">${kc(k)} ${KN()[k].toLowerCase()}</i>`).join(' ')}</span>`:''}</h4>
           ${notes.length?`<div class="rv-notes">${notes.map(({n,i})=>noteLink(n,i)).join('')}</div>`:'<p class="ex-empty">Open a file, hover a line and click <b>+</b> (or click the line and press <b>c</b>) to write a note: an issue, a suggestion, a question, a nit or praise.</p>'}
           <div class="row"><button class="btn primary" data-act="rvcopy" title="Your verdict, comment and notes, grouped by file, with links to the lines">Copy as Markdown</button><button class="btn" data-act="rvsave">Save .md</button></div>
-          <p class="small muted" style="margin:0">Paste it into the merge request as a comment.${rv().link?' Each line links to the code at the reviewed commit.':''}</p>
+          <p class="small muted" style="margin:0">${SQ.bp?'Your notes as Markdown, with the lines they are about.':'Paste it into the merge request as a comment.'}${rv().link?' Each line links to the code at the reviewed commit.':''}</p>
           ${notes.length||st.summary||st.verdict?`<button class="btn" data-act="rvclear" style="align-self:flex-start">${EX.clearArm?'Click again to delete them':'Delete all notes'}</button>`:''}
-          <h4>Keys</h4><div class="rv-keys"><kbd>]</kbd><span>next file</span><kbd>[</kbd><span>previous file</span><kbd>n</kbd><span>the next step (the blue button at the top)</span><kbd>v</kbd><span>mark the file / method viewed</span><kbd>c</kbd><span>note on the clicked line</span><kbd>r</kbd><span>this summary</span><kbd>Alt ←</kbd><span>back</span></div>`; }
+          <h4>Keys</h4><div class="rv-keys"><kbd>]</kbd><span>next file</span><kbd>[</kbd><span>previous file</span><kbd>n</kbd><span>the next step (the blue button at the top)</span>${SQ.bp?'<kbd>u</kbd><span>the line is understood (and on to the next)</span><kbd>q</kbd><span>a question about the line</span>':''}<kbd>v</kbd><span>mark the file / method viewed</span><kbd>c</kbd><span>note on the clicked line</span><kbd>r</kbd><span>this summary</span><kbd>Alt ←</kbd><span>back</span></div>`; }
 
       function rvHomeView(){ const R=rv(); if(!R) return {l:'',c:'<p class="ex-empty">No merge request or diff is loaded. Load one in the side panel.</p>',r:''};
         const I=SQ.mrMeta&&SQ.mrMeta.info, T=SQ.mrMeta&&SQ.mrMeta.threads, p=rvProgress(), ms=rvMethods();
@@ -4508,9 +4554,10 @@ const SK=(()=>{
         if(I) head+=`<div class="meta"><span class="ex-chip">${esc(I.ref)}</span>${I.state?`<span class="ex-chip">${esc(I.state)}</span>`:''}${I.author?`<span>by <b>${esc(I.author)}</b></span>`:''}${I.source?`<span><code>${esc(cut(I.source,50))}</code> → <code>${esc(cut(I.target||'',40))}</code></span>`:''}${I.url?`<a href="${esc(I.url)}" target="_blank" rel="noopener noreferrer">Open on the server ↗</a>`:''}</div>
           <h2>${esc(I.title||'')}</h2>${(I.labels||[]).length||(I.reviewers||[]).length?`<div class="meta">${(I.labels||[]).map(l=>`<span class="ex-chip">${esc(l)}</span>`).join('')}${(I.reviewers||[]).length?`<span>Reviewers: ${esc(I.reviewers.join(', '))}</span>`:''}</div>`:''}
           ${I.description&&I.description.trim()?`<details class="rv-desc"${I.description.length<700?' open':''}><summary>Description</summary><div class="rv-md">${md(I.description.trim())}</div></details>`:'<div class="meta">No description.</div>'}`;
+        else if(SQ.bp) head+=bpHead();
         else head+=`<h2>Review: ${esc($('#seqDiffName').textContent||'diff')}</h2>`;
         head+=`<div class="rv-stats"><span><b>${R.files.length}</b> files</span><span class="rv-a">+${add}</span><span class="rv-d">−${del}</span><span><b>${nCh}</b> methods changed</span><span><b>${nNew}</b> new</span>${nRm?`<span><b>${nRm}</b> removed</span>`:''}${T?`<span><b>${T.length}</b> discussions${open?`, <b style="color:var(--accent)">${open} unresolved</b>`:''}</span>`:SQ.mrMeta?'<span>comments not loaded (they need an access token)</span>':''}</div>
-          <div class="rv-go"><div class="rv-prog big"><i style="width:${p.of?p.n/p.of*100:0}%"></i></div><span>${p.n} of ${p.of} files viewed</span>${nx?`<button class="btn primary" data-f="${esc(nx.path)}">${p.n?'Continue':'Start reviewing'}: ${esc(cut(nx.path.split('/').pop(),40))} →</button>`:'<span class="rv-done">All files viewed ✓ Write your verdict on the right.</span>'}</div></div>`;
+          ${SQ.bp?bpGoHtml():''}<div class="rv-go"${SQ.bp?' hidden':''}><div class="rv-prog big"><i style="width:${p.of?p.n/p.of*100:0}%"></i></div><span>${p.n} of ${p.of} files viewed</span>${nx?`<button class="btn primary" data-f="${esc(nx.path)}">${p.n?'Continue':'Start reviewing'}: ${esc(cut(nx.path.split('/').pop(),40))} →</button>`:'<span class="rv-done">All files viewed ✓ Write your verdict on the right.</span>'}</div></div>`;
         const SEV={high:'Look first',med:'Check',low:'Maybe',ok:'Good'}, chkd=c=>!!(rvSt().checked||{})[c.id];
         const chk=R.checks.length?`<h4>Things to check (${R.checks.length})</h4><div class="rv-checks">${R.checks.map(c=>`<details class="rv-chk ${c.sev}${chkd(c)?' looked':''}" data-chkbox="${c.id}"${EX.openCheck===c.id||(!chkd(c)&&(c.sev==='high'||c.items.length<=3&&c.sev!=='ok'))?' open':''}><summary><i class="sev">${chkd(c)?'✓ Looked at':SEV[c.sev]}</i><b>${esc(c.title)}</b><span class="n">${c.items.length}</span></summary><p>${esc(c.why)}</p><div class="ex-list">${c.items.map(rvItem).join('')}</div>${c.sev==='ok'||c.sev==='low'?'':`<div class="row"><button class="btn${chkd(c)?'':' primary'}" data-chk="${c.id}" title="Tick it off once you have looked at every place">${chkd(c)?'Undo':'✓ Looked at it'}</button></div>`}</details>`).join('')}</div>`
           :'<h4>Things to check</h4><p class="ex-empty">Nothing stood out in the added lines and the calls. Still read the change.</p>';
@@ -4523,13 +4570,81 @@ const SK=(()=>{
         const cmHtml=changeMapHtml(), wh=cmHtml?`<h4>Where the change is</h4>${cmHtml}`:'';
         const th=T&&T.length?`<h4>Discussion (${T.length})</h4><div class="rv-conv">${[...T].sort((a,b)=>(b.resolved===false)-(a.resolved===false)).slice(0,60).map(t=>`<div>${t.path?rvItem({path:t.path,line:t.line||t.oldLine||0,text:t.path}):''}${thrHtml(t)}</div>`).join('')}</div>`:'';
         return {l:rvNavHtml(null),c:head+wh+chk+model+mt+fl+th,r:rvMineHtml()}; }
+      // ---- Claude's code: the parts Claude marked with `// TODO: review claude boilerplate`, understood line by line before you push ----
+      const BP_DEF='TODO: review claude boilerplate', BPM=()=>(ui.exBpMarker||'').trim()||BP_DEF;
+      // the project's code files, and its other text files (tests, config, styles) for markers outside the analyzed code
+      async function bpTexts(){ const out=[...(SQ.files||[])], have=new Set(out.map(f=>f.path)), word=BPM().split(/[\s:]+/).filter(Boolean).sort((a,b)=>b.length-a.length)[0]||'claude', wre=new RegExp(word.replace(/[^\w]/g,''),'i');
+        if(SQ.dirFiles&&!SQ.dirTexts) SQ.dirTexts=(await Promise.all(SQ.dirFiles.map(async x=>({path:x.rel,text:await x.f.text().catch(()=>'')})))).filter(x=>x.text&&wre.test(x.text));
+        for(const f of SQ.dirTexts||[]) if(!have.has(f.path)) out.push(f);
+        return out; }
+      function bpInfo(){ const el=$('#exBpInfo'), b=$('#exBp'); if(!el||!b) return; const r=SQ.bpFound;
+        b.disabled=!SQ.graph; b.classList.toggle('primary',!!(r&&r.regions.length)&&!SQ.bp); b.textContent=SQ.bp?'Scan again':'Review Claude\'s code';
+        el.textContent=!SQ.graph||!r?'':r.regions.length?`${pl(r.regions.length,'marked part')} in ${pl(new Set(r.regions.map(x=>x.path)).size,'file')}, ${pl(r.lines,'line')}`:'no markers in this project'; }
+      async function bpScan(){ if(!SQ.graph){ SQ.bpFound=null; bpInfo(); return null; } const M=await seqMod(); if(!M.boilerplate) return null;
+        SQ.bpFound=M.boilerplate(await bpTexts(),{marker:BPM()}); bpInfo(); return SQ.bpFound; }
+      async function bpStart(reload){ if(!SQ.graph){ toast('Open the project folder first'); return; }
+        const r=await bpScan(); if(!r) return;
+        if(!r.regions.length){
+          if(SQ.bp){ SQ.bp=null; SQ.diff=null; SQ.changes=null; $('#seqDiffName').textContent=''; $('#seqDiffClear').hidden=true; await seqReviewRun(); if(EXR) EXR(); toast('No markers left: Claude\'s code is reviewed. Ready to push.'); }
+          else if(!reload) rvMsg(`No “${BPM()}” comments in ${SQ.root||'the project'}. Ask Claude to put one above every part it writes or changes, then open the folder again.`);
+          bpInfo(); return; }
+        SQ.bp={marker:BPM(),regions:r.regions,lines:r.lines}; SQ.mrMeta=null; setRV(); SQ.diff=r.diff;
+        $('#seqDiffName').textContent='Claude\'s code'; $('#seqDiffName').title=''; $('#seqDiffClear').hidden=false;
+        await seqReviewRun(); bpInfo();
+        rvMsg(`Claude's code: ${pl(r.regions.length,'marked part')} in ${pl(new Set(r.regions.map(x=>x.path)).size,'file')}, ${pl(r.lines,'line')} to understand.`);
+        if(!reload) EX.focus=null; if(EXR) EXR(); }
+      SQ.bpHook=async why=>{ if(why==='reload'&&SQ.bp) await bpStart(true); else await bpScan(); };
+      // the lines to understand: the marked code without blank lines. A line's key is its text (and which repeat of it), so it
+      // stays understood while lines move, and asks again once its text changes.
+      function bpLines(F){ const R=rv(); if(!R.bpl) R.bpl=new Map(); if(R.bpl.has(F.path)) return R.bpl.get(F.path);
+        const seen=new Map(), out=[]; for(const h of F.hunks) for(const l of h.lines) if(l.t==='+'&&l.s.trim()){ const t=l.s.trim(), c=(seen.get(t)||0)+1; seen.set(t,c); out.push({n:l.n,k:F.path+'|'+EX.M.hash(t)+'|'+c}); }
+        R.bpl.set(F.path,out); return out; }
+      const okMap=()=>{ const st=rvSt(); return st.ok||(st.ok={}); };
+      const okL=x=>!!okMap()[x.k];
+      const bpLine=(F,n)=>bpLines(F).find(x=>x.n===n);
+      function setOk(xs,on){ const o=okMap(); for(const x of xs) if(on) o[x.k]=1; else delete o[x.k]; rvSave(); }
+      const bpProg=()=>{ const R=rv(); let n=0,of=0; if(R) for(const F of R.files){ const ls=bpLines(F); of+=ls.length; n+=ls.filter(okL).length; } return {n,of}; };
+      const hlLine=()=>typeof EX.hl==='string'&&EX.hl.startsWith('n:')?+EX.hl.slice(2):null;
+      // the next line not understood yet: after line n of file F, then the following files, then from the top
+      function bpNext(F,n){ const fs=rv().files, i=F?Math.max(0,fs.indexOf(F)):0, order=[...fs.slice(i),...fs.slice(0,i)];
+        for(let j=0;j<order.length;j++){ const x=bpLines(order[j]).find(l=>!okL(l)&&!(j===0&&F&&n!=null&&l.n<=n)); if(x) return {F:order[j],x}; }
+        if(F){ const x=bpLines(F).find(l=>!okL(l)); if(x) return {F,x}; }
+        return null; }
+      function bpGo(t){ if(!t){ toast('Every line understood ✓'); return; } if(EX.focus&&EX.focus.k==='f'&&EX.focus.id===t.F.path){ EX.hl='n:'+t.x.n; render(true); } else go({k:'f',id:t.F.path,line:'n:'+t.x.n}); }
+      const curF=()=>EX.focus&&EX.focus.k==='f'?rv().byPath.get(EX.focus.id):null;
+      // removes the marker comments (whole comment lines, and the comment at the end of a code line) from the marked files
+      function bpStripCmd(){ const re=BPM().replace(/^(\/\/|#|\/\*|--)\s*/,'').split(/[\s:]+/).map(w=>w.replace(/[^\w-]/g,'')).filter(Boolean).join('[\\s:]*');
+        const files=[...new Set(SQ.bp.regions.map(r=>r.path))].map(p=>"'"+p.replace(/'/g,"'\\''")+"'");
+        return `perl -i -ne 'next if /^\\s*\\{?\\s*(\\/\\/+|#+|\\/\\*+|\\*+|--|<!--)\\s*(end\\b[\\s:-]*)?${re}.*$/i; s/\\s*(\\/\\/+|#+)\\s*(end\\b[\\s:-]*)?${re}.*$//i; print' ${files.join(' ')}`; }
+      const bpQuestions=()=>rvSt().notes.filter(n=>n.kind==='question').sort((a,b)=>a.path.localeCompare(b.path)||a.line-b.line);
+      const bpAskText=()=>'Questions about the code you wrote (I marked the lines I do not understand yet):\n\n'+bpQuestions().map(n=>`- ${n.path}:${n.line}${n.code&&n.code.trim()?'  `'+n.code.trim()+'`':''}\n  ${n.text.replace(/\n/g,'\n  ')}`).join('\n');
+      const copyText=(t,ok)=>navigator.clipboard.writeText(t).then(()=>{ toast(ok); return true; },()=>{ toast('The browser did not allow copying'); return false; });
+      function bpAsk(){ const st=rvSt(); if(!bpQuestions().length){ toast('No questions: press q on a line you do not understand to write one'); return; } copyText(bpAskText(),'Questions copied: paste them to Claude').then(ok=>{ if(ok){ st.asked=true; rvSave(); render(); } }); }
+      function bpStrip(){ const st=rvSt(), L=bpProg(); if(L.n<L.of&&!EX.stripArm){ EX.stripArm=true; render(); toast(`${L.of-L.n} lines are not understood yet: click again to copy anyway`); setTimeout(()=>{ EX.stripArm=false; },5000); return; }
+        EX.stripArm=false; render(); copyText(bpStripCmd(),'Command copied: run it in the project folder, then open the folder again').then(ok=>{ if(ok){ st.stripped=true; rvSave(); render(); } }); }
+      const bpFileBar=F=>{ const ls=bpLines(F), n=ls.filter(okL).length, all=ls.length&&n===ls.length;
+        return `<span class="rv-bpn${all?' done':''}"><b>${n}</b> / ${ls.length} lines understood here</span><button class="btn" data-okf title="Tick every line of this file understood: only if you really do">${all?'Undo all':'All understood'}</button>`; };
+      const bpHunkBtn=(F,h)=>{ const ns=new Set(h.lines.filter(l=>l.t==='+').map(l=>l.n)), xs=bpLines(F).filter(x=>ns.has(x.n)); if(!xs.length) return ''; const all=xs.every(okL);
+        return `<button class="rv-hside${all?' on':''}" data-okh="${xs.map(x=>x.n).join(',')}" title="Tick every line of this part understood">${all?'✓ Understood':'Understood all '+xs.length}</button>`; };
+      function bpHead(){ const L=bpProg(), R=rv(), nf=R.files.length;
+        return `<h2>Claude's code to understand</h2><p class="rv-bpwhy">Every part Claude marked with <code>${esc(BPM())}</code>, as new lines: ${pl(SQ.bp.regions.length,'part')} in ${pl(nf,'file')}. Read it line by line: click a line and press <b>u</b> once you understand it (or click its ○). Press <b>q</b> on a line you do not understand to write a question for Claude. Push only when every line is understood.</p>`; }
+      function bpGoHtml(){ const L=bpProg(), t=bpNext(null,null);
+        return `<div class="rv-go"><div class="rv-prog big"><i style="width:${L.of?L.n/L.of*100:0}%"></i></div><span>${L.n} of ${L.of} lines understood</span>${t?`<button class="btn primary" data-next>${L.n?'Continue':'Start'}: ${esc(cut(t.F.path.split('/').pop(),40))}, line ${t.x.n} →</button>`:'<span class="rv-done">Every line understood ✓ Remove the markers (right), then push.</span>'}</div>`; }
+      function bpBoxHtml(){ const L=bpProg(), st=rvSt(), q=bpQuestions().length;
+        return `<div class="rv-bpbox"><div class="rv-prog"><i style="width:${L.of?L.n/L.of*100:0}%"></i></div><b>${L.n} / ${L.of} lines understood</b>
+          <div class="row"><button class="btn${q&&!st.asked?' primary':''}" data-act="bpask" ${q?'':'disabled'} title="Your questions with the lines they are about, ready to paste to Claude">Copy ${q?pl(q,'question'):'questions'} for Claude</button></div>
+          <div class="row"><button class="btn${L.n===L.of&&!st.stripped?' primary':''}" data-act="bpstrip" title="A command that deletes the marker comments from these files; run it in the project folder">${EX.stripArm?'Click again to copy anyway':'Copy command to remove the markers'}</button></div>
+          <p class="small muted" style="margin:0">${L.n===L.of?'Every line understood. Remove the markers, check the diff in git, and push.':'Push only once every line is understood.'} Opening the folder again picks up Claude's changes; lines you understood stay ticked while their text is the same.</p></div>`; }
       const rvMd=()=>{ const R=rv(), I=SQ.mrMeta&&SQ.mrMeta.info; return EX.M.reviewMarkdown(rvSt(),{info:I||{ref:'',title:$('#seqDiffName').textContent||''},link:R&&R.link?(p,l)=>EX.M.permalink(R.link,p,l):null}); };
       // a review click; true when it was one
       function rvClick(e){
-        const b=e.target.closest('[data-f],[data-rvhome],[data-gap],[data-note],[data-nedit],[data-ndel],[data-nsave],[data-ncancel],[data-nkind],[data-seenm],[data-verdict],[data-mtab],[data-mline],[data-next],[data-step],[data-chk],[data-wtog],[data-side],[data-sidem],[data-sidewide],[data-dgfit],[data-dgsrc],[data-dl],.rv-l');
+        const b=e.target.closest('[data-f],[data-rvhome],[data-gap],[data-note],[data-nedit],[data-ndel],[data-nsave],[data-ncancel],[data-nkind],[data-seenm],[data-verdict],[data-mtab],[data-mline],[data-next],[data-step],[data-chk],[data-okl],[data-okh],[data-okf],[data-wtog],[data-side],[data-sidem],[data-sidewide],[data-dgfit],[data-dgsrc],[data-dl],.rv-l');
         if(!b||!view.contains(b)) return false; const D=b.dataset;
         if(D.next!=null){ rvDoNext(); return true; }
-        if(D.step){ rvDoNext({read:'home',checks:'check',files:'file',verdict:'verdict',share:'home'}[D.step]); return true; }
+        if(D.step){ rvDoNext({read:'home',checks:'check',files:'file',verdict:'verdict',share:'home',lines:'line',ask:'home',push:'home'}[D.step]); return true; }
+        if(D.okl){ const F=curF(), x=F&&bpLine(F,+D.okl); if(x){ setOk([x],!okL(x)); EX.hl='n:'+x.n; render(); } return true; }
+        if(D.okh){ const F=curF(), xs=F?D.okh.split(',').map(n=>bpLine(F,+n)).filter(Boolean):[], on=!xs.every(okL); setOk(xs,on); render(); return true; }
+        if(D.okf!=null){ const F=curF(); if(F){ const on=toggleF(F); render(); toast(on?'Every line of this file ticked understood':'Ticks removed'); } return true; }
         if(D.chk){ const st=rvSt(), c=st.checked||(st.checked={}); if(c[D.chk]) delete c[D.chk]; else c[D.chk]=true; EX.openCheck=null; rvSave(); render(); return true; }
         if(D.wtog!=null){ ui.exWhere=ui.exWhere===false; save(); render(); return true; }
         if(D.side){ ui.exSide=D.side; save(); render(); return true; }
@@ -4589,7 +4704,7 @@ const SK=(()=>{
       function render(top){
         if(S.mode!=='explore') return;
         if(!SQ.graph){ view.innerHTML=SQ.diff?`<div class="ex-hero"><h2>A diff is loaded</h2><p>Now open the project folder, checked out on the merge request's source branch, so the review can show what each change calls and what reaches it.</p><button class="btn primary" data-act="pick">Project folder</button></div>`
-          :`<div class="ex-hero"><h2>Explore a codebase, or review a merge request</h2><p>Open a Java, Kotlin, Python or C++ project and click through it on maps: the architecture by layer, who calls a method and what it calls, how a type fits with the others, plus every method's steps and code.</p><p><b>Reviewing?</b> Paste the merge request or pull request link in the side panel. You get its files one by one with the diff, what each change reaches, things worth a second look, and your notes ready to paste back.</p><button class="btn primary" data-act="pick">Project folder</button></div>`; starts(); return; }
+          :`<div class="ex-hero"><h2>Explore a codebase, or review a merge request</h2><p>Open a Java, Kotlin, Python, C++, JavaScript or TypeScript project and click through it on maps: the architecture by layer, who calls a method and what it calls, how a type fits with the others, plus every method's steps and code.</p><p><b>Reviewing?</b> Paste the merge request or pull request link in the side panel. You get its files one by one with the diff, what each change reaches, things worth a second look, and your notes ready to paste back.</p><button class="btn primary" data-act="pick">Project folder</button></div>`; starts(); return; }
         if(!EX.M){ seqMod().then(M=>{ EX.M=M; if(!(M.API>=7)){ view.innerHTML='<div class="ex-hero"><h2>Reload the page</h2><p>The app was updated, but this page still has the old analyzer loaded.</p></div>'; return; } indexNames(); render(true); }); return; }
         const prevScroll=top?0:(view.querySelector('.ex-center')||{}).scrollTop||0;
         const f=EX.focus, crumbs=EX.hist.slice(Math.max(0,EX.hi-5),EX.hi+1).map((h,i,a)=>`<button data-hist="${EX.hi-(a.length-1-i)}" class="${i===a.length-1?'on':''}" title="${esc(nameOf(h))}">${esc(cut(nameOf(h),40))}</button>`).join('<i>›</i>');
@@ -4608,8 +4723,12 @@ const SK=(()=>{
         const on=view.querySelector('.rv-file.on'); if(on&&top) on.scrollIntoView({block:'nearest'});
         if(EX.nedFocus){ EX.nedFocus=false; const ta=view.querySelector('.rv-nta'); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); ta.closest('.rv-ned').scrollIntoView({block:'nearest'}); } }
         starts(); }
-      const rvBtn=f=>{ if(!SQ.diff||!SQ.changes) return ''; const P=rvProgress(); return `<button class="btn${f&&(f.k==='rv'||f.k==='f')?' on':''}" data-rvhome title="The merge request file by file, things to check, your notes (r)">Review${P?` <span class="rv-badge">${P.n}/${P.of}</span>`:''}</button>`; };
+      const rvBtn=f=>{ if(!SQ.diff||!SQ.changes) return ''; const P=rvProgress(); return `<button class="btn${f&&(f.k==='rv'||f.k==='f')?' on':''}" data-rvhome title="${SQ.bp?'Claude\'s code, line by line':'The merge request file by file, things to check, your notes'} (r)">${SQ.bp?`Claude's code <span class="rv-badge">${bpProg().n}/${bpProg().of}</span>`:`Review${P?` <span class="rv-badge">${P.n}/${P.of}</span>`:''}`}</button>`; };
       EXR=why=>{ EX.rv=null; EX.ned=null; infoCache.clear(); dgCache.clear(); EX.sideM=null;
+        // a front end (JavaScript / TypeScript only): its layers are UI components, hooks, API clients and stores
+        const fe=!!(SQ.graph&&SQ.graph.lang.length===1&&SQ.graph.lang[0]==='js/ts');
+        Object.assign(RN,fe?{controller:'UI components / pages',service:'Hooks / services',integration:'API clients',repository:'Stores / state'}:{controller:'Controllers / API',service:'Services',integration:'Messaging / HTTP clients',repository:'Repositories'});
+        Object.assign(LN,fe?{controller:'UI components',service:'Hooks / services',integration:'API clients',repository:'Stores / state'}:{controller:'API / controllers',service:'Services',integration:'Messaging / HTTP clients',repository:'Repositories'});
         if(why==='loaded'){ EX.M=null; EX.focus=null; EX.hist=[]; EX.hi=-1; EX.exp=new Set(); }
         if(SQ.changes&&SQ.diff&&!EX.focus){ EX.focus={k:'rv',id:'rv'}; EX.hist=EX.hist.slice(0,EX.hi+1); EX.hist.push(EX.focus); EX.hi=EX.hist.length-1; }   // a merge request just loaded: start on its review
         if(!SQ.diff&&EX.focus&&(EX.focus.k==='rv'||EX.focus.k==='f')){ EX.focus=null; EX.hist=EX.hist.filter(h=>h.k!=='rv'&&h.k!=='f'); EX.hi=EX.hist.length-1; }
@@ -4623,6 +4742,12 @@ const SK=(()=>{
         if(e.key==='n'){ e.preventDefault(); rvDoNext(); return true; }
         if(e.key==='v'){ if(F){ e.preventDefault(); const on=toggleF(F); render(); toast(on?'Viewed':'Not viewed'); return true; } if(f&&f.k==='m'&&SQ.changes.methods.has(f.id)){ e.preventDefault(); const on=toggleM(f.id); render(); toast(on?'Viewed':'Not viewed'); return true; } return false; }
         if(e.key==='c'){ e.preventDefault(); noteHere(); return true; }
+        if(e.key==='q'&&F){ e.preventDefault(); noteHere(); if(EX.ned){ EX.ned.kind='question'; render(); } return true; }
+        if(e.key==='u'&&SQ.bp&&F){ e.preventDefault(); const cur=hlLine(), x=cur!=null?bpLine(F,cur):null;
+          if(!x){ bpGo(bpNext(F,cur)); return true; }
+          const on=!okL(x); setOk([x],on);
+          if(on){ const t=bpNext(F,x.n); if(t&&t.F===F){ EX.hl='n:'+t.x.n; render(true); } else { render(); toast(t?'This file is done: n opens the next line':'Every line understood ✓'); } } else render();
+          return true; }
         if(e.key==='r'){ e.preventDefault(); go({k:'rv',id:'rv'}); return true; }
         if(e.key==='Escape'&&EX.ned){ EX.ned=null; render(); return true; }
         return false; };
@@ -4647,6 +4772,8 @@ const SK=(()=>{
         else if(a==='whole'){ EX.whole=!EX.whole; render(); }
         else if(a==='note') noteHere();
         else if(a==='rvcopy') rvCopy();
+        else if(a==='bpask') bpAsk();
+        else if(a==='bpstrip') bpStrip();
         else if(a==='rvsave'){ const I=SQ.mrMeta&&SQ.mrMeta.info, name=('review-'+(I?I.ref+'-'+I.title:'diff')).replace(/[^\w.-]+/g,'-').replace(/-+/g,'-').slice(0,80)+'.md';
           const url=URL.createObjectURL(new Blob([rvMd()],{type:'text/markdown'})), x=document.createElement('a'); x.href=url; x.download=name; document.body.appendChild(x); x.click(); x.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000); rvSt().shared=true; rvSave(); render(); }
         else if(a==='rvclear'){ if(!EX.clearArm){ EX.clearArm=true; render(); setTimeout(()=>{ if(EX.clearArm){ EX.clearArm=false; render(); } },4000); return; } EX.clearArm=false; const st=rvSt(); st.notes=[]; st.summary=''; st.verdict=''; rvSave(); render(); toast('Notes deleted'); }
@@ -4671,6 +4798,8 @@ const SK=(()=>{
       $('#exMrLoad').addEventListener('click',()=>{ const v=$('#exMr').value.trim(); if(!v){ $('#exMr').focus(); return; } exSyncUrl(); if($('#exMrToken').value) $('#seqMrToken').value=$('#exMrToken').value; $('#seqMrLoad').click(); });
       $('#exDiffPick').addEventListener('click',()=>$('#seqDiff').click());
       $('#exDiffClear').addEventListener('click',()=>$('#seqDiffClear').click());
+      $('#exBp').addEventListener('click',()=>bpStart(false));
+      $('#exBpMarker').value=ui.exBpMarker||''; $('#exBpMarker').addEventListener('change',e=>{ ui.exBpMarker=e.target.value.trim(); save(); SQ.dirTexts=null; bpScan(); });
       $('#exMr').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#exMrLoad').click(); });
     }
     if(!MAC){ const k=$('#skOpKeys'); if(k) k.innerHTML=k.innerHTML.replace('<b>⌥ Option</b> (Alt)','<b>Alt</b>').replace('<b>⇧I</b>','<b>Shift+I</b>'); }

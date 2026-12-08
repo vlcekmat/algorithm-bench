@@ -16,6 +16,7 @@ const COLLECTIONS = new Set(['List', 'MutableList', 'ArrayList', 'LinkedList', '
 const SPRING_REPOS = /^(Crud|PagingAndSorting|Jpa|Mongo|Reactive|ReactiveCrud|CoroutineCrud|ListCrud|ListPagingAndSorting|R2dbc|Elasticsearch|Neo4j|Cassandra|Jdbc)?Repository$/;
 const DEPTH = 12;
 
+const MODLANG = new Set(['python', 'ts', 'tsx']);
 export function buildGraph(files) {
   const types = new Map(), byPkg = new Map(), topFns = new Map();
   const stats = { files: files.length, types: 0, methods: 0, calls: 0, resolved: 0, unresolved: 0, external: 0, unresolvedSamples: [], unresolvedCalls: [] };
@@ -34,7 +35,7 @@ export function buildGraph(files) {
     for (const d of fm.types) addType(d, fm, null);
     // C++: free functions, one type per namespace (and per file outside any namespace), made by lang/cpp.js link()
     for (const d of fm.facades || []) addType(d, fm, null, d.fqn).facade = true;
-    const py = fm.lang === 'python';
+    const py = MODLANG.has(fm.lang);   // Python, JavaScript / TypeScript: functions live on their module
     if ((fm.fns && fm.fns.length) || (py && fm.props && fm.props.length)) {
       // Kotlin: top-level functions sit on FileKt; Python: on the module itself (app.orders.create_order)
       const base = py ? (fm.pkg.split('.').pop() || 'main') : fm.path.split('/').pop().replace(/\.\w+$/, '') + 'Kt';
@@ -286,7 +287,7 @@ export function buildGraph(files) {
       out.isSuper = !!e.recv && e.recv.k === 'super';
       let owner = env.type;
       if (out.isSuper) { const s = evalT(e.recv, env, d + 1); owner = s && types.get(s.id); if (!owner) { out.recvT = s; out.extName = e.n; return out; } }
-      else if (!e.recv) owner = env.file && env.file.lang === 'python' ? null : implicitOwner(env, e.n, e.argc) || env.type;   // Python has no implicit self
+      else if (!e.recv) owner = env.file && MODLANG.has(env.file.lang) ? null : implicitOwner(env, e.n, e.argc) || env.type;   // Python has no implicit self
       if (owner) {
         const found = lookup(owner, e.n, e.argc, e.args, env, d);
         if (found.length) { out.recvT = T(owner.fqn); out.decls = found; out.viaThis = true; return out; }
@@ -433,12 +434,18 @@ export function buildGraph(files) {
         const impls = !t && !R.recvT.id.startsWith('prim:') ? extImpls(R.recvT, R.extName, c.argc) : [];
         if (impls.length) list.push({ ...base, declared: id, dispatch: true, external: false, extIface: R.recvT.id.slice(4), targets: impls.map(x => ({ id: x.m.id, obj: x.obj.fqn })) });
         else list.push({ ...base, declared: id, dispatch: false, external: true, targets: [{ id, obj: t ? t.fqn : R.recvT.id }] });
-      } else if (!R.ctor && !c.ctor && c.recv && m.src && (m.src.lang === 'python' || m.src.lang === 'cpp') && pyRecvName(c.recv)) {
+      } else if (!R.ctor && !c.ctor && c.recv && m.src && (MODLANG.has(m.src.lang) || m.src.lang === 'cpp') && pyRecvName(c.recv)) {
         // Python: an object we cannot type (a logger, a DB session, a parameter without a type hint) is a library object named after the variable
         // (C++ too: an auto variable from a library call, a template parameter)
         stats.external++;
         const id = extMethod('ext:' + pyRecvName(c.recv), c.n, null);
         list.push({ ...base, declared: id, dispatch: false, external: true, untyped: true, targets: [{ id, obj: 'ext:' + pyRecvName(c.recv) }] });
+      } else if (!R.ctor && !c.ctor && !c.recv && m.src && /^tsx?$/.test(m.src.lang) && !c.jsx && (/^(fetch|require|structuredClone)$/.test(c.n) || m.src.imports.some(im => im.alias === c.n))) {
+        // JavaScript / TypeScript: a function imported from a package (useQuery, axios, dayjs) or a browser function (fetch): a library call
+        const im = m.src.imports.find(x => x.alias === c.n), mod = im ? (typeof im.module === 'string' ? im.module : im.path) : 'browser', seg = mod.split('.'), pkg = seg[0].startsWith('@') ? seg.slice(0, 2).join('/') : seg[0];
+        stats.external++;
+        const id = extMethod('ext:' + (pkg || 'library'), c.n, null);
+        list.push({ ...base, declared: id, dispatch: false, external: true, targets: [{ id, obj: 'ext:' + (pkg || 'library') }] });
       } else if (!R.ctor && !c.ctor && !c.recv && m.cpp) {
         // C++: a free function that is not in the project (assert, strlen, a C API): a library call
         stats.external++;
@@ -457,5 +464,5 @@ export function buildGraph(files) {
   const ancestors = fqn => { const t = types.get(fqn); return t ? hierarchy(t).map(h => h.fqn) : []; };
   // a declared type (parameter, return, field) as { id, args } in the scope of a type and maybe a function
   const resolveRef = (ref, t, fn) => typeOfRef(ref, { type: t, file: (fn && fn.srcFile) || t.file, fn });
-  return { types, methods, edges, stats, ancestors, narrow, resolveRef, lang: [...new Set(files.map(f => f.lang))].map(l => l === 'cpp' ? 'c++' : l) };
+  return { types, methods, edges, stats, ancestors, narrow, resolveRef, lang: [...new Set(files.map(f => f.lang === 'tsx' ? 'ts' : f.lang))].map(l => l === 'cpp' ? 'c++' : l === 'ts' ? 'js/ts' : l) };
 }

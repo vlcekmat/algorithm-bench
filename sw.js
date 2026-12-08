@@ -13,9 +13,10 @@ const FILES = [
   "./fonts/SpaceGrotesk-latin-V8mDoQDjQSkFtoMM3T6r8E7mPbF4C_k3HqU.woff2",
   // Sequence diagram from code (Sketch): the analyzer and its parsers, so it works offline too
   './seqmap/seqmap.js', './seqmap/parsers.js', './seqmap/resolve.js', './seqmap/core.js', './seqmap/trace.js', './seqmap/diff.js', './seqmap/flow.js', './seqmap/remote.js', './seqmap/explore.js', './seqmap/review.js',
-  './seqmap/lang/java.js', './seqmap/lang/kotlin.js', './seqmap/lang/python.js', './seqmap/lang/cpp.js',
+  './seqmap/lang/java.js', './seqmap/lang/kotlin.js', './seqmap/lang/python.js', './seqmap/lang/cpp.js', './seqmap/lang/ts.js',
   './seqmap/vendor/tree-sitter.js', './seqmap/vendor/tree-sitter.wasm',
   './seqmap/vendor/tree-sitter-java.wasm', './seqmap/vendor/tree-sitter-kotlin.wasm', './seqmap/vendor/tree-sitter-python.wasm', './seqmap/vendor/tree-sitter-cpp.wasm',
+  './seqmap/vendor/tree-sitter-typescript.wasm', './seqmap/vendor/tree-sitter-tsx.wasm',
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

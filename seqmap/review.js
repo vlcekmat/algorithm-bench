@@ -149,7 +149,8 @@ export function reviewChecks(graph, changes, files, { threads = null, skipped = 
         if (im.untouched.length) add('sig', { m: id, text: `${m.display}: ${im.untouched.length} caller${im.untouched.length === 1 ? '' : 's'} not in this change` },
           { sev: 'med', title: 'Signature changed, callers not updated', why: 'The declaration changed; check that the callers this change does not touch still pass the right things.' });
       }
-      if (role === 'controller' && !m.isPrivate) add('api', { m: id, text: `${m.display}${k === 'added' ? ' (new)' : ''}` }, { sev: 'med', title: 'API endpoints added or changed', why: 'Clients see this: compatibility, validation, authorization, documentation.' });
+      if (role === 'controller' && !m.isPrivate && m.src && /^tsx?$/.test(m.src.lang)) add('ui', { m: id, text: `${m.display}${k === 'added' ? ' (new)' : ''}` }, { sev: 'low', title: 'UI components added or changed', why: 'Try it in the browser: loading, empty and error states, keyboard and screen reader use.' });
+      else if (role === 'controller' && !m.isPrivate) add('api', { m: id, text: `${m.display}${k === 'added' ? ' (new)' : ''}` }, { sev: 'med', title: 'API endpoints added or changed', why: 'Clients see this: compatibility, validation, authorization, documentation.' });
     }
     for (const t of graph.types.values()) {
       if (roleOf(graph, t.fqn) !== 'data') continue;
@@ -211,4 +212,85 @@ export function reviewMarkdown(state, { info = null, link = null } = {}) {
   }
   if (!notes.length && !(state.summary || '').trim()) out.push('', '_No notes._');
   return out.join('\n') + '\n';
+}
+
+// ---- reviewing code Claude wrote: parts marked with a comment like `// TODO: review claude boilerplate` ----
+// Each marker starts a region: up to an end marker (`... review claude boilerplate end` or `END review claude boilerplate`),
+// else the block that starts on the next code line (to its closing bracket; in Python, to the dedent), else the lines up to the
+// next blank line, the next marker, or a line less indented than the first (the end of the enclosing block).
+// A marker at the end of a code line marks that line (and the block it opens).
+// -> { diff: a unified diff with the regions as added lines (so the review works on them), regions: [{ path, marker, from, to, inline }], lines: n }
+export const BP_MARKER = 'TODO: review claude boilerplate';
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export function boilerplate(files, { marker = BP_MARKER, context = 3 } = {}) {
+  const words = String(marker || BP_MARKER).trim().replace(/^(\/\/|#|\/\*|--)\s*/, '').split(/[\s:]+/).filter(Boolean).map(reEsc);
+  const START = new RegExp(words.join('[\\s:]*'), 'i');
+  const END = new RegExp(`(\\bend\\b[\\s:-]*${words.join('[\\s:]*')})|(${words.join('[\\s:]*')}[\\s:-]*\\bend\\b)`, 'i');
+  const COMMENT_ONLY = /^\s*(\/\/+|#+|\/\*+|\*+|--|<!--|;+|%+|')/;
+  const regions = [], parts = []; let lines = 0;
+  for (const f of files) {
+    if (!f.text || !START.test(f.text)) continue;
+    const L = f.text.split(/\r?\n/), add = new Set(), py = /\.py$/.test(f.path), ind = s => (s.match(/^[ \t]*/)[0].replace(/\t/g, '    ')).length;
+    const blank = s => !s.trim();
+    const isMarker = i => START.test(L[i]) && !END.test(L[i]);
+    for (let i = 0; i < L.length; i++) {
+      if (!isMarker(i)) continue;
+      const inline = !COMMENT_ONLY.test(L[i]) && !blank(L[i].split(/\/\/|#|\/\*/)[0]);
+      let s = inline ? i : i + 1; while (s < L.length && blank(L[s])) s++;
+      if (s >= L.length) continue;
+      let e = -1;
+      // an explicit end marker before the next start marker
+      for (let j = s; j < L.length; j++) { if (END.test(L[j]) && START.test(L[j]) && j > i) { e = j - 1; break; } if (j > s && isMarker(j)) break; }
+      if (e < 0) {
+        const base = ind(L[s]);
+        if (py ? /:\s*(#.*)?$/.test(L[s]) : openCount(L[s]) > 0) e = blockEnd(L, s, py);
+        else {   // statements up to a blank line, the next marker, or the end of the enclosing block
+          e = s;
+          for (let j = s + 1; j < L.length; j++) {
+            if (blank(L[j]) || isMarker(j) || (END.test(L[j]) && START.test(L[j]))) break;
+            if (ind(L[j]) < base) break;
+            e = (py ? /:\s*(#.*)?$/.test(L[j]) : openCount(L[j]) > 0) ? blockEnd(L, j, py) : j; j = e;
+          }
+        }
+      }
+      e = Math.min(e, L.length - 1);
+      while (e > s && blank(L[e])) e--;
+      for (let j = s; j <= e; j++) if (!(isMarker(j) && COMMENT_ONLY.test(L[j])) && !(END.test(L[j]) && START.test(L[j]) && COMMENT_ONLY.test(L[j]))) add.add(j + 1);
+      regions.push({ path: f.path, marker: i + 1, from: s + 1, to: e + 1, inline });
+    }
+    if (!add.size) continue;
+    lines += [...add].filter(n => !blank(L[n - 1])).length;
+    parts.push(fileDiff(f.path, L, add, context));
+  }
+  return { diff: parts.join(''), regions, lines };
+}
+// net count of opening brackets on a line (strings and line comments skipped)
+function openCount(s) {
+  let n = 0, q = null;
+  for (let i = 0; i < s.length; i++) { const c = s[i];
+    if (q) { if (c === '\\') i++; else if (c === q) q = null; continue; }
+    if (c === '"' || c === "'" || c === '`') { q = c; continue; }
+    if (c === '/' && s[i + 1] === '/') break; if (c === '#' && /^\s*$/.test(s.slice(0, i))) break;
+    if ('{(['.includes(c)) n++; else if ('})]'.includes(c)) n--; }
+  return n;
+}
+function blockEnd(L, s, py) {
+  if (py) { const base = (L[s].match(/^\s*/)[0]).length; let e = s; for (let j = s + 1; j < L.length; j++) { if (!L[j].trim()) continue; if ((L[j].match(/^\s*/)[0]).length <= base) break; e = j; } return e; }
+  let depth = 0;
+  for (let j = s; j < L.length; j++) { depth += openCount(L[j]); if (depth <= 0 && j > s) return j; if (depth <= 0 && j === s) return j; }
+  return L.length - 1;
+}
+// a unified diff of one file in which the lines in `add` are new (the old file is the same file without them)
+function fileDiff(path, L, add, ctx) {
+  const ns = [...add].sort((a, b) => a - b), groups = [];
+  for (const n of ns) { const g = groups.at(-1); if (g && n - g.to <= ctx * 2 + 1) g.to = n; else groups.push({ from: n, to: n }); }
+  let out = `diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n`;
+  for (const g of groups) {
+    const a = Math.max(1, g.from - ctx), b = Math.min(L.length, g.to + ctx);
+    const before = ns.filter(n => n < a).length;
+    let oc = 0, nc = 0, body = '';
+    for (let n = a; n <= b; n++) { if (add.has(n)) { body += '+' + L[n - 1] + '\n'; nc++; } else { body += ' ' + L[n - 1] + '\n'; oc++; nc++; } }
+    out += `@@ -${oc ? a - before : a - before - 1},${oc} +${a},${nc} @@\n` + body;
+  }
+  return out;
 }

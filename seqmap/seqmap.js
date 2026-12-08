@@ -9,6 +9,7 @@ import * as java from './lang/java.js';
 import * as kotlin from './lang/kotlin.js';
 import * as python from './lang/python.js';
 import * as cpp from './lang/cpp.js';
+import * as ts from './lang/ts.js';
 import { buildGraph } from './resolve.js';
 import { findMethods, findPaths, buildTree, buildCallTree, toDiagram, toPlantUML, toMermaid, parseSpec, symbolList, collectData, changedData, toDataPlantUML, toDataMermaid, pruneUnchanged, roleOf, ROLES, ROLE_STYLE } from './core.js';
 import { parseDiff, diffChanges, affectedEntries } from './diff.js';
@@ -16,17 +17,18 @@ import { parseTrace, traceStatus } from './trace.js';
 export { parseReviewUrl, fetchReviewDiff, fetchReviewSource, fetchReviewComments } from './remote.js';
 import { flowOf, annotateFlow, flowPlantUML, flowMermaid, flowPseudo, flowSteps } from './flow.js';
 
-const FRONTENDS = { java, kotlin, python, cpp };
+const FRONTENDS = { java, kotlin, python, cpp, ts, tsx: ts };
 // what the page can rely on; bump when the page starts using something new (2: an empty end draws the whole call tree)
-export const API = 7;   // 3: participant roles, data types (diagram.data); 4: diffs (review), argument labels, data depth; 5: explore, Python; 6: C++, explore maps; 7: review in Explore
+export const API = 8;   // 3: participant roles, data types (diagram.data); 4: diffs (review), argument labels, data depth; 5: explore, Python; 6: C++, explore maps; 7: review in Explore; 8: JavaScript / TypeScript, boilerplate review
 export { langOf, findMethods, symbolList, toPlantUML, toMermaid, parseTrace, ROLES, ROLE_STYLE, roleOf };
 export { exploreIndex, methodInfo, typeInfo, overview, layerMap, methodMap, typeMap } from './explore.js';
-export { reviewFiles, reviewChecks, reviewMarkdown, impact, methodAt, permalink, hash, NOTE_KINDS, changeMap, LAYERS } from './review.js';
+export { reviewFiles, reviewChecks, reviewMarkdown, impact, methodAt, permalink, hash, NOTE_KINDS, changeMap, LAYERS, boilerplate, BP_MARKER } from './review.js';
 export { parseDiff };
 
 // directories that never hold the code you want to trace
-export const SKIP_DIR = /^(\.git|\.gradle|\.idea|build|out|target|node_modules|bin|generated|\.kotlin|cmake-build-[\w-]+|_deps|third_party|3rdparty|\.vs|\.cache|__pycache__|\.venv|venv|\.env|env|\.tox|\.nox|\.mypy_cache|\.pytest_cache|site-packages|dist|\.eggs|[\w.-]+\.egg-info|migrations)$/;
+export const SKIP_DIR = /^(\.git|\.gradle|\.idea|build|out|target|node_modules|bin|generated|\.kotlin|cmake-build-[\w-]+|_deps|third_party|3rdparty|\.vs|\.cache|__pycache__|\.venv|venv|\.env|env|\.tox|\.nox|\.mypy_cache|\.pytest_cache|site-packages|dist|\.eggs|\.next|\.nuxt|\.output|\.svelte-kit|\.turbo|\.parcel-cache|\.yarn|\.pnpm-store|coverage|storybook-static|bower_components|public|[\w.-]+\.egg-info|migrations)$/;
 export const isTestPath = p => /(^|\/)src\/(test|androidTest|testFixtures|integrationTest)\//.test(p) || (/\.py$/.test(p) && (/(^|\/)tests?\//.test(p) || /(^|\/)(test_[^/]*|[^/]*_test|conftest)\.py$/.test(p)))
+  || (/^tsx?$/.test(langOf(p) || '') && (/(^|\/)(__tests__|__mocks__|e2e|cypress|playwright|tests?)\//.test(p) || /\.(test|spec|stories|story|cy)\.[mc]?[jt]sx?$/.test(p)))
   || (langOf(p) === 'cpp' && (/(^|\/)(tests?|unittests?|gtest|benchmarks?)\//i.test(p) || /(^|\/)([^/]*_(unit)?tests?|tests?_[^/]*)\.\w+$/i.test(p)));
 
 // files: [{ path, text }]; where: vendor file name -> URL or path
@@ -36,7 +38,8 @@ export async function analyze(files, where, { onProgress } = {}) {
   const models = [], errors = [];
   let i = 0;
   // Python imports are matched against the project's own modules (the frontend rewrites them to full names)
-  const ctx = { modules: new Set(files.filter(f => langOf(f.path) === 'python').map(f => python.moduleOf(f.path))) };
+  const ctx = { modules: new Set(files.filter(f => langOf(f.path) === 'python').map(f => python.moduleOf(f.path))),
+    tsModules: new Set(files.filter(f => /^tsx?$/.test(langOf(f.path) || '')).map(f => ts.moduleOf(f.path))) };
   for (const f of files) {
     const l = langOf(f.path); if (!l) continue;
     const tree = parsers[l].parse(l === 'cpp' ? cpp.prepare(f.text) : f.text);
@@ -47,6 +50,8 @@ export async function analyze(files, where, { onProgress } = {}) {
   }
   // C++: method definitions (.cpp) joined to their declarations (.h), free functions onto their namespaces
   if (models.some(m => m.lang === 'cpp')) cpp.link(models.filter(m => m.lang === 'cpp'));
+  // JavaScript / TypeScript: default imports and re-exports (index files) joined to where things are defined
+  if (models.some(m => m.lang === 'ts' || m.lang === 'tsx')) ts.link(models.filter(m => m.lang === 'ts' || m.lang === 'tsx'));
   const graph = buildGraph(models);
   graph.stats.parseErrors = errors;
   // kept for the detailed mode, which parses one method again for its statements

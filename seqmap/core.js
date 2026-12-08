@@ -6,7 +6,7 @@ import { typeChange } from './diff.js';
 export function parseSpec(spec) {
   let s = String(spec || '').trim(), file = null, arity = null, params = null;
   const colon = s.lastIndexOf(':');
-  if (colon > 0 && /[\/\\.]\w+$/.test(s.slice(0, colon)) && /\.(java|kt|kts|py|cpp|cc|cxx|c\+\+|hpp|hh|hxx|h|ipp|tpp|inl)$/.test(s.slice(0, colon))) { file = s.slice(0, colon); s = s.slice(colon + 1); }
+  if (colon > 0 && /[\/\\.]\w+$/.test(s.slice(0, colon)) && /\.(java|kt|kts|py|cpp|cc|cxx|c\+\+|hpp|hh|hxx|h|ipp|tpp|inl|[mc]?[jt]sx?)$/.test(s.slice(0, colon))) { file = s.slice(0, colon); s = s.slice(colon + 1); }
   else if (colon > 0 && !s.includes('(')) { file = s.slice(0, colon); s = s.slice(colon + 1); }
   const pm = /\(([^)]*)\)$/.exec(s); if (pm) { params = pm[1].split(',').map(x => x.trim()).filter(Boolean); s = s.slice(0, pm.index); }
   const am = /\/(\d+)$/.exec(s); if (am) { arity = +am[1]; s = s.slice(0, am.index); }
@@ -361,11 +361,13 @@ export const ROLE_STYLE = {
 const ROLE_ANN = [
   [/^(Rest)?Controller(Advice)?$/, 'controller'], [/^Service$/, 'service'], [/^Repository$/, 'repository'],
   [/^(FeignClient|KafkaListener|RabbitListener|JmsListener)$/, 'integration'],
-  [/^(Entity|Document|Table|Embeddable|MappedSuperclass|Data|Value)$/, 'data']];
+  [/^(Entity|Document|Table|Embeddable|MappedSuperclass|Data|Value)$/, 'data'],
+  // JavaScript / TypeScript (lang/ts.js marks modules): React components and pages are the UI, hooks the logic, HTTP modules the clients, stores the state
+  [/^(Component|Page)$/, 'controller'], [/^(Hook|Injectable)$/, 'service'], [/^HttpClient$/, 'integration'], [/^Store$/, 'repository']];
 const ROLE_NAME = [
   [/(Controller|Resource|Handler|Endpoint|Router)$/, 'controller'],
   [/(Rabbit|Kafka|Amqp|Jms|Mqtt|Mail|Sms|RestCall|RestTemplate|WebClient)|Mq(?=[A-Z]|$)|(Client|Gateway|Publisher|Producer|Sender|Listener|Consumer|Notifier)$/, 'integration'],
-  [/(Repository|Repo|Dao)$/, 'repository'],
+  [/(Repository|Repo|Dao|Store|Slice)$/, 'repository'],
   [/(Service|ServiceImpl|Facade|Manager|UseCase|Interactor)$/, 'service'],
   [/(Dto|DTO|Request|Response|Entity|Model|Event|Command|Form|Payload|Details?|Info|Summary)$/, 'data']];
 const ACCESSOR = /^(get|set|is|has|with|equals|hashCode|toString|builder|copy|component\d+|compareTo)/;

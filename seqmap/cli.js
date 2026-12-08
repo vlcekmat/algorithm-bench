@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { analyze, sequence, review, changedModel, detail, fetchReviewDiff, fetchReviewSource, parseReviewUrl, langOf, SKIP_DIR, isTestPath, symbolList, parseTrace } from './seqmap.js';
 
-const HELP = `seqmap - sequence diagram of the call path between two methods (Java and Kotlin), as PlantUML or Mermaid
+const HELP = `seqmap - sequence diagram of the call path between two methods (Java, Kotlin, Python, C++, JavaScript, TypeScript), as PlantUML or Mermaid
 
 usage:
   seqmap --start <[file:]Class.method> --end <[file:]Class.method> [options]
