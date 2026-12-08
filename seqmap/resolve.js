@@ -456,7 +456,7 @@ export function buildGraph(files) {
       } else if (!R.ctor) {
         stats.unresolved++;
         if (stats.unresolvedSamples.length < 400) stats.unresolvedSamples.push(`${m.display}:${c.line} ${c.n}()`);
-        if (stats.unresolvedCalls.length < 5000) stats.unresolvedCalls.push({ from: m.id, line: c.line, name: c.n, argc: c.argc ?? null });   // (review: callers a changed signature left behind)
+        if (stats.unresolvedCalls.length < 200000) stats.unresolvedCalls.push({ from: m.id, line: c.line, name: c.n, argc: c.argc ?? null });   // (review: callers a changed signature left behind)
       }
     }
     edges.set(m.id, list);
@@ -464,5 +464,7 @@ export function buildGraph(files) {
   const ancestors = fqn => { const t = types.get(fqn); return t ? hierarchy(t).map(h => h.fqn) : []; };
   // a declared type (parameter, return, field) as { id, args } in the scope of a type and maybe a function
   const resolveRef = (ref, t, fn) => typeOfRef(ref, { type: t, file: (fn && fn.srcFile) || t.file, fn });
-  return { types, methods, edges, stats, ancestors, narrow, resolveRef, lang: [...new Set(files.map(f => f.lang === 'tsx' ? 'ts' : f.lang))].map(l => l === 'cpp' ? 'c++' : l === 'ts' ? 'js/ts' : l) };
+  // a type name as written somewhere in a file (inside a type, or at the top of the file) -> the fqn it means there
+  const typeNameAt = (name, file, t) => { try { return typeName(name, { type: t || null, file, fn: null }); } catch { return null; } };
+  return { types, methods, edges, stats, ancestors, narrow, resolveRef, typeNameAt, lang: [...new Set(files.map(f => f.lang === 'tsx' ? 'ts' : f.lang))].map(l => l === 'cpp' ? 'c++' : l === 'ts' ? 'js/ts' : l) };
 }

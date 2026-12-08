@@ -295,7 +295,17 @@ function aliasDef(n) {
     members(v, t); if (t.methods.length) { t.kind = 'interface'; t.abstract = true; t.data = false; t.annotations = []; } return t; }
   // type Status = 'open' | 'closed': an enum of its literals
   if (v.type === 'union_type' && kids(v).every(x => x.type === 'literal_type')) return { name, kind: 'enum', line: line(n), endLine: n.endPosition.row + 1, abstract: false, annotations: [], supers: [], fields: [], methods: [], nested: [], tparams: [], constants: kids(v).map(x => x.text.replace(/^['"`]|['"`]$/g, '')) };
-  return null;
+  // any other alias (Entity<{ ... }>, A & { ... }, a union of objects, Pick<User, 'id'>): a data type, its fields from the
+  // object types it is built from, the types it wraps or combines as its supertypes (so it can be found and its uses listed)
+  const t = { name, kind: 'class', line: line(n), endLine: n.endPosition.row + 1, abstract: false, annotations: ['Data'], data: true, alias: true, supers: [], fields: [], methods: [], nested: [], tparams: tparamsOf(n) };
+  const walkT = x => { if (!x) return;
+    if (x.type === 'object_type') { members(x, t); return; }
+    if (x.type === 'generic_type') { const r = typeRef(x); if (r) t.supers.push(r); for (const a of kids(field(x, 'type_arguments') || kids(x).find(k => k.type === 'type_arguments'))) walkT(a); return; }
+    if (/^(type_identifier|nested_type_identifier)$/.test(x.type)) { const r = typeRef(x); if (r) t.supers.push(r); return; }
+    if (/^(intersection_type|union_type|parenthesized_type|type_arguments)$/.test(x.type)) for (const k of kids(x)) walkT(k); };
+  walkT(v);
+  t.methods = []; t.supers = t.supers.filter(r => r && r.n && !/^(Partial|Required|Readonly|Record|Pick|Omit|Exclude|Extract|NonNullable|ReturnType|Parameters|Awaited|Array|Promise)$/.test(r.n));
+  return t;
 }
 function enumDef(n) {
   const consts = [];

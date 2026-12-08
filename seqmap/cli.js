@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { analyze, sequence, review, changedModel, detail, fetchReviewDiff, fetchReviewSource, parseReviewUrl, langOf, SKIP_DIR, isTestPath, symbolList, parseTrace, TEXT_FILE, PACK_FORMAT } from './seqmap.js';
+import { analyze, sequence, review, changedModel, detail, fetchReviewDiff, fetchReviewSource, parseReviewUrl, langOf, SKIP_DIR, isTestPath, symbolList, parseTrace, TEXT_FILE, PACK_FORMAT, usages, findMethods } from './seqmap.js';
 
 const HELP = `seqmap - sequence diagram of the call path between two methods (Java, Kotlin, Python, C++, JavaScript, TypeScript), as PlantUML or Mermaid
 
@@ -14,6 +14,8 @@ usage:
   seqmap --list [filter] [--repo <path>]
   seqmap --detail <[file:]Class.method> [--as flow|pseudo|code] [--repo <path>]   (one method in detail: flowchart, pseudocode or its code)
   seqmap --diff <file> | --diff-git <base>   [--repo <path>]   (review: what changed, and the entry points that reach it)
+  seqmap --usages <Class | Class.method | Class#field> [--repo <path>] [--all]   (every place it is used, line by line;
+                       --all also lists the possible ones and mentions in comments and strings)
   seqmap --pack [<path>] [--out project.json]   (a project too large for the browser's folder picker, in one file:
                        open it in Algorithm Bench with Explore > Project > Pack file)
 
@@ -82,6 +84,8 @@ function args(argv) {
       case '--include-tests': o.tests = true; break;
       case '--stats': o.stats = true; break;
       case '--pack': o.pack = argv[i + 1] && !argv[i + 1].startsWith('-') ? argv[++i] : '.'; break;
+      case '--usages': case '-u': o.usages = v(); break;
+      case '--all': o.all = true; break;
       case '--list': o.list = true; if (argv[i + 1] && !argv[i + 1].startsWith('-')) o.filter = argv[++i]; break;
       case '-h': case '--help': process.stdout.write(HELP); process.exit(0);
       default: die(`unknown option ${a} (see seqmap --help)`);
@@ -129,7 +133,7 @@ function pack(root) {
     `open it in Algorithm Bench: Explore > Project > Pack file\n`);
   process.exit(0);
 }
-if (!o.list && !o.start && !o.diff && !o.diffGit && !o.mr && !o.detail) { process.stderr.write(HELP); process.exit(2); }
+if (!o.list && !o.start && !o.diff && !o.diffGit && !o.mr && !o.detail && !o.usages) { process.stderr.write(HELP); process.exit(2); }
 if (o.out && /\.(mmd|mermaid)$/i.test(o.out) && !process.argv.includes('--format') && !process.argv.includes('-f')) o.format = 'mermaid';
 if (!['plantuml', 'mermaid'].includes(o.format)) die(`unknown format "${o.format}" (use plantuml or mermaid)`);
 const root = path.resolve(o.repo);
@@ -149,6 +153,24 @@ if (o.mr && !o.repoSet) {
 }
 const vendor = path.join(path.dirname(fileURLToPath(import.meta.url)), 'vendor');
 const graph = await analyze(files, name => path.join(vendor, name));
+if (o.usages) {
+  // a type (simple name or full name), a field (Type#field), or a method (Type.method, file:method)
+  const q = o.usages, keys = [];
+  if (q.includes('#')) { const [tn, f] = q.split('#'); for (const t of graph.types.values()) if ((t.fqn === tn || t.name === tn || t.simple === tn) && t.fields.has(f)) keys.push('fd:' + t.fqn + '#' + f); }
+  else { for (const t of graph.types.values()) if (t.file && (t.fqn === q || t.name === q || t.simple === q)) keys.push('t:' + t.fqn);
+    if (!keys.length) for (const id of findMethods(graph, q)) keys.push('m:' + id); }
+  if (!keys.length) die(`nothing called ${q} in the project`);
+  const out = [];
+  for (const key of keys) {
+    const r = usages(graph, key); if (!r) continue;
+    const hits = r.hits.filter(h => o.all || h.sure === 'yes');
+    out.push(`${r.target.display}: ${hits.length} ${o.all ? 'places' : 'sure places'}${o.all ? '' : ` (${r.hits.filter(h => h.sure === 'maybe').length} possible, ${r.hits.filter(h => h.sure === 'mention').length} mentions: --all)`}${r.other ? `; ${r.other} other things share the name` : ''}`);
+    for (const h of hits) out.push(`  ${h.path}:${h.line}  ${h.kind}${h.sure !== 'yes' ? ' (' + h.sure + ')' : ''}${h.where ? '  in ' + h.where.name : ''}${h.note ? '  [' + h.note + ']' : ''}\n      ${h.text.trim().slice(0, 140)}`);
+  }
+  const text = out.join('\n') + '\n';
+  if (o.out) fs.writeFileSync(o.out, text); else process.stdout.write(text);
+  process.exit(0);
+}
 
 if (o.stats || o.list) {
   const s = graph.stats;

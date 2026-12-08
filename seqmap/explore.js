@@ -328,3 +328,46 @@ export function fileType(graph, path) {
   const base = path.split('/').pop().replace(/\.[^.]+$/, '').toLowerCase();
   return (ts.find(t => t.name.toLowerCase() === base) || ts.find(t => t.facade) || ts.sort((a, b) => (a.line || 0) - (b.line || 0))[0]).fqn;
 }
+
+// the project as folders: one group per folder (and per file) directly inside dir, how big each is, what it is made of,
+// its main types, and which groups it uses / is used by (calls between types, and types taken, returned or held)
+// -> { dir, groups: [{ key, name, kind: 'dir' | 'file', files, types: [{ id, name, role, deg }], roles: { role: n }, out: [{ key, n, outside }], in: [...] }] }
+export function folderMap(graph, { dir = '', keep = null } = {}) {
+  const { pair, deg } = typeCalls(graph);
+  const ex = exploreIndex(graph);
+  const pre = dir ? dir + '/' : '';
+  // the group of a path: the folder (or file) right under dir; outside dir: that path cut one level below where it leaves dir
+  const groupOf = p => {
+    if (!p) return null;
+    if (!dir || p.startsWith(pre)) { const rest = p.slice(pre.length), i = rest.indexOf('/'); return i < 0 ? { key: pre + rest, kind: 'file' } : { key: pre + rest.slice(0, i), kind: 'dir' }; }
+    const a = p.split('/'), b = dir.split('/'); let k = 0; while (k < b.length && a[k] === b[k]) k++;
+    return { key: a.slice(0, k + 1).join('/') + (k + 1 < a.length ? '' : ''), kind: k + 1 < a.length ? 'dir' : 'file', outside: true };
+  };
+  const G = new Map(), gOfType = new Map();
+  const grp = (g) => { if (!G.has(g.key)) G.set(g.key, { key: g.key, name: g.key.split('/').pop(), kind: g.kind, files: new Set(), types: [], roles: {}, out: new Map(), in: new Map() }); return G.get(g.key); };
+  for (const p of graph.sources.keys()) { const g = groupOf(p); if (g && !g.outside) grp(g).files.add(p); }
+  for (const t of graph.types.values()) {
+    if (!t.file) continue; const g = groupOf(t.file.path); if (!g) continue; gOfType.set(t.fqn, g);
+    if (g.outside || (keep && !keep(t.fqn))) continue;
+    const role = roleOf(graph, t.fqn), x = grp(g);
+    x.types.push({ id: t.fqn, name: t.name, role, deg: deg.get(t.fqn) || 0, facade: !!t.facade, methods: t.methods.filter(m => !m.external && !m.ctor).length });
+    x.roles[role] = (x.roles[role] || 0) + 1;
+  }
+  const link = (a, b, n) => { const A = gOfType.get(a), B = gOfType.get(b); if (!A || !B || A.key === B.key) return;
+    if (!A.outside && G.has(A.key)) { const o = G.get(A.key).out; o.set(B.key, { key: B.key, n: (o.get(B.key)?.n || 0) + n, outside: !!B.outside, kind: B.kind }); }
+    if (!B.outside && G.has(B.key)) { const o = G.get(B.key).in; o.set(A.key, { key: A.key, n: (o.get(A.key)?.n || 0) + n, outside: !!A.outside, kind: A.kind }); } };
+  for (const [k, n] of pair) { const [a, b] = k.split('\n'); link(a, b, n); }
+  // types taken / returned by a method use that type's group too (data types barely get calls)
+  for (const [tid, ms] of ex.usedBy) for (const mid of ms) { const m = graph.methods.get(mid); if (m && !m.external) link(m.owner.fqn, tid, 1); }
+  const groups = [...G.values()].filter(g => g.files.size || g.types.length).map(g => ({ ...g, files: g.files.size, types: g.types.sort((a, b) => b.deg - a.deg || a.name.localeCompare(b.name)),
+    out: [...g.out.values()].sort((a, b) => b.n - a.n), in: [...g.in.values()].sort((a, b) => b.n - a.n) }));
+  // order: groups that use others before the ones they use (longest path over the 'uses' links inside dir, cycles cut)
+  const inside = new Map(groups.map(g => [g.key, g])), depth = new Map(), state = new Map();
+  const visit = (k, d) => { if (state.get(k) === 1 || (depth.get(k) ?? -1) >= d || d > 30) return; state.set(k, 1); depth.set(k, d);
+    for (const o of inside.get(k).out) if (inside.has(o.key)) visit(o.key, d + 1); state.set(k, 2); };
+  for (const g of groups) if (!g.in.some(i => inside.has(i.key))) visit(g.key, 0);
+  for (const g of groups) if (!depth.has(g.key)) visit(g.key, 0);
+  groups.sort((a, b) => (depth.get(a.key) - depth.get(b.key)) || (a.kind === b.kind ? 0 : a.kind === 'dir' ? -1 : 1) || (b.types.length - a.types.length) || a.name.localeCompare(b.name));
+  for (const g of groups) g.level = depth.get(g.key) || 0;
+  return { dir, groups };
+}
