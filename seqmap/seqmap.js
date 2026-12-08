@@ -19,12 +19,16 @@ import { flowOf, annotateFlow, flowPlantUML, flowMermaid, flowPseudo, flowSteps 
 
 const FRONTENDS = { java, kotlin, python, cpp, ts, tsx: ts };
 // what the page can rely on; bump when the page starts using something new (2: an empty end draws the whole call tree)
-export const API = 8;   // 3: participant roles, data types (diagram.data); 4: diffs (review), argument labels, data depth; 5: explore, Python; 6: C++, explore maps; 7: review in Explore; 8: JavaScript / TypeScript, boilerplate review
+export const API = 9;   // 3: participant roles, data types (diagram.data); 4: diffs (review), argument labels, data depth; 5: explore, Python; 6: C++, explore maps; 7: review in Explore; 8: JavaScript / TypeScript, boilerplate review; 9: packs, stripMarkers
 export { langOf, findMethods, symbolList, toPlantUML, toMermaid, parseTrace, ROLES, ROLE_STYLE, roleOf };
 export { exploreIndex, methodInfo, typeInfo, overview, layerMap, methodMap, typeMap } from './explore.js';
-export { reviewFiles, reviewChecks, reviewMarkdown, impact, methodAt, permalink, hash, NOTE_KINDS, changeMap, LAYERS, boilerplate, BP_MARKER } from './review.js';
+export { reviewFiles, reviewChecks, reviewMarkdown, impact, methodAt, permalink, hash, NOTE_KINDS, changeMap, LAYERS, boilerplate, BP_MARKER, markerSource, stripMarkers } from './review.js';
 export { parseDiff };
 
+// other text files (tests, config, styles, docs): searched for review markers only
+export const TEXT_FILE = /\.(java|kts?|py|c|cc|cpp|cxx|h|hh|hpp|hxx|cs|go|rs|rb|php|swift|scala|m|mm|[mc]?[jt]sx?|vue|svelte|html?|css|scss|sass|less|sql|ya?ml|json|xml|toml|ini|properties|gradle|sh|bash|zsh|ps1|tf|graphql|proto|md)$|(^|\/)(Dockerfile|Makefile)$/i;
+// a project packed into one file by `seqmap --pack` (for folders too large for the browser's folder picker)
+export const PACK_FORMAT = 'algobench-pack';
 // directories that never hold the code you want to trace
 export const SKIP_DIR = /^(\.git|\.gradle|\.idea|build|out|target|node_modules|bin|generated|\.kotlin|cmake-build-[\w-]+|_deps|third_party|3rdparty|\.vs|\.cache|__pycache__|\.venv|venv|\.env|env|\.tox|\.nox|\.mypy_cache|\.pytest_cache|site-packages|dist|\.eggs|\.next|\.nuxt|\.output|\.svelte-kit|\.turbo|\.parcel-cache|\.yarn|\.pnpm-store|coverage|storybook-static|bower_components|public|[\w.-]+\.egg-info|migrations)$/;
 export const isTestPath = p => /(^|\/)src\/(test|androidTest|testFixtures|integrationTest)\//.test(p) || (/\.py$/.test(p) && (/(^|\/)tests?\//.test(p) || /(^|\/)(test_[^/]*|[^/]*_test|conftest)\.py$/.test(p)))

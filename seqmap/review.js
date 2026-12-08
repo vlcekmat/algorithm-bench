@@ -294,3 +294,14 @@ function fileDiff(path, L, add, ctx) {
   }
   return out;
 }
+// the marker as a pattern (words with any spaces or colons between them), and a file's text without its markers:
+// comment lines that hold only a marker (or an end marker) go, a marker comment at the end of a code line is cut off
+export const markerSource = (marker = BP_MARKER) => String(marker || BP_MARKER).trim().replace(/^(\/\/|#|\/\*|--)\s*/, '').split(/[\s:]+/).map(w => w.replace(/[^\w-]/g, '')).filter(Boolean).join('[\\s:]*');
+export function stripMarkers(text, marker = BP_MARKER) {
+  const m = markerSource(marker), whole = new RegExp(`^\\s*\\{?\\s*(\\/\\/+|#+|\\/\\*+|\\*+|--|<!--)\\s*(end\\b[\\s:-]*)?${m}.*$`, 'i'), tail = new RegExp(`\\s*(\\/\\/+|#+)\\s*(end\\b[\\s:-]*)?${m}.*$`, 'i');
+  const out = [], parts = String(text).split(/(\r?\n)/);
+  for (let i = 0; i < parts.length; i += 2) { const line = parts[i], nl = parts[i + 1] || '';
+    if (whole.test(line)) continue;
+    out.push(line.replace(tail, '') + nl); }
+  return out.join('');
+}

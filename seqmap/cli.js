@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { analyze, sequence, review, changedModel, detail, fetchReviewDiff, fetchReviewSource, parseReviewUrl, langOf, SKIP_DIR, isTestPath, symbolList, parseTrace } from './seqmap.js';
+import { analyze, sequence, review, changedModel, detail, fetchReviewDiff, fetchReviewSource, parseReviewUrl, langOf, SKIP_DIR, isTestPath, symbolList, parseTrace, TEXT_FILE, PACK_FORMAT } from './seqmap.js';
 
 const HELP = `seqmap - sequence diagram of the call path between two methods (Java, Kotlin, Python, C++, JavaScript, TypeScript), as PlantUML or Mermaid
 
@@ -14,6 +14,8 @@ usage:
   seqmap --list [filter] [--repo <path>]
   seqmap --detail <[file:]Class.method> [--as flow|pseudo|code] [--repo <path>]   (one method in detail: flowchart, pseudocode or its code)
   seqmap --diff <file> | --diff-git <base>   [--repo <path>]   (review: what changed, and the entry points that reach it)
+  seqmap --pack [<path>] [--out project.json]   (a project too large for the browser's folder picker, in one file:
+                       open it in Algorithm Bench with Explore > Project > Pack file)
 
 options:
   --repo <path>        codebase root (default: current directory)
@@ -79,6 +81,7 @@ function args(argv) {
       case '--as': o.as = v(); break;
       case '--include-tests': o.tests = true; break;
       case '--stats': o.stats = true; break;
+      case '--pack': o.pack = argv[i + 1] && !argv[i + 1].startsWith('-') ? argv[++i] : '.'; break;
       case '--list': o.list = true; if (argv[i + 1] && !argv[i + 1].startsWith('-')) o.filter = argv[++i]; break;
       case '-h': case '--help': process.stdout.write(HELP); process.exit(0);
       default: die(`unknown option ${a} (see seqmap --help)`);
@@ -102,6 +105,30 @@ function collect(root, tests) {
 }
 
 const o = args(process.argv.slice(2));
+if (o.pack != null) pack(path.resolve(o.pack));
+// --pack: the code files (what the bench analyzes) and the other text files that hold review markers, as one JSON file
+function pack(root) {
+  if (!fs.existsSync(root)) die(`no such directory: ${root}`);
+  const files = [], extra = []; let seen = 0, bytes = 0;
+  (function walk(d) {
+    let entries; try { entries = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
+    for (const e of entries) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) { if (!SKIP_DIR.test(e.name)) walk(p); continue; }
+      if (!e.isFile()) continue;
+      seen++;
+      const rel = path.relative(root, p).split(path.sep).join('/');
+      if (langOf(rel) && (o.tests || !isTestPath(rel))) { const st = fs.statSync(p); if (st.size > 2e6) continue; const text = fs.readFileSync(p, 'utf8'); bytes += text.length; files.push({ path: rel, text }); }
+      else if (TEXT_FILE.test(rel)) { const st = fs.statSync(p); if (st.size > 4e5) continue; const text = fs.readFileSync(p, 'utf8'); if (/claude/i.test(text)) { bytes += text.length; extra.push({ path: rel, text }); } }
+    }
+  })(root);
+  if (!files.length) die(`no .java, .kt, .py, C++, .js or .ts files under ${root}`);
+  const json = JSON.stringify({ format: PACK_FORMAT, version: 1, root: path.basename(root), created: new Date().toISOString(), files, extra });
+  if (o.out) fs.writeFileSync(o.out, json); else process.stdout.write(json);
+  process.stderr.write(`packed ${files.length} code files${extra.length ? ` and ${extra.length} other files with review markers` : ''} (${(bytes / 1e6).toFixed(1)} MB) of ${seen} files under ${root}${o.out ? ` into ${o.out}` : ''}\n` +
+    `open it in Algorithm Bench: Explore > Project > Pack file\n`);
+  process.exit(0);
+}
 if (!o.list && !o.start && !o.diff && !o.diffGit && !o.mr && !o.detail) { process.stderr.write(HELP); process.exit(2); }
 if (o.out && /\.(mmd|mermaid)$/i.test(o.out) && !process.argv.includes('--format') && !process.argv.includes('-f')) o.format = 'mermaid';
 if (!['plantuml', 'mermaid'].includes(o.format)) die(`unknown format "${o.format}" (use plantuml or mermaid)`);

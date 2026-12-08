@@ -442,6 +442,7 @@ svg.hot .mp-e{opacity:.1}svg.hot .mp-e.on{opacity:1;stroke:var(--accent)}svg.hot
 .rv-l.add.okd{background:color-mix(in srgb,var(--done) 5%,transparent)}.rv-l.add.okd .c{opacity:.78}
 .rv-bpn{font-size:12.5px;color:var(--muted);align-self:center}.rv-bpn b{color:var(--fg)}.rv-bpn.done,.rv-bpn.done b{color:var(--done)}
 .rv-bpwhy{margin:4px 0 6px;font-size:13px;color:var(--muted);line-height:1.5}.rv-bpwhy code{font:12px var(--f-mono);color:var(--fg)}
+.ex-cmd{margin:0;padding:6px 8px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);font:11.5px var(--f-mono);white-space:pre-wrap;word-break:break-all;user-select:all}
 .rv-bpbox{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}.rv-bpbox .row .btn{width:100%;justify-content:center}
 .ex-body.side-dg{grid-template-columns:minmax(160px,210px) minmax(0,1fr) minmax(360px,42%)}
 .ex-body.side-dg.side-wide{grid-template-columns:0 minmax(0,1fr) minmax(420px,55%);gap:0 14px}.ex-body.side-wide>.ex-col:first-child{visibility:hidden;overflow:hidden}
@@ -890,7 +891,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
         <h3>Diagrams from code</h3>
         <p class="small muted" style="margin:0">Java, Kotlin, Python, C++, JavaScript or TypeScript (React too): call sequences, a method in detail, and merge request reviews.</p>
         <div class="seq-step"><b>1</b><span>Open the code</span></div>
-        <div class="row" style="align-items:center"><label class="btn" id="seqPick">Project folder<input type="file" id="seqDir" webkitdirectory multiple hidden></label><span class="small muted">or a merge request:</span></div>
+        <div class="row" style="align-items:center"><label class="btn" id="seqPick">Project folder<input type="file" id="seqDir" webkitdirectory multiple hidden></label><button class="btn" id="seqReload" hidden></button><span class="small muted">or a merge request:</span></div>
         <div class="joined"><input type="url" id="seqMrUrl" placeholder="Merge request or pull request link" aria-label="Merge request link" spellcheck="false"><button class="btn" id="seqMrLoad">Load</button></div>
         <details class="sub" id="seqMrAuth"><summary>Private project: access token</summary>
             <input type="password" id="seqMrToken" placeholder="Personal access token" aria-label="Access token" autocomplete="off" spellcheck="false">
@@ -982,7 +983,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
       <div class="card" data-for="explore" id="exProj">
         <h3>Project</h3>
         <p class="small muted" id="exRepo" style="margin:0">No project loaded. Java, Kotlin, Python, C++, JavaScript or TypeScript.</p>
-        <div class="row" style="align-items:center"><button class="btn primary" id="exPick">Project folder</button><span class="small muted">or a merge request:</span></div>
+        <div class="row" style="align-items:center"><button class="btn primary" id="exPick">Project folder</button><button class="btn" id="exReload" hidden></button><span class="small muted">or a merge request:</span></div>
         <div class="joined"><input type="url" id="exMr" placeholder="Merge request or pull request link" aria-label="Merge request link" spellcheck="false"><button class="btn" id="exMrLoad">Load</button></div>
         <details class="sub" id="exMrAuth"><summary>Private project: access token</summary>
           <input type="password" id="exMrToken" placeholder="Personal access token" aria-label="Access token" autocomplete="off" spellcheck="false">
@@ -991,6 +992,11 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
         </details>
         <div class="row" style="align-items:center"><span class="small muted">or review a local diff:</span><button class="btn" id="exDiffPick" title="A unified diff (git diff, GitLab Plain diff); then open the project folder on the source branch">Diff file</button><button class="btn" id="exDiffClear" hidden title="Stop reviewing; keep the project">Close review</button></div>
         <div class="row" style="align-items:center"><span class="small muted">or code Claude wrote:</span><button class="btn" id="exBp" disabled title="Review the parts of the project Claude marked with the marker comment, line by line">Review Claude's code</button><span class="small muted" id="exBpInfo"></span></div>
+        <details class="sub" id="exPackBox"><summary>Very large project</summary>
+          <p class="small muted" style="margin:0">In Chrome and Edge, <b>Project folder</b> skips <code>node_modules</code>, <code>.git</code> and build folders without reading them, so large projects load fine. Otherwise pack the project into one file from a terminal, in the Algorithm Bench folder:</p>
+          <pre class="ex-cmd">node seqmap/cli.js --pack ~/work/frontend --out frontend.json</pre>
+          <div class="row" style="align-items:center"><label class="btn" id="exPackPick">Open a pack file<input type="file" id="exPack" accept=".json,application/json" hidden></label><span class="small muted">Point it at one app of a monorepo to keep it small.</span></div>
+        </details>
         <details class="sub"><summary>Marker comment</summary>
           <input type="text" id="exBpMarker" placeholder="TODO: review claude boilerplate" aria-label="Marker comment" spellcheck="false">
           <p class="small muted" style="margin:0">Ask Claude to put this comment above every part of the code it writes or changes (<code>// TODO: review claude boilerplate</code>, <code># ...</code> in Python), or at the end of a line it changes. A part runs to the end of the block that starts under the marker, else to the next blank line; <code>// END review claude boilerplate</code> ends it explicitly. Tests and other text files count too.</p>
@@ -3769,20 +3775,72 @@ const SK=(()=>{
     $('#seqLevels').value=String(ui.seqLevels||0); $('#seqLevels').addEventListener('change',e=>{ ui.seqLevels=+e.target.value; save(); });
     $('#seqLibs').checked=!!ui.seqLibs; $('#seqLibs').addEventListener('change',e=>{ ui.seqLibs=e.target.checked; save(); SQ.last=null; });
     $('#seqReturns').checked=ui.seqReturns!==false; $('#seqReturns').addEventListener('change',e=>{ ui.seqReturns=e.target.checked; save(); SQ.last=null; });
+    // Sketch's folder button: the folder walk where the browser has it, else the plain folder input
+    $('#seqPick').addEventListener('click',e=>{ if(FSA&&e.target.id!=='seqDir'){ e.preventDefault(); pickFolder(); } });
+    $('#seqReload').addEventListener('click',()=>reloadFolder());
     $('#seqDir').addEventListener('change',async e=>{ const all=[...e.target.files]; e.target.value=''; if(!all.length) return;
       try{
-        const M=await seqMod(); const root=(all[0].webkitRelativePath||all[0].name).split('/')[0]; SQ.root=all[0].webkitRelativePath?root:'';
+        const M=await seqMod(); const root=(all[0].webkitRelativePath||all[0].name).split('/')[0]; SQ.root=all[0].webkitRelativePath?root:''; SQ.dirHandle=null;
         const relOf=f=>f.webkitRelativePath?f.webkitRelativePath.split('/').slice(1).join('/'):f.name;
         const picked=all.filter(f=>{ const rel=relOf(f); return M.langOf(rel)&&!rel.split('/').slice(0,-1).some(d=>M.SKIP_DIR.test(d))&&!M.isTestPath(rel); });
         if(!picked.length){ seqMsg(`No .java, .kt, .py, C++, .js or .ts files in ${root} (outside build and test folders).`,true); return; }
         // other text files (tests, config, styles): searched for Claude's markers only
-        const pk=new Set(picked), TXT=/\.(java|kts?|py|c|cc|cpp|cxx|h|hh|hpp|hxx|cs|go|rs|rb|php|swift|scala|m|mm|[mc]?[jt]sx?|vue|svelte|html?|css|scss|sass|less|sql|ya?ml|json|xml|toml|ini|properties|gradle|sh|bash|zsh|ps1|tf|graphql|proto)$|(^|\/)(Dockerfile|Makefile)$/i;
+        const pk=new Set(picked), TXT=M.TEXT_FILE;
         SQ.dirFiles=all.filter(f=>{ if(pk.has(f)||f.size>400000) return false; const rel=relOf(f); return TXT.test(rel)&&!rel.split('/').slice(0,-1).some(d=>M.SKIP_DIR.test(d)); }).slice(0,10000).map(f=>({f,rel:relOf(f)})); SQ.dirTexts=null;
         seqMsg(`Reading ${picked.length} files...`);
         const files=await Promise.all(picked.map(async f=>({path:relOf(f),text:await f.text()})));
         await useProject(M,files,root); SQ.root=all[0].webkitRelativePath?root:''; SQ.src=null;
       }catch(err){ seqMsg('Could not read the project: '+err.message,true); }
     });
+    // Chrome / Edge: the app walks the folder itself, so node_modules, .git and build folders are never even listed,
+    // and it can read the same folder again later (Reload) and write to it (removing review markers) when you allow it
+    const FSA=!!window.showDirectoryPicker;
+    const fsDb=()=>new Promise((ok,no)=>{ const r=indexedDB.open('algobench-fs',1); r.onupgradeneeded=()=>r.result.createObjectStore('h'); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); });
+    async function fsPut(h){ try{ const db=await fsDb(); await new Promise((ok,no)=>{ const t=db.transaction('h','readwrite'); t.objectStore('h').put(h,'last'); t.oncomplete=ok; t.onerror=()=>no(t.error); }); }catch(e){} }
+    async function fsGet(){ try{ const db=await fsDb(); return await new Promise(ok=>{ const r=db.transaction('h').objectStore('h').get('last'); r.onsuccess=()=>ok(r.result||null); r.onerror=()=>ok(null); }); }catch(e){ return null; } }
+    async function fsAllowed(h,mode){ const o={mode}; try{ if(await h.queryPermission(o)==='granted') return true; return await h.requestPermission(o)==='granted'; }catch(e){ return false; } }
+    function reloadBtns(h){ for(const b of [$('#exReload'),$('#seqReload')]){ if(!b) continue; b.hidden=!h; if(h){ b.textContent='↻ Reopen '+cutMid(h.name,24); b.title=`Read the folder ${h.name} again (after you or Claude changed it)`; } } }
+    const cutMid=(t,n)=>t.length>n?t.slice(0,n-1)+'…':t;
+    async function pickFolder(){
+      if(!FSA){ $('#seqDir').click(); return; }
+      let h; try{ h=await window.showDirectoryPicker({id:'algobench-project',mode:'read'}); }catch(e){ if(e.name!=='AbortError') seqMsg('Could not open the folder: '+e.message,true); return; }
+      await loadHandle(h);
+    }
+    async function loadHandle(h){
+      try{
+        const M=await seqMod(); if(!(M.API>=9)){ seqMsg('The app was updated but this page still has the old analyzer loaded. Reload the page.',true); return; }
+        const code=[], extra=[]; let seen=0, skipped=0;
+        seqMsg(`Looking through ${h.name}...`);
+        await (async function walk(d,pre){
+          for await (const [name,e] of d.entries()){
+            const rel=pre+name;
+            if(e.kind==='directory'){ if(M.SKIP_DIR.test(name)) skipped++; else await walk(e,rel+'/'); continue; }
+            if(++seen%2000===0) seqMsg(`Looking through ${h.name}: ${seen} files...`);
+            if(M.langOf(rel)&&!M.isTestPath(rel)) code.push({rel,e}); else if(M.TEXT_FILE.test(rel)) extra.push({rel,e});
+          } })(h,'');
+        if(!code.length){ seqMsg(`No .java, .kt, .py, C++, .js or .ts files in ${h.name} (outside build and test folders).`,true); return; }
+        const files=[]; let i=0;
+        for(let k=0;k<code.length;k+=64){ const part=await Promise.all(code.slice(k,k+64).map(async x=>{ const f=await x.e.getFile(); return f.size>2e6?null:{path:x.rel,text:await f.text()}; }));
+          for(const x of part) if(x) files.push(x); i+=part.length; if(k%640===0) seqMsg(`Reading ${i} / ${code.length} files...`); }
+        SQ.dirFiles=extra.slice(0,20000).map(x=>({rel:x.rel,f:{text:async()=>{ const f=await x.e.getFile(); return f.size>4e5?'':f.text(); }}})); SQ.dirTexts=null;
+        SQ.dirHandle=h; fsPut(h); reloadBtns(h);
+        await useProject(M,files,h.name); SQ.root=h.name; SQ.src=null;
+      }catch(err){ seqMsg('Could not read the project: '+err.message,true); }
+    }
+    async function reloadFolder(){ const h=SQ.dirHandle||await fsGet(); if(!h){ pickFolder(); return; }
+      if(!await fsAllowed(h,'read')){ seqMsg(`No access to ${h.name}; pick the folder again.`,true); return; }
+      await loadHandle(h); }
+    SQ.reloadFolder=reloadFolder;
+    if(FSA) fsGet().then(reloadBtns);
+    // a project packed by `node seqmap/cli.js --pack <folder>`: one file instead of thousands
+    async function loadPack(file){
+      try{ const M=await seqMod(); seqMsg(`Reading ${file.name}...`); const P=JSON.parse(await file.text());
+        if(!P||P.format!==M.PACK_FORMAT||!Array.isArray(P.files)) throw new Error('not a pack file (make one with: node seqmap/cli.js --pack <folder> --out project.json)');
+        if(!P.files.length) throw new Error('the pack holds no code files');
+        SQ.dirHandle=null; SQ.dirFiles=(P.extra||[]).map(x=>({rel:x.path,f:{text:async()=>x.text}})); SQ.dirTexts=null;
+        const root=P.root||file.name.replace(/\.json$/,'');
+        await useProject(M,P.files,root,'pack'+(P.created?' of '+P.created.slice(0,10):'')); SQ.root=root; SQ.src=null;
+      }catch(err){ seqMsg('Could not open the pack: '+err.message,true); } }
     async function useProject(M,files,root,via){
         seqMsg(`Parsing ${files.length} files...`); SQ.root=root;
         SQ.graph=await M.analyze(files,vendorUrl,{onProgress:(i,n)=>seqMsg(`Parsing ${i} / ${n} files...`)}); SQ.last=null; SQ.files=files;
@@ -3859,7 +3917,7 @@ const SK=(()=>{
         SQ.mrMeta={info:{...mr.info,url:/^https?:\/\//.test(mr.info.url||'')?mr.info.url:''},threads}; setRV();
         const big=mr.skipped.length?` No diff sent for ${mr.skipped.length} large file(s): ${mr.skipped.slice(0,3).join(', ')}.`:'';
         const fromServer=$('#seqMrCode').checked&&mr.headSha;
-        if(fromServer){ SQ.bp=null; SQ.dirFiles=null; SQ.dirTexts=null; SQ.diff=mr.text; $('#seqDiffName').textContent=mr.label; $('#seqDiffName').title=mr.label; $('#seqDiffClear').hidden=false;
+        if(fromServer){ SQ.bp=null; SQ.dirFiles=null; SQ.dirTexts=null; SQ.dirHandle=null; SQ.diff=mr.text; $('#seqDiffName').textContent=mr.label; $('#seqDiffName').title=mr.label; $('#seqDiffClear').hidden=false;
           const key=url.replace(/[#?].*$/,'')+'@'+mr.headSha;
           let src=SQ.src&&SQ.src.key===key?SQ.src:null;
           if(!src){ const want=p=>M.langOf(p)&&!p.split('/').slice(0,-1).some(d=>M.SKIP_DIR.test(d))&&!M.isTestPath(p);
@@ -4358,11 +4416,11 @@ const SK=(()=>{
           else if(s.k==='checks'){ const c=must.find(x=>!(st.checked||{})[x.id]); next={act:'check',id:c.id,text:`Check: ${c.title}`,sub:`${pl(c.items.length,'place')} · ${c.why.split(/[.:;]/)[0]}`}; }
           else if(s.k==='lines'){ const t=bpNext(F,null); next={act:'line',text:`Understand ${at(t)}`,sub:`${L.of-L.n} lines left · ${LN[t.F.layer]||''}`}; }
           else if(s.k==='ask') next={act:'ask',text:`Copy your ${pl(q,'question')} for Claude`,sub:'ask, let it explain or simplify the code, then open the folder again'};
-          else next={act:'strip',text:'Copy the command that removes the markers',sub:'run it in the project folder, then push'}; }
+          else next=SQ.dirHandle?{act:'strip',text:'Remove the markers from the files',sub:'then look at git diff and push'}:{act:'strip',text:'Copy the command that removes the markers',sub:'run it in the project folder, then push'}; }
         return {steps,next,cur:steps.findIndex(x=>!x.done)}; }
       const flash=sel=>setTimeout(()=>{ const el=view.querySelector(sel); if(!el) return; if(el.tagName==='DETAILS') el.open=true; el.scrollIntoView({block:'center',behavior:'smooth'}); el.animate([{outline:'2px solid var(--accent)'},{outline:'2px solid transparent'}],{duration:1500}); },80);
       function rvCopy(){ const t=rvMd(), st=rvSt(); navigator.clipboard.writeText(t).then(()=>{ st.shared=true; rvSave(); render(); toast('Review copied as Markdown: paste it into the merge request'); },()=>toast('The browser did not allow copying; use Save .md')); }
-      function rvDoNext(act){ const N=act?{act}:rvPlan().next, st=rvSt(), onHome=EX.focus&&EX.focus.k==='rv';
+      function rvDoNext(act,byKey){ const N=act?{act}:rvPlan().next, st=rvSt(), onHome=EX.focus&&EX.focus.k==='rv';
         if(N.act==='filedone'){ const F=rv().byPath.get(EX.focus.id); if(seenF(F)!=='yes') toggleF(F); const n=nextUnseen(F); if(n) go({k:'f',id:n.path}); else { go({k:'rv',id:'rv'}); toast('Every file viewed'); } }
         else if(N.act==='read'){ st.read=true; rvSave(); rvDoNext(); }
         else if(N.act==='home') go({k:'rv',id:'rv'});
@@ -4373,7 +4431,7 @@ const SK=(()=>{
         else if(N.act==='line') bpGo(bpNext(curF(),hlLine()));
         else if(N.act==='okline'){ const F=curF(), x=F&&bpLine(F,hlLine()); if(x){ setOk([x],true); const t=bpNext(F,x.n); if(t) bpGo(t); else { render(); toast('Every line understood ✓'); } } }
         else if(N.act==='ask') bpAsk();
-        else if(N.act==='strip'){ if(!onHome) go({k:'rv',id:'rv'}); bpStrip(); }
+        else if(N.act==='strip'){ if(!onHome) go({k:'rv',id:'rv'}); if(SQ.dirHandle){ if(byKey){ if(onHome) toast('Click "Remove the markers from the files" to change the files'); } else bpRemove(); } else bpStrip(); }
         else if(N.act==='done'&&SQ.bp) toast('Every line understood and the markers removed: ready to push');
         else if(N.act==='done'){ const u=SQ.mrMeta&&SQ.mrMeta.info&&SQ.mrMeta.info.url; if(u) window.open(u,'_blank','noopener'); else toast('Paste the copied review where the change is discussed'); } }
       function rvTopHtml(){ const R=rv(); if(!R) return ''; const P=rvPlan();
@@ -4591,6 +4649,7 @@ const SK=(()=>{
         SQ.bp={marker:BPM(),regions:r.regions,lines:r.lines}; SQ.mrMeta=null; setRV(); SQ.diff=r.diff;
         $('#seqDiffName').textContent='Claude\'s code'; $('#seqDiffName').title=''; $('#seqDiffClear').hidden=false;
         await seqReviewRun(); bpInfo();
+        { const st=rvSt(); if(st.stripped){ st.stripped=false; rvSave(); } } // markers found again: not removed yet
         rvMsg(`Claude's code: ${pl(r.regions.length,'marked part')} in ${pl(new Set(r.regions.map(x=>x.path)).size,'file')}, ${pl(r.lines,'line')} to understand.`);
         if(!reload) EX.focus=null; if(EXR) EXR(); }
       SQ.bpHook=async why=>{ if(why==='reload'&&SQ.bp) await bpStart(true); else await bpScan(); };
@@ -4613,13 +4672,26 @@ const SK=(()=>{
       function bpGo(t){ if(!t){ toast('Every line understood ✓'); return; } if(EX.focus&&EX.focus.k==='f'&&EX.focus.id===t.F.path){ EX.hl='n:'+t.x.n; render(true); } else go({k:'f',id:t.F.path,line:'n:'+t.x.n}); }
       const curF=()=>EX.focus&&EX.focus.k==='f'?rv().byPath.get(EX.focus.id):null;
       // removes the marker comments (whole comment lines, and the comment at the end of a code line) from the marked files
-      function bpStripCmd(){ const re=BPM().replace(/^(\/\/|#|\/\*|--)\s*/,'').split(/[\s:]+/).map(w=>w.replace(/[^\w-]/g,'')).filter(Boolean).join('[\\s:]*');
+      function bpStripCmd(){ const re=EX.M.markerSource(BPM());
         const files=[...new Set(SQ.bp.regions.map(r=>r.path))].map(p=>"'"+p.replace(/'/g,"'\\''")+"'");
         return `perl -i -ne 'next if /^\\s*\\{?\\s*(\\/\\/+|#+|\\/\\*+|\\*+|--|<!--)\\s*(end\\b[\\s:-]*)?${re}.*$/i; s/\\s*(\\/\\/+|#+)\\s*(end\\b[\\s:-]*)?${re}.*$//i; print' ${files.join(' ')}`; }
       const bpQuestions=()=>rvSt().notes.filter(n=>n.kind==='question').sort((a,b)=>a.path.localeCompare(b.path)||a.line-b.line);
       const bpAskText=()=>'Questions about the code you wrote (I marked the lines I do not understand yet):\n\n'+bpQuestions().map(n=>`- ${n.path}:${n.line}${n.code&&n.code.trim()?'  `'+n.code.trim()+'`':''}\n  ${n.text.replace(/\n/g,'\n  ')}`).join('\n');
       const copyText=(t,ok)=>navigator.clipboard.writeText(t).then(()=>{ toast(ok); return true; },()=>{ toast('The browser did not allow copying'); return false; });
       function bpAsk(){ const st=rvSt(); if(!bpQuestions().length){ toast('No questions: press q on a line you do not understand to write one'); return; } copyText(bpAskText(),'Questions copied: paste them to Claude').then(ok=>{ if(ok){ st.asked=true; rvSave(); render(); } }); }
+      // with the folder open through the browser (Chrome / Edge): take the markers out of the files themselves, then read the folder again
+      async function bpRemove(){ const h=SQ.dirHandle; if(!h){ bpStrip(); return; }
+        const paths=[...new Set(SQ.bp.regions.map(r=>r.path))], L=bpProg();
+        if(!EX.removeArm){ EX.removeArm=true; render(); toast(L.n<L.of?`${L.of-L.n} lines are not understood yet. Click again to remove the markers anyway`:`Click again to remove the markers from ${pl(paths.length,'file')}`); setTimeout(()=>{ if(EX.removeArm){ EX.removeArm=false; render(); } },6000); return; }
+        EX.removeArm=false;
+        if(!await fsAllowed(h,'readwrite')){ toast('Writing to the folder was not allowed: copy the command instead'); render(); return; }
+        let n=0; const failed=[];
+        for(const p of paths){ try{ const parts=p.split('/'); let d=h; for(const x of parts.slice(0,-1)) d=await d.getDirectoryHandle(x); const fh=await d.getFileHandle(parts.at(-1));
+            const t=await (await fh.getFile()).text(), u=EX.M.stripMarkers(t,BPM()); if(u!==t){ const w=await fh.createWritable(); await w.write(u); await w.close(); n++; } }
+          catch(e){ failed.push(p); } }
+        const st=rvSt(); if(!failed.length){ st.stripped=true; rvSave(); }
+        toast(failed.length?`Could not change ${failed.join(', ')}`:`Markers removed from ${pl(n,'file')}. Look at git diff, then push`);
+        await SQ.reloadFolder(); }
       function bpStrip(){ const st=rvSt(), L=bpProg(); if(L.n<L.of&&!EX.stripArm){ EX.stripArm=true; render(); toast(`${L.of-L.n} lines are not understood yet: click again to copy anyway`); setTimeout(()=>{ EX.stripArm=false; },5000); return; }
         EX.stripArm=false; render(); copyText(bpStripCmd(),'Command copied: run it in the project folder, then open the folder again').then(ok=>{ if(ok){ st.stripped=true; rvSave(); render(); } }); }
       const bpFileBar=F=>{ const ls=bpLines(F), n=ls.filter(okL).length, all=ls.length&&n===ls.length;
@@ -4633,7 +4705,8 @@ const SK=(()=>{
       function bpBoxHtml(){ const L=bpProg(), st=rvSt(), q=bpQuestions().length;
         return `<div class="rv-bpbox"><div class="rv-prog"><i style="width:${L.of?L.n/L.of*100:0}%"></i></div><b>${L.n} / ${L.of} lines understood</b>
           <div class="row"><button class="btn${q&&!st.asked?' primary':''}" data-act="bpask" ${q?'':'disabled'} title="Your questions with the lines they are about, ready to paste to Claude">Copy ${q?pl(q,'question'):'questions'} for Claude</button></div>
-          <div class="row"><button class="btn${L.n===L.of&&!st.stripped?' primary':''}" data-act="bpstrip" title="A command that deletes the marker comments from these files; run it in the project folder">${EX.stripArm?'Click again to copy anyway':'Copy command to remove the markers'}</button></div>
+          ${SQ.dirHandle?`<div class="row"><button class="btn${L.n===L.of&&!st.stripped?' primary':''}" data-act="bpremove" title="Delete the marker comments from ${esc(SQ.dirHandle.name)} (the browser asks to allow changes the first time)">${EX.removeArm?'Click again to remove them':'Remove the markers from the files'}</button></div>`:''}
+          <div class="row"><button class="btn${L.n===L.of&&!st.stripped&&!SQ.dirHandle?' primary':''}" data-act="bpstrip" title="A command that deletes the marker comments from these files; run it in the project folder">${EX.stripArm?'Click again to copy anyway':'Copy command to remove the markers'}</button></div>
           <p class="small muted" style="margin:0">${L.n===L.of?'Every line understood. Remove the markers, check the diff in git, and push.':'Push only once every line is understood.'} Opening the folder again picks up Claude's changes; lines you understood stay ticked while their text is the same.</p></div>`; }
       const rvMd=()=>{ const R=rv(), I=SQ.mrMeta&&SQ.mrMeta.info; return EX.M.reviewMarkdown(rvSt(),{info:I||{ref:'',title:$('#seqDiffName').textContent||''},link:R&&R.link?(p,l)=>EX.M.permalink(R.link,p,l):null}); };
       // a review click; true when it was one
@@ -4739,7 +4812,7 @@ const SK=(()=>{
         if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)||e.target.isContentEditable||e.metaKey||e.ctrlKey||e.altKey) return false;
         const R=rv(); if(!R) return false; const f=EX.focus, F=f&&f.k==='f'?R.byPath.get(f.id):null;
         if(e.key===']'||e.key==='['){ e.preventDefault(); const i=F?R.files.indexOf(F):-1, n=e.key===']'?R.files[i+1]:R.files[i<0?R.files.length-1:i-1]; if(n) go({k:'f',id:n.path}); else toast(e.key===']'?'That was the last file':'That was the first file'); return true; }
-        if(e.key==='n'){ e.preventDefault(); rvDoNext(); return true; }
+        if(e.key==='n'){ e.preventDefault(); rvDoNext(null,true); return true; }
         if(e.key==='v'){ if(F){ e.preventDefault(); const on=toggleF(F); render(); toast(on?'Viewed':'Not viewed'); return true; } if(f&&f.k==='m'&&SQ.changes.methods.has(f.id)){ e.preventDefault(); const on=toggleM(f.id); render(); toast(on?'Viewed':'Not viewed'); return true; } return false; }
         if(e.key==='c'){ e.preventDefault(); noteHere(); return true; }
         if(e.key==='q'&&F){ e.preventDefault(); noteHere(); if(EX.ned){ EX.ned.kind='question'; render(); } return true; }
@@ -4764,7 +4837,7 @@ const SK=(()=>{
         const a=t.dataset.act; if(!a) return;
         if(a==='back') back(); else if(a==='fwd') fwd();
         else if(a==='home'){ EX.focus=null; render(true); }
-        else if(a==='pick') $('#seqDir').click();
+        else if(a==='pick') pickFolder();
         else if(a==='expand') expandAll(+$('#exDepth').value||3);
         else if(a==='collapse'){ EX.open.clear(); render(); }
         else if(a==='viewed'||a==='viewednext'){ const F=rv()&&rv().byPath.get(EX.focus.id); if(!F) return; const was=seenF(F)==='yes';
@@ -4774,6 +4847,7 @@ const SK=(()=>{
         else if(a==='rvcopy') rvCopy();
         else if(a==='bpask') bpAsk();
         else if(a==='bpstrip') bpStrip();
+        else if(a==='bpremove') bpRemove();
         else if(a==='rvsave'){ const I=SQ.mrMeta&&SQ.mrMeta.info, name=('review-'+(I?I.ref+'-'+I.title:'diff')).replace(/[^\w.-]+/g,'-').replace(/-+/g,'-').slice(0,80)+'.md';
           const url=URL.createObjectURL(new Blob([rvMd()],{type:'text/markdown'})), x=document.createElement('a'); x.href=url; x.download=name; document.body.appendChild(x); x.click(); x.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000); rvSt().shared=true; rvSave(); render(); }
         else if(a==='rvclear'){ if(!EX.clearArm){ EX.clearArm=true; render(); setTimeout(()=>{ if(EX.clearArm){ EX.clearArm=false; render(); } },4000); return; } EX.clearArm=false; const st=rvSt(); st.notes=[]; st.summary=''; st.verdict=''; rvSave(); render(); toast('Notes deleted'); }
@@ -4788,7 +4862,9 @@ const SK=(()=>{
         if(t.dataset.dgopt){ ui[t.dataset.dgopt]=t.type==='checkbox'?t.checked:+t.value; save(); render(); }
         else if(t.dataset.sidepick!=null){ EX.sideM=t.value; render(); } });
       view.addEventListener('input',e=>{ if(e.target.id==='rvSummary'){ rvSt().summary=e.target.value; rvSave(); } else if(e.target.classList.contains('rv-nta')&&EX.ned) EX.ned.text=e.target.value; });
-      $('#exPick').addEventListener('click',()=>$('#seqDir').click());
+      $('#exPick').addEventListener('click',()=>pickFolder());
+      $('#exReload').addEventListener('click',()=>reloadFolder());
+      $('#exPack').addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(f) loadPack(f); });
       // the merge request fields here drive the ones in Sketch's Code card (one loader, one token store)
       const exSyncUrl=()=>{ const v=$('#exMr').value.trim(); if(!v) return; $('#seqMrUrl').value=v; $('#seqMrUrl').dispatchEvent(new Event('change'));
         if($('#seqMrToken').value&&!$('#exMrToken').value){ $('#exMrToken').value=$('#seqMrToken').value; $('#exMrRemember').checked=$('#seqMrRemember').checked; } };
