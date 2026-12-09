@@ -214,22 +214,39 @@ export function reviewMarkdown(state, { info = null, link = null } = {}) {
   return out.join('\n') + '\n';
 }
 
-// ---- reviewing code Claude wrote: parts marked with a comment like `// TODO: review claude boilerplate` ----
-// Each marker starts a region: up to an end marker (`... review claude boilerplate end` or `END review claude boilerplate`),
+// ---- reviewing code Claude wrote: parts marked with a comment holding "todo" and "claude" ----
+// Each marker starts a region: up to an end marker (a marker comment starting with END, or ending with "end"),
 // else the block that starts on the next code line (to its closing bracket; in Python, to the dedent), else the lines up to the
 // next blank line, the next marker, or a line less indented than the first (the end of the enclosing block).
 // A marker at the end of a code line marks that line (and the block it opens).
 // -> { diff: a unified diff with the regions as added lines (so the review works on them), regions: [{ path, marker, from, to, inline }], lines: n }
-export const BP_MARKER = 'TODO: review claude boilerplate';
+// A marker is a comment whose line holds all the marker's words, in any order and case ("todo" and "claude" by default:
+// // TODO: review claude's boilerplate, # todo(claude), /* Claude TODO */ ...). Comments with an ignored word, and
+// ignored files or folders, are left out.
+export const BP_MARKER = 'todo claude';
 const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-export function boilerplate(files, { marker = BP_MARKER, context = 3 } = {}) {
-  const words = String(marker || BP_MARKER).trim().replace(/^(\/\/|#|\/\*|--)\s*/, '').split(/[\s:]+/).filter(Boolean).map(reEsc);
-  const START = new RegExp(words.join('[\\s:]*'), 'i');
-  const END = new RegExp(`(\\bend\\b[\\s:-]*${words.join('[\\s:]*')})|(${words.join('[\\s:]*')}[\\s:-]*\\bend\\b)`, 'i');
+export const markerWords = (marker = BP_MARKER) => [...new Set(String(marker || BP_MARKER).toLowerCase().match(/[a-z0-9_]+/g) || [])].filter(w => w.length > 1);
+const list = x => (Array.isArray(x) ? x : String(x || '').split(/[,\n]+/)).map(s => String(s).trim()).filter(Boolean);
+// what must follow a comment start: every word somewhere later on the line, none of the ignored words
+export const markerSource = (marker = BP_MARKER, ignore = []) => {
+  const ws = markerWords(marker); const ig = list(ignore);
+  return ws.map(w => `(?=[^\\n]*\\b${reEsc(w)})`).join('') + ig.map(w => `(?![^\\n]*${reEsc(w.toLowerCase())})`).join(''); };
+// is this path ignored: a folder (src/legacy/ or src/legacy), a file, or a glob (*.test.ts, src/**/generated/*)
+export const ignoredPath = (path, paths = []) => list(paths).some(p => { p = p.replace(/^\.\//, '');
+  if (/[*?]/.test(p)) { const re = new RegExp('(^|/)' + p.split('**').map(x => x.split('*').map(y => reEsc(y).replace(/\\\?/g, '[^/]')).join('[^/]*')).join('.*') + '$'); return re.test(path); }
+  return path === p || path.startsWith(p.replace(/\/?$/, '/')) || path.includes('/' + p.replace(/\/?$/, '/')) || path.endsWith('/' + p); });
+const CSTART = '(?:\\/\\/+|#+|\\/\\*+|^\\s*\\*+|--|<!--|;+)';
+export function boilerplate(files, { marker = BP_MARKER, ignore = [], ignorePaths = [], context = 3 } = {}) {
+  const m = markerSource(marker, ignore);
+  const START = new RegExp(CSTART + m, 'i');
+  // an end marker: the comment starts or finishes with "end"
+  const END = new RegExp(`${CSTART}\\s*end\\b|\\bend\\s*(\\*\\/|-->)?\\s*$`, 'i');
   const COMMENT_ONLY = /^\s*(\/\/+|#+|\/\*+|\*+|--|<!--|;+|%+|')/;
-  const regions = [], parts = []; let lines = 0;
+  const regions = [], parts = []; let lines = 0, ignored = 0;
+  const first = markerWords(marker).sort((a, b) => b.length - a.length)[0] || 'claude';
   for (const f of files) {
-    if (!f.text || !START.test(f.text)) continue;
+    if (!f.text || !f.text.toLowerCase().includes(first) || !START.test(f.text.split(/\r?\n/).find(l => START.test(l)) || '')) continue;
+    if (ignoredPath(f.path, ignorePaths)) { ignored++; continue; }
     const L = f.text.split(/\r?\n/), add = new Set(), py = /\.py$/.test(f.path), ind = s => (s.match(/^[ \t]*/)[0].replace(/\t/g, '    ')).length;
     const blank = s => !s.trim();
     const isMarker = i => START.test(L[i]) && !END.test(L[i]);
@@ -262,7 +279,7 @@ export function boilerplate(files, { marker = BP_MARKER, context = 3 } = {}) {
     lines += [...add].filter(n => !blank(L[n - 1])).length;
     parts.push(fileDiff(f.path, L, add, context));
   }
-  return { diff: parts.join(''), regions, lines };
+  return { diff: parts.join(''), regions, lines, ignoredFiles: ignored };
 }
 // net count of opening brackets on a line (strings and line comments skipped)
 function openCount(s) {
@@ -294,11 +311,10 @@ function fileDiff(path, L, add, ctx) {
   }
   return out;
 }
-// the marker as a pattern (words with any spaces or colons between them), and a file's text without its markers:
-// comment lines that hold only a marker (or an end marker) go, a marker comment at the end of a code line is cut off
-export const markerSource = (marker = BP_MARKER) => String(marker || BP_MARKER).trim().replace(/^(\/\/|#|\/\*|--)\s*/, '').split(/[\s:]+/).map(w => w.replace(/[^\w-]/g, '')).filter(Boolean).join('[\\s:]*');
-export function stripMarkers(text, marker = BP_MARKER) {
-  const m = markerSource(marker), whole = new RegExp(`^\\s*\\{?\\s*(\\/\\/+|#+|\\/\\*+|\\*+|--|<!--)\\s*(end\\b[\\s:-]*)?${m}.*$`, 'i'), tail = new RegExp(`\\s*(\\/\\/+|#+)\\s*(end\\b[\\s:-]*)?${m}.*$`, 'i');
+// a file's text without its markers: comment lines that hold only a marker (or its end marker) go, a marker comment
+// at the end of a code line is cut off
+export function stripMarkers(text, marker = BP_MARKER, ignore = []) {
+  const m = markerSource(marker, ignore), whole = new RegExp(`^\\s*\\{?\\s*(\\/\\/+|#+|\\/\\*+|\\*+|--|<!--)${m}.*$`, 'i'), tail = new RegExp(`\\s*(\\/\\/+|#+)${m}.*$`, 'i');
   const out = [], parts = String(text).split(/(\r?\n)/);
   for (let i = 0; i < parts.length; i += 2) { const line = parts[i], nl = parts[i + 1] || '';
     if (whole.test(line)) continue;

@@ -22,7 +22,7 @@ const FRONTENDS = { java, kotlin, python, cpp, ts, tsx: ts };
 export const API = 14;   // 3: participant roles, data types (diagram.data); 4: diffs (review), argument labels, data depth; 5: explore, Python; 6: C++, explore maps; 7: review in Explore; 8: JavaScript / TypeScript, boilerplate review; 9: packs, stripMarkers; 10: search, scope filters; 11: usages; 12: lifecycle; 13: component lifecycle; 14: file kinds, startHere, ui role
 export { langOf, findMethods, symbolList, toPlantUML, toMermaid, parseTrace, ROLES, ROLE_STYLE, roleOf };
 export { exploreIndex, methodInfo, typeInfo, overview, layerMap, methodMap, typeMap, folderMap, scopeFilter, folders, fuzzy, searchIndex, search, searchText, methodAtLine, fileType, fileKind, fileKinds, FILE_KINDS, startHere } from './explore.js';
-export { reviewFiles, reviewChecks, reviewMarkdown, impact, methodAt, permalink, hash, NOTE_KINDS, changeMap, LAYERS, boilerplate, BP_MARKER, markerSource, stripMarkers } from './review.js';
+export { reviewFiles, reviewChecks, reviewMarkdown, impact, methodAt, permalink, hash, NOTE_KINDS, changeMap, LAYERS, boilerplate, BP_MARKER, markerSource, markerWords, ignoredPath, stripMarkers } from './review.js';
 export { parseDiff };
 export { usages, usedBySummary, usageTarget, lexMask } from './usages.js';
 export { lifecycle, componentLifecycle } from './lifecycle.js';

@@ -1167,8 +1167,12 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
           <div class="row" style="align-items:center"><label class="btn" id="exPackPick">Open a pack file<input type="file" id="exPack" accept=".json,application/json" hidden></label><span class="small muted">Point it at one app of a monorepo to keep it small.</span></div>
         </details>
         <details class="sub"><summary>Marker comment</summary>
-          <input type="text" id="exBpMarker" placeholder="TODO: review claude boilerplate" aria-label="Marker comment" spellcheck="false">
-          <p class="small muted" style="margin:0">Ask Claude to put this comment above every part of the code it writes or changes (<code>// TODO: review claude boilerplate</code>, <code># ...</code> in Python), or at the end of a line it changes. A part runs to the end of the block that starts under the marker, else to the next blank line; <code>// END review claude boilerplate</code> ends it explicitly. Tests and other text files count too.</p>
+          <label class="small" for="exBpMarker">Words a marker comment holds</label>
+          <input type="text" id="exBpMarker" placeholder="todo claude" aria-label="Words a marker comment holds" spellcheck="false">
+          <p class="small muted" style="margin:0">Any comment with all these words on one line, in any order and case, marks Claude's code: <code>// TODO: review claude's boilerplate</code>, <code># todo(claude)</code>, <code>/* Claude TODO */</code>. Ask Claude to put one above every part it writes or changes, or at the end of a line it changes. A part runs to the end of the block that starts under the marker, else to the next blank line; a marker comment starting with <code>END</code> ends it explicitly. Tests and other text files count too.</p>
+          <label class="small" for="exBpIgnore">Ignore</label>
+          <textarea id="exBpIgnore" rows="2" placeholder="words or files, one per line or comma separated: keep claude todo, src/legacy/, *.test.ts" aria-label="Ignore marker comments" spellcheck="false" style="resize:vertical;font:12.5px var(--f-mono)"></textarea>
+          <p class="small muted" style="margin:0">A line with a <code>/</code> or <code>*</code> is a file, folder or pattern (<code>src/legacy/</code>, <code>*.test.ts</code>, <code>src/**/generated/*</code>) whose markers are skipped. Anything else is a word or phrase: marker comments that contain it are left alone.</p>
         </details>
         <p class="small muted" id="exMsg" style="margin:0;white-space:pre-wrap" aria-live="polite"></p>
         <p class="small muted" style="margin:0">Shared with Sketch: the project and merge request loaded here are the ones Sketch draws from.</p>
@@ -5295,10 +5299,13 @@ const SK=(()=>{
         const cmHtml=changeMapHtml(), wh=cmHtml?`<h4>Where the change is</h4>${cmHtml}`:'';
         const th=T&&T.length?`<h4>Discussion (${T.length})</h4><div class="rv-conv">${[...T].sort((a,b)=>(b.resolved===false)-(a.resolved===false)).slice(0,60).map(t=>`<div>${t.path?rvItem({path:t.path,line:t.line||t.oldLine||0,text:t.path}):''}${thrHtml(t)}</div>`).join('')}</div>`:'';
         return {l:rvNavHtml(null),c:head+wh+chk+model+mt+fl+th,r:rvMineHtml()}; }
-      // ---- Claude's code: the parts Claude marked with `// TODO: review claude boilerplate`, understood line by line before you push ----
-      const BP_DEF='TODO: review claude boilerplate', BPM=()=>(ui.exBpMarker||'').trim()||BP_DEF;
+      // ---- Claude's code: the parts Claude marked with a todo + claude comment, understood line by line before you push ----
+      const BP_DEF='todo claude', BPM=()=>(ui.exBpMarker||'').trim()||BP_DEF;
+      if(/^(\/\/\s*)?TODO:? review claude boilerplate$/i.test((ui.exBpMarker||'').trim())) ui.exBpMarker='';   // the old default: now any comment with todo and claude
+      // what to ignore: lines with / or * are files, folders or patterns, the rest are words a marker comment must not hold
+      const BPIG=()=>{ const L=String(ui.exBpIgnore||'').split(/[,\n]+/).map(x=>x.trim()).filter(Boolean); return { words:L.filter(x=>!/[\/*]/.test(x)), paths:L.filter(x=>/[\/*]/.test(x)) }; };
       // the project's code files, and its other text files (tests, config, styles) for markers outside the analyzed code
-      async function bpTexts(){ const out=[...(SQ.files||[])], have=new Set(out.map(f=>f.path)), word=BPM().split(/[\s:]+/).filter(Boolean).sort((a,b)=>b.length-a.length)[0]||'claude', wre=new RegExp(word.replace(/[^\w]/g,''),'i');
+      async function bpTexts(){ const out=[...(SQ.files||[])], have=new Set(out.map(f=>f.path)), word=(EX.M&&EX.M.markerWords?EX.M.markerWords(BPM()):BPM().split(/[\s:]+/)).filter(Boolean).sort((a,b)=>b.length-a.length)[0]||'claude', wre=new RegExp(word.replace(/[^\w]/g,''),'i');
         if(SQ.dirFiles&&!SQ.dirTexts) SQ.dirTexts=(await Promise.all(SQ.dirFiles.map(async x=>({path:x.rel,text:await x.f.text().catch(()=>'')})))).filter(x=>x.text&&wre.test(x.text));
         for(const f of SQ.dirTexts||[]) if(!have.has(f.path)) out.push(f);
         return out; }
@@ -5306,12 +5313,12 @@ const SK=(()=>{
         b.disabled=!SQ.graph; b.classList.toggle('primary',!!(r&&r.regions.length)&&!SQ.bp); b.textContent=SQ.bp?'Scan again':'Review Claude\'s code';
         el.textContent=!SQ.graph||!r?'':r.regions.length?`${pl(r.regions.length,'marked part')} in ${pl(new Set(r.regions.map(x=>x.path)).size,'file')}, ${pl(r.lines,'line')}`:'no markers in this project'; }
       async function bpScan(){ if(!SQ.graph){ SQ.bpFound=null; bpInfo(); return null; } const M=await seqMod(); if(!M.boilerplate) return null;
-        SQ.bpFound=M.boilerplate(await bpTexts(),{marker:BPM()}); bpInfo(); return SQ.bpFound; }
+        const I=BPIG(); SQ.bpFound=M.boilerplate(await bpTexts(),{marker:BPM(),ignore:I.words,ignorePaths:I.paths}); bpInfo(); return SQ.bpFound; }
       async function bpStart(reload){ if(!SQ.graph){ toast('Open the project folder first'); return; }
         const r=await bpScan(); if(!r) return;
         if(!r.regions.length){
           if(SQ.bp){ SQ.bp=null; SQ.diff=null; SQ.changes=null; $('#seqDiffName').textContent=''; $('#seqDiffClear').hidden=true; await seqReviewRun(); if(EXR) EXR(); toast('No markers left: Claude\'s code is reviewed. Ready to push.'); }
-          else if(!reload) rvMsg(`No “${BPM()}” comments in ${SQ.root||'the project'}. Ask Claude to put one above every part it writes or changes, then open the folder again.`);
+          else if(!reload) rvMsg(`No comments with “${BPM()}” in ${SQ.root||'the project'}${r.ignoredFiles?` (${pl(r.ignoredFiles,'ignored file')} skipped)`:''}. Ask Claude to put one above every part it writes or changes, then open the folder again.`);
           bpInfo(); return; }
         SQ.bp={marker:BPM(),regions:r.regions,lines:r.lines}; SQ.mrMeta=null; setRV(); SQ.diff=r.diff;
         $('#seqDiffName').textContent='Claude\'s code'; $('#seqDiffName').title=''; $('#seqDiffClear').hidden=false;
@@ -5339,9 +5346,9 @@ const SK=(()=>{
       function bpGo(t){ if(!t){ toast('Every line understood ✓'); return; } if(EX.focus&&EX.focus.k==='f'&&EX.focus.id===t.F.path){ EX.hl='n:'+t.x.n; render(true); } else go({k:'f',id:t.F.path,line:'n:'+t.x.n}); }
       const curF=()=>EX.focus&&EX.focus.k==='f'?rv().byPath.get(EX.focus.id):null;
       // removes the marker comments (whole comment lines, and the comment at the end of a code line) from the marked files
-      function bpStripCmd(){ const re=EX.M.markerSource(BPM());
+      function bpStripCmd(){ const re=EX.M.markerSource(BPM(),BPIG().words).replace(/\//g,'\\/').replace(/'/g,"'\\''");
         const files=[...new Set(SQ.bp.regions.map(r=>r.path))].map(p=>"'"+p.replace(/'/g,"'\\''")+"'");
-        return `perl -i -ne 'next if /^\\s*\\{?\\s*(\\/\\/+|#+|\\/\\*+|\\*+|--|<!--)\\s*(end\\b[\\s:-]*)?${re}.*$/i; s/\\s*(\\/\\/+|#+)\\s*(end\\b[\\s:-]*)?${re}.*$//i; print' ${files.join(' ')}`; }
+        return `perl -i -ne 'next if /^\\s*\\{?\\s*(\\/\\/+|#+|\\/\\*+|\\*+|--|<!--)${re}.*$/i; s/\\s*(\\/\\/+|#+)${re}.*$//i; print' ${files.join(' ')}`; }
       const bpQuestions=()=>rvSt().notes.filter(n=>n.kind==='question').sort((a,b)=>a.path.localeCompare(b.path)||a.line-b.line);
       const bpAskText=()=>'Questions about the code you wrote (I marked the lines I do not understand yet):\n\n'+bpQuestions().map(n=>`- ${n.path}:${n.line}${n.code&&n.code.trim()?'  `'+n.code.trim()+'`':''}\n  ${n.text.replace(/\n/g,'\n  ')}`).join('\n');
       const copyText=(t,ok)=>navigator.clipboard.writeText(t).then(()=>{ toast(ok); return true; },()=>{ toast('The browser did not allow copying'); return false; });
@@ -5354,7 +5361,7 @@ const SK=(()=>{
         if(!await fsAllowed(h,'readwrite')){ toast('Writing to the folder was not allowed: copy the command instead'); render(); return; }
         let n=0; const failed=[];
         for(const p of paths){ try{ const parts=p.split('/'); let d=h; for(const x of parts.slice(0,-1)) d=await d.getDirectoryHandle(x); const fh=await d.getFileHandle(parts.at(-1));
-            const t=await (await fh.getFile()).text(), u=EX.M.stripMarkers(t,BPM()); if(u!==t){ const w=await fh.createWritable(); await w.write(u); await w.close(); n++; } }
+            const t=await (await fh.getFile()).text(), u=EX.M.stripMarkers(t,BPM(),BPIG().words); if(u!==t){ const w=await fh.createWritable(); await w.write(u); await w.close(); n++; } }
           catch(e){ failed.push(p); } }
         const st=rvSt(); if(!failed.length){ st.stripped=true; rvSave(); }
         toast(failed.length?`Could not change ${failed.join(', ')}`:`Markers removed from ${pl(n,'file')}. Look at git diff, then push`);
@@ -5681,6 +5688,7 @@ const SK=(()=>{
       $('#exDiffClear').addEventListener('click',()=>$('#seqDiffClear').click());
       $('#exBp').addEventListener('click',()=>bpStart(false));
       $('#exBpMarker').value=ui.exBpMarker||''; $('#exBpMarker').addEventListener('change',e=>{ ui.exBpMarker=e.target.value.trim(); save(); SQ.dirTexts=null; bpScan(); });
+      $('#exBpIgnore').value=ui.exBpIgnore||''; $('#exBpIgnore').addEventListener('change',e=>{ ui.exBpIgnore=e.target.value.trim(); save(); bpScan(); });
       $('#exMr').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#exMrLoad').click(); });
     }
     if(!MAC){ const k=$('#skOpKeys'); if(k) k.innerHTML=k.innerHTML.replace('<b>⌥ Option</b> (Alt)','<b>Alt</b>').replace('<b>⇧I</b>','<b>Shift+I</b>'); }
