@@ -101,8 +101,10 @@ export function mount(view, side, state, app) {
     if (!r) { res.innerHTML = ''; return; }
     if (r.crash) { res.innerHTML = `<div class="db-err">Something went wrong inside the tool: ${esc(r.crash)}</div>`; return; }
     const o = out();
-    res.innerHTML = ({ sql: sqlOut, cost: costOut, mongo: mongoOut, cypher: cypherOut, xml: xmlOut, norm: normOut })[t](r, o);
-    if (t === 'cypher') drawGraphs();
+    try {
+      res.innerHTML = ({ sql: sqlOut, cost: costOut, mongo: mongoOut, cypher: cypherOut, xml: xmlOut, norm: normOut })[t](r, o);
+      if (t === 'cypher') drawGraphs();
+    } catch (e) { console.error(e); res.innerHTML = `<div class="db-err">Couldn't show this result: ${esc(e.message)}</div>`; }   // never leave old results on screen
   }
 
   /* ---------- shared bits ---------- */
@@ -265,7 +267,15 @@ export function mount(view, side, state, app) {
   }
   function explainView(x) {
     const st = x.executionStats; const stages = []; for (let s = x.queryPlanner.winningPlan; s; s = s.inputStage) stages.push(s);
-    const desc = s => ({ COLLSCAN: `read every document (${s.docsExamined})`, IXSCAN: `walk index ${s.indexName} over ${Object.values(s.indexBounds).join('')}: ${s.keysExamined} keys`, FETCH: `fetch ${s.docsExamined} documents${s.filter ? ', check ' + mshow(s.filter, '', 1e9) : ''}`, SORT: `sort in memory by ${mshow(s.sortPattern, '', 1e9)}`, LIMIT: `first ${s.limitAmount}`, SKIP: `skip ${s.skipAmount}`, PROJECTION: `keep ${mshow(s.transformBy, '', 1e9)}` })[s.stage] || '';
+    const desc = s => { switch (s.stage) {   // only the matching stage's fields exist
+      case 'COLLSCAN': return `read every document (${s.docsExamined})`;
+      case 'IXSCAN': return `walk index ${s.indexName} over ${Object.values(s.indexBounds || {}).join('')}: ${s.keysExamined} keys`;
+      case 'FETCH': return `fetch ${s.docsExamined} documents${s.filter ? ', check ' + mshow(s.filter, '', 1e9) : ''}`;
+      case 'SORT': return `sort in memory by ${mshow(s.sortPattern, '', 1e9)}`;
+      case 'LIMIT': return `first ${s.limitAmount}`;
+      case 'SKIP': return `skip ${s.skipAmount}`;
+      case 'PROJECTION': return `keep ${mshow(s.transformBy, '', 1e9)}`;
+    } return ''; };
     const good = st.totalDocsExamined <= Math.max(1, st.nReturned) * 1.5;
     return `<div class="db-explain-box"><div class="db-xstats"><div><small>returned</small><b>${st.nReturned}</b></div><div><small>keys examined</small><b>${st.totalKeysExamined}</b></div><div><small>documents examined</small><b>${st.totalDocsExamined}</b></div><div><small>in collection</small><b>${st.collectionSize}</b></div></div>
       <ol class="db-xplan">${stages.reverse().map(s => `<li><b>${s.stage}</b> <span>${esc(desc(s))}</span></li>`).join('')}</ol>
@@ -312,8 +322,11 @@ export function mount(view, side, state, app) {
     const r = R.cypher; if (!r) return; const g = r.g; if (!r.pos || r.pos.size !== g.nodes.length || g.nodes.some(n => !r.pos.has(n))) r.pos = layout(g);
     res.querySelectorAll('.db-graph').forEach(el => {
       const k = el.dataset.g; let hi = null;
-      if (k.startsWith('res:')) { const x = r.results[+k.slice(4)]; const rows = typeof sel.cyRow === 'string' && sel.cyRow.startsWith(k.slice(4) + ':') ? [x.rows[+sel.cyRow.split(':')[1]]] : x.rows; hi = touched(rows); }
-      if (k.startsWith('step:')) { const q = sel.cyQ != null && r.results[sel.cyQ]?.steps ? r.results[sel.cyQ] : [...r.results].reverse().find(x => x.kind === 'rows') || r.results.find(x => x.steps); hi = touched(q.steps[+k.slice(5)].sample); }
+      if (k.startsWith('res:')) { const x = r.results[+k.slice(4)]; const j = typeof sel.cyRow === 'string' && sel.cyRow.startsWith(k.slice(4) + ':') ? +sel.cyRow.split(':')[1] : -1;
+        // highlight what was matched for the rows, not only what they return (RETURN p.name still lights up p)
+        const src = x.srcs ? (j >= 0 ? x.srcs[j] : x.srcs) : null; hi = touched(j >= 0 ? [x.rows[j], src] : [x.rows, src]);
+        if (!hi.nodes.size && !hi.rels.size) hi = null; }
+      if (k.startsWith('step:')) { const q = sel.cyQ != null && r.results[sel.cyQ]?.steps ? r.results[sel.cyQ] : [...r.results].reverse().find(x => x.kind === 'rows') || r.results.find(x => x.steps); const st = q.steps[+k.slice(5)]; hi = touched([st.sample, st.matched]); if (!hi.nodes.size && !hi.rels.size) hi = null; }
       el.innerHTML = graphSvg(g, r.pos, hi);
     });
   }

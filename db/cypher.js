@@ -238,7 +238,7 @@ export class Graph {
     const changed = Object.entries(stats).filter(([, v]) => v).map(([k, v]) => `${v} ${{ nodesCreated: 'nodes created', relsCreated: 'relationships created', propsSet: 'properties set', nodesDeleted: 'nodes deleted', relsDeleted: 'relationships deleted', labelsAdded: 'labels added' }[k]}`);
     const dbHits = steps.reduce((s, x) => s + (x.dbHits || 0), 0);
     if (!res) return { kind: 'ok', msg: changed.length ? changed.join(', ') : 'Done, nothing changed', steps, dbHits };
-    return { kind: 'rows', cols: res.cols, rows: res.rows, steps, dbHits, msg: changed.join(', ') };
+    return { kind: 'rows', cols: res.cols, rows: res.rows, srcs: res.srcs, steps, dbHits, msg: changed.join(', ') };
   }
   query(q, stats, steps) {
     if (q.union) { const a = this.query(q.left, stats, steps), b = this.query(q.right, stats, steps);
@@ -268,7 +268,7 @@ export class Graph {
           break; }
       }
       const cols = c.k === 'return' ? result.cols : [...new Set(rows.flatMap(r => Object.keys(r)))];
-      steps.push({ label: clauseLabel(c), clause: c, ops: c.k === 'match' ? this.planOf(c) : null, inRows: before, rows: (c.k === 'return' ? result.rows : rows).length, sample: (c.k === 'return' ? result.rows : rows.map(r => cols.map(k => r[k]))).slice(0, 50), cols, dbHits: hits.n });
+      steps.push({ label: clauseLabel(c), clause: c, ops: c.k === 'match' ? this.planOf(c) : null, inRows: before, rows: (c.k === 'return' ? result.rows : rows).length, sample: (c.k === 'return' ? result.rows : rows.map(r => cols.map(k => r[k]))).slice(0, 50), cols, dbHits: hits.n, matched: c.k === 'return' ? result.srcs.slice(0, 50) : null });
     }
     return result;
   }
@@ -387,8 +387,8 @@ export class Graph {
       const groups = new Map();
       for (const r of rows) { const kv = items.map((it, i) => aggIdx[i] ? null : this.eval(it.e, r, hits)); const k = keyOf(kv); if (!groups.has(k)) groups.set(k, { kv, rows: [] }); groups.get(k).rows.push(r); }
       if (!groups.size && aggIdx.every(Boolean)) groups.set('[]', { kv: items.map(() => null), rows: [] });
-      out = [...groups.values()].map(g => { const vals = items.map((it, i) => aggIdx[i] ? this.evalAgg(it.e, g.rows, hits) : g.kv[i]); const bind = { ...(g.rows[0] || {}) }; cols.forEach((n, i) => bind[n] = vals[i]); return { vals, bind, aggBind: Object.fromEntries(cols.map((n, i) => [n, vals[i]])) }; });
-    } else out = rows.map(r => { const vals = items.map(it => this.eval(it.e, r, hits)); const bind = { ...r }; cols.forEach((n, i) => bind[n] = vals[i]); return { vals, bind }; });
+      out = [...groups.values()].map(g => { const vals = items.map((it, i) => aggIdx[i] ? this.evalAgg(it.e, g.rows, hits) : g.kv[i]); const bind = { ...(g.rows[0] || {}) }; cols.forEach((n, i) => bind[n] = vals[i]); return { vals, bind, src: g.rows, aggBind: Object.fromEntries(cols.map((n, i) => [n, vals[i]])) }; });
+    } else out = rows.map(r => { const vals = items.map(it => this.eval(it.e, r, hits)); const bind = { ...r }; cols.forEach((n, i) => bind[n] = vals[i]); return { vals, bind, src: [r] }; });
     if (c.distinct) { const seen = new Set(); out = out.filter(o => { const k = keyOf(o.vals); if (seen.has(k)) return false; seen.add(k); return true; }); }
     if (c.order) { const keyed = out.map((o, i) => ({ o, i, k: c.order.map(ok => { const textHit = items.findIndex(it => it.text === exprText(ok.e)); if (textHit >= 0) return o.vals[textHit]; return this.eval(ok.e, o.bind, hits); }) }));
       keyed.sort((x, y) => { for (let j = 0; j < c.order.length; j++) { const d = orderCmp(x.k[j], y.k[j]); if (d) return c.order[j].desc ? -d : d; } return x.i - y.i; }); out = keyed.map(x => x.o); }
@@ -396,7 +396,7 @@ export class Graph {
     out = out.slice(skip, lim == null ? undefined : skip + lim);
     // WITH: only the named columns go on
     const binds = out.map(o => Object.fromEntries(cols.map((n, i) => [n, o.vals[i]])));
-    return { cols, rows: out.map(o => o.vals), binds };
+    return { cols, rows: out.map(o => o.vals), binds, srcs: out.map(o => o.src) };   // srcs: the matched bindings behind each row
   }
   evalAgg(e, rows, hits) {
     if (e.k === 'fn' && AGG.has(e.name)) {

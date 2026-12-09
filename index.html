@@ -2047,7 +2047,7 @@ function setMode(m){
   $('#stateCard').hidden= m==='sketch'||flat;
   $('#penBtn').hidden=$('#inkClear').hidden= m==='sketch'||flat;
   $('#stage').hidden=$('.caption').hidden=$('.player').hidden= flat;
-  $('#todoSide').hidden= m==='todo';
+  $('#todoSide').hidden= m==='todo'||m==='db';
   if(m!=='sketch'){ SK.closeEdit(true); SK.hideOverlays(); }
   if(m==='sketch'||flat) setPen(false);
   resize(); TD.render();
