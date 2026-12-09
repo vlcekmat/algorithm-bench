@@ -17,6 +17,8 @@
 <link rel="stylesheet" href="fonts.css">
 <script src="version.js"></script>
 <script src="hl.js"></script>
+<script src="calc.js"></script>
+<link rel="stylesheet" href="db/db.css">
 <script>try{var t=localStorage.getItem('algobench.theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>
 html{color-scheme:light;box-sizing:border-box}
@@ -785,7 +787,8 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
       <button role="tab" data-mode="custom" id="tab-custom"><span class="long">Your code</span><span class="short">Code</span> <kbd>4</kbd></button>
       <button role="tab" data-mode="sketch" id="tab-sketch">Sketch <kbd>5</kbd></button>
       <button role="tab" data-mode="explore" id="tab-explore">Explore <kbd>6</kbd></button>
-      <button role="tab" data-mode="todo" id="tab-todo">Todo <kbd>7</kbd></button>
+      <button role="tab" data-mode="db" id="tab-db"><span class="long">Database</span><span class="short">DB</span> <kbd>7</kbd></button>
+      <button role="tab" data-mode="todo" id="tab-todo">Todo <kbd>8</kbd></button>
     </nav>
     <div class="spacer"></div>
     <button class="btn primary" id="installBtn" hidden title="Install as an app on this device">Install app</button>
@@ -877,6 +880,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
         </div>
         <div data-for="custom"><span class="hint">Write <code>run(data, step)</code>, press <b>Run</b>. Every <code>step()</code> call becomes a frame.</span></div>
         <div data-for="explore"><span class="hint">Click any method or type to go to it. <b>/</b> or <b>Ctrl K</b> search (<b>#</b> text in code), <b>p</b> pin, <b>f</b> find usages, a folder in a path shows only that folder (its file name opens the file). <b>[</b> / <b>]</b> (or <b>Alt + ←</b> / <b>→</b>) go back and forward. Arrows move the cursor, <b>Enter</b> opens, <b>?</b> all keys. Reviewing a merge request or Claude's code: <b>n</b> does the next step, <b>u</b> line understood, <b>q</b> question, <b>}</b> / <b>{</b> next / previous file, <b>w</b> reading mode, <b>v</b> viewed, <b>c</b> note, <b>r</b> summary.</span></div>
+        <div data-for="db"><span class="hint">Pick a tool above, edit the data or the query, press <b>Run</b> (<b>⌘/Ctrl + Enter</b>). In <b>Steps</b>, <b>←</b> / <b>→</b> move through the operators. <b>Alt + N</b> opens the calculator.</span></div>
         <div data-for="todo"><span class="hint"><b>Enter</b> adds the next task, <b>Backspace</b> on an empty one removes it, <b>Alt + ↑/↓</b> or the handle moves it.</span></div>
       </div>
       <div class="todo-view" data-for="todo">
@@ -892,6 +896,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
         </div>
       </div>
       <div class="ex-view" data-for="explore" id="exView" aria-live="polite"></div>
+      <div class="db-view" data-for="db" id="dbView"></div>
       <div data-for="sketch" class="sk-tabs-wrap"><div class="sk-tabs" id="skTabs" role="tablist" aria-label="Sketches"></div></div>
       <div class="stage" id="stage"><canvas id="cv" aria-label="Visualization canvas"></canvas><div class="sk-all" id="skAll" hidden></div><input id="inlineEdit" class="inline-edit" hidden></div>
       <div class="caption"><span class="stepno" id="stepno"></span><span id="msg"></span><span class="cap-actions" id="capActions" hidden><button class="btn" id="skLive">Back to live board</button><button class="btn" id="skRestore">Restore this step</button></span></div>
@@ -904,16 +909,17 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
         <input type="range" id="pScrub" min="0" max="0" value="0" aria-label="Timeline">
         <span class="count" id="pCount">0 / 0</span>
         <label class="speed" for="pSpeed">Speed <input type="range" id="pSpeed" min="0" max="7" step="1"><output id="pSpeedLbl"></output></label>
-        <div class="keys"><span><kbd>Space</kbd> play</span><span><kbd>←</kbd> <kbd>→</kbd> step</span><span><kbd>Home</kbd> <kbd>End</kbd> jump</span><span><kbd>P</kbd> annotate</span><span><kbd>1</kbd>–<kbd>7</kbd> switch workspace</span></div>
+        <div class="keys"><span><kbd>Space</kbd> play</span><span><kbd>←</kbd> <kbd>→</kbd> step</span><span><kbd>Home</kbd> <kbd>End</kbd> jump</span><span><kbd>P</kbd> annotate</span><span><kbd>1</kbd>–<kbd>8</kbd> switch workspace</span></div>
       </div>
     </section>
 
     <aside class="panel">
+      <div data-for="db" id="dbSide" style="display:flex;flex-direction:column;gap:12px;min-width:0"></div>
       <!-- TODO (side card, shown in every other workspace) -->
       <div class="card" id="todoSide">
         <h3>
           <button class="td-collapse" id="tdCollapse" aria-expanded="true" aria-controls="tdSide"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3l3.5 4 3.5-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Todo <span class="td-badge" id="tdSideCount"></span></button>
-          <span class="td-side-act"><select id="tdSideList" aria-label="Todo list"></select><button class="btn" id="tdOpenTab" title="Open this list in the Todo tab (7)">Open</button></span>
+          <span class="td-side-act"><select id="tdSideList" aria-label="Todo list"></select><button class="btn" id="tdOpenTab" title="Open this list in the Todo tab (8)">Open</button></span>
         </h3>
         <div class="td-list td-compact" id="tdSide">
           <form class="td-add"><input placeholder="Add a task…" aria-label="New task" autocomplete="off"><button class="btn">Add</button></form>
@@ -1349,7 +1355,7 @@ function defaultSketch(){
 /* new todo lists are named after the day they were made, e.g. "Tue 24 Nov 2026" */
 function todayName(){ return new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'}); }
 function defaultTodo(){ return {lists:[{id:1,name:todayName(),cat:'',items:[]}],active:1,nextId:2,hideDone:false,panel:{collapsed:false},closedCats:[]}; }
-const MODES=['array','graph','grid','custom','sketch','explore','todo'];
+const MODES=['array','graph','grid','custom','sketch','explore','db','todo'];
 const DEF = {
   mode:'array', speed:3,
   todo:defaultTodo(),
@@ -1359,6 +1365,7 @@ const DEF = {
   grid:defaultGrid(),
   custom:{code:TPL.bubble.code, input:TPL.bubble.input},
   sketch:defaultSketch(),
+  db:{tab:'sql'},
   ink:{array:[],graph:[],grid:[],custom:[]}
 };
 function load(){
@@ -1366,7 +1373,7 @@ function load(){
   try{
     const raw = localStorage.getItem(KEY); if(!raw) return s;
     const o = JSON.parse(raw);
-    for(const k of ['ui','array','graph','grid','custom','ink','sketch','todo']) if(o[k] && typeof o[k]==='object') Object.assign(s[k], o[k]);
+    for(const k of ['ui','array','graph','grid','custom','ink','sketch','todo','db']) if(o[k] && typeof o[k]==='object') Object.assign(s[k], o[k]);
     if(MODES.includes(o.mode)) s.mode=o.mode;
     if(!Array.isArray(s.todo.lists)||!s.todo.lists.length||!s.todo.lists.every(l=>l&&Array.isArray(l.items))) s.todo=defaultTodo();
     if(!s.todo.panel||typeof s.todo.panel!=='object') s.todo.panel={collapsed:false};
@@ -1393,6 +1400,7 @@ let pendingInsert=null;   // #sketch:stack etc. drops that structure on the boar
     else if(!S.graph.nodes.length) Object.assign(S.graph,sampleGraph(),{start:0,target:7}); }
   if(m==='grid'&&['bfs','dfs','dijkstra','astar','greedy'].includes(a)) S.grid.algo=a;
   if(m==='custom'&&TPL[a]){ S.custom.code=TPL[a].code; S.custom.input=TPL[a].input; }
+  if(m==='db'&&['sql','cost','mongo','cypher','xml','norm'].includes(a)) S.db.tab=a;
   if(m==='sketch'&&['array','stack','queue','matrix','list','tree','hash','var','ptr','box','class','interface','note','actor','usecase','lifeline','umlclass','umlseq','frame'].includes(a)) pendingInsert=a;
   try{ history.replaceState(null,'',location.pathname+location.search); }catch(_){}
 })();
@@ -1412,7 +1420,7 @@ function text(t,x,y,{font=`500 12px ${FM}`,color=T.fg,align='center',base='middl
 function pill(t,x,y,fg,bg,border){ ctx.font=`500 11px ${FM}`; const w=ctx.measureText(t).width+10,h=17; rr(x-w/2,y-h/2,w,h,8); ctx.fillStyle=bg; ctx.fill(); if(border){ctx.strokeStyle=border;ctx.lineWidth=1;ctx.stroke();} text(t,x,y+.5,{font:`500 11px ${FM}`,color:fg}); }
 
 /* ---------------- runs & player ---------------- */
-const runs={array:{frames:null,fi:0},graph:{frames:null,fi:0},grid:{frames:null,fi:0},custom:{frames:null,fi:0,logs:[]},sketch:{frames:null,fi:0},todo:{frames:null,fi:0},explore:{frames:null,fi:0}};
+const runs={array:{frames:null,fi:0},graph:{frames:null,fi:0},grid:{frames:null,fi:0},custom:{frames:null,fi:0,logs:[]},sketch:{frames:null,fi:0},todo:{frames:null,fi:0},explore:{frames:null,fi:0},db:{frames:null,fi:0}};
 const cur=()=>runs[S.mode];
 const curFrame=()=>{ const R=cur(); return R.frames?R.frames[R.fi]:null; };
 let playing=false, raf=0, lastT=0, acc=0;
@@ -1728,7 +1736,7 @@ function rebuild(){
 
 /* ---------------- DRAW ---------------- */
 function draw(){
-  if(!W||S.mode==='todo'||S.mode==='explore') return;
+  if(!W||S.mode==='todo'||S.mode==='explore'||S.mode==='db') return;
   if(S.mode==='sketch'){ SK.render(); return; }
   ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
   ctx.fillStyle=T.surface; ctx.fillRect(0,0,W,H);
@@ -1919,7 +1927,7 @@ let pcKey='';
 function pcLines(){ if(S.mode==='array') return (ARR[S.array.algo]||ARR.bubble).pc; if(S.mode==='graph') return GPC[S.graph.algo]; if(S.mode==='grid') return gridPC(S.grid.algo); return []; }
 function fmtVal(v){ if(typeof v==='number') return isFinite(v)?String(Math.round(v*1000)/1000):(v>0?'∞':'−∞'); if(typeof v==='string') return v; const s=JSON.stringify(v); return s&&s.length>120?s.slice(0,118)+'…':String(s); }
 function renderSide(){
-  if(S.mode==='todo'||S.mode==='explore') return;
+  if(S.mode==='todo'||S.mode==='explore'||S.mode==='db') return;
   if(S.mode==='sketch'){ SK.side(); return; }
   const R=cur(), f=curFrame();
   $('#msg').textContent = f? f.msg : (S.mode==='custom'?'Not run yet.':'Editing…');
@@ -2034,7 +2042,7 @@ function setMode(m){
   stopPlay(); hideInline(); S.mode=m;
   $$('.modes button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.mode===m)));
   $$('[data-for]').forEach(el=>el.hidden=el.dataset.for!==m);
-  const flat=m==='todo'||m==='explore';   // no canvas, no player
+  const flat=m==='todo'||m==='explore'||m==='db';   // no canvas, no player
   $('#pcCard').hidden= m==='custom'||m==='sketch'||flat;
   $('#stateCard').hidden= m==='sketch'||flat;
   $('#penBtn').hidden=$('#inkClear').hidden= m==='sketch'||flat;
@@ -2045,6 +2053,7 @@ function setMode(m){
   resize(); TD.render();
   if(m==='todo'){ /* nothing to run */ }
   else if(m==='explore'){ SK.explore(); }
+  else if(m==='db'){ DB.show(); }
   else if(m==='sketch'){ SK.syncRuns(false); SK.props(); if(!S.sketch.fitted){ S.sketch.fitted=true; SK.fit(); } }
   else if(m==='custom'){ if(!runs.custom.frames) runCustom(); }
   else if(!runs[m].frames) rebuild();
@@ -5738,9 +5747,10 @@ document.addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&e.key==='Enter'&&S.mode==='custom'){ e.preventDefault(); runCustom(); return; }
   if(S.mode==='sketch'&&SK.key(e)) return;
   if(S.mode==='explore'&&SK.exKey(e)) return;
+  if(S.mode==='db'&&DB.key(e)) return;
   if(['INPUT','TEXTAREA','SELECT'].includes(tag)) return;
   if(e.metaKey||e.ctrlKey||e.altKey) return;
-  if(S.mode==='explore'&&!/^[1-7]$/.test(e.key)) return;
+  if((S.mode==='explore'||S.mode==='db')&&!/^[1-8]$/.test(e.key)) return;
   if(e.key===' '){ if(tag==='BUTTON') return; e.preventDefault(); playing?stopPlay():startPlay(); }
   else if(e.key==='ArrowRight'){ e.preventDefault(); stopPlay(); go(cur().fi+1); }
   else if(e.key==='ArrowLeft'){ e.preventDefault(); stopPlay(); go(cur().fi-1); }
@@ -5748,8 +5758,20 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='End'){ e.preventDefault(); stopPlay(); go(1e9); }
   else if((e.key==='p'||e.key==='P')&&S.mode!=='todo'&&S.mode!=='explore'){ setPen(!penOn); }
   else if(e.key==='Escape'&&penOn){ setPen(false); }
-  else if(['1','2','3','4','5','6','7'].includes(e.key)){ setMode(MODES[+e.key-1]); }
+  else if(['1','2','3','4','5','6','7','8'].includes(e.key)){ setMode(MODES[+e.key-1]); }
 });
+
+/* ---------------- Database workspace (db/): loads on first use ---------------- */
+const DB=(()=>{
+  let api=null, loading=null;
+  function show(){
+    if(api){ api.show(); return; } if(loading) return;
+    const v=$('#dbView'); v.innerHTML='<p class="db-note" style="padding:14px">Loading the database tools…</p>';
+    loading=import('./db/view.js').then(m=>{ v.innerHTML=''; api=m.mount(v,$('#dbSide'),S.db,{save,toast}); })
+      .catch(e=>{ loading=null; v.innerHTML=`<p class="db-err" style="margin:14px">Couldn't load the database tools: ${esc(e.message)}</p>`; });
+  }
+  return {show, key:e=>!!(api&&api.key(e))};
+})();
 
 /* ---------------- TODO lists ---------------- */
 const TD=(()=>{

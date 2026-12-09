@@ -2,7 +2,9 @@
 importScripts('version.js');
 const VERSION = 'algobench-' + self.APP_VERSION;
 const FILES = [
-  './', './index.html', './guide.html', './version.js', './hl.js', './fonts.css', './manifest.webmanifest',
+  './', './index.html', './guide.html', './version.js', './hl.js', './calc.js', './fonts.css', './manifest.webmanifest',
+  // Database workspace (loads when its tab opens)
+  './db/db.css', './db/view.js', './db/examples.js', './db/sql.js', './db/cost.js', './db/mongo.js', './db/cypher.js', './db/xquery.js', './db/norm.js',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
   './icons/maskable-192.png', './icons/maskable-512.png', './icons/apple-touch-icon.png',
   "./fonts/Inter-latin-ext-UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7W0Q5n-wU.woff2",
@@ -30,10 +32,10 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  // pages, version.js and the seqmap modules: network first, so the code always matches the page
+  // pages, version.js and the seqmap / db modules: network first, so the code always matches the page
   // (the page is network first, so cache-first modules could be one version behind it)
   const path0 = new URL(req.url).pathname;
-  if (req.mode === 'navigate' || path0.endsWith('/version.js') || /\/seqmap\/.*\.js$/.test(path0)) {
+  if (req.mode === 'navigate' || path0.endsWith('/version.js') || /\/(seqmap|db)\/.*\.js$/.test(path0)) {
     e.respondWith((async () => {
       const cache = await caches.open(VERSION);
       try {
