@@ -20,6 +20,10 @@ const EDITORS = {
   xml: [['doc', 'XML document', ''], ['query', 'XPath or XQuery', '']],
   norm: [['text', 'Relation and dependencies', 'R(A, B, C) then A B -> C per line']],
 };
+// syntax colours (hl.js) for each editor, and for code shown in the results
+const LANG = { sql: { setup: 'sql', query: 'sql' }, cost: { stats: 'stats', query: 'sql' }, mongo: { data: 'mongo', query: 'mongo' },
+  cypher: { setup: 'cypher', query: 'cypher' }, xml: { doc: 'xml', query: 'xquery' }, norm: { text: 'fd' } };
+const hl = (s, lang) => self.HL && lang ? self.HL.html(s, lang) : esc(s);
 const OUTS = { sql: [['result', 'Result'], ['steps', 'Steps'], ['plan', 'Plan'], ['tables', 'Tables']], cost: [['plan', 'Plan'], ['order', 'Join order'], ['stats', 'Statistics'], ['formulas', 'Formulas']],
   mongo: [['result', 'Result']], cypher: [['result', 'Result'], ['steps', 'Steps'], ['graph', 'Whole graph']], xml: [['result', 'Result'], ['steps', 'Steps'], ['tree', 'Document']], norm: [['result', 'Analysis']] };
 const INTRO = {
@@ -49,8 +53,8 @@ export function mount(view, side, state, app) {
     view.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab())));
     const eds = EDITORS[tab()];
     edit.innerHTML = eds.map(([f, t, h]) => `<div class="db-ed${eds.length === 1 ? ' solo' : ''}" data-f="${f}"><div class="db-edh"><b>${t}</b><small>${esc(h)}</small>${f === eds[eds.length - 1][0] ? '<button class="btn primary db-run" data-act="run" title="Run (⌘/Ctrl + Enter)">Run <kbd>⌘↵</kbd></button>' : ''}${f === 'stats' ? '<button class="btn" data-act="measure" title="Take sizes and distinct values from the SQL tab\'s tables">From SQL data</button>' : ''}</div>
-      <textarea class="db-ta" data-f="${f}" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="${t}"></textarea></div>`).join('');
-    edit.querySelectorAll('textarea').forEach(ta => ta.value = state[tab()][ta.dataset.f] ?? '');
+      <div class="db-code"><pre class="db-hl" aria-hidden="true"></pre><textarea class="db-ta" data-f="${f}" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="${t}"></textarea></div></div>`).join('');
+    edit.querySelectorAll('textarea').forEach(ta => { ta.value = state[tab()][ta.dataset.f] ?? ''; paint(ta); });
     otabs.innerHTML = OUTS[tab()].length > 1 ? OUTS[tab()].map(([k, l]) => `<button role="tab" data-out="${k}" aria-selected="${k === out()}">${l}</button>`).join('') : '';
     otabs.hidden = OUTS[tab()].length < 2;
     renderSide();
@@ -62,10 +66,13 @@ export function mount(view, side, state, app) {
     const cheat = { sql: EX.SQL_CHEAT, mongo: EX.MONGO_CHEAT, cypher: EX.CYPHER_CHEAT, xml: EX.XML_CHEAT, norm: EX.NORM_CHEAT }[t];
     side.innerHTML = `<div class="card"><h3>${TABS.find(x => x[0] === t)[1]}</h3><p class="small muted db-intro">${INTRO[t]}</p></div>
       <div class="card"><h3>Examples <button class="btn db-mini" data-act="reset" title="Put back the example data">Reset data</button></h3><div class="db-exs">${exs.map((e, i) => `<button type="button" class="db-ex" data-ex="${i}"><b>${esc(e.name)}</b><small>${esc(e.d)}</small></button>`).join('')}</div></div>
-      ${cheat ? `<div class="card"><h3>Cheat sheet <small class="muted">click to insert</small></h3><div class="db-cheat">${cheat.map(([a, b]) => `<button type="button" data-ins="${esc(t === 'xml' || t === 'norm' ? a : b)}"><code>${esc(a)}</code>${t === 'xml' || t === 'norm' ? `<small>${esc(b)}</small>` : ''}</button>`).join('')}</div></div>` : ''}
+      ${cheat ? `<div class="card"><h3>Cheat sheet <small class="muted">click to insert</small></h3><div class="db-cheat">${cheat.map(([a, b]) => `<button type="button" data-ins="${esc(t === 'xml' || t === 'norm' ? a : b)}"><code>${hl(a, LANG[t].query || LANG[t].text)}</code>${t === 'xml' || t === 'norm' ? `<small>${esc(b)}</small>` : ''}</button>`).join('')}</div></div>` : ''}
       ${t === 'cost' ? `<div class="card"><h3>Statistics format</h3><pre class="db-pre small">${esc(STATS_HELP)}</pre></div>` : ''}
       <div class="card"><h3>Calculator</h3><p class="small muted" style="margin:0">Press <kbd>Alt</kbd>+<kbd>N</kbd> anywhere (or Calc at the top) for a calculator with <code>log(x, b)</code>, <code>blocks(n, l, B)</code>, <code>bnlj(br, bs, M)</code> and more.</p></div>`;
   }
+  // the coloured copy under the (transparent) textarea; it follows the textarea's scroll
+  function paint(ta) { const pre = ta.previousElementSibling; if (!pre) return; pre.innerHTML = hl(ta.value, LANG[tab()][ta.dataset.f]) + '\n '; pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; }
+  edit.addEventListener('scroll', e => { const ta = e.target; if (ta.classList?.contains('db-ta')) { const pre = ta.previousElementSibling; pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; } }, true);
   function setOut(o) { state.out[tab()] = o; app.save(); otabs.querySelectorAll('[data-out]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.out === o))); renderOut(); }
 
   /* ---------- running ---------- */
@@ -122,7 +129,7 @@ export function mount(view, side, state, app) {
     let h = r.setupErr.length ? `<div class="db-err"><b>The tables did not load:</b> ${esc(r.setupErr[0].msg)}<br><small>${esc(firstLine(r.setupErr[0].text))}</small></div>` : '';
     const q = r.results[sel.sqlQ];
     if (o === 'result') {
-      h += r.results.map((x, i) => `<section class="db-block${i === sel.sqlQ ? ' on' : ''}"><div class="db-bh"><code>${esc(firstLine(x.text))}</code>${x.kind === 'rows' && !x.explain ? `<small>${x.rel.rows.length} row${x.rel.rows.length === 1 ? '' : 's'} · ${x.ms < 1 ? '<1' : Math.round(x.ms)} ms</small><span class="db-bb"><button class="btn db-mini" data-sq="${i}" data-go="steps">Steps</button><button class="btn db-mini" data-sq="${i}" data-go="plan">Plan</button><button class="btn db-mini" data-sq="${i}" data-act="tocost" title="Estimate its disk cost in the Query cost tab">Cost</button></span>` : ''}</div>
+      h += r.results.map((x, i) => `<section class="db-block${i === sel.sqlQ ? ' on' : ''}"><div class="db-bh"><code>${hl(firstLine(x.text), 'sql')}</code>${x.kind === 'rows' && !x.explain ? `<small>${x.rel.rows.length} row${x.rel.rows.length === 1 ? '' : 's'} · ${x.ms < 1 ? '<1' : Math.round(x.ms)} ms</small><span class="db-bb"><button class="btn db-mini" data-sq="${i}" data-go="steps">Steps</button><button class="btn db-mini" data-sq="${i}" data-go="plan">Plan</button><button class="btn db-mini" data-sq="${i}" data-act="tocost" title="Estimate its disk cost in the Query cost tab">Cost</button></span>` : ''}</div>
         ${x.kind === 'error' ? errBox(x.msg) : x.kind === 'ok' ? `<div class="db-ok">${esc(x.msg)}</div>` : x.explain ? planTree(x.plan) : relTable(x.rel)}</section>`).join('');
       if (!r.results.length) h += '<p class="db-note">Write a query and press Run.</p>';
       return h;
@@ -253,7 +260,7 @@ export function mount(view, side, state, app) {
     if (r.err) return errBox(r.err);
     let h = `<div class="db-bar"><span class="seg"><button data-act="mview" data-v="docs" aria-pressed="${state.mongo.view !== 'table'}">Documents</button><button data-act="mview" data-v="table" aria-pressed="${state.mongo.view === 'table'}">Table</button></span><small class="muted">${Object.entries(r.m.data).map(([k, v]) => `${esc(k)}: ${v.length}`).join(' · ')}</small></div>`;
     h += r.outs.map((o, i) => {
-      const head = o.src ? `<div class="db-bh"><code>${esc(firstLine(o.src))}</code>${o.kind === 'docs' || o.kind === 'pipeline' ? `<small>${o.value.length} document${o.value.length === 1 ? '' : 's'}</small>` : ''}</div>` : '';
+      const head = o.src ? `<div class="db-bh"><code>${hl(firstLine(o.src), 'mongo')}</code>${o.kind === 'docs' || o.kind === 'pipeline' ? `<small>${o.value.length} document${o.value.length === 1 ? '' : 's'}</small>` : ''}</div>` : '';
       if (o.kind === 'error') return `<section class="db-block">${errBox(o.msg)}</section>`;
       if (o.kind === 'print') return `<pre class="db-print">${esc(o.value)}</pre>`;
       if (o.kind === 'docs') return `<section class="db-block">${head}${docsView(o.value, i)}</section>`;
@@ -298,7 +305,7 @@ export function mount(view, side, state, app) {
         <div class="db-graph" data-g="step:${k}"></div>${table(st.cols, st.sample.map(rw => rw.map(v => v)), { cell: v => cyCell(v), max: 50 })}</div></div>`;
     }
     h += r.results.map((x, i) => {
-      const head = `<div class="db-bh"><code>${esc(firstLine(x.text))}</code>${x.kind === 'rows' ? `<small>${x.rows.length} row${x.rows.length === 1 ? '' : 's'} · ${x.dbHits} db hits</small><span class="db-bb"><button class="btn db-mini" data-cq="${i}">Steps</button></span>` : ''}</div>`;
+      const head = `<div class="db-bh"><code>${hl(firstLine(x.text), 'cypher')}</code>${x.kind === 'rows' ? `<small>${x.rows.length} row${x.rows.length === 1 ? '' : 's'} · ${x.dbHits} db hits</small><span class="db-bb"><button class="btn db-mini" data-cq="${i}">Steps</button></span>` : ''}</div>`;
       if (x.kind === 'error') return `<section class="db-block">${head}${errBox(x.msg)}</section>`;
       if (x.kind === 'ok') return `<section class="db-block">${head}<div class="db-ok">${esc(x.msg)}</div></section>`;
       return `<section class="db-block">${head}${x === last ? `<div class="db-graph" data-g="res:${i}"></div>` : ''}${x.msg ? `<div class="db-ok">${esc(x.msg)}</div>` : ''}${table(x.cols, x.rows, { cell: cyCell, rowAttr: j => ` data-crow="${i}:${j}"${sel.cyRow === `${i}:${j}` ? ' class="on"' : ''}` })}</section>`;
@@ -363,15 +370,15 @@ export function mount(view, side, state, app) {
     if (o === 'tree') return h + (r.doc ? `<p class="db-note">${pickStep ? `Highlighted: the nodes after <code>${esc(pickStep.src)}</code>.` : 'Highlighted: the nodes in the result.'}</p><div class="db-xtree">${xtree(r.doc, hitSet)}</div>` : '');
     if (o === 'steps') {
       if (!traces.length) return h + '<p class="db-note">Steps show up for path expressions (like //book[price &gt; 30]/title) and FLWOR expressions.</p>';
-      return h + traces.map((t, ti) => `<div class="db-sec"><h4>${t.kind === 'path' ? 'Path' : 'FLWOR'} <code>${esc(t.src.length > 80 ? t.src.slice(0, 80) + '…' : t.src)}</code></h4><ol class="db-xsteps">${t.steps.map((s, si) => { const gi = allSteps.findIndex(x => x.ti === ti && x.si === si);
-        return `<li class="${gi === sel.xmlStep ? 'on' : ''}" data-xs="${gi}"><code>${esc(s.src)}</code><small>${s.nodes ? `${s.nodes.length} node${s.nodes.length === 1 ? '' : 's'}${s.note ? ' · ' + esc(s.note) : ''}` : `${s.tuples} ${s.note ? esc(s.note) : 'tuple' + (s.tuples === 1 ? '' : 's')}`}</small>${s.sample && s.sample.length && gi === sel.xmlStep ? table(Object.keys(s.sample[0] || {}).map(k => '$' + k), s.sample.map(x => Object.values(x)), { max: 8 }) : ''}</li>`; }).join('')}</ol></div>`).join('')
+      return h + traces.map((t, ti) => `<div class="db-sec"><h4>${t.kind === 'path' ? 'Path' : 'FLWOR'} <code>${hl(t.src.length > 80 ? t.src.slice(0, 80) + '…' : t.src, 'xquery')}</code></h4><ol class="db-xsteps">${t.steps.map((s, si) => { const gi = allSteps.findIndex(x => x.ti === ti && x.si === si);
+        return `<li class="${gi === sel.xmlStep ? 'on' : ''}" data-xs="${gi}"><code>${hl(s.src, 'xquery')}</code><small>${s.nodes ? `${s.nodes.length} node${s.nodes.length === 1 ? '' : 's'}${s.note ? ' · ' + esc(s.note) : ''}` : `${s.tuples} ${s.note ? esc(s.note) : 'tuple' + (s.tuples === 1 ? '' : 's')}`}</small>${s.sample && s.sample.length && gi === sel.xmlStep ? table(Object.keys(s.sample[0] || {}).map(k => '$' + k), s.sample.map(x => Object.values(x)), { max: 8 }) : ''}</li>`; }).join('')}</ol></div>`).join('')
         + (pickStep && pickStep.nodes ? `<div class="db-sec"><h4>Nodes after <code>${esc(pickStep.src)}</code></h4><div class="db-xtree">${xtree(r.doc, hitSet)}</div></div>` : '<p class="db-note">Click a path step to see its nodes in the document.</p>');
     }
     if (!r.r) return h;
     const items = r.r.result;
     return h + `<div class="db-bh"><small>${items.length} item${items.length === 1 ? '' : 's'} · ${r.r.ms} ms</small></div>` + (items.length ? `<ol class="db-xres">${items.slice(0, 300).map(v => `<li><pre class="db-doc">${xmlHl(itemText(v))}</pre>${xIsNode(v) && v.type === 'elem' ? `<small>${esc(pathOf(v))}</small>` : ''}</li>`).join('')}</ol>` : '<p class="db-note">The result is empty.</p>');
   }
-  const xmlHl = s => esc(s).replace(/(&lt;\/?)([\w.:-]+)/g, '$1<span class="db-xn">$2</span>').replace(/([\w.:-]+)=(&quot;[^&]*&quot;|"[^"]*")/g, '<span class="db-xa">$1</span>=<span class="db-s">$2</span>');
+  const xmlHl = s => hl(s, 'xml');   // results: XML nodes, or plain values (no tags, so nothing to colour)
   const pathOf = n => { const p = []; for (let x = n; x && x.type === 'elem'; x = x.parent) { const sib = x.parent ? x.parent.children.filter(c => c.type === 'elem' && c.name === x.name) : [x]; p.unshift(x.name + (sib.length > 1 ? `[${sib.indexOf(x) + 1}]` : '')); } return n.parent && n.parent.type !== 'doc' && !p.length ? '' : '/' + p.join('/'); };
   function xtree(n, hit) {
     if (n.type === 'doc') return n.children.map(c => xtree(c, hit)).join('');
@@ -435,7 +442,7 @@ export function mount(view, side, state, app) {
     if (a === 'form') { (state.cost.forms = state.cost.forms || {}).pick = e.target.value; app.save(); renderOut(); }
   });
   view.addEventListener('input', e => {
-    const ta = e.target.closest('textarea.db-ta'); if (ta) { state[tab()][ta.dataset.f] = ta.value; app.save(); return; }
+    const ta = e.target.closest('textarea.db-ta'); if (ta) { state[tab()][ta.dataset.f] = ta.value; paint(ta); app.save(); return; }
     const fv = e.target.dataset.fv; if (fv) { const fs = state.cost.forms = state.cost.forms || {}; fs[(fs.pick || 'bnlj') + '.' + fv] = e.target.value; app.save();
       const k = fs.pick || 'bnlj'; const f = FORMS.find(x => x[0] === k); const box = res.querySelector('.db-fout'); if (!f || !box) return;
       const vals = Object.fromEntries(f[2].map(([n, , d]) => [n, Number(fs[k + '.' + n] ?? d)])); const S = R.cost.S;
@@ -444,7 +451,7 @@ export function mount(view, side, state, app) {
   view.addEventListener('keydown', e => {
     const ta = e.target.closest('textarea.db-ta');
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); syncFields(); runTab(); return; }
-    if (ta && e.key === 'Tab' && !e.shiftKey && !e.altKey && !e.metaKey && !e.ctrlKey) { e.preventDefault(); const s = ta.selectionStart; ta.setRangeText('  ', s, ta.selectionEnd, 'end'); state[tab()][ta.dataset.f] = ta.value; app.save(); }
+    if (ta && e.key === 'Tab' && !e.shiftKey && !e.altKey && !e.metaKey && !e.ctrlKey) { e.preventDefault(); const s = ta.selectionStart; ta.setRangeText('  ', s, ta.selectionEnd, 'end'); state[tab()][ta.dataset.f] = ta.value; paint(ta); app.save(); }
     if (ta || ['INPUT', 'SELECT'].includes(e.target.tagName)) e.stopPropagation();   // typing never triggers the app's shortcuts
   });
   side.addEventListener('click', e => {
@@ -452,7 +459,7 @@ export function mount(view, side, state, app) {
     if (ex) { const list = { sql: EX.SQL_EXAMPLES, cost: EX.COST_EXAMPLES, mongo: EX.MONGO_EXAMPLES, cypher: EX.CYPHER_EXAMPLES, xml: EX.XML_EXAMPLES, norm: EX.NORM_EXAMPLES }[t]; const x = list[+ex.dataset.ex];
       if (t === 'norm') state.norm.text = x.t; else state[t].query = x.q; app.save(); render(); runTab(); return; }
     const ins = e.target.closest('[data-ins]'); if (ins) { const f = t === 'norm' ? 'text' : 'query'; const ta = edit.querySelector(`textarea[data-f="${f}"]`); if (!ta) return;
-      const s = ta.selectionStart, txt = ins.dataset.ins; ta.focus(); ta.setRangeText(txt, s, ta.selectionEnd, 'end'); state[t][f] = ta.value; app.save(); return; }
+      const s = ta.selectionStart, txt = ins.dataset.ins; ta.focus(); ta.setRangeText(txt, s, ta.selectionEnd, 'end'); state[t][f] = ta.value; paint(ta); app.save(); return; }
     const b = e.target.closest('[data-act="reset"]'); if (b) { const d = DEFAULTS[t]; for (const [k, v] of Object.entries(d)) if (k !== 'query') state[t][k] = v; if (t === 'norm') state.norm.text = d.text; app.save(); render(); runTab(); app.toast('Example data restored'); }
   });
   function syncFields() { edit.querySelectorAll('textarea.db-ta').forEach(ta => state[tab()][ta.dataset.f] = ta.value); app.save(); }
