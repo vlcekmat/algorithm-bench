@@ -355,7 +355,12 @@ svg.hot .mp-e{opacity:.1}svg.hot .mp-e.on{opacity:1;stroke:var(--accent)}svg.hot
 .rv-strip{border-top:1px dashed var(--line);padding-top:8px;font-size:12px;color:var(--muted)}
 .rv-fhead h2 .dir{color:var(--muted);font-weight:400;font-size:14px}.rv-fhead h2 .fn{display:inline-block;overflow-wrap:anywhere}.rv-stale{color:var(--cmp);font-weight:600}.rv-here .ex-m,.rv-here .ex-t{font-size:12px;padding:1px 5px}
 .rv-conv{display:flex;flex-direction:column;gap:8px}.rv-conv .rv-thr{margin:2px 0 0}
-.rv-diff{font:12.5px/1.6 var(--f-mono);border:1px solid var(--line);border-radius:10px;overflow:auto;background:var(--surface);flex:none}
+.rv-diff{font:12.5px/1.6 var(--f-mono);border:1px solid var(--line);border-radius:10px;overflow-x:auto;overflow-y:hidden;background:var(--surface);flex:none}
+/* reading mode: the code takes the whole Explore area; the file list, side panel, where-am-I strip and the help line step aside */
+.ex-view.rv-read .ex-body{grid-template-columns:minmax(0,1fr)!important;gap:0}.ex-view.rv-read .ex-body>.ex-col:not(.ex-center){display:none}
+.ex-view.rv-read .rv-where{display:none}.stage-wrap:has(.ex-view.rv-read) .toolbar [data-for="explore"]{display:none}.stage-wrap:has(.ex-view.rv-read) .toolbar:not(:has(>div:not([data-for="explore"]):not([hidden]) *)){padding:0;min-height:0;border:0}
+.ex-view.rv-read .rv-diff{font-size:13.5px}.ex-view.rv-read .rv-fhead .rv-here{display:none}
+.rv-fhead .rv-chg>summary{cursor:pointer;color:var(--muted);font-size:13px;list-style:none}.rv-fhead .rv-chg>summary::before{content:'▸ ';font-size:10px}.rv-fhead .rv-chg[open]>summary::before{content:'▾ '}
 .rv-l{display:flex;white-space:pre-wrap;position:relative;cursor:text}.rv-l .c{flex:1;min-width:0;overflow-wrap:anywhere;padding-left:3ch;text-indent:-3ch}
 .rv-l .o,.rv-l .n{flex:none;width:44px;text-align:right;padding-right:8px;color:var(--muted);user-select:none;font-size:11.5px}
 .rv-l .g{flex:none;width:22px;color:var(--muted);user-select:none;text-align:center}
@@ -871,7 +876,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
           <button class="ib-s" id="skClearTb" title="Clear the board (⌘Z brings it back)" aria-label="Clear board"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5"/></svg></button>
         </div>
         <div data-for="custom"><span class="hint">Write <code>run(data, step)</code>, press <b>Run</b>. Every <code>step()</code> call becomes a frame.</span></div>
-        <div data-for="explore"><span class="hint">Click any method or type to go to it. <b>/</b> or <b>Ctrl K</b> search (<b>#</b> text in code), <b>p</b> pin, <b>f</b> find usages, a folder in a path shows only that folder (its file name opens the file). <b>[</b> / <b>]</b> (or <b>Alt + ←</b> / <b>→</b>) go back and forward. Arrows move the cursor, <b>Enter</b> opens, <b>?</b> all keys. Reviewing a merge request or Claude's code: <b>n</b> does the next step, <b>u</b> line understood, <b>q</b> question, <b>}</b> / <b>{</b> next / previous file, <b>v</b> viewed, <b>c</b> note, <b>r</b> summary.</span></div>
+        <div data-for="explore"><span class="hint">Click any method or type to go to it. <b>/</b> or <b>Ctrl K</b> search (<b>#</b> text in code), <b>p</b> pin, <b>f</b> find usages, a folder in a path shows only that folder (its file name opens the file). <b>[</b> / <b>]</b> (or <b>Alt + ←</b> / <b>→</b>) go back and forward. Arrows move the cursor, <b>Enter</b> opens, <b>?</b> all keys. Reviewing a merge request or Claude's code: <b>n</b> does the next step, <b>u</b> line understood, <b>q</b> question, <b>}</b> / <b>{</b> next / previous file, <b>w</b> reading mode, <b>v</b> viewed, <b>c</b> note, <b>r</b> summary.</span></div>
         <div data-for="todo"><span class="hint"><b>Enter</b> adds the next task, <b>Backspace</b> on an empty one removes it, <b>Alt + ↑/↓</b> or the handle moves it.</span></div>
       </div>
       <div class="todo-view" data-for="todo">
@@ -4552,6 +4557,7 @@ const SK=(()=>{
       const archMode=()=>ui.exArch||'folders';
       // a card's full class list is built when it is opened, not with the page
       let lazyAll=new Map();
+      view.addEventListener('toggle',e=>{ if(e.target.classList&&e.target.classList.contains('rv-chg')){ ui.rvChgOpen=e.target.open; save(); } },true);
       view.addEventListener('toggle',e=>{ const d=e.target; if(!d.open||!d.dataset||!d.dataset.lazy) return; const x=lazyAll.get(d.dataset.lazy), box=d.querySelector('.ex-list'); if(!x||!box||box.childElementCount) return;
         box.innerHTML=ROLES6.map(r=>{ const ts=x.types.filter(t=>t.role===r); return ts.length?`<div class="small muted">${esc(RN[r])}</div>`+ts.map(t=>tLink(t.id,t.name)).join(''):''; }).join(''); },true);
       function folderMapHtml(){ const g=SQ.graph, S=scope(), f=flt();
@@ -5247,9 +5253,10 @@ const SK=(()=>{
         const s=seenF(F), i=R.files.indexOf(F), prev=R.files[i-1], next=R.files[i+1], nu=nextUnseen(F), d=F.path.slice(0,F.path.lastIndexOf('/')+1);
         const head=`<div class="ex-head rv-fhead"><div class="meta"><span>File ${i+1} of ${R.files.length}</span>${F.status!=='modified'?`<span class="ex-chip">${F.status==='added'?'new file':F.status==='deleted'?'deleted':'moved from '+esc(cut(F.old,60))}</span>`:''}${F.test?'<span class="ex-chip">test</span>':''}<span class="rv-a">+${F.add}</span><span class="rv-d">−${F.del}</span>${s==='stale'?'<span class="rv-stale">changed since you viewed it</span>':''}${!F.code?'<span>not analyzed (not Java, Kotlin, Python, C++, JavaScript or TypeScript)</span>':F.test?'<span>tests are not analyzed</span>':''}</div>
           <h2>${pathHtml(F.path,null,{big:true})}</h2>
-          ${F.methods.length||F.types.length?`<div class="meta rv-here"><span>Changed here:</span>${F.types.map(x=>{ const T=SQ.graph.types.get(x.id); return T?tLink(x.id,T.name)+tag(x.k):''; }).join('')}${F.methods.map(x=>mLink(mRef(x.id))).join('')}</div>`:''}
+          ${(()=>{ const n=F.methods.length+F.types.length; if(!n) return ''; const list=`<div class="meta rv-here">${n<=4?'<span>Changed here:</span>':''}${F.types.map(x=>{ const T=SQ.graph.types.get(x.id); return T?tLink(x.id,T.name)+tag(x.k):''; }).join('')}${F.methods.map(x=>mLink(mRef(x.id))).join('')}</div>`;
+            return n<=4?list:`<details class="rv-chg"${ui.rvChgOpen?' open':''}><summary>Changed here: ${n} ${n===1?'type or method':'types and methods'}</summary>${list}</details>`; })()}
           <div class="rv-fbar">${SQ.bp?bpFileBar(F):''}<button class="btn${s==='yes'?' on':''}"${SQ.bp?' hidden':''} data-act="viewed" title="${ckTitle(s)} (v)">${s==='yes'?'✓ Viewed':'Mark viewed'}</button>${SQ.bp?'':s!=='yes'&&nu?`<button class="btn primary" data-act="viewednext" title="Mark this file viewed and open ${esc(nu.path)}">Viewed, next file →</button>`:s==='yes'&&nu?`<button class="btn primary" data-f="${esc(nu.path)}" title="${esc(nu.path)} (n)">Next unviewed →</button>`:''}<span class="sp"></span>
-            <button class="btn" ${prev?`data-f="${esc(prev.path)}"`:'disabled'} title="Previous file ([)">‹ Previous</button><button class="btn" ${next?`data-f="${esc(next.path)}"`:'disabled'} title="Next file (])">Next ›</button>${F.src?`<button class="btn" data-act="whole" aria-pressed="${!!EX.whole}" title="Show every line of the file, or only the changes">${EX.whole?'Changes only':'Whole file'}</button>`:''}</div></div>`;
+            <button class="btn" ${prev?`data-f="${esc(prev.path)}"`:'disabled'} title="Previous file ([)">‹ Previous</button><button class="btn" ${next?`data-f="${esc(next.path)}"`:'disabled'} title="Next file (])">Next ›</button>${F.src?`<button class="btn" data-act="whole" aria-pressed="${!!EX.whole}" title="Show every line of the file, or only the changes">${EX.whole?'Changes only':'Whole file'}</button>`:''}<button class="btn" data-act="rvread" aria-pressed="${!!ui.rvRead}" title="Give the code the whole Explore area (w)">${ui.rvRead?'⤡ Normal view':'⤢ Reading mode'}</button></div></div>`;
         if(!rvSt().read){ rvSt().read=true; rvSave(); }   // opening a file means the overview is done
         const sm=fileSideM(F), ids=fileMethodIds(F);
         const pick=sideTab()!=='info'&&ids.length>1?`<label class="small rv-pick">Method <select data-sidepick aria-label="Method to draw">${ids.map(x=>`<option value="${esc(x)}"${x===sm?' selected':''}>${esc(mRef(x).display)}${SQ.changes.methods.get(x)?' ('+(SQ.changes.methods.get(x)==='added'?'new':'changed')+')':''}</option>`).join('')}</select></label>`:'';
@@ -5468,6 +5475,7 @@ const SK=(()=>{
         else if(f.k==='u') v=usagesView(f.id);
         else v=typeView(f.id);
         const sideCls=f&&(f.k==='m'||(f.k==='f'&&rv()&&rv().byPath.has(f.id)))&&sideTab()!=='info'?' side-dg'+(ui.exWide?' side-wide':''):'';
+        view.classList.toggle('rv-read',!!(ui.rvRead&&f&&f.k==='f'&&rv()&&rv().byPath.has(f.id)));
         view.innerHTML=bar+rvTopHtml()+(f?`<div class="ex-body${sideCls}"><div class="ex-col">${v.l}</div><div class="ex-col ex-center">${v.c}</div><div class="ex-col">${v.r}</div></div>`:`<div class="ex-body" style="grid-template-columns:1fr"><div class="ex-col ex-center">${v.c}</div></div>`);
         const c=view.querySelector('.ex-center'); if(c){ c.scrollTop=prevScroll; const h=c.querySelector('.hl'); if(h&&top) h.scrollIntoView({block:'center'}); }
         const on=view.querySelector('.rv-file.on'); if(on&&top) on.scrollIntoView({block:'nearest'});
@@ -5551,7 +5559,7 @@ const SK=(()=>{
           <div class="kbh-sec"><h4>Move</h4><div class="kbh-grid">${K('← ↑ → ↓','the cursor to the nearest thing that way (or h j k l)')}${K('Tab / Shift Tab','next / previous in reading order')}${K('Enter','open it (a line of code: what it calls)')}${K('Shift Enter','a line of code: the method it is in')}${K('Esc','hide the cursor')}</div></div>
           <div class="kbh-sec"><h4>Go</h4><div class="kbh-grid">${K('[ / ]','back / forward (also Alt ← / →, Backspace back)')}${K('o','overview')}${K('/ or Ctrl K','search')}${K('f','usages of what the cursor is on (or of this page)')}${K('p','pin this page')}</div></div>
           <div class="kbh-sec"><h4>This page</h4><div class="kbh-grid">${K('t / Shift T','next / previous tab')}${K('m','fold or open the map (class page)')}${K('a','architecture: Folders ↔ Layers (overview)')}</div></div>
-          <div class="kbh-sec"><h4>Review</h4><div class="kbh-grid">${K('n','the next step')}${K('u / q / c','line understood / question / note (on the cursor\'s line)')}${K('} / {','next / previous file')}${K('v','viewed')}${K('r','summary')}</div></div>
+          <div class="kbh-sec"><h4>Review</h4><div class="kbh-grid">${K('n','the next step')}${K('u / q / c','line understood / question / note (on the cursor\'s line)')}${K('} / {','next / previous file')}${K('w','reading mode: the code takes the whole area (Esc leaves)')}${K('v','viewed')}${K('r','summary')}</div></div>
         </div><p class="small muted">Press <kbd>?</kbd> or Esc to close.</p></div>`;
         d.addEventListener('click',e=>{ if(e.target===d) kbHelp(false); });
         document.body.appendChild(d); }
@@ -5593,6 +5601,9 @@ const SK=(()=>{
         if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)||e.target.isContentEditable||e.metaKey||e.ctrlKey||e.altKey) return false;
         // [ ] back and forward, like Alt + ← / →
         if(e.key==='['||e.key===']'){ e.preventDefault(); if(e.key==='[') back(); else fwd(); return true; }
+        // w: reading mode on a file of the review (the code takes the whole Explore area)
+        if(e.key==='w'&&EX.focus&&EX.focus.k==='f'&&rv()&&rv().byPath.has(EX.focus.id)){ e.preventDefault(); ui.rvRead=!ui.rvRead; save(); render(); toast(ui.rvRead?'Reading mode: w or Esc to leave':'Normal view'); return true; }
+        if(e.key==='Escape'&&ui.rvRead&&!EX.ned&&view.classList.contains('rv-read')){ ui.rvRead=false; save(); render(); return true; }
         // review keys: } { files, n next unviewed, v viewed, c note, r the summary
         const R=rv(); if(!R) return false; const f=EX.focus, F=f&&f.k==='f'?R.byPath.get(f.id):null;
         if(KB.on&&KB.el&&KB.el.isConnected&&['u','q','c'].includes(e.key)){ if(KB.el.dataset.rk) EX.hl=KB.el.dataset.rk; else if(KB.el.dataset.cl) EX.hl=+KB.el.dataset.cl; }
@@ -5655,6 +5666,7 @@ const SK=(()=>{
         else if(a==='viewed'||a==='viewednext'){ const F=rv()&&rv().byPath.get(EX.focus.id); if(!F) return; const was=seenF(F)==='yes';
           if(a==='viewed'){ toggleF(F); render(); } else { if(!was) toggleF(F); const n=nextUnseen(F); if(n) go({k:'f',id:n.path}); else { go({k:'rv',id:'rv'}); toast('Every file viewed: time for the verdict'); } } }
         else if(a==='whole'){ EX.whole=!EX.whole; render(); }
+        else if(a==='rvread'){ ui.rvRead=!ui.rvRead; save(); render(); }
         else if(a==='note') noteHere();
         else if(a==='rvcopy') rvCopy();
         else if(a==='bpask') bpAsk();
