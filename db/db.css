@@ -9,10 +9,11 @@
 .db-ed{display:flex;flex-direction:column;min-height:0;flex:1}
 .db-ed+.db-ed{border-top:1px solid var(--line)}
 .db-ed[data-f=query],.db-ed[data-f=stats]{flex:1.1}
-.db-edh{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--surface-2);border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
+.db-edh{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--surface-2);border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
 .db-edh b{font:600 11px var(--f-ui);text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
 .db-edh small{color:var(--muted);font-size:11.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .db-edh .btn{padding:4px 10px;font-size:12px}
+.db-imp{position:relative}.db-sp{flex:1}.db-edh small{flex-basis:0}.db-ed.solo .db-edh small{visibility:hidden;padding:0}.db-ed.solo .db-edh{column-gap:6px}.db-edh .btn.db-rb{padding:3px 8px;font-size:14px;line-height:1}.db-keep{display:inline-flex;align-items:center;gap:5px;font:12px var(--f-ui);color:var(--muted);cursor:pointer;white-space:nowrap}.db-keep input{accent-color:var(--accent)}
 .db-run kbd{font:500 10px var(--f-mono);opacity:.75}
 /* editors: a transparent textarea over its coloured copy (same font, padding and scroll) */
 .db-code{position:relative;flex:1;min-height:110px;display:flex;background:var(--surface)}

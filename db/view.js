@@ -23,7 +23,11 @@ const EDITORS = {
 // syntax colours (hl.js) for each editor, and for code shown in the results
 const LANG = { sql: { setup: 'sql', query: 'sql' }, cost: { stats: 'stats', query: 'sql' }, mongo: { data: 'mongo', query: 'mongo' },
   cypher: { setup: 'cypher', query: 'cypher' }, xml: { doc: 'xml', query: 'xquery' }, norm: { text: 'fd' } };
-const hl = (s, lang) => self.HL && lang ? self.HL.html(s, lang) : esc(s);
+const hl = (s, lang) => self.HL && lang && s.length < 200000 ? self.HL.html(s, lang) : esc(s);   // a big imported script: no colours, it stays fast
+// tabs whose data can be kept between runs: the field that builds it; what a file you import may be
+const SETUP = { sql: 'setup', mongo: 'data', cypher: 'setup' };
+const ACCEPT = { sql: '.sql,.txt', cost: '.txt,.sql', mongo: '.json,.js,.txt', cypher: '.cypher,.cql,.txt', xml: '.xml,.xq,.xquery,.xpath,.txt', norm: '.txt' };
+const BIG = 1500000;   // larger than this, an imported script stays in memory only (the browser's storage would overflow)
 const OUTS = { sql: [['result', 'Result'], ['steps', 'Steps'], ['plan', 'Plan'], ['tables', 'Tables']], cost: [['plan', 'Plan'], ['order', 'Join order'], ['stats', 'Statistics'], ['formulas', 'Formulas']],
   mongo: [['result', 'Result']], cypher: [['result', 'Result'], ['steps', 'Steps'], ['graph', 'Whole graph']], xml: [['result', 'Result'], ['steps', 'Steps'], ['tree', 'Document']], norm: [['result', 'Analysis']] };
 const INTRO = {
@@ -40,6 +44,7 @@ export function mount(view, side, state, app) {
   if (!TABS.some(t => t[0] === state.tab)) state.tab = 'sql';
   state.out = state.out || {};
   const R = {};            // last results per tab
+  const K = {};            // keep mode: the database built once per tab, { eng, src, setupErr }
   const sel = { sqlQ: -1, sqlStep: 0, cyStep: -1, cyRow: -1, xmlStep: -1, mongoStage: {}, costNode: null, costAlt: false, open: new Set() };
   const tab = () => state.tab;
   const out = () => { const o = state.out[tab()]; return OUTS[tab()].some(x => x[0] === o) ? o : OUTS[tab()][0][0]; };
@@ -52,13 +57,13 @@ export function mount(view, side, state, app) {
   function render() {
     view.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab())));
     const eds = EDITORS[tab()];
-    edit.innerHTML = eds.map(([f, t, h]) => `<div class="db-ed${eds.length === 1 ? ' solo' : ''}" data-f="${f}"><div class="db-edh"><b>${t}</b><small>${esc(h)}</small>${f === eds[eds.length - 1][0] ? '<button class="btn primary db-run" data-act="run" title="Run (⌘/Ctrl + Enter)">Run <kbd>⌘↵</kbd></button>' : ''}${f === 'stats' ? '<button class="btn" data-act="measure" title="Take sizes and distinct values from the SQL tab\'s tables">From SQL data</button>' : ''}</div>
+    edit.innerHTML = eds.map(([f, t, h]) => `<div class="db-ed${eds.length === 1 ? ' solo' : ''}" data-f="${f}"><div class="db-edh"><b title="${esc(h)}">${t}</b>${f === SETUP[tab()] ? '<span class="db-sp"></span>' : `<small>${esc(h)}</small>`}${edhExtra(f)}${f === eds[eds.length - 1][0] ? '<button class="btn primary db-run" data-act="run" title="Run (⌘/Ctrl + Enter)">Run <kbd>⌘↵</kbd></button>' : ''}${f === 'stats' ? '<button class="btn" data-act="measure" title="Take sizes and distinct values from the SQL tab\'s tables">From SQL data</button>' : ''}</div>
       <div class="db-code"><pre class="db-hl" aria-hidden="true"></pre><textarea class="db-ta" data-f="${f}" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="${t}"></textarea></div></div>`).join('');
     edit.querySelectorAll('textarea').forEach(ta => { ta.value = state[tab()][ta.dataset.f] ?? ''; paint(ta); });
     otabs.innerHTML = OUTS[tab()].length > 1 ? OUTS[tab()].map(([k, l]) => `<button role="tab" data-out="${k}" aria-selected="${k === out()}">${l}</button>`).join('') : '';
     otabs.hidden = OUTS[tab()].length < 2;
     renderSide();
-    if (!R[tab()]) runTab(); else renderOut();
+    if (!R[tab()] && !state[tab()].keep) runTab(); else renderOut();
   }
   function renderSide() {
     const t = tab();
@@ -71,28 +76,42 @@ export function mount(view, side, state, app) {
       <div class="card"><h3>Calculator</h3><p class="small muted" style="margin:0">Press <kbd>Alt</kbd>+<kbd>N</kbd> anywhere (or Calc at the top) for a calculator with <code>log(x, b)</code>, <code>blocks(n, l, B)</code>, <code>bnlj(br, bs, M)</code> and more.</p></div>`;
   }
   // the coloured copy under the (transparent) textarea; it follows the textarea's scroll
+  // the editor header's own buttons: import a file; for the data, keep it between runs or run it before every query
+  function edhExtra(f) { const t = tab(), keep = !!state[t].keep, isSetup = f === SETUP[t], k = K[t];
+    const stale = keep && isSetup && k && k.src !== state[t][f];
+    return `<button class="btn db-rb" data-clear="${f}" aria-label="Clear this editor" title="Clear this editor (⌘/Ctrl + Z right after brings it back)">✕</button><label class="btn db-imp" title="Put a file's text in this editor (${ACCEPT[t]})">Import<input type="file" data-import="${f}" accept="${ACCEPT[t]}" hidden></label>`
+      + (isSetup ? `<label class="db-keep" title="${keep ? 'Kept: the data is built once and every Run works on it, so INSERTs and updates stay. Rebuild starts it over. (A page reload starts it over too.)' : 'Every Run builds the data again from this script, then runs the query'}"><input type="checkbox" data-act="keep"${keep ? '' : ' checked'}> Rerun every time</label>`
+        + (keep && k ? `<button class="btn db-rb${stale ? ' primary' : ''}" data-act="rebuild" aria-label="Rebuild the data" title="${stale ? 'Rebuild: this script changed since the data was built' : 'Rebuild: throw away what your queries changed and build the data again'}">↻</button>` : '') : ''); }
   function paint(ta) { const pre = ta.previousElementSibling; if (!pre) return; pre.innerHTML = hl(ta.value, LANG[tab()][ta.dataset.f]) + '\n '; pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; }
   edit.addEventListener('scroll', e => { const ta = e.target; if (ta.classList?.contains('db-ta')) { const pre = ta.previousElementSibling; pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; } }, true);
   function setOut(o) { state.out[tab()] = o; app.save(); otabs.querySelectorAll('[data-out]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.out === o))); renderOut(); }
 
   /* ---------- running ---------- */
+  // the data to run on: built now (every run), or the one kept from before (built the first time)
+  function kept(t, build) { if (!state[t].keep) { delete K[t]; return build(); }
+    if (!K[t]) { K[t] = { ...build(), src: state[t][SETUP[t]] }; app.toast('Data built; it is kept between runs now'); }
+    return K[t]; }
+  function rebuild() { const t = tab(); syncFields(); delete K[t]; runTab(); render(); }
   function runTab() {
     const t = tab(), s = state[t];
     try {
       if (t === 'sql') {
-        const db = new Database(); const setup = db.run(s.setup); const results = db.run(s.query);
-        R.sql = { db, setupErr: setup.filter(r => r.kind === 'error'), results };
+        const k = kept(t, () => { const db = new Database(); return { eng: db, setupErr: db.run(s.setup).filter(r => r.kind === 'error') }; });
+        const db = k.eng; const results = db.run(s.query);
+        R.sql = { db, setupErr: k.setupErr, results };
         const qs = results.map((r, i) => r.kind === 'rows' ? i : -1).filter(i => i >= 0); sel.sqlQ = qs.length ? qs[qs.length - 1] : -1; sel.sqlStep = R.sql.results[sel.sqlQ]?.steps.length - 1 || 0;
       } else if (t === 'cost') {
         const S = parseStats(s.stats); let r = null, err = null;
         try { r = estimate(s.query, S, { materialize: !!s.materialize }); } catch (e) { err = e.message; }
         R.cost = { S, r, err }; sel.costNode = null; sel.costAlt = false;
       } else if (t === 'mongo') {
-        let m, err = null; try { m = new Mongo(parseData(s.data)); } catch (e) { err = e.message; }
+        const k = kept(t, () => { try { return { eng: new Mongo(parseData(s.data)), err: null }; } catch (e) { return { eng: null, err: e.message }; } });
+        const m = k.eng, err = k.err;
         R.mongo = { m, err, outs: m ? m.run(s.query) : [] }; sel.mongoStage = {};
       } else if (t === 'cypher') {
-        const g = new Graph(); const setup = g.run(s.setup); const results = g.run(s.query);
-        R.cypher = { g, setupErr: setup.filter(r => r.kind === 'error'), results }; sel.cyStep = -1; sel.cyRow = -1;
+        const k = kept(t, () => { const g = new Graph(); return { eng: g, setupErr: g.run(s.setup).filter(r => r.kind === 'error') }; });
+        const g = k.eng; const results = g.run(s.query);
+        R.cypher = { g, setupErr: k.setupErr, results }; sel.cyStep = -1; sel.cyRow = -1;
       } else if (t === 'xml') {
         let doc = null, err = null, r = null; try { doc = parseXML(s.doc); } catch (e) { err = 'XML: ' + e.message; }
         if (doc && s.query.trim()) { try { r = new XQuery(doc).run(s.query); } catch (e) { err = e.message; } }
@@ -101,11 +120,12 @@ export function mount(view, side, state, app) {
         let r = null, err = null; try { r = N.analyze(s.text); } catch (e) { err = e.message; } R.norm = { r, err };
       }
     } catch (e) { console.error(e); R[t] = { crash: e.message }; }
+    if (state[t].keep) refreshHead();
     renderOut();
   }
   function renderOut() {
     const t = tab(), r = R[t];
-    if (!r) { res.innerHTML = ''; return; }
+    if (!r) { res.innerHTML = state[t].keep ? '<p class="db-note">Press <b>Run</b> (⌘/Ctrl + Enter): the data is built once, then kept.</p>' : ''; return; }
     if (r.crash) { res.innerHTML = `<div class="db-err">Something went wrong inside the tool: ${esc(r.crash)}</div>`; return; }
     const o = out();
     try {
@@ -428,8 +448,10 @@ export function mount(view, side, state, app) {
     const ms = e.target.closest('[data-ms]'); if (ms) { const [i, j] = ms.dataset.ms.split(':').map(Number); sel.mongoStage[i] = j; renderOut(); return; }
     const xs = e.target.closest('[data-xs]'); if (xs) { sel.xmlStep = sel.xmlStep === +xs.dataset.xs ? -1 : +xs.dataset.xs; renderOut(); return; }
     const cn = e.target.closest('[data-cn]'); if (cn) { sel.costNode = +cn.dataset.cn; renderOut(); return; }
+    const clr = e.target.closest('[data-clear]'); if (clr) { clearField(clr.dataset.clear); return; }
     const b = e.target.closest('[data-act]'); if (!b) return; const act = b.dataset.act;
     if (act === 'run') { syncFields(); runTab(); }
+    else if (act === 'rebuild') { rebuild(); }
     else if (act === 'sprev' || act === 'snext') { sel.sqlStep += act === 'snext' ? 1 : -1; renderOut(); }
     else if (act === 'cprev' || act === 'cnext') { const q = sel.cyQ != null && R.cypher.results[sel.cyQ]?.steps ? R.cypher.results[sel.cyQ] : [...R.cypher.results].reverse().find(x => x.kind === 'rows'); const n = q ? q.steps.length : 0; const k = sel.cyStep >= 0 ? sel.cyStep : n - 1; sel.cyStep = Math.max(0, Math.min(n - 1, k + (act === 'cnext' ? 1 : -1))); renderOut(); }
     else if (act === 'mview') { state.mongo.view = b.dataset.v; app.save(); renderOut(); }
@@ -438,11 +460,13 @@ export function mount(view, side, state, app) {
   });
   view.addEventListener('change', e => {
     const a = e.target.dataset.act;
+    if (a === 'keep') { const t = tab(); state[t].keep = !e.target.checked; delete K[t]; app.save(); render(); if (!state[t].keep) runTab(); return; }
+    const imp = e.target.dataset.import; if (imp && e.target.files && e.target.files[0]) { importFile(imp, e.target.files[0]); e.target.value = ''; return; }
     if (a === 'mat') { state.cost.materialize = e.target.checked; app.save(); runTab(); }
     if (a === 'form') { (state.cost.forms = state.cost.forms || {}).pick = e.target.value; app.save(); renderOut(); }
   });
   view.addEventListener('input', e => {
-    const ta = e.target.closest('textarea.db-ta'); if (ta) { state[tab()][ta.dataset.f] = ta.value; paint(ta); app.save(); return; }
+    const ta = e.target.closest('textarea.db-ta'); if (ta) { state[tab()][ta.dataset.f] = ta.value; paint(ta); app.save(); if (state[tab()].keep && ta.dataset.f === SETUP[tab()] && K[tab()]) { const rb = edit.querySelector('[data-act="rebuild"]'); const st = K[tab()].src !== ta.value; if (!rb || rb.classList.contains('primary') !== st) refreshHead(); } return; }
     const fv = e.target.dataset.fv; if (fv) { const fs = state.cost.forms = state.cost.forms || {}; fs[(fs.pick || 'bnlj') + '.' + fv] = e.target.value; app.save();
       const k = fs.pick || 'bnlj'; const f = FORMS.find(x => x[0] === k); const box = res.querySelector('.db-fout'); if (!f || !box) return;
       const vals = Object.fromEntries(f[2].map(([n, , d]) => [n, Number(fs[k + '.' + n] ?? d)])); const S = R.cost.S;
@@ -460,8 +484,21 @@ export function mount(view, side, state, app) {
       if (t === 'norm') state.norm.text = x.t; else state[t].query = x.q; app.save(); render(); runTab(); return; }
     const ins = e.target.closest('[data-ins]'); if (ins) { const f = t === 'norm' ? 'text' : 'query'; const ta = edit.querySelector(`textarea[data-f="${f}"]`); if (!ta) return;
       const s = ta.selectionStart, txt = ins.dataset.ins; ta.focus(); ta.setRangeText(txt, s, ta.selectionEnd, 'end'); state[t][f] = ta.value; paint(ta); app.save(); return; }
-    const b = e.target.closest('[data-act="reset"]'); if (b) { const d = DEFAULTS[t]; for (const [k, v] of Object.entries(d)) if (k !== 'query') state[t][k] = v; if (t === 'norm') state.norm.text = d.text; app.save(); render(); runTab(); app.toast('Example data restored'); }
+    const b = e.target.closest('[data-act="reset"]'); if (b) { const d = DEFAULTS[t]; for (const [k, v] of Object.entries(d)) if (k !== 'query') state[t][k] = v; if (t === 'norm') state.norm.text = d.text; delete K[t]; app.save(); render(); runTab(); app.toast('Example data restored'); }
   });
+  async function importFile(f, file) { const t = tab(); let text; try { text = await file.text(); } catch (e) { app.toast('Could not read ' + file.name); return; }
+    text = text.replace(/\r\n?/g, '\n');
+    if (text.length > BIG) { Object.defineProperty(state[t], f, { value: text, writable: true, enumerable: false, configurable: true });   // left out of the saved state
+      app.toast(`${file.name}: ${(text.length / 1e6).toFixed(1)} MB, too big to keep in the browser: it is here until you reload`); }
+    else { delete state[t][f]; state[t][f] = text; app.toast(`${file.name} imported`); }
+    app.save(); render();
+    if (f === SETUP[t] && state[t].keep) { delete K[t]; } }
+  // empty an editor the way typing would, so the browser's undo can bring the text back
+  function clearField(f) { const ta = edit.querySelector(`textarea[data-f="${f}"]`); if (!ta || !ta.value) return;
+    ta.focus(); ta.select(); document.execCommand('delete'); if (ta.value) { ta.value = ''; ta.dispatchEvent(new Event('input', { bubbles: true })); }
+    app.toast('Cleared: ⌘/Ctrl + Z brings it back'); }
+  // after a run in keep mode: the header's Rebuild button may change
+  function refreshHead() { const f = SETUP[tab()]; const h = edit.querySelector(`.db-ed[data-f="${f}"] .db-edh`); if (!h) return; h.querySelectorAll('[data-clear],.db-imp,.db-keep,[data-act="rebuild"]').forEach(x => x.remove()); h.querySelector('small,.db-sp').insertAdjacentHTML('afterend', edhExtra(f)); }
   function syncFields() { edit.querySelectorAll('textarea.db-ta').forEach(ta => state[tab()][ta.dataset.f] = ta.value); app.save(); }
   function measure() {
     const db = new Database(); const r = db.run(state.sql.setup); const err = r.find(x => x.kind === 'error'); if (err) { app.toast('The SQL tab\'s tables have an error: ' + err.msg); return; }
