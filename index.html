@@ -25,7 +25,7 @@ html{color-scheme:light;box-sizing:border-box}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0;font-size:14px;-webkit-text-size-adjust:100%}
 img{max-width:100%}
-[hidden]{display:none!important}
+[hidden]{display:none!important}.is-off{display:none!important}
 @media (pointer:coarse){
   .keys{display:none!important}
   .card select,.card input[type=number],.card input[type=text],.card input[type=url],.card input[type=password],.card input[type=search],.card textarea,.inline-edit,.editor textarea{font-size:16px!important}
@@ -100,6 +100,8 @@ main.work{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;min-he
 .toolbar{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);min-height:46px;flex-wrap:wrap}
 .toolbar > div{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
 .hint{color:var(--muted);font-size:12.5px}
+.ex-hint{display:flex;align-items:center;gap:10px}.ex-hint .hint{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ex-keys{padding:2px 9px;font-size:12px}
+#exBpRow:has(#exBp:disabled){display:none}
 .hint b{color:var(--fg);font-weight:600}
 .hint code,.card code{font:500 12px var(--f-mono);background:var(--surface-2);padding:1px 4px;border-radius:4px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
@@ -260,8 +262,8 @@ ol.steps li.on{background:var(--accent-soft)}
 /* long file paths, class and type names wrap or shorten inside their box instead of running out of it */
 .ex-head{min-width:0}.ex-head .meta>*{min-width:0;max-width:100%}.ex-head .meta>span{overflow-wrap:anywhere}
 .ex-list>div{min-width:0;overflow-wrap:anywhere}.ex-ov section h4{min-width:0;overflow-wrap:anywhere}
-.ex-tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center}
-.ex-tabs button{border:0;background:none;font:600 12.5px var(--f-ui);color:var(--muted);padding:7px 12px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.ex-tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;flex:none}.ex-tabs::-webkit-scrollbar{display:none}
+.ex-tabs button{border:0;background:none;font:600 12.5px var(--f-ui);color:var(--muted);padding:7px 10px;white-space:nowrap;flex:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
 .ex-tabs button[aria-selected=true]{color:var(--fg);border-bottom-color:var(--accent)}
 .ex-tabs .sp{flex:1}.ex-tabs .btn{font-size:12px;padding:3px 9px;margin:3px 0}
 .ex-row{display:flex;align-items:center;gap:4px;padding:1px 0 1px calc(var(--d,0)*20px);min-width:0}
@@ -472,7 +474,7 @@ button.lc-chipb{cursor:pointer;color:inherit}button.lc-chipb:hover{border-color:
 .tr-d:hover,.tr-f:hover{background:var(--surface-2)}.tr-dn{all:unset;cursor:pointer;font:600 13px var(--f-ui);display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tr-dn:focus-visible{outline:2px solid var(--accent)}
 .tr-c{display:inline-block;width:12px;color:var(--muted);font-size:10px}.tr-sc{all:unset;cursor:pointer;font:11.5px var(--f-ui);color:var(--muted);opacity:0;padding:0 6px}.tr-d:hover .tr-sc,.tr-sc:focus-visible{opacity:1}.tr-sc:hover{color:var(--accent)}
 /* a file as a graph */
-.fg-sw{align-self:flex-start;flex:none}.fg-legend{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;flex:none}.fg-legend span{display:inline-flex;align-items:center;gap:5px}
+.fg-sw{flex:none;margin-left:auto}.ex-body.ex-two{grid-template-columns:minmax(170px,250px) minmax(0,1fr)}.fg-legend{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;flex:none}.fg-legend span{display:inline-flex;align-items:center;gap:5px}
 .fg-lc{display:inline-block;width:18px;height:0;border-top:2px solid var(--muted)}.fg-lc.call{border-color:var(--accent)}.fg-lc.read{border-color:var(--done)}.fg-lc.write{border-color:var(--swap);border-top-style:dashed}.fg-lc.io{border-color:var(--muted);border-top-style:dotted}
 .fg{position:relative;display:flex;gap:46px;align-items:flex-start;overflow:auto;padding:10px 6px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);flex:none;min-height:120px}
 .fg-col{display:flex;flex-direction:column;gap:6px;min-width:120px;max-width:230px;position:relative;z-index:1}.fg-col h5{margin:0 0 2px;font:700 10.5px var(--f-ui);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
@@ -480,6 +482,9 @@ button.lc-chipb{cursor:pointer;color:inherit}button.lc-chipb:hover{border-color:
 .fg-n:hover,.fg-n:focus-visible,.fg-n.lit{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}.fg-n.ctor{font-style:italic}.fg-o{color:var(--muted)}.fg-c{margin-left:auto;padding-left:6px;color:var(--muted);font:11px var(--f-ui)}
 .fg-file{font-family:var(--f-ui);border-left-color:var(--muted);background:var(--surface-2)}.fg-v{border-left-color:var(--done)}.fg-v.k{border-left-color:var(--cmp);font-weight:600}
 .fg-svg{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
+.ov-title{flex:none;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:2px 2px 4px}.ov-title h2{margin:0}.ov-title .meta{color:var(--muted);font-size:13px}
+.ex-archhd+.tr-bar{margin-top:-2px}.ov-sec{flex:none;margin:2px 0}.ov-sec>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;padding:4px 0}.ov-sec>summary::-webkit-details-marker{display:none}
+.ov-sec>summary::before{content:'▸';font-size:10px;color:var(--muted);width:10px}.ov-sec[open]>summary::before{content:'▾'}.ov-sec>summary h4{margin:0}.ov-sec>summary:hover h4{color:var(--fg)}.ov-sec[open]{padding-bottom:6px}.ov-nums{border:none;padding:0;margin:0}
 .dg{position:relative;overflow:auto;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);flex:none;max-height:78vh}
 .dg-box{position:relative;border:1px dashed color-mix(in srgb,var(--fg) 22%,transparent);border-radius:10px;padding:6px 10px 10px;background:color-mix(in srgb,var(--surface-2) 45%,transparent)}.dg-root{border:none;background:none;padding:0}
 .dg-hd{display:flex;align-items:center;gap:8px;margin-bottom:6px;font:600 12.5px var(--f-ui)}.dg-hd:hover .tr-sc{opacity:1}.dg-x{all:unset;cursor:pointer;font:600 12.5px var(--f-mono);color:var(--muted)}.dg-x:hover,.dg-x:focus-visible{color:var(--accent)}
@@ -560,7 +565,7 @@ div.rt-h{cursor:default}div.rt-h:hover{background:none}
 .rv-chk.looked{opacity:.6}.rv-chk .row{margin-top:6px}.rv-chk .row .btn{font-size:12px;padding:3px 10px}
 .rv-flow{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.rv-flow .btn{font-size:11.5px;padding:1px 8px}.rv-flow .ex-sub{flex-basis:100%}
 .rv-hh .sp{flex:1}.rv-hside{border:1px solid var(--line);background:var(--surface);color:var(--muted);font:500 11.5px var(--f-ui);border-radius:6px;padding:1px 7px;cursor:pointer}.rv-hside:hover,.rv-hside.on{border-color:var(--accent);color:var(--accent)}
-.rv-stabs button{padding:6px 8px;font-size:12px}.rv-stabs .ib-s{width:26px;height:26px}
+.ex-tabs.rv-stabs button{padding:6px 6px;font-size:12px}.ex-tabs.rv-stabs{gap:0}.rv-stabs .ib-s{width:26px;height:26px}
 .rv-pick{display:flex;align-items:center;gap:6px}.rv-pick select{flex:1;min-width:0;font:12px var(--f-ui);padding:2px 4px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg)}
 .rv-ok{width:20px;height:18px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--muted);font:700 11px/16px var(--f-ui);cursor:pointer;vertical-align:middle}
 .rv-ok:hover{border-color:var(--done);color:var(--done)}.rv-ok.on{background:var(--done);border-color:var(--done);color:var(--on-accent)}
@@ -917,7 +922,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
           <button class="ib-s" id="skClearTb" title="Clear the board (⌘Z brings it back)" aria-label="Clear board"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5"/></svg></button>
         </div>
         <div data-for="custom"><span class="hint">Write <code>run(data, step)</code>, press <b>Run</b>. Every <code>step()</code> call becomes a frame.</span></div>
-        <div data-for="explore"><span class="hint">Click any method or type to go to it. <b>/</b> or <b>Ctrl K</b> search (<b>#</b> text in code), <b>p</b> pin, <b>f</b> find usages, a folder in a path shows only that folder (its file name opens the file). <b>[</b> / <b>]</b> (or <b>Alt + ←</b> / <b>→</b>) go back and forward. Arrows move the cursor, <b>Enter</b> opens, <b>?</b> all keys. Reviewing a merge request or Claude's code: <b>n</b> does the next step, <b>u</b> line understood, <b>q</b> question, <b>}</b> / <b>{</b> next / previous file, <b>w</b> reading mode, <b>v</b> viewed, <b>c</b> note, <b>r</b> summary.</span></div>
+        <div data-for="explore" class="ex-hint"><span class="hint">Click anything to open it · <b>/</b> search · <b>[</b> <b>]</b> back and forward · <b>f</b> usages · <b>p</b> pin</span><button class="btn ex-keys" id="exKeys" title="Every key in Explore, also the ones for reviewing (?)">? All keys</button></div>
         <div data-for="db"><span class="hint">Pick a tool above, edit the data or the query, press <b>Run</b> (<b>⌘/Ctrl + Enter</b>). In <b>Steps</b>, <b>←</b> / <b>→</b> move through the operators. <b>Alt + N</b> opens the calculator.</span></div>
         <div data-for="todo"><span class="hint"><b>Enter</b> adds the next task, <b>Backspace</b> on an empty one removes it, <b>Alt + ↑/↓</b> or the handle moves it.</span></div>
       </div>
@@ -1199,9 +1204,13 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
 
       <!-- SHARED -->
       <div class="card" data-for="explore" id="exProj">
-        <h3>Project</h3>
+        <h3 title="Shared with Sketch: the project and merge request loaded here are the ones Sketch draws from">Project</h3>
         <p class="small muted" id="exRepo" style="margin:0">No project loaded. Java, Kotlin, Python, C++, JavaScript or TypeScript.</p>
-        <div class="row" style="align-items:center"><button class="btn primary" id="exPick">Project folder</button><button class="btn" id="exReload" hidden></button><button class="btn" id="exCloseAll" hidden title="Close the project, the merge request or diff under review, the history and the folder filter (Reopen brings the project back)">Close everything</button><span class="small muted">or a link to a repository (GitLab, GitHub), a folder or branch in it, or a merge request:</span></div>
+        <div class="row" style="align-items:center"><button class="btn primary" id="exPick">Project folder</button><button class="btn" id="exReload" hidden></button><button class="btn" id="exCloseAll" hidden title="Close the project, the merge request or diff under review, the history and the folder filter (Reopen brings the project back)">Close everything</button></div>
+        <div class="row" id="exBpRow" style="align-items:center"><span class="small muted">Code Claude wrote:</span><button class="btn" id="exBp" disabled title="Review the parts of the project Claude marked with the marker comment, line by line">Review Claude's code</button><span class="small muted" id="exBpInfo"></span></div>
+        <p class="small muted" id="exMsg" style="margin:0;white-space:pre-wrap" aria-live="polite"></p>
+        <details class="sub" id="exMore" open><summary>Open a link, a diff or a pack file</summary>
+          <p class="small muted" style="margin:0">A repository (GitLab, GitHub), a folder or branch in it, or a merge request:</p>
         <div class="joined"><input type="text" id="exMr" list="exRepoList" placeholder="Repository, merge request or pull request link" aria-label="Repository, merge request or pull request link" spellcheck="false"><datalist id="exRepoList"></datalist><button class="btn" id="exMrLoad">Load</button></div>
         <details class="sub" id="exMrAuth"><summary>Private project: access token</summary>
           <input type="password" id="exMrToken" placeholder="Personal access token" aria-label="Access token" autocomplete="off" spellcheck="false">
@@ -1209,13 +1218,17 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
           <p class="small muted" style="margin:0">GitLab: a personal access token with the <b>read_api</b> scope (also needed for comments on gitlab.com). GitHub: a token that can read the repository. It is sent only to that server.</p>
         </details>
         <div class="row" style="align-items:center"><span class="small muted">or review a local diff:</span><button class="btn" id="exDiffPick" title="A unified diff (git diff, GitLab Plain diff); then open the project folder on the source branch">Diff file</button><button class="btn" id="exDiffClear" hidden title="Stop reviewing; keep the project">Close review</button></div>
-        <div class="row" style="align-items:center"><span class="small muted">or code Claude wrote:</span><button class="btn" id="exBp" disabled title="Review the parts of the project Claude marked with the marker comment, line by line">Review Claude's code</button><span class="small muted" id="exBpInfo"></span></div>
         <details class="sub" id="exPackBox"><summary>Very large project</summary>
           <p class="small muted" style="margin:0">In Chrome and Edge, <b>Project folder</b> skips <code>node_modules</code>, <code>.git</code> and build folders without reading them, so large projects load fine. Otherwise pack the project into one file from a terminal, in the Algorithm Bench folder:</p>
           <pre class="ex-cmd">node seqmap/cli.js --pack ~/work/frontend --out frontend.json</pre>
           <div class="row" style="align-items:center"><label class="btn" id="exPackPick">Open a pack file<input type="file" id="exPack" accept=".json,application/json" hidden></label><span class="small muted">Point it at one app of a monorepo to keep it small.</span></div>
         </details>
-        <details class="sub"><summary>Marker comment</summary>
+        </details>
+        <details class="sub" id="exSettings"><summary>Settings</summary>
+          <h4 style="margin:4px 0 0">Calls</h4>
+        <label class="small"><input type="checkbox" id="exLibs"> Library calls in the call tree</label>
+        <label class="small">Expand all opens <select id="exDepth" aria-label="Levels"><option value="2">2 levels</option><option value="3" selected>3 levels</option><option value="4">4 levels</option><option value="6">6 levels</option></select></label>
+          <h4 style="margin:8px 0 0">Marker comment (Claude's code)</h4>
           <label class="small" for="exBpMarker">Words a marker comment holds</label>
           <input type="text" id="exBpMarker" placeholder="todo claude" aria-label="Words a marker comment holds" spellcheck="false">
           <p class="small muted" style="margin:0">Any comment with all these words on one line, in any order and case, marks Claude's code: <code>// TODO: review claude's boilerplate</code>, <code># todo(claude)</code>, <code>/* Claude TODO */</code>. Ask Claude to put one above every part it writes or changes, or at the end of a line it changes. A part runs to the end of the block that starts under the marker, else to the next blank line; a marker comment starting with <code>END</code> ends it explicitly. Tests and other text files count too.</p>
@@ -1223,22 +1236,15 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
           <textarea id="exBpIgnore" rows="2" placeholder="words or files, one per line or comma separated: keep claude todo, src/legacy/, *.test.ts" aria-label="Ignore marker comments" spellcheck="false" style="resize:vertical;font:12.5px var(--f-mono)"></textarea>
           <p class="small muted" style="margin:0">A line with a <code>/</code> or <code>*</code> is a file, folder or pattern (<code>src/legacy/</code>, <code>*.test.ts</code>, <code>src/**/generated/*</code>) whose markers are skipped. Anything else is a word or phrase: marker comments that contain it are left alone.</p>
         </details>
-        <p class="small muted" id="exMsg" style="margin:0;white-space:pre-wrap" aria-live="polite"></p>
-        <p class="small muted" style="margin:0">Shared with Sketch: the project and merge request loaded here are the ones Sketch draws from.</p>
       </div>
       <div class="card" data-for="explore" id="exPinsCard">
         <h3>Pinned</h3>
         <div class="ex-list" id="exPins"><p class="small muted" style="margin:0">Press <b>p</b> on a class, method or file (or ☆ next to the search) to keep it here.</p></div>
       </div>
-      <div class="card" data-for="explore">
+      <div class="card" data-for="explore" id="exStartsCard">
         <h3>Where to start</h3>
         <input type="search" id="exFind" placeholder="Filter entry points and types" aria-label="Filter">
         <div class="ex-starts" id="exStarts"><p class="small muted" style="margin:0">Load a project to see its entry points.</p></div>
-      </div>
-      <div class="card" data-for="explore">
-        <h3>Options</h3>
-        <label class="small"><input type="checkbox" id="exLibs"> Library calls in the call tree</label>
-        <label class="small">Expand all opens <select id="exDepth" aria-label="Levels"><option value="2">2 levels</option><option value="3" selected>3 levels</option><option value="4">4 levels</option><option value="6">6 levels</option></select></label>
       </div>
       <div class="card" id="pcCard"><h3>Pseudocode</h3><ol class="pc" id="pc"></ol></div>
       <div class="card" id="stateCard"><h3>State</h3><div id="state"></div></div>
@@ -4089,7 +4095,7 @@ const SK=(()=>{
         for(const m of syms){ for(const v of [m.label, m.label+m.sig.slice(m.sig.indexOf('('))]){ if(seen.has(v)||seen.size>4000) continue; seen.add(v); const o=document.createElement('option'); o.value=v; dl.appendChild(o); } }
         $('#seqRepo').textContent=`${root}${via?` (${via})`:''}: ${st.files} files (${g.lang.join(', ')}), ${st.types} types, ${st.methods} methods. ${st.resolved} calls resolved inside the project, ${st.unresolved} not resolved.`+(st.parseErrors.length?` ${st.parseErrors.length} files had syntax the parser did not fully follow.`:'');
         seqMsg(S.mode==='explore'?'Loaded. Pick an entry point to start exploring.':'Now name the start method, e.g. OrdersController.finalizeOrder, and an end method or leave it empty for every call it makes.');
-        $('#exRepo').textContent=$('#seqRepo').textContent;
+        $('#exRepo').textContent=$('#seqRepo').textContent; $('#exMore').open=false;
         if(SQ.bp&&SQ.bpHook) await SQ.bpHook('reload');   // reviewing Claude's code: read the markers again
         else if(SQ.diff) await seqReviewRun();   // a diff loaded before the project: map it now
         if(EXR) EXR('loaded');
@@ -4174,7 +4180,7 @@ const SK=(()=>{
         else { loadDiff(mr.text,mr.label,true);
           SQ.mrNote=`${mr.label}: ${mr.sourceBranch} → ${mr.targetBranch}. The project folder should be on ${mr.sourceBranch}${mr.headSha?` (commit ${mr.headSha.slice(0,8)})`:''}.`+big;
           $('#seqDiffMsg').textContent=SQ.mrNote+'\n'+$('#seqDiffMsg').textContent; } }
-      catch(err){ dm(err.message,true); if(/access denied|not found|token/i.test(err.message)){ $('#seqMrAuth').open=true; $('#exMrAuth').open=true; } }
+      catch(err){ dm(err.message,true); if(/access denied|not found|token/i.test(err.message)){ $('#seqMrAuth').open=true; $('#exMrAuth').open=true; $('#exMore').open=true; } }
       finally{ $('#seqMrLoad').disabled=false; } }
     // a repository link: the code of a branch (or one folder of it) straight from the server, no clone needed
     async function loadRepo(M,url,dm){ const R=M.parseRepoUrl(url), h=R.host, tok=$('#seqMrToken').value.trim()||tokens()[h]||'';
@@ -4191,7 +4197,7 @@ const SK=(()=>{
         await useProject(M,got.files,got.root,`${got.ref} @ ${got.sha.slice(0,8)}, from ${h}`);
         const L=(ui.exRepos||[]).filter(x=>x!==url); L.unshift(url); ui.exRepos=L.slice(0,8); save(); repoList();
         rvMsg(`${got.label}: ${got.files.length} code files${got.via==='files'?' (read one by one)':''}.`); }
-      catch(err){ dm(err.message,true); if(/access denied|not found|token/i.test(err.message)){ $('#seqMrAuth').open=true; $('#exMrAuth').open=true; } }
+      catch(err){ dm(err.message,true); if(/access denied|not found|token/i.test(err.message)){ $('#seqMrAuth').open=true; $('#exMrAuth').open=true; $('#exMore').open=true; } }
       finally{ $('#seqMrLoad').disabled=false; $('#exMrLoad').disabled=false; } }
     // the repositories opened before, offered as you type in the link field
     function repoList(){ const d=$('#exRepoList'); if(!d) return; d.innerHTML=(ui.exRepos||[]).map(u=>`<option value="${esc(u)}"></option>`).join(''); }
@@ -4207,7 +4213,7 @@ const SK=(()=>{
     $('#exCloseAll').addEventListener('click',()=>{
       SQ.bp=null; SQ.mrMeta=null; SQ.diff=null; SQ.changes=null; SQ.last=null; SQ.graph=null; SQ.files=null; SQ.trace=null; SQ.entries=null; setRV();
       $('#seqDiffName').textContent=''; $('#seqDiffClear').hidden=true; $('#seqSyms').innerHTML='';
-      $('#seqRepo').textContent='No project loaded.'; $('#exRepo').textContent='No project loaded. Java, Kotlin, Python, C++, JavaScript or TypeScript.';
+      $('#seqRepo').textContent='No project loaded.'; $('#exRepo').textContent='No project loaded. Java, Kotlin, Python, C++, JavaScript or TypeScript.'; $('#exMore').open=true;
       $('#exBp').disabled=true; $('#exBpInfo').textContent=''; $('#exMr').value='';
       seqReviewRun(); seqMsg(''); rvMsg(''); syncClose(); if(EXR) EXR('closed');
       toast('Closed. Reopen or Project folder opens a project again.'); });
@@ -4569,7 +4575,7 @@ const SK=(()=>{
           +(PAL.note?`<p class="ex-pal-note">${esc(PAL.note)}</p>`:'');
         const on=list.querySelector('.ex-pal-row.on'); if(on) on.scrollIntoView({block:'nearest'}); }
       // the Pinned card in the side panel
-      function pinsHtml(){ const box=$('#exPins'); if(!box) return; if(!SQ.graph||!EX.M||!EX.M.search){ box.innerHTML='<p class="small muted" style="margin:0">Open a project, then press <b>p</b> on a class, method or folder to keep it here.</p>'; return; }
+      function pinsHtml(){ const box=$('#exPins'); if(!box) return; $('#exPinsCard').classList.toggle('is-off',!SQ.graph||!pins().length); if(!SQ.graph||!EX.M||!EX.M.search){ box.innerHTML='<p class="small muted" style="margin:0">Open a project, then press <b>p</b> on a class, method or folder to keep it here.</p>'; return; }
         const P=pins(); if(!P.length){ box.innerHTML='<p class="small muted" style="margin:0">Press <b>p</b> on a class, method or file (or ☆ next to the search) to keep it here. Folders too: ☆ in the overview\'s folder bar.</p>'; return; }
         box.innerHTML=P.map((p,i)=>{ const ok=pinOk(p), n=ok?pinName(p):p.id.split(/[./#]/).filter(Boolean).pop(); const g=SQ.graph, m=p.k==='m'?g.methods.get(p.id):null, t=p.k==='t'?g.types.get(p.id):null, role=m?EX.M.roleOf(g,m.owner.fqn):t?EX.M.roleOf(g,t.fqn):null;
           const on=EX.focus&&EX.focus.k===p.k&&EX.focus.id===p.id||(p.k==='d'&&flt().dir===p.id);
@@ -4634,7 +4640,8 @@ const SK=(()=>{
         const sib=[...g.sources.keys()].filter(p=>p!==path&&p.startsWith(d)&&!p.slice(d.length).includes('/')).sort();
         const r=`<h4>Next to it in ${esc(cut(d||'/',40))}</h4><div class="ex-list">${sib.slice(0,80).map(p=>`<button class="ex-t" data-openfile="${esc(p)}">${esc(cut(p.slice(d.length),40))}</button>`).join('')||'<p class="ex-empty">Nothing else.</p>'}</div>`;
         const asG=ui.exFileAs==='graph', sw=`<div class="ex-seg fg-sw" role="tablist" aria-label="Show the file as"><button role="tab" data-fileas="code" aria-selected="${!asG}">Code</button><button role="tab" data-fileas="graph" aria-selected="${asG}">Graph</button></div>`;
-        return asG?{l:'',r:'',wide:true,c:head+sw+fileGraphHtml(path)}:{l,c:head+sw+`<div class="ex-file">${code}</div>`,r}; }
+        const hd=head.replace(/(<div class="meta">(?:(?!<div class="meta">)[^])*?)(<\/div>\s*<\/div>\s*)$/,`$1${sw}$2`);
+        return asG?{l:'',r:'',wide:true,c:hd+fileGraphHtml(path)}:{l:l+r,c:hd+`<div class="ex-file">${code}</div>`,r:'',two:true}; }
 
       // ---- the architecture as folders: each folder (and file) here as a card, ordered so the ones that use others come first ----
       // the file tree first: a calm start in a new codebase (the method and class maps are one click away)
@@ -4646,6 +4653,7 @@ const SK=(()=>{
       view.addEventListener('mouseover',e=>{ const n=e.target.closest&&e.target.closest('.fg [data-fg],.dg [data-dn]'), W=n&&n.closest('.fg,.dg'); view.querySelectorAll('.fg-e.lit,.fg-n.lit,.dg-n.lit').forEach(x=>x.classList.remove('lit')); if(!n) return;
         const id=n.dataset.fg||n.dataset.dn; W.classList.add('hov'); W.querySelectorAll('.fg-e').forEach(p=>{ if(p.dataset.a===id||p.dataset.b===id){ p.classList.add('lit'); const o=p.dataset.a===id?p.dataset.b:p.dataset.a; W.querySelector(`[data-fg="${CSS.escape(o)}"],[data-dn="${CSS.escape(o)}"]`)?.classList.add('lit'); } }); });
       view.addEventListener('mouseout',e=>{ const W=e.target.closest&&e.target.closest('.fg,.dg'); if(W&&!W.contains(e.relatedTarget)) W.classList.remove('hov'); });
+      view.addEventListener('toggle',e=>{ const d=e.target; if(!d.matches||!d.matches('details.ov-sec')) return; (ui.exOvOpen||(ui.exOvOpen={}))[d.dataset.ovsec]=d.open; save(); fgDraw(); },true);
       let fgR=null; window.addEventListener('resize',()=>{ clearTimeout(fgR); fgR=setTimeout(fgDraw,120); });
       view.addEventListener('toggle',e=>{ if(e.target.classList&&e.target.classList.contains('rv-chg')){ ui.rvChgOpen=e.target.open; save(); } },true);
       view.addEventListener('toggle',e=>{ const d=e.target; if(!d.open||!d.dataset||!d.dataset.lazy) return; const x=lazyAll.get(d.dataset.lazy), box=d.querySelector('.ex-list'); if(!x||!box||box.childElementCount) return;
@@ -4770,7 +4778,7 @@ const SK=(()=>{
           if(root) return `<div class="dg-box dg-root"><div class="dg-hd"><b>${esc(R.path||SQ.root||'project')}/</b>${isOpen(RF)?`<button class="dg-x" data-dgopen="${esc(RF)}" title="Fold the root files into one box">fold files</button>`:''}</div>${body}</div>`;
           return `<div class="dg-box"><div class="dg-hd"><button class="dg-x" data-dgopen="${esc(d.path)}" title="Close ${esc(d.path)}/ into one box">▾ ${esc(d.name)}/</button><button class="tr-sc" data-scope="${esc(d.path)}" title="Show only ${esc(d.path)}/ everywhere in Explore">only this</button></div>${body}</div>`; };
         const edges=[...E].map(([k,n])=>{ const [a,b]=k.split('\n'); return [a,b,n]; });
-        return `<div class="tr-bar"><span class="small muted">${pl(T.n,'file')} · click a folder to open it, a file to read it · an arrow: uses (calls, imports, types), thicker for more · hover to follow one</span><button class="btn" data-trall="0" title="Close every folder">Close all</button></div>
+        return `<div class="tr-bar"><span class="small muted" title="Click a folder to open it, a file to read it. An arrow means uses: calls, imports, re-exports, types named in the code; thicker for more. Hover a box to follow only its arrows.">${pl(T.n,'file')} · click a folder to open it · arrow = uses</span>${O.size?'<button class="btn" data-trall="0" title="Close every folder">Close all</button>':''}</div>
           <div class="dg" data-edges="${esc(JSON.stringify(edges))}">${box(R,true)}<svg class="fg-svg" aria-hidden="true"><defs><marker id="dgArr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker></defs><g></g></svg></div>`; }
       function treeAll(open){ const T=treeData(), L=[]; const walk=d=>{ for(const c of d.dirs.values()){ L.push(c.path); walk(c); } }; walk(T); const all=ui.exTreeOpen||(ui.exTreeOpen={}); all[PK()]=open?L.slice(0,3000):[]; save(); render(); }
 
@@ -4828,6 +4836,9 @@ const SK=(()=>{
         svg.innerHTML=E.map(([a,b,k])=>{ const A=pos.get(a), B=pos.get(b); if(!A||!B) return ''; const fwd=B.l>=A.r-4, x1=fwd?A.r:A.l, x2=fwd?B.l:B.r, dx=Math.max(30,Math.abs(x2-x1)/2)*(fwd?1:-1);
           return `<path class="fg-e ${k}" data-a="${esc(a)}" data-b="${esc(b)}" d="M${x1},${A.y} C${x1+dx},${A.y} ${x2-dx},${B.y} ${x2},${B.y}"/>`; }).join(''); }); }
 
+      // a section of the overview you can fold; its leading <h4> moves into the summary
+      function ovSec(key,title,html,def){ const O=ui.exOvOpen||{}, open=key in O?O[key]:def; html=String(html||'').replace(/^\s*<h4>[^]*?<\/h4>/,'');
+        if(!html.trim()) return ''; return `<details class="ov-sec" data-ovsec="${key}"${open?' open':''}><summary><h4>${title}</h4></summary>${html}</details>`; }
       function overviewHtml(){
         const S=scope(), g=SQ.graph, st=g.stats, o=EX.M.overview(g,{keep:S&&S.active?S.type:null}), oAll=S&&S.active?EX.M.overview(g):o;
         const entries=o.entries.slice(0,60).map(e=>`<div>${mLink({...e,diff:SQ.changes?SQ.changes.methods.get(e.id)||null:null})}<div class="ex-sub">${pathHtml(e.file,e.line)}</div></div>`).join('')||'<p class="ex-empty">No controllers or other entry points found.</p>';
@@ -4845,15 +4856,12 @@ const SK=(()=>{
         // Files first: the name, the tree; the numbers, the folder filter and the maps of classes after it
         const archHd=()=>`<div class="ex-archhd"><h4>${archMode()==='tree'?'Files':'Architecture'}${S&&S.active&&S.dir?` <span class="small muted">· ${esc(cut(S.dir,60))}/</span>`:''}</h4><div class="ex-seg" role="tablist">${[['tree','Files'],['folders','Folders'],['layers','Layers']].map(([k,l])=>`<button role="tab" data-arch="${k}" aria-selected="${archMode()===k}">${l}</button>`).join('')}</div>
             ${archMode()==='layers'?`<button class="btn" data-act="allLayers" title="Every class on the map, or only the busiest ones per layer">${ui.exAllL?'Only the main ones':'Show all classes'}</button>`:''}</div>`;
-        const rest=()=>`          ${EX.M.startHere?startHtml(false):`<h4>Where flows start</h4><div class="ex-ov">${entries}</div>`}
-          ${EX.M.fileKinds?kindsHtml():''}
-          <h4>All types</h4><div class="ex-ov">${roles.map(r=>`<section data-sec="${r}"><h4><i class="ex-dot" style="background:${RC[r]}"></i>${RN[r]} (${o.byRole[r].length})</h4>${o.byRole[r].slice(0,80).map(t=>`<div>${tLink(t.id,t.name)}${SQ.changes&&SQ.changes.types.get(t.id)?tag(SQ.changes.types.get(t.id)):''} <span class="small muted">${t.facade?(g.types.get(t.id)&&g.types.get(t.id).file.lang==='cpp'?'functions':'module'):t.kind}${t.methods?', '+pl(t.methods,'method'):''}</span></div>`).join('')}</section>`).join('')}</div>`;
-        if(archMode()==='tree') return banner+`<div class="ex-head">${meta}</div>${archHd()}${treeHtml()}<div class="ex-head">${tiles}${bar}</div>${filterHtml()}${rest()}`;
-        return banner+`<div class="ex-head">${meta}${tiles}${bar}</div>
-          ${filterHtml()}
-          ${archHd()}
-          ${archMode()==='folders'?folderMapHtml():layerMapHtml()||'<p class="ex-empty">No classes here with these layers.</p>'}
-          ${rest()}`; }
+        const rest=()=>ovSec('start','Where to start',`${EX.M.startHere?startHtml(false):`<h4>Where flows start</h4><div class="ex-ov">${entries}</div>`}`,true)
+          +ovSec('kinds','Files by kind',`${EX.M.fileKinds?kindsHtml():''}`,false)
+          +ovSec('types','All types',`<div class="ex-ov">${roles.map(r=>`<section data-sec="${r}"><h4><i class="ex-dot" style="background:${RC[r]}"></i>${RN[r]} (${o.byRole[r].length})</h4>${o.byRole[r].slice(0,80).map(t=>`<div>${tLink(t.id,t.name)}${SQ.changes&&SQ.changes.types.get(t.id)?tag(SQ.changes.types.get(t.id)):''} <span class="small muted">${t.facade?(g.types.get(t.id)&&g.types.get(t.id).file.lang==='cpp'?'functions':'module'):t.kind}${t.methods?', '+pl(t.methods,'method'):''}</span></div>`).join('')}</section>`).join('')}</div>`,false);
+        const map=archMode()==='tree'?treeHtml():archMode()==='folders'?folderMapHtml():layerMapHtml()||'<p class="ex-empty">No classes here with these layers.</p>';
+        // the name, the map; then sections you fold (remembered): the numbers, the folder filter, where to start, files by kind, all types
+        return banner+`<div class="ov-title">${meta}</div>${archHd()}${map}${ovSec('nums','Numbers and layers',`<div class="ex-head ov-nums">${tiles}${bar}</div>`,false)}${filterHtml()}${rest()}`; }
 
       function methodView(id){
         const inf=minfo(id); if(!inf) return {l:'',c:`<p class="ex-empty">This method is not in the loaded project any more.</p>`,r:''};
@@ -5694,8 +5702,8 @@ const SK=(()=>{
         else v=typeView(f.id);
         const sideCls=f&&(f.k==='m'||(f.k==='f'&&rv()&&rv().byPath.has(f.id)))&&sideTab()!=='info'?' side-dg'+(ui.exWide?' side-wide':''):'';
         view.classList.toggle('rv-read',!!(ui.rvRead&&f&&f.k==='f'&&rv()&&rv().byPath.has(f.id)));
-        view.innerHTML=bar+rvTopHtml()+(f&&v.wide?`<div class="ex-body" style="grid-template-columns:minmax(0,1fr)"><div class="ex-col ex-center">${v.c}</div></div>`:f?`<div class="ex-body${sideCls}"><div class="ex-col">${v.l}</div><div class="ex-col ex-center">${v.c}</div><div class="ex-col">${v.r}</div></div>`:`<div class="ex-body" style="grid-template-columns:1fr"><div class="ex-col ex-center">${v.c}</div></div>`);
-        codeWins(); fgDraw(); EX.lastFile=f&&f.k==='f'?f.id:EX.lastFile;
+        view.innerHTML=bar+rvTopHtml()+(f&&v.wide?`<div class="ex-body" style="grid-template-columns:minmax(0,1fr)"><div class="ex-col ex-center">${v.c}</div></div>`:f&&v.two?`<div class="ex-body ex-two"><div class="ex-col">${v.l}</div><div class="ex-col ex-center">${v.c}</div></div>`:f?`<div class="ex-body${sideCls}"><div class="ex-col">${v.l}</div><div class="ex-col ex-center">${v.c}</div><div class="ex-col">${v.r}</div></div>`:`<div class="ex-body" style="grid-template-columns:1fr"><div class="ex-col ex-center">${v.c}</div></div>`);
+        codeWins(); fgDraw(); $('#exStartsCard').classList.toggle('is-off',!f&&!!SQ.graph);   // the overview shows it in the middle already EX.lastFile=f&&f.k==='f'?f.id:EX.lastFile;
         const c=view.querySelector('.ex-center'); if(c){ c.scrollTop=prevScroll; const h=c.querySelector('.hl'); if(h&&top) h.scrollIntoView({block:'center'}); }
         const on=view.querySelector('.rv-file.on'); if(on&&top) on.scrollIntoView({block:'nearest'});
         if(EX.nedFocus){ EX.nedFocus=false; const ta=view.querySelector('.rv-nta'); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); ta.closest('.rv-ned').scrollIntoView({block:'nearest'}); } }
@@ -5771,13 +5779,15 @@ const SK=(()=>{
           el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1})); const again=view.querySelector(`[data-${el.matches('[data-tl]')?'tl':'fl'}="${el.dataset.tl||el.dataset.fl}"]`); if(again) again.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:2})); return; }
         if(el.matches('input,select')){ el.focus(); return; }
         if(el instanceof HTMLElement) el.click(); else el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1})); }
+      $('#exKeys').addEventListener('click',()=>kbHelp(true));
       function kbHelp(show){ let d=$('#kbHelp'); if(show===false||(show==null&&d)){ if(d) d.remove(); return; }
         d=document.createElement('div'); d.id='kbHelp'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','Keyboard keys in Explore');
         const K=(k,t)=>`<kbd>${k}</kbd><span>${t}</span>`;
         d.innerHTML=`<div class="kbh-card"><h3>Explore from the keyboard</h3><div class="kbh-cols">
           <div class="kbh-sec"><h4>Move</h4><div class="kbh-grid">${K('← ↑ → ↓','the cursor to the nearest thing that way (or h j k l)')}${K('Tab / Shift Tab','next / previous in reading order')}${K('Enter','open it (a line of code: what it calls)')}${K('Shift Enter','a line of code: the method it is in')}${K('Esc','hide the cursor')}</div></div>
           <div class="kbh-sec"><h4>Go</h4><div class="kbh-grid">${K('[ / ]','back / forward (also Alt ← / →, Backspace back)')}${K('o','overview')}${K('/ or Ctrl K','search')}${K('f','usages of what the cursor is on (or of this page)')}${K('p','pin this page')}</div></div>
-          <div class="kbh-sec"><h4>This page</h4><div class="kbh-grid">${K('t / Shift T','next / previous tab')}${K('m','fold or open the map (class page)')}${K('a','architecture: Folders ↔ Layers (overview)')}</div></div>
+          <div class="kbh-sec"><h4>This page</h4><div class="kbh-grid">${K('t / Shift T','next / previous tab')}${K('m','fold or open the map (class page)')}${K('a','overview map: Files → Folders → Layers')}</div></div>
+          <div class="kbh-sec"><h4>Mouse</h4><div class="kbh-grid">${K('click','a method, class, file or field opens it')}${K('a folder','in a path: show only that folder')}${K('#','in search: text in the code')}${K('Esc','closes a bigger code window')}</div></div>
           <div class="kbh-sec"><h4>Review</h4><div class="kbh-grid">${K('n','the next step')}${K('u / q / c','line understood / question / note (on the cursor\'s line)')}${K('} / {','next / previous file')}${K('w','reading mode: the code takes the whole area (Esc leaves)')}${K('v','viewed')}${K('r','summary')}</div></div>
         </div><p class="small muted">Press <kbd>?</kbd> or Esc to close.</p></div>`;
         d.addEventListener('click',e=>{ if(e.target===d) kbHelp(false); });
