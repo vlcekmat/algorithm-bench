@@ -14,7 +14,7 @@ import { buildGraph } from './resolve.js';
 import { findMethods, findPaths, buildTree, buildCallTree, toDiagram, toPlantUML, toMermaid, parseSpec, symbolList, collectData, changedData, toDataPlantUML, toDataMermaid, pruneUnchanged, roleOf, ROLES, ROLE_STYLE } from './core.js';
 import { parseDiff, diffChanges, affectedEntries } from './diff.js';
 import { parseTrace, traceStatus } from './trace.js';
-export { parseReviewUrl, fetchReviewDiff, fetchReviewSource, fetchReviewComments } from './remote.js';
+export { parseReviewUrl, parseRepoUrl, fetchReviewDiff, fetchReviewSource, fetchRepoSource, fetchReviewComments } from './remote.js';
 import { flowOf, annotateFlow, flowPlantUML, flowMermaid, flowPseudo, flowSteps } from './flow.js';
 
 const FRONTENDS = { java, kotlin, python, cpp, ts, tsx: ts };

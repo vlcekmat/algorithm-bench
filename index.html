@@ -1071,8 +1071,8 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
         <h3>Diagrams from code</h3>
         <p class="small muted" style="margin:0">Java, Kotlin, Python, C++, JavaScript or TypeScript (React too): call sequences, a method in detail, and merge request reviews.</p>
         <div class="seq-step"><b>1</b><span>Open the code</span></div>
-        <div class="row" style="align-items:center"><label class="btn" id="seqPick">Project folder<input type="file" id="seqDir" webkitdirectory multiple hidden></label><button class="btn" id="seqReload" hidden></button><span class="small muted">or a merge request:</span></div>
-        <div class="joined"><input type="url" id="seqMrUrl" placeholder="Merge request or pull request link" aria-label="Merge request link" spellcheck="false"><button class="btn" id="seqMrLoad">Load</button></div>
+        <div class="row" style="align-items:center"><label class="btn" id="seqPick">Project folder<input type="file" id="seqDir" webkitdirectory multiple hidden></label><button class="btn" id="seqReload" hidden></button><span class="small muted">or a repository or merge request link:</span></div>
+        <div class="joined"><input type="text" id="seqMrUrl" placeholder="Repository, merge request or pull request link" aria-label="Merge request link" spellcheck="false"><button class="btn" id="seqMrLoad">Load</button></div>
         <details class="sub" id="seqMrAuth"><summary>Private project: access token</summary>
             <input type="password" id="seqMrToken" placeholder="Personal access token" aria-label="Access token" autocomplete="off" spellcheck="false">
             <label class="check" title="Keeps the token in this browser's storage for this host only; it is sent nowhere else"><input type="checkbox" id="seqMrRemember"> Remember for this host</label>
@@ -1163,8 +1163,8 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
       <div class="card" data-for="explore" id="exProj">
         <h3>Project</h3>
         <p class="small muted" id="exRepo" style="margin:0">No project loaded. Java, Kotlin, Python, C++, JavaScript or TypeScript.</p>
-        <div class="row" style="align-items:center"><button class="btn primary" id="exPick">Project folder</button><button class="btn" id="exReload" hidden></button><button class="btn" id="exCloseAll" hidden title="Close the project, the merge request or diff under review, the history and the folder filter (Reopen brings the project back)">Close everything</button><span class="small muted">or a merge request:</span></div>
-        <div class="joined"><input type="url" id="exMr" placeholder="Merge request or pull request link" aria-label="Merge request link" spellcheck="false"><button class="btn" id="exMrLoad">Load</button></div>
+        <div class="row" style="align-items:center"><button class="btn primary" id="exPick">Project folder</button><button class="btn" id="exReload" hidden></button><button class="btn" id="exCloseAll" hidden title="Close the project, the merge request or diff under review, the history and the folder filter (Reopen brings the project back)">Close everything</button><span class="small muted">or a link to a repository (GitLab, GitHub), a folder or branch in it, or a merge request:</span></div>
+        <div class="joined"><input type="text" id="exMr" list="exRepoList" placeholder="Repository, merge request or pull request link" aria-label="Repository, merge request or pull request link" spellcheck="false"><datalist id="exRepoList"></datalist><button class="btn" id="exMrLoad">Load</button></div>
         <details class="sub" id="exMrAuth"><summary>Private project: access token</summary>
           <input type="password" id="exMrToken" placeholder="Personal access token" aria-label="Access token" autocomplete="off" spellcheck="false">
           <label class="check" title="Keeps the token in this browser's storage for this host only; it is sent nowhere else"><input type="checkbox" id="exMrRemember"> Remember for this host</label>
@@ -4111,7 +4111,8 @@ const SK=(()=>{
     async function loadMr(){ const url=$('#seqMrUrl').value.trim(), dm=(t,bad)=>{ $('#seqReview').hidden=false; rvMsg(t,bad); };
       if(!url){ dm('Paste the merge request link first.',true); return; }
       const M=await seqMod(); if(!M.fetchReviewDiff){ dm('The app was updated but this page still has the old analyzer loaded. Reload the page.',true); return; }
-      if(!M.parseReviewUrl(url)){ dm('That is not a merge request link: expected https://<gitlab host>/<group>/<project>/-/merge_requests/<number> (or a GitHub pull request).',true); return; }
+      if(!M.parseReviewUrl(url)){ if(M.parseRepoUrl&&M.parseRepoUrl(url)) return loadRepo(M,url,dm);
+        dm('That is not a merge request or repository link: expected https://<gitlab host>/<group>/<project> (optionally …/-/tree/<branch>/<folder>), a merge request …/-/merge_requests/<number>, or the same on GitHub.',true); return; }
       const h=tokenHost(), tok=$('#seqMrToken').value.trim();
       if($('#seqMrRemember').checked&&tok){ tokens()[h]=tok; save(); }
       $('#seqMrLoad').disabled=true; dm('Loading the merge request...');
@@ -4137,6 +4138,26 @@ const SK=(()=>{
           $('#seqDiffMsg').textContent=SQ.mrNote+'\n'+$('#seqDiffMsg').textContent; } }
       catch(err){ dm(err.message,true); if(/access denied|not found|token/i.test(err.message)){ $('#seqMrAuth').open=true; $('#exMrAuth').open=true; } }
       finally{ $('#seqMrLoad').disabled=false; } }
+    // a repository link: the code of a branch (or one folder of it) straight from the server, no clone needed
+    async function loadRepo(M,url,dm){ const R=M.parseRepoUrl(url), h=R.host, tok=$('#seqMrToken').value.trim()||tokens()[h]||'';
+      if($('#seqMrRemember').checked&&$('#seqMrToken').value.trim()){ tokens()[h]=$('#seqMrToken').value.trim(); save(); }
+      $('#seqMrLoad').disabled=true; $('#exMrLoad').disabled=true; dm('Loading the repository...');
+      try{ const want=p=>M.langOf(p)&&!p.split('/').slice(0,-1).some(d=>M.SKIP_DIR.test(d))&&!M.isTestPath(p);
+        const got=await M.fetchRepoSource(url,{token:tok,want,onProgress:t=>dm(`${R.project}\n${t}`)});
+        if(!got.files.length) throw new Error(`No .java, .kt, .py, C++, .js or .ts files in ${got.label} (outside build and test folders).`);
+        // a repository replaces whatever was open: no folder to reopen, no review on top
+        SQ.bp=null; SQ.mrMeta=null; SQ.diff=null; SQ.changes=null; setRV(); SQ.dirFiles=null; SQ.dirTexts=null; SQ.dirHandle=null; if(typeof reloadBtns==='function') reloadBtns(null);
+        $('#seqDiffName').textContent=''; $('#seqDiffClear').hidden=true;
+        SQ.src={key:url+'@'+got.sha,...got};
+        dm(`${got.label}\nParsing ${got.files.length} files...`);
+        await useProject(M,got.files,got.root,`${got.ref} @ ${got.sha.slice(0,8)}, from ${h}`);
+        const L=(ui.exRepos||[]).filter(x=>x!==url); L.unshift(url); ui.exRepos=L.slice(0,8); save(); repoList();
+        rvMsg(`${got.label}: ${got.files.length} code files${got.via==='files'?' (read one by one)':''}.`); }
+      catch(err){ dm(err.message,true); if(/access denied|not found|token/i.test(err.message)){ $('#seqMrAuth').open=true; $('#exMrAuth').open=true; } }
+      finally{ $('#seqMrLoad').disabled=false; $('#exMrLoad').disabled=false; } }
+    // the repositories opened before, offered as you type in the link field
+    function repoList(){ const d=$('#exRepoList'); if(!d) return; d.innerHTML=(ui.exRepos||[]).map(u=>`<option value="${esc(u)}"></option>`).join(''); }
+    repoList();
     $('#seqMrLoad').addEventListener('click',loadMr);
     $('#seqMrUrl').addEventListener('keydown',e=>{ if(e.key==='Enter') loadMr(); });
     const loadDiff=(text,name,keepMr)=>{ SQ.bp=null; if(!keepMr){ SQ.mrMeta=null; setRV(); } SQ.diff=text; $('#seqDiffName').textContent=name; $('#seqDiffClear').hidden=false; $('#seqDiffText').hidden=true; $('#seqDiffUseRow').hidden=true; seqReviewRun(); };
