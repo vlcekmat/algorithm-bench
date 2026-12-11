@@ -6,6 +6,14 @@ import { langOf } from './parsers.js';
 
 const ID = /[\w$]/;
 // what each character of a file is: 0 code, 1 comment, 2 string (template literal ${...} and Python f-string braces count as code)
+// can a regex literal start at i? (the last code character before it is an operator or opening bracket, or a keyword like return)
+function regexStart(text, i, mask) {
+  let j = i - 1; while (j >= 0 && (text[j] === ' ' || text[j] === '\t' || mask[j] === 1)) j--;
+  if (j < 0 || text[j] === '\n') return true;
+  const c = text[j]; if ('(,=:[!&|?{};+-*%<>~^'.includes(c)) return true;
+  if (/[\w$]/.test(c)) { let k = j; while (k >= 0 && /[\w$]/.test(text[k])) k--; return /^(return|typeof|case|do|else|in|of|instanceof|new|delete|void|throw|yield|await)$/.test(text.slice(k + 1, j + 1)); }
+  return false;
+}
 export function lexMask(text, lang) {
   const n = text.length, out = new Uint8Array(n), py = lang === 'python', js = lang === 'ts' || lang === 'tsx', kt = lang === 'kotlin';
   const fill = (a, b, v) => { out.fill(v, a, Math.min(b, n)); };
@@ -23,6 +31,10 @@ export function lexMask(text, lang) {
     if (py ? c === '#' : c === '/' && d === '/') { let j = text.indexOf('\n', i); if (j < 0) j = n; fill(i, j, 1); i = j; continue; }
     if (!py && c === '/' && d === '*') { let j = text.indexOf('*/', i + 2); j = j < 0 ? n : j + 2; fill(i, j, 1); i = j; continue; }
     if (js && c === '`') { fill(i, i + 1, 2); i = tmpl(i + 1); continue; }
+    // a regex literal (/['"`]/g): a / where a value can start, up to the closing / outside a [class]; masked like a string
+    if (js && c === '/' && d !== '/' && d !== '*' && regexStart(text, i, out)) { let j = i + 1, cls = false;
+      for (; j < n && text[j] !== '\n'; j++) { const x = text[j]; if (x === '\\') { j++; continue; } if (cls) { if (x === ']') cls = false; continue; } if (x === '[') cls = true; else if (x === '/') break; }
+      if (j < n && text[j] === '/') { j++; while (j < n && /[a-z]/i.test(text[j])) j++; fill(i, j, 2); i = j; continue; } }
     if (js && stack.length) { if (c === '{') stack[stack.length - 1]++; else if (c === '}') { if (stack[stack.length - 1] === 0) { stack.pop(); fill(i, i + 1, 2); i = tmpl(i + 1); continue; } stack[stack.length - 1]--; } }
     if (c === '"' || c === "'") {
       // Python and Kotlin / Java triple quotes
@@ -106,7 +118,7 @@ export function usages(graph, key) {
     re.lastIndex = 0; let mt; const hidden = [];
     // a declaration of a parameter / local with the field's name: [from, to] where the name means that one instead
     const shadow = (text, mask, pos, before) => {
-      if (!/[\w$>\]]\s+$/.test(before) || /\b(return|throw|new|else|case|this|self|await|yield|in|of|is|as|instanceof)\s+$/.test(before) || /\.\s*$/.test(before)) return null;
+      if (!/[\w$>\]]\s+$/.test(before) || /=>\s*$/.test(before) || /\b(return|throw|new|else|case|this|self|await|yield|in|of|is|as|instanceof)\s+$/.test(before) || /\.\s*$/.test(before)) return null;
       // inside a parameter list: the body after it; else the rest of the enclosing block
       let open = 0; for (let j = pos - 1; j >= 0; j--) { if (mask[j]) continue; const c = text[j]; if (c === ';' || c === '{' || c === '}') break; if (c === ')') open--; else if (c === '(') open++; }
       let depth = 0, j = pos, entered = false;
@@ -239,7 +251,23 @@ function classifyField(graph, X, T, h, before, after, A, isDecl) {
   const owner = T.t, inOwn = A.t && (A.t === owner || isAncestor(graph, A.t.fqn, owner.fqn));
   if (T.f.line === h.line && owner.file && owner.file.path === h.path) return { kind: 'declaration', sure: 'yes' };
   const rw = /^\s*(=(?!=)|\+=|-=|\*=|\/=|\?\?=|\|\|=|&&=|\+\+|--)/.test(after) || /(\+\+|--)\s*(this\s*\.\s*)?$/.test(before) ? 'write' : 'read';
+  // a module's constant / variable (export const LIMIT = 10, MAX_SIZE = 5 in Python): bare in its own file, imported by name elsewhere
+  if (owner.facade) {
+    const same = owner.file && owner.file.path === h.path, fm = X.files.get(h.path), ims = (fm && fm.imports) || [];
+    const fromOwner = im => im.module === owner.fqn || (im.path && (im.path === owner.fqn || im.path.startsWith(owner.fqn + '.')));
+    if (/^\s*(import|export)\b.*\bfrom\b|^\s*from\s+\S+\s+import\b|^\s*import\s/.test(h.text) && !same) return ims.some(fromOwner) || /\bexport\b/.test(h.text) ? { kind: 'import', sure: 'yes' } : 'other';
+    if (/^\s*:(?!:)/.test(after) && /[{,]\s*$/.test(before)) return 'other';   // a key of an object literal with the same name
+    const dot = /([\w$]+)\s*\.\s*$/.exec(before);
+    if (dot) return ims.some(im => fromOwner(im) && im.alias === dot[1] && (im.star || im.path === owner.fqn || im.dflt)) ? { kind: rw, sure: 'yes' } : 'other';   // ns.LIMIT through import * as ns
+    if (/^\s*\(/.test(after) && !(T.f.t && T.f.t.k === 'fn')) return 'other';
+    if (same) return { kind: rw, sure: 'yes' };
+    return ims.some(im => fromOwner(im) && (im.path === owner.fqn + '.' + T.name) && (im.alias || T.name) === T.name) ? { kind: rw, sure: 'yes' } : 'other';
+  }
   if (/\b(this|self)\s*\.\s*$/.test(before)) return inOwn ? { kind: rw, sure: 'yes' } : 'other';
+  // Limits.MAX_ITEMS: through the class's own name (a static field / constant)
+  { const q = /([A-Za-z_$][\w$]*)\s*\.\s*$/.exec(before);
+    if (q && /^[A-Z]/.test(q[1])) { const r = q[1] === owner.simple && !graph.refAt ? { k: 't', id: owner.fqn } : graph.refAt ? graph.refAt(q[1], h.path) : null;
+      if (r && r.k === 't' && (r.id === owner.fqn || isAncestor(graph, r.id, owner.fqn))) return { kind: rw, sure: 'yes' }; } }
   if (/\.\s*$/.test(before)) return { kind: rw, sure: inOwn ? 'yes' : 'maybe', note: inOwn ? null : 'on an object whose type is not checked' };
   if (/^\s*\(/.test(after)) return 'other';   // a call of something else with the same name
   // bare: inside the owner (Java / Kotlin / C++ implicit this) it is the field unless a local or parameter shadows it

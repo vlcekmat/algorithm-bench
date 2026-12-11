@@ -2,6 +2,7 @@
 // No drawing here; the bench renders the answers as clickable lists and maps (layerMap, methodMap, typeMap: nodes in
 // columns plus edges, ordered so few lines cross), the CLI could print them.
 import { roleOf, methodTypes } from './core.js';
+import { lexMask } from './usages.js';
 
 const short = id => String(id).replace(/^(ext|prim|tvar):/, '').split('.').pop();
 export const typeText = r => !r ? '' : (r.n || '?').split('.').pop() + (r.args && r.args.length ? '<' + r.args.map(typeText).join(', ') + '>' : '');
@@ -272,14 +273,16 @@ export function searchIndex(graph) {
   const items = [];
   for (const t of graph.types.values()) if (t.file) items.push({ k: 't', id: t.fqn, name: t.name, full: t.fqn, path: t.file.path, line: t.line, role: roleOf(graph, t.fqn), kind: t.facade ? 'module' : t.kind });
   for (const m of graph.methods.values()) if (!m.external && !m.ctor && m.fn) items.push({ k: 'm', id: m.id, name: m.name, full: m.display, path: m.file, line: m.line, role: roleOf(graph, m.owner.fqn), owner: m.owner.fqn });
+  // fields and constants: a class's fields, a module's top-level constants and variables (opens where they are used)
+  for (const t of graph.types.values()) if (t.file && t.fields) for (const [n, f] of t.fields) items.push({ k: 'v', id: 'fd:' + t.fqn + '#' + n, name: n, full: t.name + '.' + n, path: t.file.path, line: f.line || t.line, role: roleOf(graph, t.fqn), owner: t.fqn, konst: /^[A-Z][A-Z0-9_]+$/.test(n) });
   for (const p of graph.sources.keys()) items.push({ k: 'f', id: p, name: p.split('/').pop(), full: p, path: p });
   for (const d of folders(graph)) items.push({ k: 'd', id: d.dir, name: d.dir.split('/').pop(), full: d.dir, path: d.dir, files: d.files });
   graph._si = items; return items;
 }
-const KW = { t: 8, m: 0, f: 4, d: 2 };
+const KW = { t: 8, m: 0, f: 4, d: 2, v: -2 };
 // search by name: every term must match the name, the dotted name (Owner.method) or, for terms with a '/', the path
 // -> [{ ...item, score, at }] best first. kinds: which of t m f d; keep: an item filter (the scope)
-export function search(graph, query, { kinds = 'tmfd', keep = null, limit = 60 } = {}) {
+export function search(graph, query, { kinds = 'tmfdv', keep = null, limit = 60 } = {}) {
   const terms = String(query || '').trim().split(/\s+/).filter(Boolean); if (!terms.length) return [];
   const out = [];
   for (const it of searchIndex(graph)) {
@@ -387,13 +390,19 @@ function byFile(graph) { let X = BYFILE.get(graph); if (X) return X; X = { types
   for (const t of graph.types.values()) if (t.file) { if (!X.types.has(t.file.path)) X.types.set(t.file.path, []); X.types.get(t.file.path).push(t); }
   for (const m of graph.methods.values()) if (!m.external && m.fn) { if (!X.fns.has(m.file)) X.fns.set(m.file, []); X.fns.get(m.file).push(m); }
   BYFILE.set(graph, X); return X; }
+// the code without its strings, comments and regex literals (blanked, so positions stay), for looking for calls in it
+function codeOnly(text, path) {
+  if (text.length > 400000) return text;
+  const lang = /\.py$/.test(path) ? 'python' : /\.[mc]?[jt]sx?$/.test(path) ? 'tsx' : /\.kts?$/.test(path) ? 'kotlin' : 'java', mask = lexMask(text, lang);
+  let out = ''; for (let i = 0; i < text.length; i++) out += mask[i] && text[i] !== '\n' ? ' ' : text[i]; return out;
+}
 function kindOf(graph, path) { const X = byFile(graph); if (!X.kind.has(path)) X.kind.set(path, kindOf0(graph, path, X)); return X.kind.get(path); }
 function kindOf0(graph, path, X) {
   if (TEST_FILE.test(path)) return 'test';
   if (/(^|\/)(\.storybook|scripts|generators|tools|\.husky|\.github)\/|(^|\/)(plopfile|gulpfile|Gruntfile|webpack|vite|rollup|babel|jest|vitest|eslint|prettier|commitlint|lint-staged)\b[^/]*$|(^|\/)\.[\w-]+rc(\.[mc]?[jt]s|\.json)?$|(^|\/)(setup|manage|conftest)\.py$/.test(path)) return 'tooling';
-  const text = graph.sources.get(path) || '', base = path.split('/').pop();
-  if (/\b(createRoot|hydrateRoot|ReactDOM\.render|createApp|bootstrapApplication|platformBrowserDynamic)\s*\(/.test(text) || /^(main|index)\.[mc]?[jt]sx?$/.test(base) && /\brender\s*\(/.test(text)) return 'entry';
-  if (/@SpringBootApplication\b|\bpublic\s+static\s+void\s+main\s*\(|^\s*if\s+__name__\s*==\s*['"]__main__['"]|^\s*fun\s+main\s*\(|\bint\s+main\s*\(/m.test(text)) return 'entry';
+  const text = graph.sources.get(path) || '', base = path.split('/').pop(), code = codeOnly(text, path);
+  if (/\b(createRoot|hydrateRoot|ReactDOM\.render|createApp|bootstrapApplication|platformBrowserDynamic)\s*\(/.test(code) || /^(main|index)\.[mc]?[jt]sx?$/.test(base) && /\brender\s*\(/.test(code)) return 'entry';
+  if (/@SpringBootApplication\b|\bpublic\s+static\s+void\s+main\s*\(|^\s*fun\s+main\s*\(|\bint\s+main\s*\(/m.test(code) || /^if\s+__name__\s*==\s*['"]__main__['"]/m.test(text)) return 'entry';   // __main__ is itself a string: on the raw text, at the start of a line
   if (/(^|\/)(config|configs|configuration|settings)\/|\.config\.[mc]?[jt]s$|(Config|Configuration|Properties|Settings)\.(java|kt|py)$|(^|\/)settings\.py$/.test(path)) return 'config';
   // nothing but export ... from ...: an index that gathers a folder
   if (/^\s*(?:(?:export\s+(?:\*|\{[^}]*\}|type\s+\{[^}]*\})\s+from\s+['"][^'"]+['"];?|\/\/[^\n]*|\/\*[\s\S]*?\*\/)\s*)+$/.test(text)) return 'barrel';
