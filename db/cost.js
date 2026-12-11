@@ -206,6 +206,9 @@ class Estimator {
         lines.push(`${n.kind}: at most ${fmt(out)} rows`); let tr = 0, sk = 0;
         if (!n.all) { for (const x of [a, b]) if (x.b > S.M) { const c = F.sort(x.b, S.M, S.bb); tr += c.tr; sk += c.sk; lines.push('sort one side to remove duplicates:', ...c.text); } lines.push(`then merge: read both, ${fmt(a.b + b.b)} transfers`); tr += a.b + b.b; sk += 2; }
         return this.set(n, { n: out, l: max(a.l, b.l), attrs: a.attrs, tr, sk, lines }); }
+      case 'window': { const k = this.node(n.kids[0]); const c = F.sort(k.b, S.M, S.bb); const big = k.b > S.M;
+        return this.set(n, { n: k.n, l: k.l + 8 * n.fns.length, attrs: k.attrs, tr: big ? c.tr : 0, sk: big ? c.sk : 0, lines: [`window functions: sort by PARTITION BY / ORDER BY${big ? ':' : ' in memory, no I/O'}`, ...(big ? c.text : [])] }); }
+      case 'values': return this.set(n, { n: n.rows.length, l: 8 * n.rows[0].length, attrs: new Map(), tr: 0, sk: 0, lines: [`${n.rows.length} rows written in the query, no I/O`] });
     }
     return this.set(n, { n: 1, l: 8, attrs: new Map(), tr: 0, sk: 0, lines: ['not estimated'] });
   }

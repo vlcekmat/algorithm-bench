@@ -37,6 +37,8 @@
 .btn.db-mini[aria-pressed=true]{background:var(--fg);color:var(--surface);border-color:var(--fg)}
 .db-err{background:var(--swap-soft);color:var(--fg);border:1px solid var(--swap);border-radius:8px;padding:8px 10px;font-size:12.5px;overflow-wrap:anywhere}
 .db-ok{background:var(--done-soft);border-radius:8px;padding:6px 10px;font-size:12.5px}
+pre.db-ok{white-space:pre-wrap;font-family:var(--mono, ui-monospace, monospace);margin:0 0 6px}
+.db-ok + .db-tw, .db-ok + table{margin-top:6px}
 .db-note{color:var(--muted);font-size:12px;margin:0;line-height:1.5}
 .db-note code,.db-explain code,.db-sec code{font:11.5px var(--f-mono);background:var(--surface-2);padding:1px 4px;border-radius:4px}
 .db-tip{background:var(--cmp-soft);border-radius:8px;padding:8px 10px;font-size:12.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}

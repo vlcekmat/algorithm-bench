@@ -150,7 +150,7 @@ export function mount(view, side, state, app) {
     const q = r.results[sel.sqlQ];
     if (o === 'result') {
       h += r.results.map((x, i) => `<section class="db-block${i === sel.sqlQ ? ' on' : ''}"><div class="db-bh"><code>${hl(firstLine(x.text), 'sql')}</code>${x.kind === 'rows' && !x.explain ? `<small>${x.rel.rows.length} row${x.rel.rows.length === 1 ? '' : 's'} · ${x.ms < 1 ? '<1' : Math.round(x.ms)} ms</small><span class="db-bb"><button class="btn db-mini" data-sq="${i}" data-go="steps">Steps</button><button class="btn db-mini" data-sq="${i}" data-go="plan">Plan</button><button class="btn db-mini" data-sq="${i}" data-act="tocost" title="Estimate its disk cost in the Query cost tab">Cost</button></span>` : ''}</div>
-        ${x.kind === 'error' ? errBox(x.msg) : x.kind === 'ok' ? `<div class="db-ok">${esc(x.msg)}</div>` : x.explain ? planTree(x.plan) : relTable(x.rel)}</section>`).join('');
+        ${x.kind === 'error' ? errBox(x.msg) : x.kind === 'ok' ? (x.msg.includes('\n') ? `<pre class="db-ok">${esc(x.msg)}</pre>` : `<div class="db-ok">${esc(x.msg)}</div>`) + (x.rel ? relTable(x.rel) : '') : x.explain ? planTree(x.plan) : relTable(x.rel)}</section>`).join('');
       if (!r.results.length) h += '<p class="db-note">Write a query and press Run.</p>';
       return h;
     }
@@ -175,16 +175,23 @@ export function mount(view, side, state, app) {
     switch (n.op) {
       case 'scan': return n.filter ? `Read all ${n.read} rows of ${esc(n.name)} and keep those where <code>${esc(exprStr(n.filter))}</code>: ${st.out.rows.length} stay.${n.pushed ? ' This condition was written in WHERE and pushed down here, so later steps handle fewer rows.' : ''}` : `Read all ${st.out.rows.length} rows of ${esc(n.name)}${n.alias && n.alias !== n.name ? ` (called ${esc(n.alias)} in the query)` : ''}.`;
       case 'subquery': return `Run the ${n.view ? 'view' : 'subquery'} and treat its ${st.out.rows.length} rows as a table named ${esc(n.alias)}.`;
-      case 'join': return `${n.jtype === 'cross' ? 'Pair every left row with every right row' : 'Try every left row with every right row and keep the pairs where the condition holds'}: ${I[0].rows.length} × ${I[1].rows.length} = ${n.compared} pairs checked, ${st.out.rows.length} kept.${n.jtype === 'left' ? ' Left rows without a partner stay, padded with NULL.' : n.jtype === 'right' ? ' Right rows without a partner stay, padded with NULL.' : n.jtype === 'full' ? ' Rows without a partner on either side stay, padded with NULL.' : ''}${n.fromWhere ? ' (The condition came from WHERE: a comma join plus a WHERE condition is a join.)' : ''}`;
+      case 'join': if (n.kids[1].lateral) return `LATERAL: run the right side once for each of the ${I[0].rows.length} left rows, letting it use that row's columns; ${st.out.rows.length} rows come out.${n.jtype === 'left' ? ' Left rows where it gives nothing stay, padded with NULL.' : ''}`;
+        return `${n.jtype === 'cross' ? 'Pair every left row with every right row' : 'Try every left row with every right row and keep the pairs where the condition holds'}: ${I[0].rows.length} × ${I[1].rows.length} = ${n.compared} pairs checked, ${st.out.rows.length} kept.${n.jtype === 'left' ? ' Left rows without a partner stay, padded with NULL.' : n.jtype === 'right' ? ' Right rows without a partner stay, padded with NULL.' : n.jtype === 'full' ? ' Rows without a partner on either side stay, padded with NULL.' : ''}${n.fromWhere ? ' (The condition came from WHERE: a comma join plus a WHERE condition is a join.)' : ''}`;
       case 'filter': return `Keep only the rows where the condition is TRUE (NULL counts as not true): ${I[0].rows.length} → ${st.out.rows.length}.`;
-      case 'group': return n.by.length ? `Put rows with the same ${esc(n.by.map(exprStr).join(', '))} together: ${I[0].rows.length} rows → ${st.out.rows.length} groups, and compute the aggregates for each group.` : `No GROUP BY: all ${I[0].rows.length} rows form one group.`;
+      case 'group': if (n.sets) return `Grouping sets: group the ${I[0].rows.length} rows ${n.sets.length} ways (${n.sets.map(set => '(' + set.map(i => esc(exprStr(n.by[i]))).join(', ') + ')').join(', ')}) and stack the results: ${st.out.rows.length} groups. A column a grouping leaves out shows NULL; GROUPING(col) tells such rows apart.`;
+        return n.by.length ? `Put rows with the same ${esc(n.by.map(exprStr).join(', '))} together: ${I[0].rows.length} rows → ${st.out.rows.length} groups, and compute the aggregates for each group.` : `No GROUP BY: all ${I[0].rows.length} rows form one group.`;
       case 'having': return `Keep only the groups where the HAVING condition holds: ${I[0].rows.length} → ${st.out.rows.length}.`;
       case 'project': return `Compute the SELECT list for every ${I[0].groups ? 'group' : 'row'}.`;
-      case 'distinct': return `Drop repeated rows: ${I[0].rows.length} → ${st.out.rows.length}.`;
+      case 'distinct': if (n.on) return `DISTINCT ON: keep only the first row of each (${esc(n.on.map(exprStr).join(', '))}) in the sorted order: ${I[0].rows.length} → ${st.out.rows.length}.`;
+        return `Drop repeated rows: ${I[0].rows.length} → ${st.out.rows.length}.`;
       case 'sort': return 'Sort the rows (stable: ties keep their order). NULLs go last when ascending, first when descending.';
-      case 'limit': return `Keep ${n.off ? `rows ${n.off + 1} to ${n.off + (n.n ?? 0)}` : `the first ${n.n}`}: ${I[0].rows.length} → ${st.out.rows.length}.`;
+      case 'limit': if (n.percent || n.ties || n.n == null) return `Keep ${n.n == null ? 'all rows' : n.percent ? n.n + ' % of the rows' : 'the first ' + n.n}${n.off ? ' after skipping ' + n.off : ''}${n.ties ? ', plus the rows that tie with the last one' : ''}: ${I[0].rows.length} → ${st.out.rows.length}.`;
+        return `Keep ${n.off ? `rows ${n.off + 1} to ${n.off + (n.n ?? 0)}` : `the first ${n.n}`}: ${I[0].rows.length} → ${st.out.rows.length}.`;
       case 'setop': return `${n.kind}${n.all ? ' ALL (duplicates kept)' : ' (duplicates removed)'}: ${I[0].rows.length} and ${I[1].rows.length} rows → ${st.out.rows.length}.`;
       case 'one': return 'No FROM: one empty row, so the SELECT list is computed once.';
+      case 'values': return `VALUES: ${st.out.rows.length} rows written in the query itself, columns column1, column2, …`;
+      case 'fnscan': return `Call ${esc(exprStr(n.call))}: it gives ${st.out.rows.length} rows${n.ord ? ', numbered in the ordinality column' : ''}.`;
+      case 'window': return `Compute the window functions for every ${I[0].groups ? 'group' : 'row'} without merging rows: split by PARTITION BY, order by the window's ORDER BY, and look at the frame around each row.`;
     }
     return '';
   }
