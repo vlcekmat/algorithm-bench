@@ -364,6 +364,7 @@ svg.hot .mp-e{opacity:.1}svg.hot .mp-e.on{opacity:1;stroke:var(--accent)}svg.hot
 .rv-sm{display:flex;gap:6px;align-items:flex-start}.rv-sm>div{min-width:0}.rv-sm .ex-sub{padding-left:6px}
 .rv-fbar,.rv-strip{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.rv-fbar .sp,.rv-strip .sp{flex:1}
 .rv-strip{border-top:1px dashed var(--line);padding-top:8px;font-size:12px;color:var(--muted)}
+.rv-ftitle{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap}.rv-ftitle h2{margin:0;font-size:18px}.rv-ftitle .meta{margin:0}.rv-fhead{gap:6px}.rv-fbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .rv-fhead h2 .dir{color:var(--muted);font-weight:400;font-size:14px}.rv-fhead h2 .fn{display:inline-block;overflow-wrap:anywhere}.rv-stale{color:var(--cmp);font-weight:600}.rv-here .ex-m,.rv-here .ex-t{font-size:12px;padding:1px 5px}
 .rv-conv{display:flex;flex-direction:column;gap:8px}.rv-conv .rv-thr{margin:2px 0 0}
 .rv-diff{font:12.5px/1.6 var(--f-mono);border:1px solid var(--line);border-radius:10px;overflow-x:auto;overflow-y:hidden;background:var(--surface);flex:none}
@@ -544,14 +545,16 @@ div.rt-h{cursor:default}div.rt-h:hover{background:none}
 .ex-file>div.ms{border-top:1px dashed var(--line);grid-template-columns:40px 1fr auto}.ex-file .ex-mo{all:unset;cursor:pointer;margin-left:auto;padding:0 8px;font:11px var(--f-ui);color:var(--accent);opacity:0}.ex-file div:hover .ex-mo,.ex-file .ex-mo:focus-visible{opacity:1}
 .cd-e path{fill:none;stroke:var(--muted);stroke-width:1.3}.cd-e text{fill:var(--muted);font:11px var(--f-ui)}.cd-ah{fill:none;stroke:var(--muted);stroke-width:1.3}
 .mp-n.dimn{opacity:.5}
-.rv-top{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--surface)}
-.rv-steps{display:flex;align-items:center;gap:0;flex:1 1 420px;min-width:0;flex-wrap:wrap}
+.rv-top{display:flex;align-items:center;gap:10px;padding:5px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
+.rv-steps{display:flex;align-items:center;gap:0;flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow:hidden}
+.rv-step:not(.cur) span,.rv-step:not(.cur) small{display:none}.rv-step:not(.cur){padding:4px 3px}
 .rv-step{display:flex;align-items:center;gap:6px;border:0;background:none;color:var(--muted);font:500 12.5px var(--f-ui);padding:4px 6px;border-radius:8px;cursor:pointer;white-space:nowrap}
 .rv-step:hover{background:var(--surface-2);color:var(--fg)}.rv-step i{font:700 11px/20px var(--f-ui);font-style:normal;width:20px;height:20px;border-radius:50%;text-align:center;border:1.5px solid var(--line);flex:none}
 .rv-step small{font:500 11px var(--f-mono);color:var(--muted)}.rv-step.done i{background:var(--done);border-color:var(--done);color:var(--on-accent)}.rv-step.done span{color:var(--fg)}
 .rv-step.cur{color:var(--accent)}.rv-step.cur i{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}.rv-step.cur span{font-weight:700}
 .rv-stl{flex:0 1 18px;min-width:6px;height:1.5px;background:var(--line)}
-.rv-next{flex-direction:column;align-items:flex-start;gap:0;padding:6px 14px;max-width:460px;min-width:0}.rv-next span{font-weight:600;overflow:hidden;text-overflow:ellipsis;max-width:100%}.rv-next small{font-size:11px;opacity:.85;font-weight:400;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rv-next{flex:0 1 auto;padding:5px 14px;max-width:460px;min-width:0;white-space:nowrap}.rv-next small{display:none}.rv-top .rv-wtog{padding:4px 8px;border-radius:6px}.rv-top .rv-wtog:hover,.rv-top .rv-wtog[aria-pressed=true]{background:var(--surface-2);color:var(--fg)}
+.rv-next span{font-weight:600;overflow:hidden;text-overflow:ellipsis;max-width:100%}.rv-next small{font-size:11px;opacity:.85;font-weight:400;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .rv-where{display:flex;align-items:stretch;gap:6px;padding:6px 14px 8px;border-bottom:1px solid var(--line);overflow-x:auto;background:var(--surface)}
 .rv-where.off{padding:2px 14px}.rv-wtog{flex:none;border:0;background:none;color:var(--muted);font:600 10.5px var(--f-ui);text-transform:uppercase;letter-spacing:.06em;cursor:pointer;padding:0 6px 0 0;white-space:nowrap;align-self:center}
 .rv-wg{flex:none;display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:4px 7px;max-width:420px}
@@ -922,7 +925,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
           <button class="ib-s" id="skClearTb" title="Clear the board (⌘Z brings it back)" aria-label="Clear board"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5"/></svg></button>
         </div>
         <div data-for="custom"><span class="hint">Write <code>run(data, step)</code>, press <b>Run</b>. Every <code>step()</code> call becomes a frame.</span></div>
-        <div data-for="explore" class="ex-hint"><span class="hint">Click anything to open it · <b>/</b> search · <b>[</b> <b>]</b> back and forward · <b>f</b> usages · <b>p</b> pin</span><button class="btn ex-keys" id="exKeys" title="Every key in Explore, also the ones for reviewing (?)">? All keys</button></div>
+        <div data-for="explore" class="ex-hint"><span class="hint" id="exHintText">Click anything to open it · <b>/</b> search · <b>[</b> <b>]</b> back and forward · <b>f</b> usages · <b>p</b> pin</span><button class="btn ex-keys" id="exKeys" title="Every key in Explore, also the ones for reviewing (?)">? All keys</button></div>
         <div data-for="db"><span class="hint">Pick a tool above, edit the data or the query, press <b>Run</b> (<b>⌘/Ctrl + Enter</b>). In <b>Steps</b>, <b>←</b> / <b>→</b> move through the operators. <b>Alt + N</b> opens the calculator.</span></div>
         <div data-for="todo"><span class="hint"><b>Enter</b> adds the next task, <b>Backspace</b> on an empty one removes it, <b>Alt + ↑/↓</b> or the handle moves it.</span></div>
       </div>
@@ -5339,7 +5342,8 @@ const SK=(()=>{
         else if(N.act==='done'){ const u=SQ.mrMeta&&SQ.mrMeta.info&&SQ.mrMeta.info.url; if(u) window.open(u,'_blank','noopener'); else toast('Paste the copied review where the change is discussed'); } }
       function rvTopHtml(){ const R=rv(); if(!R) return ''; const P=rvPlan();
         const steps=P.steps.map((s,i)=>`<button class="rv-step${s.done?' done':''}${i===P.cur?' cur':''}" data-step="${s.k}" title="${esc(s.label)}${s.done?' (done)':''}"><i>${s.done?'✓':i+1}</i><span>${s.label}</span>${s.info?`<small>${esc(s.info)}</small>`:''}</button>`).join('<b class="rv-stl"></b>');
-        return `<div class="rv-top"><div class="rv-steps" role="list" aria-label="Review steps">${steps}</div><button class="btn primary rv-next" data-next title="The next step of the review (n)"><span>${esc(P.next.text)}${P.next.act==='done'||P.next.act==='okline'?'':' →'}</span><small>${esc(P.next.sub||'')}</small></button></div>${whereHtml()}`; }
+        const wOn=ui.exWhere===true;
+        return `<div class="rv-top"><div class="rv-steps" role="list" aria-label="Review steps">${steps}</div><button class="rv-wtog" data-wtog aria-pressed="${wOn}" title="${wOn?'Hide':'Show'} where in the app the change is: its layers, the one you are on">Where am I ${wOn?'▾':'▸'}</button><button class="btn primary rv-next" data-next title="The next step of the review (n)${P.next.sub?': '+esc(P.next.sub):''}"><span>${esc(P.next.text)}${P.next.act==='done'||P.next.act==='okline'?'':' →'}</span></button></div>${wOn?whereHtml():''}`; }
 
       // where in the app you are: the layers the change touches, its types in them, the one you are on highlighted
       const cmap=()=>{ const R=rv(); if(!R.cmap) R.cmap=EX.M.changeMap(SQ.graph,SQ.changes,R.files); return R.cmap; };
@@ -5347,13 +5351,13 @@ const SK=(()=>{
         if(f.k==='t') s.add(f.id); else if(f.k==='m'){ const m=g.methods.get(f.id); if(m) s.add(m.owner.fqn); }
         else if(f.k==='f'){ const F=rv().byPath.get(f.id); if(F&&F.src) for(const t of g.types.values()) if(t.file&&t.file.path===F.src) s.add(t.fqn); }
         return s; }
-      function whereHtml(){ if(ui.exWhere===false) return `<div class="rv-where off"><button class="rv-wtog" data-wtog title="Show where in the app the change is">Where am I? ▸</button></div>`;
+      function whereHtml(){
         const C=cmap(), cur=curTypes(), R=rv(); if(!C.cols.length) return '';
         const groups=C.cols.map(c=>{ const ns=c.nodes.filter(n=>!n.ctx||cur.has(n.id)); if(!ns.length) return ''; const here=ns.some(n=>cur.has(n.id)), shown=ns.slice(0,8);
           return `<div class="rv-wg${here?' here':''}"><span class="rv-wl">${esc(LN[c.role]||c.role)}${here?' · you are here':''}</span><div>${shown.map(n=>{ const F=n.file&&R.byPath.get(n.file), s=F?seenF(F):'';
             return `<button class="rv-wp${cur.has(n.id)?' on':''}${s==='yes'?' seen':''}${n.diff?' '+n.diff:''}" ${F?`data-f="${esc(F.path)}"`:`data-t="${esc(n.id)}"`} title="${esc(n.id)}${F?'  ·  '+esc(F.path):''}${s==='yes'?'  ·  viewed':''}">${s==='yes'?'✓ ':''}${esc(cut(n.name,30))}</button>`; }).join('')}${ns.length>8?`<span class="small muted">+${ns.length-8}</span>`:''}</div></div>`; }).filter(Boolean);
         const outside=cur.size&&![...cur].some(id=>C.cols.some(c=>c.nodes.some(n=>n.id===id)));
-        return `<div class="rv-where"><button class="rv-wtog" data-wtog title="Hide this strip">Where am I ▾</button>${groups.join('<i class="rv-warr">→</i>')}${outside?'<span class="rv-wout">You are outside the change (context)</span>':''}</div>`; }
+        return `<div class="rv-where">${groups.join('<i class="rv-warr">→</i>')}${outside?'<span class="rv-wout">You are outside the change (context)</span>':''}</div>`; }
       // the same as a map on the summary: changed types by layer, calls between them, the callers around them faded
       function changeMapHtml(){ const C=cmap(), R=rv(); if(!C.cols.length) return '';
         const cols=C.cols.map(c=>({title:LN[c.role]||c.role,nodes:c.nodes.map(n=>{ const F=n.file&&R.byPath.get(n.file), s=F?seenF(F):'';
@@ -5477,12 +5481,11 @@ const SK=(()=>{
       function fileView(path){ const R=rv(), F=R&&R.byPath.get(path);
         if(!F) return {l:R?rvNavHtml(null):'',c:'<p class="ex-empty">This file is not part of the loaded merge request.</p>',r:''};
         const s=seenF(F), i=R.files.indexOf(F), prev=R.files[i-1], next=R.files[i+1], nu=nextUnseen(F), d=F.path.slice(0,F.path.lastIndexOf('/')+1);
-        const head=`<div class="ex-head rv-fhead"><div class="meta"><span>File ${i+1} of ${R.files.length}</span>${F.status!=='modified'?`<span class="ex-chip">${F.status==='added'?'new file':F.status==='deleted'?'deleted':'moved from '+esc(cut(F.old,60))}</span>`:''}${F.test?'<span class="ex-chip">test</span>':''}<span class="rv-a">+${F.add}</span><span class="rv-d">−${F.del}</span>${s==='stale'?'<span class="rv-stale">changed since you viewed it</span>':''}${!F.code?'<span>not analyzed (not Java, Kotlin, Python, C++, JavaScript or TypeScript)</span>':F.test?'<span>tests are not analyzed</span>':''}</div>
-          <h2>${pathHtml(F.path,null,{big:true})}</h2>
-          ${(()=>{ const n=F.methods.length+F.types.length; if(!n) return ''; const list=`<div class="meta rv-here">${n<=4?'<span>Changed here:</span>':''}${F.types.map(x=>{ const T=SQ.graph.types.get(x.id); return T?tLink(x.id,T.name)+tag(x.k):''; }).join('')}${F.methods.map(x=>mLink(mRef(x.id))).join('')}</div>`;
+        const head=`<div class="ex-head rv-fhead"><div class="rv-ftitle"><h2>${pathHtml(F.path,null,{big:true})}</h2><div class="meta"><span>File ${i+1} of ${R.files.length}</span>${F.status!=='modified'?`<span class="ex-chip">${F.status==='added'?'new file':F.status==='deleted'?'deleted':'moved from '+esc(cut(F.old,60))}</span>`:''}${F.test?'<span class="ex-chip">test</span>':''}<span class="rv-a">+${F.add}</span><span class="rv-d">−${F.del}</span>${s==='stale'?'<span class="rv-stale">changed since you viewed it</span>':''}${!F.code?'<span>not analyzed (not Java, Kotlin, Python, C++, JavaScript or TypeScript)</span>':F.test?'<span>tests are not analyzed</span>':''}</div></div>
+          ${(()=>{ const n=F.methods.length+F.types.length; if(!n||sideTab()==='info') return '';   /* the side panel's Info lists them already */ const list=`<div class="meta rv-here">${n<=4?'<span>Changed here:</span>':''}${F.types.map(x=>{ const T=SQ.graph.types.get(x.id); return T?tLink(x.id,T.name)+tag(x.k):''; }).join('')}${F.methods.map(x=>mLink(mRef(x.id))).join('')}</div>`;
             return n<=4?list:`<details class="rv-chg"${ui.rvChgOpen?' open':''}><summary>Changed here: ${n} ${n===1?'type or method':'types and methods'}</summary>${list}</details>`; })()}
           <div class="rv-fbar">${SQ.bp?bpFileBar(F):''}<button class="btn${s==='yes'?' on':''}"${SQ.bp?' hidden':''} data-act="viewed" title="${ckTitle(s)} (v)">${s==='yes'?'✓ Viewed':'Mark viewed'}</button>${SQ.bp?'':s!=='yes'&&nu?`<button class="btn primary" data-act="viewednext" title="Mark this file viewed and open ${esc(nu.path)}">Viewed, next file →</button>`:s==='yes'&&nu?`<button class="btn primary" data-f="${esc(nu.path)}" title="${esc(nu.path)} (n)">Next unviewed →</button>`:''}<span class="sp"></span>
-            <button class="btn" ${prev?`data-f="${esc(prev.path)}"`:'disabled'} title="Previous file ([)">‹ Previous</button><button class="btn" ${next?`data-f="${esc(next.path)}"`:'disabled'} title="Next file (])">Next ›</button>${F.src?`<button class="btn" data-act="whole" aria-pressed="${!!EX.whole}" title="Show every line of the file, or only the changes">${EX.whole?'Changes only':'Whole file'}</button>`:''}<button class="btn" data-act="rvread" aria-pressed="${!!ui.rvRead}" title="Give the code the whole Explore area (w)">${ui.rvRead?'⤡ Normal view':'⤢ Reading mode'}</button></div></div>`;
+            <button class="btn" ${prev?`data-f="${esc(prev.path)}"`:'disabled'} title="Previous file ([)${prev?': '+esc(prev.path):''}" aria-label="Previous file">‹</button><button class="btn" ${next?`data-f="${esc(next.path)}"`:'disabled'} title="Next file (])${next?': '+esc(next.path):''}" aria-label="Next file">›</button>${F.src?`<button class="btn" data-act="whole" aria-pressed="${!!EX.whole}" title="Show every line of the file, or only the changes">${EX.whole?'Changes only':'Whole file'}</button>`:''}<button class="btn" data-act="rvread" aria-pressed="${!!ui.rvRead}" title="Give the code the whole Explore area (w)">${ui.rvRead?'⤡ Normal view':'⤢ Reading mode'}</button></div></div>`;
         if(!rvSt().read){ rvSt().read=true; rvSave(); }   // opening a file means the overview is done
         const sm=fileSideM(F), ids=fileMethodIds(F);
         const pick=sideTab()!=='info'&&ids.length>1?`<label class="small rv-pick">Method <select data-sidepick aria-label="Method to draw">${ids.map(x=>`<option value="${esc(x)}"${x===sm?' selected':''}>${esc(mRef(x).display)}${SQ.changes.methods.get(x)?' ('+(SQ.changes.methods.get(x)==='added'?'new':'changed')+')':''}</option>`).join('')}</select></label>`:'';
@@ -5502,11 +5505,10 @@ const SK=(()=>{
           ${SQ.bp?bpBoxHtml():''}<div class="rv-verdict"${SQ.bp?' hidden':''} role="radiogroup" aria-label="Verdict">${[['approve','Approve'],['changes','Request changes'],['comment','Comment']].map(([k,t])=>`<button role="radio" aria-checked="${st.verdict===k}" data-verdict="${k}" class="v-${k}">${t}</button>`).join('')}</div>
           <textarea id="rvSummary"${SQ.bp?' hidden':''} rows="4" placeholder="Overall comment (optional)" aria-label="Overall comment">${esc(st.summary||'')}</textarea>
           <h4>Notes (${notes.length})${notes.length?` <span class="rv-tally">${Object.keys(KN()).filter(kc).map(k=>`<i class="k-${k}">${kc(k)} ${KN()[k].toLowerCase()}</i>`).join(' ')}</span>`:''}</h4>
-          ${notes.length?`<div class="rv-notes">${notes.map(({n,i})=>noteLink(n,i)).join('')}</div>`:'<p class="ex-empty">Open a file, hover a line and click <b>+</b> (or click the line and press <b>c</b>) to write a note: an issue, a suggestion, a question, a nit or praise.</p>'}
-          <div class="row"><button class="btn primary" data-act="rvcopy" title="Your verdict, comment and notes, grouped by file, with links to the lines">Copy as Markdown</button><button class="btn" data-act="rvsave">Save .md</button></div>
-          <p class="small muted" style="margin:0">${SQ.bp?'Your notes as Markdown, with the lines they are about.':'Paste it into the merge request as a comment.'}${rv().link?' Each line links to the code at the reviewed commit.':''}</p>
+          ${notes.length?`<div class="rv-notes">${notes.map(({n,i})=>noteLink(n,i)).join('')}</div>`:'<p class="small muted" style="margin:0" title="Open a file, hover a line and click + (or click the line and press c) to write a note: an issue, a suggestion, a question, a nit or praise">None yet: <b>+</b> on a line, or <b>c</b>.</p>'}
+          ${notes.length||st.summary||st.verdict?`<div class="row"><button class="btn primary" data-act="rvcopy" title="Your verdict, comment and notes as Markdown, grouped by file, with links to the lines. ${SQ.bp?'':'Paste it into the merge request as a comment.'}${rv().link?' Each line links to the code at the reviewed commit.':''}">Copy as Markdown</button><button class="btn" data-act="rvsave">Save .md</button></div>`:''}
           ${notes.length||st.summary||st.verdict?`<button class="btn" data-act="rvclear" style="align-self:flex-start">${EX.clearArm?'Click again to delete them':'Delete all notes'}</button>`:''}
-          <h4>Keys</h4><div class="rv-keys"><kbd>}</kbd><span>next file (Shift ])</span><kbd>{</kbd><span>previous file (Shift [)</span><kbd>[</kbd><span>back</span><kbd>]</kbd><span>forward</span><kbd>n</kbd><span>the next step (the blue button at the top)</span>${SQ.bp?'<kbd>u</kbd><span>the line is understood (and on to the next)</span><kbd>q</kbd><span>a question about the line</span>':''}<kbd>v</kbd><span>mark the file / method viewed</span><kbd>c</kbd><span>note on the clicked line</span><kbd>r</kbd><span>this summary</span><kbd>Alt ←</kbd><span>back</span></div>`; }
+          <button class="btn ex-keys" data-kbhelp style="align-self:flex-start" title="Every key for reviewing and exploring">? All keys</button>`; }
 
       function rvHomeView(){ const R=rv(); if(!R) return {l:'',c:'<p class="ex-empty">No merge request or diff is loaded. Load one in the side panel.</p>',r:''};
         const I=SQ.mrMeta&&SQ.mrMeta.info, T=SQ.mrMeta&&SQ.mrMeta.threads, p=rvProgress(), ms=rvMethods();
@@ -5544,7 +5546,7 @@ const SK=(()=>{
         return out; }
       function bpInfo(){ const el=$('#exBpInfo'), b=$('#exBp'); if(!el||!b) return; const r=SQ.bpFound;
         b.disabled=!SQ.graph; b.classList.toggle('primary',!!(r&&r.regions.length)&&!SQ.bp); b.textContent=SQ.bp?'Scan again':'Review Claude\'s code';
-        el.textContent=!SQ.graph||!r?'':r.regions.length?`${pl(r.regions.length,'marked part')} in ${pl(new Set(r.regions.map(x=>x.path)).size,'file')}, ${pl(r.lines,'line')}`:'no markers in this project'; }
+        el.textContent=!SQ.graph||!r||SQ.bp?'':r.regions.length?`${pl(r.regions.length,'marked part')} in ${pl(new Set(r.regions.map(x=>x.path)).size,'file')}, ${pl(r.lines,'line')}`:'no markers in this project'; }
       async function bpScan(){ if(!SQ.graph){ SQ.bpFound=null; bpInfo(); return null; } const M=await seqMod(); if(!M.boilerplate) return null;
         const I=BPIG(); SQ.bpFound=M.boilerplate(await bpTexts(),{marker:BPM(),ignore:I.words,ignorePaths:I.paths}); bpInfo(); return SQ.bpFound; }
       async function bpStart(reload){ if(!SQ.graph){ toast('Open the project folder first'); return; }
@@ -5606,15 +5608,15 @@ const SK=(()=>{
       const bpHunkBtn=(F,h)=>{ const ns=new Set(h.lines.filter(l=>l.t==='+').map(l=>l.n)), xs=bpLines(F).filter(x=>ns.has(x.n)); if(!xs.length) return ''; const all=xs.every(okL);
         return `<button class="rv-hside${all?' on':''}" data-okh="${xs.map(x=>x.n).join(',')}" title="Tick every line of this part understood">${all?'✓ Understood':'Understood all '+xs.length}</button>`; };
       function bpHead(){ const L=bpProg(), R=rv(), nf=R.files.length;
-        return `<h2>Claude's code to understand</h2><p class="rv-bpwhy">Every part Claude marked with <code>${esc(BPM())}</code>, as new lines: ${pl(SQ.bp.regions.length,'part')} in ${pl(nf,'file')}. Read it line by line: click a line and press <b>u</b> once you understand it (or click its ○). Press <b>q</b> on a line you do not understand to write a question for Claude. Push only when every line is understood.</p>`; }
+        return `<h2>Claude's code to understand</h2><p class="rv-bpwhy" title="Read it line by line: click a line and press u once you understand it (or click its ○). Press q on a line you do not understand to write a question for Claude. Push only when every line is understood.">${pl(SQ.bp.regions.length,'part')} in ${pl(nf,'file')} marked with <code>${esc(BPM())}</code>. Tick each line you understand (<b>u</b>), ask about the rest (<b>q</b>).</p>`; }
       function bpGoHtml(){ const L=bpProg(), t=bpNext(null,null);
         return `<div class="rv-go"><div class="rv-prog big"><i style="width:${L.of?L.n/L.of*100:0}%"></i></div><span>${L.n} of ${L.of} lines understood</span>${t?`<button class="btn primary" data-next>${L.n?'Continue':'Start'}: ${esc(cut(t.F.path.split('/').pop(),40))}, line ${t.x.n} →</button>`:'<span class="rv-done">Every line understood ✓ Remove the markers (right), then push.</span>'}</div>`; }
       function bpBoxHtml(){ const L=bpProg(), st=rvSt(), q=bpQuestions().length;
-        return `<div class="rv-bpbox"><div class="rv-prog"><i style="width:${L.of?L.n/L.of*100:0}%"></i></div><b>${L.n} / ${L.of} lines understood</b>
+        return `<div class="rv-bpbox">
           <div class="row"><button class="btn${q&&!st.asked?' primary':''}" data-act="bpask" ${q?'':'disabled'} title="Your questions with the lines they are about, ready to paste to Claude">Copy ${q?pl(q,'question'):'questions'} for Claude</button></div>
           ${SQ.dirHandle?`<div class="row"><button class="btn${L.n===L.of&&!st.stripped?' primary':''}" data-act="bpremove" title="Delete the marker comments from ${esc(SQ.dirHandle.name)} (the browser asks to allow changes the first time)">${EX.removeArm?'Click again to remove them':'Remove the markers from the files'}</button></div>`:''}
           <div class="row"><button class="btn${L.n===L.of&&!st.stripped&&!SQ.dirHandle?' primary':''}" data-act="bpstrip" title="A command that deletes the marker comments from these files; run it in the project folder">${EX.stripArm?'Click again to copy anyway':'Copy command to remove the markers'}</button></div>
-          <p class="small muted" style="margin:0">${L.n===L.of?'Every line understood. Remove the markers, check the diff in git, and push.':'Push only once every line is understood.'} Opening the folder again picks up Claude's changes; lines you understood stay ticked while their text is the same.</p></div>`; }
+          <p class="small muted" style="margin:0" title="Opening the folder again picks up Claude's changes; lines you understood stay ticked while their text is the same.">${L.n===L.of?'Every line understood: remove the markers, check the diff in git, push.':'Push only once every line is understood.'}</p></div>`; }
       const rvMd=()=>{ const R=rv(), I=SQ.mrMeta&&SQ.mrMeta.info; return EX.M.reviewMarkdown(rvSt(),{info:I||{ref:'',title:$('#seqDiffName').textContent||''},link:R&&R.link?(p,l)=>EX.M.permalink(R.link,p,l):null}); };
       // a review click; true when it was one
       function rvClick(e){
@@ -5626,7 +5628,7 @@ const SK=(()=>{
         if(D.okh){ const F=curF(), xs=F?D.okh.split(',').map(n=>bpLine(F,+n)).filter(Boolean):[], on=!xs.every(okL); setOk(xs,on); render(); return true; }
         if(D.okf!=null){ const F=curF(); if(F){ const on=toggleF(F); render(); toast(on?'Every line of this file ticked understood':'Ticks removed'); } return true; }
         if(D.chk){ const st=rvSt(), c=st.checked||(st.checked={}); if(c[D.chk]) delete c[D.chk]; else c[D.chk]=true; EX.openCheck=null; rvSave(); render(); return true; }
-        if(D.wtog!=null){ ui.exWhere=ui.exWhere===false; save(); render(); return true; }
+        if(D.wtog!=null){ ui.exWhere=ui.exWhere!==true; save(); render(); return true; }
         if(D.side){ ui.exSide=D.side; save(); render(); return true; }
         if(D.sidem){ EX.sideM=D.sidem; if(sideTab()==='info'){ ui.exSide='seq'; save(); } render(); return true; }
         if(D.sidewide!=null){ ui.exWide=!ui.exWide; save(); render(); return true; }
@@ -5687,7 +5689,7 @@ const SK=(()=>{
           :`<div class="ex-hero"><h2>Explore a codebase, or review a merge request</h2><p>Open a Java, Kotlin, Python, C++, JavaScript or TypeScript project and click through it on maps: the architecture by layer, who calls a method and what it calls, how a type fits with the others, plus every method's steps and code.</p><p><b>Reviewing?</b> Paste the merge request or pull request link in the side panel. You get its files one by one with the diff, what each change reaches, things worth a second look, and your notes ready to paste back.</p><button class="btn primary" data-act="pick">Project folder</button></div>`; starts(); return; }
         if(!EX.M){ seqMod().then(M=>{ EX.M=M; if(!(M.API>=11)){ view.innerHTML='<div class="ex-hero"><h2>Reload the page</h2><p>The app was updated, but this page still has the old analyzer loaded.</p></div>'; return; } indexNames(); render(true); }); return; }
         const prevScroll=top?0:(view.querySelector('.ex-center')||{}).scrollTop||0;
-        const f=EX.focus, crumbs=EX.hist.slice(Math.max(0,EX.hi-5),EX.hi+1).map((h,i,a)=>`<button data-hist="${EX.hi-(a.length-1-i)}" class="${i===a.length-1?'on':''}" title="${esc(nameOf(h))}">${esc(cut(nameOf(h),40))}</button>`).join('<i>›</i>');
+        const f=EX.focus, crumbs=EX.hist.slice(Math.max(0,EX.hi-5),EX.hi+1).map((h,i,a)=>({h,i,a,n:nameOf(h)})).filter((x,j,L)=>j===L.length-1||x.n!==L[j+1].n).map(({h,i,a,n})=>`<button data-hist="${EX.hi-(a.length-1-i)}" class="${i===a.length-1?'on':''}" title="${esc(n)}">${esc(cut(n,40))}</button>`).join('<i>›</i>');
         const bar=`<div class="ex-bar"><button class="ib-s" data-act="back" ${EX.hi>0?'':'disabled'} title="Back ([ or Alt + ←)" aria-label="Back">‹</button><button class="ib-s" data-act="fwd" ${EX.hi<EX.hist.length-1?'':'disabled'} title="Forward (] or Alt + →)" aria-label="Forward">›</button>
           <button class="btn${!f?' on':''}" data-act="home" title="The project overview">Overview</button>${rvBtn(f)}<div class="ex-crumbs">${crumbs}</div>
           ${(()=>{ const S=scope(); return S&&S.active?`<span class="ex-scopechip" title="The overview, Where to start and search show only this"><button data-act="home">${S.dir?esc(cut(S.dir.split('/').pop(),22))+'/':'filtered'}${S.off.length?` <i>−${S.off.length} layer${S.off.length>1?'s':''}</i>`:''}</button><button data-act="clearscope" title="Show everything" aria-label="Show everything">×</button></span>`:''; })()}
@@ -5703,7 +5705,9 @@ const SK=(()=>{
         const sideCls=f&&(f.k==='m'||(f.k==='f'&&rv()&&rv().byPath.has(f.id)))&&sideTab()!=='info'?' side-dg'+(ui.exWide?' side-wide':''):'';
         view.classList.toggle('rv-read',!!(ui.rvRead&&f&&f.k==='f'&&rv()&&rv().byPath.has(f.id)));
         view.innerHTML=bar+rvTopHtml()+(f&&v.wide?`<div class="ex-body" style="grid-template-columns:minmax(0,1fr)"><div class="ex-col ex-center">${v.c}</div></div>`:f&&v.two?`<div class="ex-body ex-two"><div class="ex-col">${v.l}</div><div class="ex-col ex-center">${v.c}</div></div>`:f?`<div class="ex-body${sideCls}"><div class="ex-col">${v.l}</div><div class="ex-col ex-center">${v.c}</div><div class="ex-col">${v.r}</div></div>`:`<div class="ex-body" style="grid-template-columns:1fr"><div class="ex-col ex-center">${v.c}</div></div>`);
-        codeWins(); fgDraw(); $('#exStartsCard').classList.toggle('is-off',!f&&!!SQ.graph);   // the overview shows it in the middle already EX.lastFile=f&&f.k==='f'?f.id:EX.lastFile;
+        codeWins(); fgDraw(); $('#exStartsCard').classList.toggle('is-off',(!f&&!!SQ.graph)||!!rv());   // the overview has it in the middle; a review lists its files on the left
+        { const hk=$('#exHintText'); if(hk){ const R=rv(), k=R?(SQ.bp?'<b>n</b> next step · <b>u</b> line understood · <b>q</b> question · <b>c</b> note · <b>}</b> <b>{</b> next / previous file · <b>w</b> reading mode':'<b>n</b> next step · <b>v</b> viewed · <b>c</b> note · <b>}</b> <b>{</b> next / previous file · <b>w</b> reading mode · <b>r</b> summary'):'Click anything to open it · <b>/</b> search · <b>[</b> <b>]</b> back and forward · <b>f</b> usages · <b>p</b> pin'; if(hk.dataset.k!==k){ hk.innerHTML=k; hk.dataset.k=k; } } }
+        EX.lastFile=f&&f.k==='f'?f.id:EX.lastFile;
         const c=view.querySelector('.ex-center'); if(c){ c.scrollTop=prevScroll; const h=c.querySelector('.hl'); if(h&&top) h.scrollIntoView({block:'center'}); }
         const on=view.querySelector('.rv-file.on'); if(on&&top) on.scrollIntoView({block:'nearest'});
         if(EX.nedFocus){ EX.nedFocus=false; const ta=view.querySelector('.rv-nta'); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); ta.closest('.rv-ned').scrollIntoView({block:'nearest'}); } }
@@ -5855,6 +5859,7 @@ const SK=(()=>{
         const row=e.target.closest('[data-uhit]'); if(row&&!e.target.closest('button')){ const F=UF(), i=+row.dataset.uhit; if(F.sel===i&&e.detail>1){ const r=useRes(EX.focus.id); openHit(r&&useHits(r)[i]); return; } F.sel=i; render(); return; }
         const lg=e.target.closest('[data-lcgo]'); if(lg){ const h=view.querySelector('#lc-'+lg.dataset.lcgo); if(h) h.scrollIntoView({block:'start',behavior:'smooth'}); return; }
         const cwb=e.target.closest('[data-cw-act]'); if(cwb){ cwAct(cwb); return; }
+        if(e.target.closest('[data-kbhelp]')){ kbHelp(true); return; }
         const fa=e.target.closest('[data-fileas]'); if(fa){ ui.exFileAs=fa.dataset.fileas; save(); render(); return; }
         const trd=e.target.closest('[data-trdir]'); if(trd){ const L=treeOpen(), p=trd.dataset.trdir, i=L.indexOf(p), open=trd.getAttribute('aria-expanded')==='true';
           if(i>=0) L.splice(i,1); else if(open) EX.lastFile='';   /* open only because the last file is inside: close it */ else L.push(p); save(); render(); return; }
