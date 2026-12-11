@@ -375,6 +375,29 @@ export function folderMap(graph, { dir = '', keep = null } = {}) {
   return { dir, groups };
 }
 
+// ---- which file uses which: calls, types a method takes or returns, the classes a class extends. Map 'a\nb' -> how many ----
+export function fileDeps(graph) {
+  if (graph._fd) return graph._fd;
+  const D = new Map(), add = (a, b, n = 1) => { if (!a || !b || a === b) return; const k = a + '\n' + b; D.set(k, (D.get(k) || 0) + n); };
+  const fileOfT = fqn => { const t = graph.types.get(fqn); return t && t.file ? t.file.path : null; };
+  for (const [from, es] of graph.edges) { const m = graph.methods.get(from); if (!m || m.external) continue;
+    for (const e of es) { if (e.external) continue;
+      for (const t of e.targets) { const tm = graph.methods.get(t.id); add(m.file, t.obj && graph.types.has(t.obj) ? fileOfT(t.obj) : tm && !tm.external ? tm.file : null); } } }
+  const ex = exploreIndex(graph);
+  for (const [tid, ms] of ex.usedBy) for (const mid of ms) { const m = graph.methods.get(mid); if (m && !m.external) add(m.file, fileOfT(tid)); }
+  if (graph.ancestors) for (const t of graph.types.values()) if (t.file && !t.facade) for (const a of graph.ancestors(t.fqn) || []) add(t.file.path, fileOfT(a.fqn || a));
+  // imports of project modules / classes, and type names written in the code (a field's type, Limits.MAX, new Cart())
+  const files = new Map(); for (const t of graph.types.values()) if (t.file) files.set(t.file.path, t.file);
+  for (const [path, fm] of files) {
+    for (const re of fm.reexports || []) if (re.from && graph.types.has(re.from)) add(path, fileOfT(re.from));
+    for (const im of fm.imports || []) for (const k of [im.module, im.path, (im.path || '').replace(/\.[^.]*$/, '')]) if (k && graph.types.has(k)) { add(path, fileOfT(k)); break; }
+    if (!graph.refAt) continue; const text = graph.sources.get(path) || ''; if (text.length > 300000) continue;
+    const seen = new Set(); for (const m of codeOnly(text, path).matchAll(/\b[A-Z][A-Za-z0-9_]*\b/g)) { if (seen.has(m[0])) continue; seen.add(m[0]);
+      const r = graph.refAt(m[0], path); if (r && r.k === 't') add(path, fileOfT(r.id)); }
+  }
+  graph._fd = D; return D;
+}
+
 // ---- what a file is, in a word: a React component, a page, a hook, an API client, a service, an entity... ----
 const FK = {
   entry: 'App entry', shell: 'App shell (providers, router)', page: 'Page / route', component: 'React component', hook: 'Hook', store: 'Store / state', api: 'API client',

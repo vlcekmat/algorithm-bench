@@ -107,8 +107,8 @@
 .calc-row .q{font:12px var(--f-mono);color:var(--muted);text-align:right;overflow-wrap:anywhere}
 .calc-row .a{font:600 14px var(--f-mono);overflow-wrap:anywhere}
 .calc-row .a.err{color:var(--swap);font:500 12px var(--f-ui)}
-.calc-in{font:15px var(--f-mono)!important;margin:6px 8px 0;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--fg);outline:none;width:calc(100% - 16px)}
-.calc-in:focus{border-color:var(--accent)}
+.calc-in{font:15px var(--f-mono)!important;margin:6px 8px 0;width:calc(100% - 16px)}
+
 .calc-prev{min-height:20px;padding:3px 12px 6px;text-align:right;font:12px var(--f-mono);color:var(--muted);overflow-wrap:anywhere}
 .calc-prev.err{color:var(--swap);font-family:var(--f-ui)}
 .calc-keys{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:0 8px 8px}

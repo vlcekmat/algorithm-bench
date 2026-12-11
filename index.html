@@ -93,7 +93,7 @@ a.btn{text-decoration:none}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
 .btn:disabled{opacity:.45;cursor:default}
-button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button:focus-visible,input[type=checkbox]:focus-visible,input[type=radio]:focus-visible,input[type=range]:focus-visible,input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 
 main.work{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;min-height:0}
 .stage-wrap{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -137,7 +137,14 @@ aside.panel .row{min-width:0;flex-wrap:wrap}
 .card.ptab-off{display:none!important}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .card h3{font:600 11px var(--f-ui);text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.card select,.card input[type=number],.card input[type=text],.card input[type=url],.card input[type=password],.card input[type=search],.card textarea{font:13px var(--f-ui);color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%;min-width:0}
+/* every text field in the app looks the same: one size, one border, one focus ring (the few that differ on purpose override this) */
+:where(input:not([type]),input[type=text],input[type=search],input[type=url],input[type=password],input[type=number],input[type=email],select,textarea){font:13px var(--f-ui);color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0;box-sizing:border-box;line-height:1.35;transition:border-color .12s,box-shadow .12s}
+:where(input:not([type]),input[type=text],input[type=search],input[type=url],input[type=password],input[type=number],input[type=email],select,textarea):where(:not(.td-title,.inline-edit,.db-ta,.step-note,.editor *,.sk-tab *,.ex-pal-box *)):hover{border-color:color-mix(in srgb,var(--fg) 28%,var(--line))}
+:where(input:not([type]),input[type=text],input[type=search],input[type=url],input[type=password],input[type=number],input[type=email],select,textarea):where(:not(.td-title,.inline-edit,.db-ta,.step-note,.editor *,.sk-tab *,.ex-pal-box *)):focus,:where(input:not([type]),input[type=text],input[type=search],input[type=url],input[type=password],input[type=number],input[type=email],select,textarea):where(:not(.td-title,.inline-edit,.db-ta,.step-note,.editor *,.sk-tab *,.ex-pal-box *)):focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+:where(input:not([type]),input[type=text],input[type=search],input[type=url],input[type=password],input[type=number],input[type=email],select,textarea)::placeholder{color:var(--muted);opacity:.8}
+:where(input:not([type]),input[type=text],input[type=search],input[type=url],input[type=password],input[type=number],input[type=email],select,textarea):disabled{opacity:.55;cursor:not-allowed}
+input[type=search]{-webkit-appearance:none;appearance:none}
+.card select,.card input[type=number],.card input[type=text],.card input[type=url],.card input[type=password],.card input[type=search],.card input:not([type]),.card textarea{width:100%}
 .card textarea{font:12.5px/1.5 var(--f-mono);resize:vertical}
 .mono{font-family:var(--f-mono)!important}
 .row{display:flex;gap:6px;flex-wrap:wrap}
@@ -234,7 +241,7 @@ ol.steps li.on{background:var(--accent-soft)}
 .ex-crumbs{display:flex;align-items:center;gap:4px;min-width:0;flex:1 1 200px;overflow:hidden;white-space:nowrap}
 .ex-crumbs button{border:0;background:none;color:var(--muted);font:500 12.5px var(--f-ui);cursor:pointer;padding:3px 5px;border-radius:5px;max-width:200px;overflow:hidden;text-overflow:ellipsis}
 .ex-crumbs button:hover{background:var(--surface-2);color:var(--fg)}.ex-crumbs button.on{color:var(--fg);font-weight:600}.ex-crumbs i{color:var(--muted);font-style:normal}
-.ex-bar input[type=search]{width:260px;max-width:40vw;font:13px var(--f-ui);padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg)}
+.ex-bar input[type=search]{width:260px;max-width:40vw}
 .ex-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(170px,240px) minmax(0,1fr) minmax(190px,270px);gap:14px;padding:12px 14px;overflow:hidden}
 .ex-col{min-width:0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px}
 .ex-col h4{font:600 11px var(--f-ui);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:4px 0 0}
@@ -385,7 +392,7 @@ svg.hot .mp-e{opacity:.1}svg.hot .mp-e.on{opacity:1;stroke:var(--accent)}svg.hot
 .rv-note .acts{display:flex;gap:4px}.rv-note .acts .btn{padding:1px 7px;font-size:11.5px}
 .k-issue{--k:var(--swap)}.k-suggestion{--k:var(--accent)}.k-question{--k:var(--cmp)}.k-nit{--k:var(--muted)}.k-praise{--k:var(--done)}
 .rv-ned{border:1.5px solid var(--accent);background:var(--surface);display:flex;flex-direction:column;gap:6px}
-.rv-ned textarea,#rvSummary{width:100%;box-sizing:border-box;font:13px var(--f-ui);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--fg);resize:vertical}
+.rv-ned textarea,#rvSummary{width:100%;resize:vertical}
 .rv-kinds,.rv-verdict{display:flex;flex-wrap:wrap;gap:4px}
 .rv-kinds button,.rv-verdict button{border:1.5px solid var(--line);background:var(--surface);color:var(--muted);font:600 11.5px var(--f-ui);padding:2px 9px;border-radius:999px;cursor:pointer}
 .rv-verdict .v-approve{--k:var(--done)}.rv-verdict .v-changes{--k:var(--swap)}.rv-verdict .v-comment{--k:var(--accent)}
@@ -461,13 +468,9 @@ button.lc-chipb{cursor:pointer;color:inherit}button.lc-chipb:hover{border-color:
 .lc-r .w{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lc-r code{font:11.5px var(--f-mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lc-r>.small{grid-column:2}
 .st-lead{margin:-4px 0 6px;flex:none}
 /* the file tree */
-.tr-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 6px;flex:none}.tr-bar input{flex:0 1 280px;min-width:160px}
-.tr{display:flex;flex-direction:column;flex:none;border:1px solid var(--line);border-radius:10px;padding:4px 0;background:var(--surface)}
-.tr-r{display:flex;align-items:center;gap:6px;padding:1px 10px 1px calc(10px + var(--dep)*16px);min-height:24px}
+.tr-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 6px;flex:none}
 .tr-d:hover,.tr-f:hover{background:var(--surface-2)}.tr-dn{all:unset;cursor:pointer;font:600 13px var(--f-ui);display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tr-dn:focus-visible{outline:2px solid var(--accent)}
 .tr-c{display:inline-block;width:12px;color:var(--muted);font-size:10px}.tr-sc{all:unset;cursor:pointer;font:11.5px var(--f-ui);color:var(--muted);opacity:0;padding:0 6px}.tr-d:hover .tr-sc,.tr-sc:focus-visible{opacity:1}.tr-sc:hover{color:var(--accent)}
-.tr-f{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:7px;font:13px var(--f-mono);padding:1px 10px 1px calc(26px + var(--dep)*16px);min-height:24px}.tr-f:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.tr-f i{width:8px;height:8px;border-radius:2px;background:var(--kc);flex:none}.tr-f .tr-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tr-f .tr-k{margin-left:auto;font:11.5px var(--f-ui);color:var(--muted);white-space:nowrap}.tr-f.on{background:color-mix(in srgb,var(--accent) 12%,transparent)}.tr-f .tr-n b{color:var(--accent)}
 /* a file as a graph */
 .fg-sw{align-self:flex-start;flex:none}.fg-legend{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;flex:none}.fg-legend span{display:inline-flex;align-items:center;gap:5px}
 .fg-lc{display:inline-block;width:18px;height:0;border-top:2px solid var(--muted)}.fg-lc.call{border-color:var(--accent)}.fg-lc.read{border-color:var(--done)}.fg-lc.write{border-color:var(--swap);border-top-style:dashed}.fg-lc.io{border-color:var(--muted);border-top-style:dotted}
@@ -477,12 +480,20 @@ button.lc-chipb{cursor:pointer;color:inherit}button.lc-chipb:hover{border-color:
 .fg-n:hover,.fg-n:focus-visible,.fg-n.lit{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}.fg-n.ctor{font-style:italic}.fg-o{color:var(--muted)}.fg-c{margin-left:auto;padding-left:6px;color:var(--muted);font:11px var(--f-ui)}
 .fg-file{font-family:var(--f-ui);border-left-color:var(--muted);background:var(--surface-2)}.fg-v{border-left-color:var(--done)}.fg-v.k{border-left-color:var(--cmp);font-weight:600}
 .fg-svg{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
+.dg{position:relative;overflow:auto;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);flex:none;max-height:78vh}
+.dg-box{position:relative;border:1px dashed color-mix(in srgb,var(--fg) 22%,transparent);border-radius:10px;padding:6px 10px 10px;background:color-mix(in srgb,var(--surface-2) 45%,transparent)}.dg-root{border:none;background:none;padding:0}
+.dg-hd{display:flex;align-items:center;gap:8px;margin-bottom:6px;font:600 12.5px var(--f-ui)}.dg-hd:hover .tr-sc{opacity:1}.dg-x{all:unset;cursor:pointer;font:600 12.5px var(--f-mono);color:var(--muted)}.dg-x:hover,.dg-x:focus-visible{color:var(--accent)}
+.dg-cols{display:flex;gap:56px;align-items:flex-start}.dg-col{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.dg-n{all:unset;box-sizing:border-box;cursor:pointer;position:relative;z-index:3;font:12.5px var(--f-mono);padding:5px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.dg-n i{width:8px;height:8px;border-radius:2px;background:var(--kc);flex:none}.dg-dir{font-weight:600;background:var(--surface-2)}.dg-n.on{border-color:var(--accent)}
+.dg-n:hover,.dg-n:focus-visible,.dg-n.lit{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
+.dg .fg-svg{z-index:2}.dg-e{stroke:color-mix(in srgb,var(--fg) 45%,transparent)}.dg.hov .fg-e{opacity:.1}.dg.hov .fg-e.lit{opacity:1;stroke:var(--accent)}
 .fg-e{fill:none;stroke:var(--muted);stroke-width:1.3;opacity:.5}.fg-e.call{stroke:var(--accent)}.fg-e.read{stroke:var(--done)}.fg-e.write{stroke:var(--swap);stroke-dasharray:5 3}.fg-e.in,.fg-e.out{stroke-dasharray:2 3}
 .fg.hov .fg-e{opacity:.12}.fg.hov .fg-e.lit{opacity:1;stroke-width:2.2}
 /* code windows: a bar over every code box (expand in place, bigger view, pop out) */
 .cw-bar{display:flex;align-items:center;gap:4px;flex:none;margin:0 0 -6px;min-height:24px;position:sticky;top:0;z-index:3;justify-content:flex-end;pointer-events:none}
 .cw-bar>*{pointer-events:auto}.cw-bar .cw-t{margin-right:auto;font:600 11px var(--f-ui);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;opacity:0;pointer-events:none}
-.cw-bar button{all:unset;cursor:pointer;font:12px var(--f-ui);color:var(--muted);padding:2px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);opacity:.75}
+.cw-bar button{all:unset;pointer-events:auto;cursor:pointer;font:12px var(--f-ui);color:var(--muted);padding:2px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);opacity:.75}
 .cw-bar button:hover,.cw-bar button:focus-visible{opacity:1;color:var(--fg);border-color:var(--accent)}.cw-bar button[aria-pressed="true"]{color:var(--accent);border-color:var(--accent);opacity:1}
 .cw-tall{flex:none!important;max-height:none!important;height:auto!important;overflow-y:visible!important}
 #cwBack{position:fixed;inset:0;background:color-mix(in srgb,#000 45%,transparent);z-index:900}
@@ -663,8 +674,7 @@ kbd{font:11px var(--f-mono);padding:1px 5px;border:1px solid var(--line);border-
 .td-bar i{display:block;height:100%;width:0;background:var(--done);transition:width .2s}
 .td-list{display:flex;flex-direction:column;gap:8px}
 .td-add{display:flex;gap:6px}
-.td-add input{flex:1;min-width:0;font:14px var(--f-ui);color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
-.td-compact .td-add input{font-size:13px;padding:6px 9px}
+.td-add input{flex:1;min-width:0}
 ul.td-items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
 ul.td-items li{display:grid;grid-template-columns:18px 18px minmax(0,1fr) 26px;gap:8px;align-items:start;padding:6px 4px;border-radius:8px}
 ul.td-items li:hover{background:var(--surface-2)}
@@ -705,7 +715,7 @@ ul.td-lists .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .td-crumb{font:600 11px var(--f-ui);text-transform:uppercase;letter-spacing:.09em;color:var(--accent);margin-bottom:-10px}
 .td-newlist{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
-.td-newlist input{min-width:0;font:13px var(--f-ui);color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+.td-newlist input{min-width:0}
 .td-newlist input[name=name]{grid-column:1/-1}
 ul.td-lists li.td-cat{margin-top:6px}
 ul.td-lists li.td-cat:first-child{margin-top:0}
@@ -774,8 +784,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
 .card.foldable>h3{cursor:pointer;user-select:none}.card.foldable>h3::after{content:'▾';margin-left:auto;padding-left:8px;color:var(--muted);font-size:12px}
 .card.foldable.folded>h3::after{content:'▸'}.card.foldable.folded>:not(h3){display:none!important}.card.foldable.folded{gap:0}
 .joined{display:flex;align-items:stretch}.joined input{flex:1;border-top-right-radius:0!important;border-bottom-right-radius:0!important}.joined .btn{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:-1px}
-.card input[type=search]{-webkit-appearance:none;appearance:none}
-.card input::placeholder,.card textarea::placeholder{color:var(--muted);opacity:.8}
+
 .sub{border-top:1px solid var(--line);padding-top:8px}.sub>summary{font-size:12.5px;color:var(--muted);cursor:pointer;list-style:none}.sub>summary::-webkit-details-marker{display:none}
 .sub>summary::before{content:'▸';display:inline-block;width:14px}.sub[open]>summary::before{content:'▾'}.sub>*+*{margin-top:8px}.sub[open]{display:flex;flex-direction:column;gap:8px}.sub[open]>*+*{margin-top:0}
 .sk-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;padding:0 2px 6px}.sk-tabs:empty{display:none}
@@ -1059,7 +1068,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
 
       <!-- CUSTOM -->
       <div class="card" data-for="custom">
-        <h3>Code <select id="cTpl" aria-label="Load an example" style="width:auto;padding:3px 6px;font-size:12px">
+        <h3>Code <select id="cTpl" aria-label="Load an example" style="width:auto">
           <option value="">Load example…</option>
           <option value="bubble">Bubble sort</option>
           <option value="window">Sliding window</option>
@@ -4633,13 +4642,10 @@ const SK=(()=>{
       const archMode=()=>ui.exArch||'tree';
       // a card's full class list is built when it is opened, not with the page
       let lazyAll=new Map();
-      // the file tree's filter (re-rendered as you type, the caret kept), the file graph's lines lit on hover, redrawn on resize
-      let trT=null;
-      view.addEventListener('input',e=>{ if(!e.target.matches||!e.target.matches('[data-trq]')) return; EX.treeQ=e.target.value; clearTimeout(trT);
-        trT=setTimeout(()=>{ const pos=e.target.selectionStart; render(); const i=view.querySelector('[data-trq]'); if(i){ i.focus(); try{ i.setSelectionRange(pos,pos); }catch(_){} } },140); });
-      view.addEventListener('mouseover',e=>{ const n=e.target.closest&&e.target.closest('.fg [data-fg]'), W=n&&n.closest('.fg'); view.querySelectorAll('.fg-e.lit,.fg-n.lit').forEach(x=>x.classList.remove('lit')); if(!n) return;
-        const id=n.dataset.fg; W.classList.add('hov'); W.querySelectorAll('.fg-e').forEach(p=>{ if(p.dataset.a===id||p.dataset.b===id){ p.classList.add('lit'); const o=p.dataset.a===id?p.dataset.b:p.dataset.a; W.querySelector(`[data-fg="${CSS.escape(o)}"]`)?.classList.add('lit'); } }); });
-      view.addEventListener('mouseout',e=>{ const W=e.target.closest&&e.target.closest('.fg'); if(W&&!W.contains(e.relatedTarget)) W.classList.remove('hov'); });
+      // the graphs' lines lit on hover, redrawn on resize
+      view.addEventListener('mouseover',e=>{ const n=e.target.closest&&e.target.closest('.fg [data-fg],.dg [data-dn]'), W=n&&n.closest('.fg,.dg'); view.querySelectorAll('.fg-e.lit,.fg-n.lit,.dg-n.lit').forEach(x=>x.classList.remove('lit')); if(!n) return;
+        const id=n.dataset.fg||n.dataset.dn; W.classList.add('hov'); W.querySelectorAll('.fg-e').forEach(p=>{ if(p.dataset.a===id||p.dataset.b===id){ p.classList.add('lit'); const o=p.dataset.a===id?p.dataset.b:p.dataset.a; W.querySelector(`[data-fg="${CSS.escape(o)}"],[data-dn="${CSS.escape(o)}"]`)?.classList.add('lit'); } }); });
+      view.addEventListener('mouseout',e=>{ const W=e.target.closest&&e.target.closest('.fg,.dg'); if(W&&!W.contains(e.relatedTarget)) W.classList.remove('hov'); });
       let fgR=null; window.addEventListener('resize',()=>{ clearTimeout(fgR); fgR=setTimeout(fgDraw,120); });
       view.addEventListener('toggle',e=>{ if(e.target.classList&&e.target.classList.contains('rv-chg')){ ui.rvChgOpen=e.target.open; save(); } },true);
       view.addEventListener('toggle',e=>{ const d=e.target; if(!d.open||!d.dataset||!d.dataset.lazy) return; const x=lazyAll.get(d.dataset.lazy), box=d.querySelector('.ex-list'); if(!x||!box||box.childElementCount) return;
@@ -4735,17 +4741,37 @@ const SK=(()=>{
         // src/main/java/shop: a folder holding only one folder shows as one row
         const squash=d=>{ for(const [k,c] of [...d.dirs]){ let x=c; while(x.dirs.size===1&&!x.files.length){ const only=[...x.dirs.values()][0]; x={...only,name:x.name+'/'+only.name}; } d.dirs.set(k,x); squash(x); } };
         squash(root); dgCache.set(key,root); return root; }
-      function treeHtml(){ const T=treeData(), O=new Set(treeOpen()), q=(EX.treeQ||'').trim().toLowerCase(), cur=EX.lastFile||'';
-        const hit=p=>!q||p.toLowerCase().includes(q), any=d=>d.files.some(hit)||[...d.dirs.values()].some(any);
-        let rows=0; const MAXR=1500;
-        const file=(p,dep)=>{ rows++; const fk=EX.M.fileKind?EX.M.fileKind(SQ.graph,p):null, nm=p.split('/').pop();
-          return `<button class="tr-r tr-f${p===cur?' on':''}" data-openfile="${esc(p)}" style="--dep:${dep};--kc:${fk?KC[fk.k]||'var(--fg)':'var(--muted)'}" title="${esc(p)}${fk?' · '+esc(fk.label):''}"><i></i><span class="tr-n">${q?hiAt(nm,[...Array(nm.length).keys()].filter(i=>nm.toLowerCase().startsWith(q,i)).flatMap(i=>[...Array(q.length).keys()].map(j=>i+j))):esc(nm)}</span>${fk?`<span class="tr-k">${esc(fk.label)}</span>`:''}</button>`; };
-        const dir=(d,dep)=>{ if(q&&!any(d)) return ''; const open=q?true:O.has(d.path)||(cur&&cur.startsWith(d.path+'/')); rows++;
-          let h=`<div class="tr-r tr-d" style="--dep:${dep}"><button class="tr-dn" data-trdir="${esc(d.path)}" aria-expanded="${open}"><span class="tr-c">${open?'▾':'▸'}</span>${esc(d.name)}/ <span class="muted">${d.n}</span></button><button class="tr-sc" data-scope="${esc(d.path)}" title="Show only ${esc(d.path)}/ everywhere in Explore">only this</button></div>`;
-          if(open&&rows<MAXR) h+=[...d.dirs.values()].sort((a,b)=>a.name.localeCompare(b.name)).map(c=>dir(c,dep+1)).join('')+d.files.filter(hit).map(p=>file(p,dep+1)).join('');
-          return h; };
-        const body=[...T.dirs.values()].sort((a,b)=>a.name.localeCompare(b.name)).map(d=>dir(d,0)).join('')+T.files.filter(hit).map(p=>file(p,0)).join('');
-        return `<div class="tr-bar"><input type="search" data-trq value="${esc(EX.treeQ||'')}" placeholder="Filter files by name or path" aria-label="Filter the file tree" spellcheck="false"><button class="btn" data-trall="1" title="Open every folder">Open all</button><button class="btn" data-trall="0">Close all</button><span class="small muted">${pl(T.n,'file')} · the colour is the file's kind</span></div><div class="tr" role="tree">${body||'<p class="ex-empty">No file matches.</p>'}${rows>=MAXR?'<p class="ex-empty">Too many to show at once: filter, or open fewer folders.</p>':''}</div>`; }
+      // ---- Files: the folders as a graph you open one level at a time; an arrow is "uses" (calls, imports, types), summed over what is closed ----
+      function treeHtml(){ const T=treeData(), O=new Set(treeOpen()), g=SQ.graph, D=EX.M.fileDeps?EX.M.fileDeps(g):new Map();
+        // the root: the first folder that holds more than one thing
+        let R=T; while(R.dirs.size===1&&!R.files.length) R=[...R.dirs.values()][0];
+        const RF='§'+R.path, isOpen=k=>O.has(k);
+        // the box a file shows in: the closed folder it is inside, or the file itself
+        const dirOf=new Map(); const walk=(d,top)=>{ for(const c of d.dirs.values()){ dirOf.set(c.path,c); walk(c); } }; walk(R);
+        const visOf=p=>{ let cur=R; for(;;){ if(cur.files.includes(p)) return cur===R&&!isOpen(RF)?RF:p; const c=[...cur.dirs.values()].find(c=>p.startsWith(c.path+'/')); if(!c) return null; if(!isOpen(c.path)) return c.path; cur=c; } };
+        const vis=new Map(); for(const p of g.sources.keys()) vis.set(p,visOf(p));
+        const E=new Map(); for(const [k,n] of D){ const [a,b]=k.split('\n'), A=vis.get(a), B=vis.get(b); if(!A||!B||A===B) continue; const kk=A+'\n'+B; E.set(kk,(E.get(kk)||0)+n); }
+        const outN=new Map(), inN=new Map(); for(const k of E.keys()){ const [a,b]=k.split('\n'); outN.set(a,(outN.get(a)||0)+1); inN.set(b,(inN.get(b)||0)+1); }
+        // inside one folder: its children in columns, the ones that use the others to the left (longest path, cycles cut)
+        const childOf=(d,p)=>{ if(d.files.includes(p)) return d===R&&!isOpen(RF)?RF:p; const c=[...d.dirs.values()].find(c=>p.startsWith(c.path+'/')); return c?c.path:null; };
+        const cols=(d,items)=>{ const inside=new Set(items), out=new Map(items.map(k=>[k,new Set()]));
+          for(const k of D.keys()){ const [a,b]=k.split('\n'); if(!a.startsWith(d.path?d.path+'/':'')||!b.startsWith(d.path?d.path+'/':'')) continue; const A=childOf(d,a), B=childOf(d,b); if(A&&B&&A!==B&&inside.has(A)&&inside.has(B)) out.get(A).add(B); }
+          const hasIn=new Set([...out.values()].flatMap(s=>[...s])), dep=new Map(), st=new Map();
+          const visit=(k,x)=>{ if(st.get(k)===1||(dep.get(k)??-1)>=x||x>25) return; st.set(k,1); dep.set(k,x); for(const o of out.get(k)) visit(o,x+1); st.set(k,2); };
+          for(const k of items) if(!hasIn.has(k)) visit(k,0); for(const k of items) if(!dep.has(k)) visit(k,0);
+          const C=[]; for(const k of items){ const x=dep.get(k)||0; (C[x]=C[x]||[]).push(k); } return C.filter(Boolean); };
+        const tip=k=>`${outN.get(k)?`uses ${pl(outN.get(k),'box')}`:'uses nothing shown'}${inN.get(k)?`, used by ${inN.get(k)}`:''}`;
+        const nodeDir=(c)=>`<button class="dg-n dg-dir" data-dn="${esc(c.path)}" data-dgopen="${esc(c.path)}" title="${esc(c.path)}/: ${pl(c.n,'file')}; ${tip(c.path)}. Click to open it.">▸ ${esc(c.name)}/<span class="fg-c">${c.n}</span></button>`;
+        const nodeFile=p=>{ const fk=EX.M.fileKind?EX.M.fileKind(g,p):null; return `<button class="dg-n dg-file${p===EX.lastFile?' on':''}" data-dn="${esc(p)}" data-openfile="${esc(p)}" style="--kc:${fk?KC[fk.k]||'var(--fg)':'var(--muted)'}" title="${esc(p)}${fk?' · '+esc(fk.label):''}; ${tip(p)}"><i></i>${esc(p.split('/').pop())}</button>`; };
+        const box=(d,root)=>{ const items=[...[...d.dirs.values()].map(c=>c.path), ...(d===R&&!isOpen(RF)&&d.files.length?[RF]:d.files)];
+          const cell=k=>{ if(k===RF) return `<button class="dg-n dg-dir dg-rf" data-dn="${esc(RF)}" data-dgopen="${esc(RF)}" title="The ${pl(R.files.length,'file')} right in ${esc(R.path||'the project')}/; ${tip(RF)}. Click to show them.">▸ ${R.path?esc(R.name)+'/':'root'} files<span class="fg-c">${R.files.length}</span></button>`;
+            const c=dirOf.get(k); if(c) return isOpen(k)?box(c,false):nodeDir(c); return nodeFile(k); };
+          const C=cols(d,items), body=`<div class="dg-cols">${C.map(col=>`<div class="dg-col">${col.sort((a,b)=>(dirOf.has(b)-dirOf.has(a))||a.localeCompare(b)).map(cell).join('')}</div>`).join('')}</div>`;
+          if(root) return `<div class="dg-box dg-root"><div class="dg-hd"><b>${esc(R.path||SQ.root||'project')}/</b>${isOpen(RF)?`<button class="dg-x" data-dgopen="${esc(RF)}" title="Fold the root files into one box">fold files</button>`:''}</div>${body}</div>`;
+          return `<div class="dg-box"><div class="dg-hd"><button class="dg-x" data-dgopen="${esc(d.path)}" title="Close ${esc(d.path)}/ into one box">▾ ${esc(d.name)}/</button><button class="tr-sc" data-scope="${esc(d.path)}" title="Show only ${esc(d.path)}/ everywhere in Explore">only this</button></div>${body}</div>`; };
+        const edges=[...E].map(([k,n])=>{ const [a,b]=k.split('\n'); return [a,b,n]; });
+        return `<div class="tr-bar"><span class="small muted">${pl(T.n,'file')} · click a folder to open it, a file to read it · an arrow: uses (calls, imports, types), thicker for more · hover to follow one</span><button class="btn" data-trall="0" title="Close every folder">Close all</button></div>
+          <div class="dg" data-edges="${esc(JSON.stringify(edges))}">${box(R,true)}<svg class="fg-svg" aria-hidden="true"><defs><marker id="dgArr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker></defs><g></g></svg></div>`; }
       function treeAll(open){ const T=treeData(), L=[]; const walk=d=>{ for(const c of d.dirs.values()){ L.push(c.path); walk(c); } }; walk(T); const all=ui.exTreeOpen||(ui.exTreeOpen={}); all[PK()]=open?L.slice(0,3000):[]; save(); render(); }
 
       // ---- a file as a graph: its functions left to right by who calls whom, the constants and fields they use, the files around it ----
@@ -4788,7 +4814,15 @@ const SK=(()=>{
             ${D.vars.length?colH('Constants and fields',D.vars.map(varN),'What this file defines to hold data'):''}
             ${outF.length?colH('Calls into',outF.map(o=>fileN(o,'out')),'Files this one calls (the number: how many of their functions)'):''}<svg class="fg-svg" aria-hidden="true"></svg></div>`; }
       // the lines between the boxes, drawn once the boxes are on the page
-      function fgDraw(){ view.querySelectorAll('.fg').forEach(W=>{ const svg=W.querySelector('.fg-svg'); if(!svg) return; let E=[]; try{ E=JSON.parse(W.dataset.edges||'[]'); }catch(_){}
+      function dgDraw(W){ const svg=W.querySelector('.fg-svg'), G=svg&&svg.querySelector('g'); if(!G) return; let E=[]; try{ E=JSON.parse(W.dataset.edges||'[]'); }catch(_){}
+        const R=W.getBoundingClientRect(), sx=W.scrollLeft, sy=W.scrollTop, pos=new Map(); W.querySelectorAll('[data-dn]').forEach(n=>{ const r=n.getBoundingClientRect(); pos.set(n.dataset.dn,{l:r.left-R.left+sx,r:r.right-R.left+sx,t:r.top-R.top+sy,b:r.bottom-R.top+sy,y:r.top-R.top+sy+r.height/2,x:r.left-R.left+sx+r.width/2}); });
+        svg.setAttribute('width',W.scrollWidth); svg.setAttribute('height',W.scrollHeight);
+        G.innerHTML=E.map(([a,b,n])=>{ const A=pos.get(a), B=pos.get(b); if(!A||!B) return ''; const w=Math.min(4.5,1+Math.log2(n)*.6);
+          let d; if(B.l>=A.r-2){ const dx=Math.max(24,(B.l-A.r)/2); d=`M${A.r},${A.y} C${A.r+dx},${A.y} ${B.l-dx},${B.y} ${B.l},${B.y}`; }
+          else if(A.l>=B.r-2){ const dx=Math.max(24,(A.l-B.r)/2); d=`M${A.l},${A.y+3} C${A.l-dx},${A.y+3} ${B.r+dx},${B.y+3} ${B.r},${B.y+3}`; }   // backwards: a cycle
+          else { const down=B.y>A.y, y1=down?A.b:A.t, y2=down?B.t:B.b, bend=Math.max(40,Math.abs(y2-y1)*.35); d=`M${A.r-6},${A.y} C${A.r+bend},${A.y} ${B.r+bend},${B.y} ${B.r-6},${B.y}`; }   // same column: an arc on the right
+          return `<path class="fg-e dg-e" data-a="${esc(a)}" data-b="${esc(b)}" style="stroke-width:${w}" marker-end="url(#dgArr)" d="${d}"><title>${esc(a.replace(/^§/,'')+' uses '+b.replace(/^§/,''))}: ${n}</title></path>`; }).join(''); }
+      function fgDraw(){ view.querySelectorAll('.dg').forEach(dgDraw); view.querySelectorAll('.fg').forEach(W=>{ const svg=W.querySelector('.fg-svg'); if(!svg) return; let E=[]; try{ E=JSON.parse(W.dataset.edges||'[]'); }catch(_){}
         const R=W.getBoundingClientRect(), sx=W.scrollLeft, sy=W.scrollTop, pos=new Map(); W.querySelectorAll('[data-fg]').forEach(n=>{ const r=n.getBoundingClientRect(); pos.set(n.dataset.fg,{l:r.left-R.left+sx,r:r.right-R.left+sx,y:r.top-R.top+sy+r.height/2}); });
         svg.setAttribute('width',W.scrollWidth); svg.setAttribute('height',W.scrollHeight);
         svg.innerHTML=E.map(([a,b,k])=>{ const A=pos.get(a), B=pos.get(b); if(!A||!B) return ''; const fwd=B.l>=A.r-4, x1=fwd?A.r:A.l, x2=fwd?B.l:B.r, dx=Math.max(30,Math.abs(x2-x1)/2)*(fwd?1:-1);
@@ -5814,6 +5848,7 @@ const SK=(()=>{
         const fa=e.target.closest('[data-fileas]'); if(fa){ ui.exFileAs=fa.dataset.fileas; save(); render(); return; }
         const trd=e.target.closest('[data-trdir]'); if(trd){ const L=treeOpen(), p=trd.dataset.trdir, i=L.indexOf(p), open=trd.getAttribute('aria-expanded')==='true';
           if(i>=0) L.splice(i,1); else if(open) EX.lastFile='';   /* open only because the last file is inside: close it */ else L.push(p); save(); render(); return; }
+        const dgo=e.target.closest('[data-dgopen]'); if(dgo){ const L=treeOpen(), k=dgo.dataset.dgopen, i=L.indexOf(k); if(i>=0){ for(let j=L.length-1;j>=0;j--) if(L[j]===k||L[j].startsWith(k+'/')) L.splice(j,1); } else L.push(k); save(); render(); return; }
         const tra=e.target.closest('[data-trall]'); if(tra){ treeAll(tra.dataset.trall==='1'); return; }
         const fk=e.target.closest('[data-fkind]'); if(fk){ ui.exKind=ui.exKind===fk.dataset.fkind?null:fk.dataset.fkind; save(); render(); return; }
         const mo=e.target.closest('[data-more]'); if(mo){ moreOpen.add(mo.dataset.more); render(); return; }
