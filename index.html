@@ -490,7 +490,19 @@ button.lc-chipb{cursor:pointer;color:inherit}button.lc-chipb:hover{border-color:
 .dg-box{position:relative;border:1px dashed color-mix(in srgb,var(--fg) 22%,transparent);border-radius:10px;padding:6px 10px 10px;background:color-mix(in srgb,var(--surface-2) 45%,transparent)}.dg-root{border:none;background:none;padding:0}
 .dg-hd{display:flex;align-items:center;gap:8px;margin-bottom:6px;font:600 12.5px var(--f-ui)}.dg-hd:hover .tr-sc{opacity:1}.dg-x{all:unset;cursor:pointer;font:600 12.5px var(--f-mono);color:var(--muted)}.dg-x:hover,.dg-x:focus-visible{color:var(--accent)}
 .dg-cols{display:flex;gap:56px;align-items:flex-start}.dg-col{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-.dg-n{all:unset;box-sizing:border-box;cursor:pointer;position:relative;z-index:3;font:12.5px var(--f-mono);padding:5px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.dg-n{box-sizing:border-box;position:relative;z-index:3;font:12.5px var(--f-mono);border:1px solid var(--line);border-radius:7px;background:var(--surface);white-space:nowrap;display:flex;align-items:center;transition:opacity .12s}
+.dg-m{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;padding:5px 6px 5px 10px}.dg-m:focus-visible{outline:2px solid var(--accent);border-radius:6px}
+.dg-b{all:unset;cursor:pointer;font:11px var(--f-ui);color:var(--muted);padding:2px 6px;margin-right:4px;border-radius:5px;white-space:nowrap}.dg-b:hover,.dg-b:focus-visible{background:var(--surface-2);color:var(--fg)}.dg-b.on{background:var(--accent);color:var(--on-accent)}
+.dg.focus .dg-n{opacity:.35}.dg.focus .dg-n.foc,.dg.focus .dg-n.use,.dg.focus .dg-n.by{opacity:1}.dg-n.foc{border-color:var(--fg);box-shadow:0 0 0 2px color-mix(in srgb,var(--fg) 20%,transparent)}
+.dg-n.use{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}.dg-n.by{border-color:var(--cmp);box-shadow:0 0 0 2px color-mix(in srgb,var(--cmp) 25%,transparent)}
+.dg-e.out,.dg-e.in{stroke-dasharray:none}.dg-e.out{stroke:var(--accent)!important;opacity:.85!important}.dg-e.in{stroke:var(--cmp)!important;opacity:.85!important}
+.dm{overflow:auto;max-height:78vh;border:1px solid var(--line);border-radius:10px;background:var(--surface);flex:none}.dm table{border-collapse:separate;border-spacing:0;font:12px var(--f-mono)}
+.dm th{text-align:left;font-weight:400;white-space:nowrap;padding:2px 10px 2px calc(8px + var(--dep,0)*14px);position:sticky;left:0;background:var(--surface);z-index:1;border-right:1px solid var(--line)}
+.dm tr:first-child th{position:sticky;top:0;z-index:2;padding:4px 0;text-align:center;border-bottom:1px solid var(--line);border-right:0;font:10.5px var(--f-ui);color:var(--muted)}.dm tr:first-child th:first-child{left:0;z-index:3}
+.dm td{width:26px;min-width:26px;height:24px;text-align:center;border-bottom:1px solid color-mix(in srgb,var(--line) 50%,transparent);border-right:1px solid color-mix(in srgb,var(--line) 50%,transparent);padding:0;font:11px var(--f-ui)}
+.dm td.dm-d{background:var(--surface-2)}.dm td.dm-c{background:color-mix(in srgb,var(--accent) calc(var(--a)*70%),transparent);color:var(--fg)}.dm td.dm-c.loop{background:color-mix(in srgb,var(--swap) calc(var(--a)*70%),transparent)}
+.dm tr:hover th,.dm tr:hover td{background-color:color-mix(in srgb,var(--fg) 6%,var(--surface))}.dm tr:hover td.dm-c{background:color-mix(in srgb,var(--accent) calc(var(--a)*85%),transparent)}
+.dm-h th{font-weight:600}.dm-h td{border-bottom:1px solid var(--line)}.dm-i{display:inline-block;min-width:22px;color:var(--muted);font:10.5px var(--f-ui)}.dm-f{all:unset;cursor:pointer}.dm-f:hover{color:var(--accent);text-decoration:underline}
 .dg-n i{width:8px;height:8px;border-radius:2px;background:var(--kc);flex:none}.dg-dir{font-weight:600;background:var(--surface-2)}.dg-n.on{border-color:var(--accent)}
 .dg-n:hover,.dg-n:focus-visible,.dg-n.lit{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
 .dg .fg-svg{z-index:2}.dg-e{stroke:color-mix(in srgb,var(--fg) 45%,transparent)}.dg.hov .fg-e{opacity:.1}.dg.hov .fg-e.lit{opacity:1;stroke:var(--accent)}
@@ -4653,9 +4665,11 @@ const SK=(()=>{
       // a card's full class list is built when it is opened, not with the page
       let lazyAll=new Map();
       // the graphs' lines lit on hover, redrawn on resize
-      view.addEventListener('mouseover',e=>{ const n=e.target.closest&&e.target.closest('.fg [data-fg],.dg [data-dn]'), W=n&&n.closest('.fg,.dg'); view.querySelectorAll('.fg-e.lit,.fg-n.lit,.dg-n.lit').forEach(x=>x.classList.remove('lit')); if(!n) return;
+      view.addEventListener('mouseover',e=>{ const dn=e.target.closest&&e.target.closest('.dg [data-dn]'), DW=e.target.closest&&e.target.closest('.dg');
+        if(DW){ const id=dn?dn.dataset.dn:null; if(DW._foc!==id){ DW._foc=id; dgDraw(DW,id||EX.dgSel); } return; }
+        const n=e.target.closest&&e.target.closest('.fg [data-fg]'), W=n&&n.closest('.fg'); view.querySelectorAll('.fg-e.lit,.fg-n.lit,.dg-n.lit').forEach(x=>x.classList.remove('lit')); if(!n) return;
         const id=n.dataset.fg||n.dataset.dn; W.classList.add('hov'); W.querySelectorAll('.fg-e').forEach(p=>{ if(p.dataset.a===id||p.dataset.b===id){ p.classList.add('lit'); const o=p.dataset.a===id?p.dataset.b:p.dataset.a; W.querySelector(`[data-fg="${CSS.escape(o)}"],[data-dn="${CSS.escape(o)}"]`)?.classList.add('lit'); } }); });
-      view.addEventListener('mouseout',e=>{ const W=e.target.closest&&e.target.closest('.fg,.dg'); if(W&&!W.contains(e.relatedTarget)) W.classList.remove('hov'); });
+      view.addEventListener('mouseout',e=>{ const W=e.target.closest&&e.target.closest('.fg,.dg'); if(W&&!W.contains(e.relatedTarget)){ W.classList.remove('hov'); if(W.matches('.dg')){ W._foc=null; dgDraw(W); } } });
       view.addEventListener('toggle',e=>{ const d=e.target; if(!d.matches||!d.matches('details.ov-sec')) return; (ui.exOvOpen||(ui.exOvOpen={}))[d.dataset.ovsec]=d.open; save(); fgDraw(); },true);
       let fgR=null; window.addEventListener('resize',()=>{ clearTimeout(fgR); fgR=setTimeout(fgDraw,120); });
       view.addEventListener('toggle',e=>{ if(e.target.classList&&e.target.classList.contains('rv-chg')){ ui.rvChgOpen=e.target.open; save(); } },true);
@@ -4772,17 +4786,32 @@ const SK=(()=>{
           for(const k of items) if(!hasIn.has(k)) visit(k,0); for(const k of items) if(!dep.has(k)) visit(k,0);
           const C=[]; for(const k of items){ const x=dep.get(k)||0; (C[x]=C[x]||[]).push(k); } return C.filter(Boolean); };
         const tip=k=>`${outN.get(k)?`uses ${pl(outN.get(k),'box')}`:'uses nothing shown'}${inN.get(k)?`, used by ${inN.get(k)}`:''}`;
-        const nodeDir=(c)=>`<button class="dg-n dg-dir" data-dn="${esc(c.path)}" data-dgopen="${esc(c.path)}" title="${esc(c.path)}/: ${pl(c.n,'file')}; ${tip(c.path)}. Click to open it.">▸ ${esc(c.name)}/<span class="fg-c">${c.n}</span></button>`;
-        const nodeFile=p=>{ const fk=EX.M.fileKind?EX.M.fileKind(g,p):null; return `<button class="dg-n dg-file${p===EX.lastFile?' on':''}" data-dn="${esc(p)}" data-openfile="${esc(p)}" style="--kc:${fk?KC[fk.k]||'var(--fg)':'var(--muted)'}" title="${esc(p)}${fk?' · '+esc(fk.label):''}; ${tip(p)}"><i></i>${esc(p.split('/').pop())}</button>`; };
+        // the badge: how many boxes it uses → and how many use it ←; clicking it keeps its arrows on
+        const badge=k=>{ const o=outN.get(k)||0, i=inN.get(k)||0; if(!o&&!i) return ''; return `<button class="dg-b${EX.dgSel===k?' on':''}" data-dgsel="${esc(k)}" title="Uses ${pl(o,'box','boxes')}, used by ${i}. Click to keep its arrows on (click again to let go)">${o?`→${o}`:''}${o&&i?' ':''}${i?`←${i}`:''}</button>`; };
+        const nodeDir=(c)=>`<div class="dg-n dg-dir" data-dn="${esc(c.path)}"><button class="dg-m" data-dgopen="${esc(c.path)}" title="${esc(c.path)}/: ${pl(c.n,'file')}. Click to open it.">▸ ${esc(c.name)}/<span class="fg-c">${c.n}</span></button>${badge(c.path)}</div>`;
+        const nodeFile=p=>{ const fk=EX.M.fileKind?EX.M.fileKind(g,p):null; return `<div class="dg-n dg-file${p===EX.lastFile?' on':''}" data-dn="${esc(p)}" style="--kc:${fk?KC[fk.k]||'var(--fg)':'var(--muted)'}"><button class="dg-m" data-openfile="${esc(p)}" title="${esc(p)}${fk?' · '+esc(fk.label):''}. Click to read it."><i></i>${esc(p.split('/').pop())}</button>${badge(p)}</div>`; };
         const box=(d,root)=>{ const items=[...[...d.dirs.values()].map(c=>c.path), ...(d===R&&!isOpen(RF)&&d.files.length?[RF]:d.files)];
-          const cell=k=>{ if(k===RF) return `<button class="dg-n dg-dir dg-rf" data-dn="${esc(RF)}" data-dgopen="${esc(RF)}" title="The ${pl(R.files.length,'file')} right in ${esc(R.path||'the project')}/; ${tip(RF)}. Click to show them.">▸ ${R.path?esc(R.name)+'/':'root'} files<span class="fg-c">${R.files.length}</span></button>`;
+          const cell=k=>{ if(k===RF) return `<div class="dg-n dg-dir dg-rf" data-dn="${esc(RF)}"><button class="dg-m" data-dgopen="${esc(RF)}" title="The ${pl(R.files.length,'file')} right in ${esc(R.path||'the project')}/. Click to show them.">▸ ${R.path?esc(R.name)+'/':'root'} files<span class="fg-c">${R.files.length}</span></button>${badge(RF)}</div>`;
             const c=dirOf.get(k); if(c) return isOpen(k)?box(c,false):nodeDir(c); return nodeFile(k); };
           const C=cols(d,items), body=`<div class="dg-cols">${C.map(col=>`<div class="dg-col">${col.sort((a,b)=>(dirOf.has(b)-dirOf.has(a))||a.localeCompare(b)).map(cell).join('')}</div>`).join('')}</div>`;
           if(root) return `<div class="dg-box dg-root"><div class="dg-hd"><b>${esc(R.path||SQ.root||'project')}/</b>${isOpen(RF)?`<button class="dg-x" data-dgopen="${esc(RF)}" title="Fold the root files into one box">fold files</button>`:''}</div>${body}</div>`;
           return `<div class="dg-box"><div class="dg-hd"><button class="dg-x" data-dgopen="${esc(d.path)}" title="Close ${esc(d.path)}/ into one box">▾ ${esc(d.name)}/</button><button class="tr-sc" data-scope="${esc(d.path)}" title="Show only ${esc(d.path)}/ everywhere in Explore">only this</button></div>${body}</div>`; };
         const edges=[...E].map(([k,n])=>{ const [a,b]=k.split('\n'); return [a,b,n]; });
-        return `<div class="tr-bar"><span class="small muted" title="Click a folder to open it, a file to read it. An arrow means uses: calls, imports, re-exports, types named in the code; thicker for more. Hover a box to follow only its arrows.">${pl(T.n,'file')} · click a folder to open it · arrow = uses</span>${O.size?'<button class="btn" data-trall="0" title="Close every folder">Close all</button>':''}</div>
-          <div class="dg" data-edges="${esc(JSON.stringify(edges))}">${box(R,true)}<svg class="fg-svg" aria-hidden="true"><defs><marker id="dgArr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker></defs><g></g></svg></div>`; }
+        const asM=ui.exDepView==='matrix';
+        const bar=`<div class="tr-bar"><div class="ex-seg" role="tablist" aria-label="Show the dependencies as"><button role="tab" data-depview="graph" aria-selected="${!asM}" title="Boxes; hover one (or click its → ← badge) to see its arrows">Graph</button><button role="tab" data-depview="matrix" aria-selected="${asM}" title="A table: each row uses each column this many times; no lines">Matrix</button></div><span class="small muted" title="Click a folder to open it, a file to read it. Uses: calls, imports, re-exports, types named in the code.">${pl(T.n,'file')} · ${asM?'a row uses a column, the darker the more · red: they use each other':'hover a box for its arrows · → uses, ← used by'}</span>${O.size?'<button class="btn" data-trall="0" title="Close every folder">Close all</button>':''}</div>`;
+        if(asM){ // rows in the graph's order (users first), open folders as headings
+          const rows=[]; const walk=(d,dep)=>{ const items=[...[...d.dirs.values()].map(c=>c.path), ...(d===R&&!isOpen(RF)&&d.files.length?[RF]:d.files)];
+            for(const col of cols(d,items)) for(const k of col.sort((a,b)=>(dirOf.has(b)-dirOf.has(a))||a.localeCompare(b))){ const c=dirOf.get(k);
+              if(c&&isOpen(k)){ rows.push({h:true,k,name:c.name+'/',dep}); walk(c,dep+1); } else rows.push({k,dep,dir:!!c||k===RF,name:k===RF?(R.path?R.name+'/':'root')+' files':c?c.name+'/':k.split('/').pop(),n:c?c.n:k===RF?R.files.length:0}); } };
+          walk(R,0); const L=rows.filter(r=>!r.h), idx=new Map(L.map((r,i)=>[r.k,i])), M=new Map(edges.map(([a,b,n])=>[a+'\n'+b,n])), mx=Math.max(1,...edges.map(e=>e[2]));
+          if(L.length>90) return bar+'<p class="ex-empty">Too many rows for a table: close some folders.</p>';
+          const head=`<tr><th></th>${L.map((r,i)=>`<th class="dm-ch" title="${esc(r.k.replace(/^§/,''))}">${i+1}</th>`).join('')}</tr>`;
+          const body=rows.map(r=>{ if(r.h) return `<tr class="dm-h"><th style="--dep:${r.dep}"><button class="dg-x" data-dgopen="${esc(r.k)}" title="Close ${esc(r.k)}/">▾ ${esc(r.name)}</button></th><td colspan="${L.length}"></td></tr>`;
+            const i=idx.get(r.k); return `<tr><th style="--dep:${r.dep}"><span class="dm-i">${i+1}</span>${r.dir?`<button class="dg-x" data-dgopen="${esc(r.k)}" title="Open it">▸ ${esc(r.name)}</button>`:`<button class="dm-f" data-openfile="${esc(r.k)}" title="${esc(r.k)}">${esc(r.name)}</button>`}</th>${L.map((c,j)=>{ if(i===j) return '<td class="dm-d"></td>'; const n=M.get(r.k+'\n'+c.k); if(!n) return '<td></td>';
+              const lp=M.has(c.k+'\n'+r.k); return `<td class="dm-c${lp?' loop':''}" style="--a:${(.18+.82*Math.log1p(n)/Math.log1p(mx)).toFixed(2)}" title="${esc(r.k.replace(/^§/,''))} uses ${esc(c.k.replace(/^§/,''))}: ${n}${lp?' — and it uses this one back: a loop':''}">${n}</td>`; }).join('')}</tr>`; }).join('');
+          return bar+`<div class="dm"><table>${head}${body}</table></div>`; }
+        return bar+`
+          <div class="dg${EX.dgSel?' sel':''}" data-edges="${esc(JSON.stringify(edges))}">${box(R,true)}<svg class="fg-svg" aria-hidden="true"><defs><marker id="dgArr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker></defs><g></g></svg></div>`; }
       function treeAll(open){ const T=treeData(), L=[]; const walk=d=>{ for(const c of d.dirs.values()){ L.push(c.path); walk(c); } }; walk(T); const all=ui.exTreeOpen||(ui.exTreeOpen={}); all[PK()]=open?L.slice(0,3000):[]; save(); render(); }
 
       // ---- a file as a graph: its functions left to right by who calls whom, the constants and fields they use, the files around it ----
@@ -4825,15 +4854,18 @@ const SK=(()=>{
             ${D.vars.length?colH('Constants and fields',D.vars.map(varN),'What this file defines to hold data'):''}
             ${outF.length?colH('Calls into',outF.map(o=>fileN(o,'out')),'Files this one calls (the number: how many of their functions)'):''}<svg class="fg-svg" aria-hidden="true"></svg></div>`; }
       // the lines between the boxes, drawn once the boxes are on the page
-      function dgDraw(W){ const svg=W.querySelector('.fg-svg'), G=svg&&svg.querySelector('g'); if(!G) return; let E=[]; try{ E=JSON.parse(W.dataset.edges||'[]'); }catch(_){}
+      function dgDraw(W,foc=EX.dgSel){ const svg=W.querySelector('.fg-svg'), G=svg&&svg.querySelector('g'); if(!G) return; let E=[]; try{ E=JSON.parse(W.dataset.edges||'[]'); }catch(_){}
+        W.querySelectorAll('.dg-n.use,.dg-n.by,.dg-n.foc').forEach(n=>n.classList.remove('use','by','foc')); W.classList.toggle('focus',!!foc);
+        E=foc?E.filter(([a,b])=>a===foc||b===foc):[];
+        if(foc){ const q=k=>W.querySelector(`[data-dn="${CSS.escape(k)}"]`); q(foc)?.classList.add('foc'); for(const [a,b] of E){ if(a===foc) q(b)?.classList.add('use'); else q(a)?.classList.add('by'); } }
         const R=W.getBoundingClientRect(), sx=W.scrollLeft, sy=W.scrollTop, pos=new Map(); W.querySelectorAll('[data-dn]').forEach(n=>{ const r=n.getBoundingClientRect(); pos.set(n.dataset.dn,{l:r.left-R.left+sx,r:r.right-R.left+sx,t:r.top-R.top+sy,b:r.bottom-R.top+sy,y:r.top-R.top+sy+r.height/2,x:r.left-R.left+sx+r.width/2}); });
         svg.setAttribute('width',W.scrollWidth); svg.setAttribute('height',W.scrollHeight);
         G.innerHTML=E.map(([a,b,n])=>{ const A=pos.get(a), B=pos.get(b); if(!A||!B) return ''; const w=Math.min(4.5,1+Math.log2(n)*.6);
           let d; if(B.l>=A.r-2){ const dx=Math.max(24,(B.l-A.r)/2); d=`M${A.r},${A.y} C${A.r+dx},${A.y} ${B.l-dx},${B.y} ${B.l},${B.y}`; }
           else if(A.l>=B.r-2){ const dx=Math.max(24,(A.l-B.r)/2); d=`M${A.l},${A.y+3} C${A.l-dx},${A.y+3} ${B.r+dx},${B.y+3} ${B.r},${B.y+3}`; }   // backwards: a cycle
           else { const down=B.y>A.y, y1=down?A.b:A.t, y2=down?B.t:B.b, bend=Math.max(40,Math.abs(y2-y1)*.35); d=`M${A.r-6},${A.y} C${A.r+bend},${A.y} ${B.r+bend},${B.y} ${B.r-6},${B.y}`; }   // same column: an arc on the right
-          return `<path class="fg-e dg-e" data-a="${esc(a)}" data-b="${esc(b)}" style="stroke-width:${w}" marker-end="url(#dgArr)" d="${d}"><title>${esc(a.replace(/^§/,'')+' uses '+b.replace(/^§/,''))}: ${n}</title></path>`; }).join(''); }
-      function fgDraw(){ view.querySelectorAll('.dg').forEach(dgDraw); view.querySelectorAll('.fg').forEach(W=>{ const svg=W.querySelector('.fg-svg'); if(!svg) return; let E=[]; try{ E=JSON.parse(W.dataset.edges||'[]'); }catch(_){}
+          return `<path class="fg-e dg-e ${a===foc?'out':'in'}" data-a="${esc(a)}" data-b="${esc(b)}" style="stroke-width:${w}" marker-end="url(#dgArr)" d="${d}"><title>${esc(a.replace(/^§/,'')+' uses '+b.replace(/^§/,''))}: ${n}</title></path>`; }).join(''); }
+      function fgDraw(){ view.querySelectorAll('.dg').forEach(W=>dgDraw(W)); view.querySelectorAll('.fg').forEach(W=>{ const svg=W.querySelector('.fg-svg'); if(!svg) return; let E=[]; try{ E=JSON.parse(W.dataset.edges||'[]'); }catch(_){}
         const R=W.getBoundingClientRect(), sx=W.scrollLeft, sy=W.scrollTop, pos=new Map(); W.querySelectorAll('[data-fg]').forEach(n=>{ const r=n.getBoundingClientRect(); pos.set(n.dataset.fg,{l:r.left-R.left+sx,r:r.right-R.left+sx,y:r.top-R.top+sy+r.height/2}); });
         svg.setAttribute('width',W.scrollWidth); svg.setAttribute('height',W.scrollHeight);
         svg.innerHTML=E.map(([a,b,k])=>{ const A=pos.get(a), B=pos.get(b); if(!A||!B) return ''; const fwd=B.l>=A.r-4, x1=fwd?A.r:A.l, x2=fwd?B.l:B.r, dx=Math.max(30,Math.abs(x2-x1)/2)*(fwd?1:-1);
@@ -5856,6 +5888,8 @@ const SK=(()=>{
         return false; };
       view.addEventListener('click',e=>{
         if(rvClick(e)) return;
+        const dsel=e.target.closest('[data-dgsel]'); if(dsel){ const k=dsel.dataset.dgsel; EX.dgSel=EX.dgSel===k?null:k; render(); return; }
+        const dv=e.target.closest('[data-depview]'); if(dv){ ui.exDepView=dv.dataset.depview; save(); render(); return; }
         const row=e.target.closest('[data-uhit]'); if(row&&!e.target.closest('button')){ const F=UF(), i=+row.dataset.uhit; if(F.sel===i&&e.detail>1){ const r=useRes(EX.focus.id); openHit(r&&useHits(r)[i]); return; } F.sel=i; render(); return; }
         const lg=e.target.closest('[data-lcgo]'); if(lg){ const h=view.querySelector('#lc-'+lg.dataset.lcgo); if(h) h.scrollIntoView({block:'start',behavior:'smooth'}); return; }
         const cwb=e.target.closest('[data-cw-act]'); if(cwb){ cwAct(cwb); return; }
