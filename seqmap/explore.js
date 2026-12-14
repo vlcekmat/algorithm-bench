@@ -402,7 +402,7 @@ export function fileDeps(graph) {
 const FK = {
   entry: 'App entry', shell: 'App shell (providers, router)', page: 'Page / route', component: 'React component', hook: 'Hook', store: 'Store / state', api: 'API client',
   controller: 'Controller / API', service: 'Service', repository: 'Repository', integration: 'Client / messaging', data: 'Entity / DTO', enum: 'Enum',
-  model: 'Domain class', types: 'Types', util: 'Utilities', barrel: 'Index (re-exports)', error: 'Error type', mapper: 'Mapper', config: 'Configuration', tooling: 'Build / dev tooling', test: 'Test / mocks', other: 'Other' };
+  model: 'Domain class', view: 'View / UI', types: 'Types', util: 'Utilities', barrel: 'Index (re-exports)', error: 'Error type', mapper: 'Mapper', config: 'Configuration', tooling: 'Build / dev tooling', test: 'Test / mocks', other: 'Other' };
 export const FILE_KINDS = FK;
 const TEST_FILE = /(^|\/)src\/(test|androidTest|testFixtures|integrationTest)\/|(^|\/)(__tests__|__mocks__|mocks?|tests?|testing|e2e|cypress|playwright)\/|(^|\/)mock[-_.][^/]*$|\.(test|spec|stories|story)\.[mc]?[jt]sx?$|(^|\/)(test_[^/]*|[^/]*_test|conftest)\.py$|(Test|Tests|IT|Spec)\.(java|kt)$/;
 export function fileKind(graph, path) {
@@ -429,7 +429,13 @@ function kindOf0(graph, path, X) {
   if (/(^|\/)(config|configs|configuration|settings)\/|\.config\.[mc]?[jt]s$|(Config|Configuration|Properties|Settings)\.(java|kt|py)$|(^|\/)settings\.py$/.test(path)) return 'config';
   // nothing but export ... from ...: an index that gathers a folder
   if (/^\s*(?:(?:export\s+(?:\*|\{[^}]*\}|type\s+\{[^}]*\})\s+from\s+['"][^'"]+['"];?|\/\/[^\n]*|\/\*[\s\S]*?\*\/)\s*)+$/.test(text)) return 'barrel';
-  const ts = X.types.get(path) || []; if (!ts.length) return 'other';
+  const ts = X.types.get(path) || [];
+  // C++: a .cpp that holds the bodies of a class declared in its header is what that class is
+  { const away = new Map(); let here = 0;
+    for (const m of X.fns.get(path) || []) { const p = m.owner.file && m.owner.file.path; if (p && p !== path) away.set(p, (away.get(p) || 0) + 1); else here++; }
+    const top = [...away].sort((a, b) => b[1] - a[1])[0];
+    if (top && !ts.some(t => !t.facade) && top[1] >= here) return kindOf(graph, top[0]); }
+  if (!ts.length) return 'other';
   const main = graph.types.get(fileType(graph, path)) || ts[0], ann = ts.flatMap(t => t.annotations || []);
   if (ann.includes('Configuration') || ann.includes('ConfigurationProperties')) return 'config';
   const js = /\.[mc]?[jt]sx?$/.test(path), hasFns = (X.fns.get(path) || []).length > 0;
@@ -452,6 +458,8 @@ function kindOf0(graph, path, X) {
   if (r === 'controller') return 'controller'; if (r === 'ui') return 'component'; if (r === 'service') return 'service'; if (r === 'repository') return 'repository'; if (r === 'integration') return 'integration';
   if (r === 'data') return main.kind === 'enum' ? 'enum' : js ? 'types' : 'data';
   if (main.facade && fns.length) return /(^|\/)(api|services?|clients?)\//.test(path) ? 'api' : 'util';
+  // a screen, a renderer, a widget (outside JS / TS, where components are found by their JSX)
+  if (!js && !main.facade && /(^|\/)(views?|ui|gui|widgets?|screens?|render(ers?|ing)?|presentation)\//i.test(path)) return 'view';
   // a class of the domain: has state, and other classes take, return or hold it
   if (!main.facade && main.fields && main.fields.size && (exploreIndex(graph).usedBy.get(main.fqn) || new Set()).size) return 'model';
   return 'other';
@@ -496,7 +504,8 @@ export function startHere(graph, { keep = null, keepFile = null, limit = 400 } =
       groups.page.push({ ...it, label: (m.fn.jsx ? '' : m.name + ' of ') + '/' + m.file.replace(/^.*(?:^|\/)(?:pages|routes|views|screens|app)\//, '').replace(/\.[mc]?[jt]sx?$/, '').replace(/(^|\/)(index|page)$/, '') });
     else if (kindOf(graph, m.file) === 'test' || kindOf(graph, m.file) === 'tooling') continue;
     else if (m.fn.jsx && tags().has(m.name)) continue;   // a component rendered as <Name/> somewhere the call graph does not see (main.tsx, a route table)
-    else { const h = httpOf(m); if (h || (e.controller && !/^[jt]sx?$/.test((m.file.split('.').pop() || '')))) groups.http.push({ ...it, label: h || 'endpoint' });
+    // a controller method with no mapping of its own is an endpoint only in Spring (the mapping can sit on the class)
+    else { const h = httpOf(m); if (h || (e.controller && /^(java|kt)$/.test((m.file.split('.').pop() || '')))) groups.http.push({ ...it, label: h || 'endpoint' });
       else groups.other.push({ ...it, label: e.controller ? 'public, nothing calls it' : 'nothing calls it' }); } }
   // files that start the app (createRoot, main): not methods, so as files
   for (const path of graph.sources.keys()) { if (keepFile && !keepFile(path)) continue; if (kindOf(graph, path) !== 'entry') continue;

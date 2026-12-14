@@ -203,7 +203,7 @@ export function toDiagram(graph, tree, { returns = true, title = null, status = 
     if (!memo.has(k)) memo.set(k, status(step, tgt, fromObj)); return memo.get(k); };
   const retLabel = m => {
     if (!m || m.external || !m.fn || !m.fn.ret || m.fn.ret.k) return '';
-    const r = m.fn.ret; if (/^(void|Unit)$/.test(r.n)) return '';
+    const r = m.fn.ret; if (r.n === 'void' || r.n === 'Unit' && m.owner.file && m.owner.file.lang === 'kotlin') return '';
     return r.n.split('.').pop() + (r.args && r.args.length ? '<' + r.args.map(a => a.n.split('.').pop()).join(', ') + '>' : '');
   };
   // mode: 'short' | 'full' | 'typed' (every argument with the parameter type it goes to) | 'typedShort'

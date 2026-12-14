@@ -4721,8 +4721,8 @@ const SK=(()=>{
         const n=Object.values(G).reduce((a,l)=>a+l.length,0);
         return `<h4>Where to start</h4><p class="small muted st-lead">${pl(n,'way')} into the code, the biggest first. Under each: its route or label, how many of the project's functions it sets in motion, and the layers it passes through (${['controller','ui','service','repository','data'].map(r=>`<i class="ex-dot" style="background:${RC[r]};display:inline-block"></i> ${esc(RN[r].toLowerCase())}`).join(', ')}).</p><div class="st-grid">${groups}${coreH}</div>`; }
       const FKN=k=>EX.M.FILE_KINDS?EX.M.FILE_KINDS[k]||k:k;
-      const KC={entry:'#16a34a',shell:'#0d9488',page:'var(--accent)',component:'#0891b2',hook:'var(--done)',store:'var(--cmp)',api:'var(--swap)',controller:'var(--accent)',service:'var(--done)',repository:'var(--cmp)',integration:'var(--swap)',data:'var(--ink)',enum:'var(--ink)',model:'var(--ink)',types:'#8b5cf6',util:'var(--muted)',barrel:'var(--muted)',error:'var(--swap)',mapper:'var(--muted)',config:'#a16207',tooling:'#a16207',test:'var(--muted)',other:'var(--fg)'};
-      const KORDER=['entry','shell','page','controller','component','hook','store','api','service','repository','integration','model','data','enum','types','mapper','util','error','barrel','config','tooling','test','other'];
+      const KC={entry:'#16a34a',shell:'#0d9488',page:'var(--accent)',component:'#0891b2',view:'#0891b2',hook:'var(--done)',store:'var(--cmp)',api:'var(--swap)',controller:'var(--accent)',service:'var(--done)',repository:'var(--cmp)',integration:'var(--swap)',data:'var(--ink)',enum:'var(--ink)',model:'var(--ink)',types:'#8b5cf6',util:'var(--muted)',barrel:'var(--muted)',error:'var(--swap)',mapper:'var(--muted)',config:'#a16207',tooling:'#a16207',test:'var(--muted)',other:'var(--fg)'};
+      const KORDER=['entry','shell','page','controller','component','view','hook','store','api','service','repository','integration','model','data','enum','types','mapper','util','error','barrel','config','tooling','test','other'];
       function kindsHtml(){ const S=scope(), k0=dgKey('kinds',S&&S.active?S.dir:''); if(!dgCache.has(k0)) dgCache.set(k0,EX.M.fileKinds(SQ.graph,{keepFile:S&&S.active?S.path:null})); const K=dgCache.get(k0);
         const ks=KORDER.filter(k=>K.has(k)), open=ui.exKind&&K.has(ui.exKind)?ui.exKind:null, tot=ks.reduce((a,k)=>a+K.get(k).length,0)||1;
         const chips=ks.map(k=>`<button class="fk-chip" data-fkind="${k}" aria-pressed="${open===k}"><i style="background:${KC[k]||'var(--fg)'}"></i>${esc(FKN(k))} <b>${K.get(k).length}</b></button>`).join('');
@@ -4739,6 +4739,8 @@ const SK=(()=>{
           const k=cwKind(b), bar=document.createElement('div'); bar.className='cw-bar'; b.classList.add('cw-box'); if(tall[k]) b.classList.add('cw-tall');
           bar.innerHTML=`<span class="cw-t">${esc(cwTitle())}</span><button data-cw-act="tall"${k==='fg'?' hidden':''} aria-pressed="${!!tall[k]}" title="Show every line here, without scrolling inside the box">${tall[k]?'⇡ Fit':'⇣ Expand'}</button><button data-cw-act="max" title="Bigger view: most of the window, still clickable (Esc closes)">⤢ Bigger</button><button data-cw-act="pop" title="Open a copy in its own window (to put on another screen)">⧉ Pop out</button>`;
           b.before(bar); if(EX.cwMax===k&&!maxed) maxed=b; });
+        // a box that fills the space left must not shrink to a sliver: at least all of it, or half the window
+        view.querySelectorAll('.ex-code.cw-box,.ex-file.cw-box').forEach(b=>{ b.style.minHeight=''; if(!b.classList.contains('cw-tall')) b.style.minHeight=Math.round(Math.min(b.scrollHeight+2,innerHeight*.5))+'px'; });
         if(EX.cwMax&&!maxed) cwClose(); else if(maxed) cwMaxOn(maxed); }
       function cwMaxOn(b){ const bar=b.previousElementSibling; b.classList.add('cw-max'); bar.classList.add('cw-max');
         const mb=bar.querySelector('[data-cw-act="max"]'); mb.textContent='⤡ Close'; mb.setAttribute('aria-pressed','true'); mb.title='Back to the page (Esc)';
@@ -4858,6 +4860,7 @@ const SK=(()=>{
         W.querySelectorAll('.dg-n.use,.dg-n.by,.dg-n.foc').forEach(n=>n.classList.remove('use','by','foc')); W.classList.toggle('focus',!!foc);
         E=foc?E.filter(([a,b])=>a===foc||b===foc):[];
         if(foc){ const q=k=>W.querySelector(`[data-dn="${CSS.escape(k)}"]`); q(foc)?.classList.add('foc'); for(const [a,b] of E){ if(a===foc) q(b)?.classList.add('use'); else q(a)?.classList.add('by'); } }
+        svg.setAttribute('width',0); svg.setAttribute('height',0);   // measure without the arrows' own layer, or it keeps the box scrollable
         const R=W.getBoundingClientRect(), sx=W.scrollLeft, sy=W.scrollTop, pos=new Map(); W.querySelectorAll('[data-dn]').forEach(n=>{ const r=n.getBoundingClientRect(); pos.set(n.dataset.dn,{l:r.left-R.left+sx,r:r.right-R.left+sx,t:r.top-R.top+sy,b:r.bottom-R.top+sy,y:r.top-R.top+sy+r.height/2,x:r.left-R.left+sx+r.width/2}); });
         svg.setAttribute('width',W.scrollWidth); svg.setAttribute('height',W.scrollHeight);
         G.innerHTML=E.map(([a,b,n])=>{ const A=pos.get(a), B=pos.get(b); if(!A||!B) return ''; const w=Math.min(4.5,1+Math.log2(n)*.6);
@@ -4866,6 +4869,7 @@ const SK=(()=>{
           else { const down=B.y>A.y, y1=down?A.b:A.t, y2=down?B.t:B.b, bend=Math.max(40,Math.abs(y2-y1)*.35); d=`M${A.r-6},${A.y} C${A.r+bend},${A.y} ${B.r+bend},${B.y} ${B.r-6},${B.y}`; }   // same column: an arc on the right
           return `<path class="fg-e dg-e ${a===foc?'out':'in'}" data-a="${esc(a)}" data-b="${esc(b)}" style="stroke-width:${w}" marker-end="url(#dgArr)" d="${d}"><title>${esc(a.replace(/^§/,'')+' uses '+b.replace(/^§/,''))}: ${n}</title></path>`; }).join(''); }
       function fgDraw(){ view.querySelectorAll('.dg').forEach(W=>dgDraw(W)); view.querySelectorAll('.fg').forEach(W=>{ const svg=W.querySelector('.fg-svg'); if(!svg) return; let E=[]; try{ E=JSON.parse(W.dataset.edges||'[]'); }catch(_){}
+        svg.setAttribute('width',0); svg.setAttribute('height',0);   // measure without the arrows' own layer, or it keeps the box scrollable
         const R=W.getBoundingClientRect(), sx=W.scrollLeft, sy=W.scrollTop, pos=new Map(); W.querySelectorAll('[data-fg]').forEach(n=>{ const r=n.getBoundingClientRect(); pos.set(n.dataset.fg,{l:r.left-R.left+sx,r:r.right-R.left+sx,y:r.top-R.top+sy+r.height/2}); });
         svg.setAttribute('width',W.scrollWidth); svg.setAttribute('height',W.scrollHeight);
         svg.innerHTML=E.map(([a,b,k])=>{ const A=pos.get(a), B=pos.get(b); if(!A||!B) return ''; const fwd=B.l>=A.r-4, x1=fwd?A.r:A.l, x2=fwd?B.l:B.r, dx=Math.max(30,Math.abs(x2-x1)/2)*(fwd?1:-1);

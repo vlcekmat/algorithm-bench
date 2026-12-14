@@ -59,10 +59,13 @@ export function buildGraph(files) {
   function typeName(name, env) {
     if (!name) return null;
     name = name.replace(/\?$/, '').replace(/<.*$/, '').trim();
-    if (PRIM[name]) return 'prim:' + PRIM[name];
+    // Int, Unit, String, Any...: Java / Kotlin names; elsewhere the project's own class of that name wins (a C++ class Unit is not void)
+    const prim = PRIM[name], ownFirst = prim && /^[A-Z]/.test(name) && env && env.file && !/^(java|kotlin)$/.test(env.file.lang);
+    if (prim && !ownFirst) return 'prim:' + prim;
     if (env && tvarsOf(env).has(name)) return 'tvar:' + name;
     if (env && env.file && env.file.lang === 'cpp') { const c = cppName(name, env); if (c) return c; }
     if (types.has(name)) return name;
+    if (prim) return 'prim:' + prim;
     if (name.includes('.')) {
       const [head, ...rest] = name.split('.');
       const h = typeName(head, env);
