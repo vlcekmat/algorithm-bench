@@ -547,6 +547,14 @@ mark.dx{background:color-mix(in srgb,var(--done) 42%,transparent);color:inherit;
 .cw-box[contenteditable="true"] .c,.cw-box[contenteditable="true"] code{cursor:text}.cw-box[contenteditable="true"] .ex-cl{cursor:pointer}
 .rv-l.okable,.rv-l.okable .c{cursor:pointer}.rv-l.okable:hover:not(.okd){box-shadow:inset 3px 0 var(--done)}
 .ex-file>div.im{grid-template-columns:40px 1fr auto}.ex-file>div.im .ex-mo{opacity:.55}.ex-file>div.im:hover .ex-mo{opacity:1}.ex-implh{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap}.ex-implh .ex-t{font-weight:600}
+.ed-box{border:2px solid var(--accent);border-radius:10px;overflow:hidden;margin-top:12px;background:var(--surface)}.ed-bar,.ed-note,.ed-hd,.ed-ft,.ed-fh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ed-bar{padding:6px 10px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));border-bottom:1px solid var(--line)}.ed-bar .sp,.ed-note .sp,.ed-hd .sp,.ed-ft .sp,.ed-fh .sp{flex:1}
+.ed-wrap{display:grid;grid-template-columns:auto 1fr;font:12.5px/1.55 var(--f-mono);overflow:auto;max-height:none}.ed-ln{margin:0;padding:6px 8px 6px 10px;text-align:right;color:var(--muted);user-select:none;background:var(--surface-2);border-right:1px solid var(--line);font:inherit}
+.ed-ta{font:inherit;border:0;outline:none;resize:none;padding:6px 10px;background:var(--surface);color:var(--fg);tab-size:4;white-space:pre;overflow:hidden;min-height:3em;caret-color:var(--accent)}
+.ed-note{margin-top:12px;padding:6px 10px;border:1px solid color-mix(in srgb,var(--cmp) 50%,var(--line));border-radius:8px;background:color-mix(in srgb,var(--cmp-soft) 60%,var(--surface))}.ed-note+.cw-bar,.ed-note+.ex-file{margin-top:6px}
+.ed-panel{margin:8px 12px 0;padding:8px 12px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--accent) 7%,var(--surface));display:flex;flex-direction:column;gap:10px}
+.ed-file{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}.ed-fh{padding:5px 10px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.ed-diff{font:12px/1.5 var(--f-mono);overflow:auto;max-height:340px}.ed-diff>div{white-space:pre;padding:0 10px}.ed-diff .add{background:var(--done-soft)}.ed-diff .del{background:var(--swap-soft);color:var(--swap)}.ed-diff .hh{color:var(--muted);background:var(--surface-2)}
+.btn.arm{background:var(--swap);border-color:var(--swap);color:#fff}
 .fk-list{display:flex;flex-wrap:wrap;gap:2px 12px;margin:4px 0 8px;flex:none}.fk-list .ex-t{font-size:12.5px}
 .dv-wrap{flex:none;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 table.dv{border-collapse:separate;border-spacing:0;font:12px var(--f-ui)}.dv th,.dv td{border-bottom:1px solid var(--line);border-right:1px solid color-mix(in srgb,var(--line) 55%,transparent);padding:0}
@@ -1289,6 +1297,8 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
           <label class="small" for="exBpMarker">Words a marker comment holds</label>
           <input type="text" id="exBpMarker" placeholder="todo claude" aria-label="Words a marker comment holds" spellcheck="false">
           <p class="small muted" style="margin:0">Any comment with all these words on one line, in any order and case, marks Claude's code: <code>// TODO: review claude's boilerplate</code>, <code># todo(claude)</code>, <code>/* Claude TODO */</code>. Ask Claude to put one above every part it writes or changes, or at the end of a line it changes. A part runs to the end of the block that starts under the marker, else to the next blank line; a marker comment starting with <code>END</code> ends it explicitly. Tests and other text files count too.</p>
+          <label class="small"><input type="checkbox" id="exBpGit"> Also every uncommitted change</label>
+          <p class="small muted" style="margin:0">With a project folder that is a git repository, the review shows every change since the last commit too (read from <code>.git</code>; new files that <code>.gitignore</code> skips are left out), not only the marked parts. Marked lines that were committed already still show as added.</p>
           <label class="small" for="exBpIgnore">Ignore</label>
           <textarea id="exBpIgnore" rows="2" placeholder="words or files, one per line or comma separated: keep claude todo, src/legacy/, *.test.ts" aria-label="Ignore marker comments" spellcheck="false" style="resize:vertical;font:12.5px var(--f-mono)"></textarea>
           <p class="small muted" style="margin:0">A line with a <code>/</code> or <code>*</code> is a file, folder or pattern (<code>src/legacy/</code>, <code>*.test.ts</code>, <code>src/**/generated/*</code>) whose markers are skipped. Anything else is a word or phrase: marker comments that contain it are left alone.</p>
@@ -4091,7 +4101,7 @@ const SK=(()=>{
         if(!picked.length){ seqMsg(`No .java, .kt, .py, C++, .js or .ts files in ${root} (outside build and test folders).`,true); return; }
         // other text files (tests, config, styles): searched for Claude's markers only
         const pk=new Set(picked), TXT=M.TEXT_FILE;
-        SQ.dirFiles=all.filter(f=>{ if(pk.has(f)||f.size>400000) return false; const rel=relOf(f); return TXT.test(rel)&&!rel.split('/').slice(0,-1).some(d=>M.SKIP_DIR.test(d)); }).slice(0,10000).map(f=>({f,rel:relOf(f)})); SQ.dirTexts=null;
+        SQ.dirFiles=all.filter(f=>{ if(pk.has(f)||f.size>400000) return false; const rel=relOf(f); return TXT.test(rel)&&!rel.split('/').slice(0,-1).some(d=>M.SKIP_DIR.test(d)); }).slice(0,10000).map(f=>({f,rel:relOf(f)})); SQ.dirTexts=null; SQ.dirAll=null;
         seqMsg(`Reading ${picked.length} files...`);
         const files=await Promise.all(picked.map(async f=>({path:relOf(f),text:await f.text()})));
         await useProject(M,files,root); SQ.root=all[0].webkitRelativePath?root:''; SQ.src=null;
@@ -4127,7 +4137,7 @@ const SK=(()=>{
         const files=[]; let i=0;
         for(let k=0;k<code.length;k+=64){ const part=await Promise.all(code.slice(k,k+64).map(async x=>{ const f=await x.e.getFile(); return f.size>2e6?null:{path:x.rel,text:await f.text()}; }));
           for(const x of part) if(x) files.push(x); i+=part.length; if(k%640===0) seqMsg(`Reading ${i} / ${code.length} files...`); }
-        SQ.dirFiles=extra.slice(0,20000).map(x=>({rel:x.rel,f:{text:async()=>{ const f=await x.e.getFile(); return f.size>4e5?'':f.text(); }}})); SQ.dirTexts=null;
+        SQ.git=undefined; SQ.dirFiles=extra.slice(0,20000).map(x=>({rel:x.rel,f:{text:async()=>{ const f=await x.e.getFile(); return f.size>4e5?'':f.text(); }}})); SQ.dirTexts=null; SQ.dirAll=null;
         SQ.dirHandle=h; fsPut(h); reloadBtns(h);
         await useProject(M,files,h.name); SQ.root=h.name; SQ.src=null;
       }catch(err){ seqMsg('Could not read the project: '+err.message,true); }
@@ -4142,7 +4152,7 @@ const SK=(()=>{
       try{ const M=await seqMod(); seqMsg(`Reading ${file.name}...`); const P=JSON.parse(await file.text());
         if(!P||P.format!==M.PACK_FORMAT||!Array.isArray(P.files)) throw new Error('not a pack file (make one with: node seqmap/cli.js --pack <folder> --out project.json)');
         if(!P.files.length) throw new Error('the pack holds no code files');
-        SQ.dirHandle=null; SQ.dirFiles=(P.extra||[]).map(x=>({rel:x.path,f:{text:async()=>x.text}})); SQ.dirTexts=null;
+        SQ.dirHandle=null; SQ.dirFiles=(P.extra||[]).map(x=>({rel:x.path,f:{text:async()=>x.text}})); SQ.dirTexts=null; SQ.dirAll=null;
         const root=P.root||file.name.replace(/\.json$/,'');
         await useProject(M,P.files,root,'pack'+(P.created?' of '+P.created.slice(0,10):'')); SQ.root=root; SQ.src=null;
       }catch(err){ seqMsg('Could not open the pack: '+err.message,true); } }
@@ -4224,7 +4234,7 @@ const SK=(()=>{
         SQ.mrMeta={info:{...mr.info,url:/^https?:\/\//.test(mr.info.url||'')?mr.info.url:''},threads}; setRV();
         const big=mr.skipped.length?` No diff sent for ${mr.skipped.length} large file(s): ${mr.skipped.slice(0,3).join(', ')}.`:'';
         const fromServer=$('#seqMrCode').checked&&mr.headSha;
-        if(fromServer){ SQ.bp=null; SQ.dirFiles=null; SQ.dirTexts=null; SQ.dirHandle=null; SQ.diff=mr.text; $('#seqDiffName').textContent=mr.label; $('#seqDiffName').title=mr.label; $('#seqDiffClear').hidden=false;
+        if(fromServer){ SQ.bp=null; SQ.dirFiles=null; SQ.dirTexts=null; SQ.dirAll=null; SQ.dirHandle=null; SQ.diff=mr.text; $('#seqDiffName').textContent=mr.label; $('#seqDiffName').title=mr.label; $('#seqDiffClear').hidden=false;
           const key=url.replace(/[#?].*$/,'')+'@'+mr.headSha;
           let src=SQ.src&&SQ.src.key===key?SQ.src:null;
           if(!src){ const want=p=>M.langOf(p)&&!p.split('/').slice(0,-1).some(d=>M.SKIP_DIR.test(d))&&!M.isTestPath(p);
@@ -4248,7 +4258,7 @@ const SK=(()=>{
         const got=await M.fetchRepoSource(url,{token:tok,want,onProgress:t=>dm(`${R.project}\n${t}`)});
         if(!got.files.length) throw new Error(`No .java, .kt, .py, C++, .js or .ts files in ${got.label} (outside build and test folders).`);
         // a repository replaces whatever was open: no folder to reopen, no review on top
-        SQ.bp=null; SQ.mrMeta=null; SQ.diff=null; SQ.changes=null; setRV(); SQ.dirFiles=null; SQ.dirTexts=null; SQ.dirHandle=null; if(typeof reloadBtns==='function') reloadBtns(null);
+        SQ.bp=null; SQ.mrMeta=null; SQ.diff=null; SQ.changes=null; setRV(); SQ.dirFiles=null; SQ.dirTexts=null; SQ.dirAll=null; SQ.dirHandle=null; if(typeof reloadBtns==='function') reloadBtns(null);
         $('#seqDiffName').textContent=''; $('#seqDiffClear').hidden=true;
         SQ.src={key:url+'@'+got.sha,...got};
         dm(`${got.label}\nParsing ${got.files.length} files...`);
@@ -4509,6 +4519,7 @@ const SK=(()=>{
       function codeHtml(id){
         const r=EX.M.detail(SQ.graph,null,{id,changes:SQ.changes}); if(!r.ok) return `<p class="ex-empty">${esc(r.message)}</p>`;
         const C=r.code, inf=minfo(id), rows=[];
+        { const e=edBox(r.flow.file,C.start,C.start+C.lines.length-1); if(e) return e; }
         const byLine=new Map(); for(const c of inf.calls) if(c.targets.length&&!c.external){ if(!byLine.has(c.line)) byLine.set(c.line,[]); byLine.get(c.line).push(c); }
         const lg=HL.langOf(r.flow.file)||langOfM(id), toks=HL.lines(C.lines,lg);
         // the line in colour; the first use of each called name on it is a link to what it calls
@@ -4522,7 +4533,7 @@ const SK=(()=>{
         C.lines.forEach((l,i)=>{ (C.removed[i]||[]).forEach((x,k)=>rows.push(`<div class="l rm"><span class="n"></span><span class="g">-</span><span class="c">${rmR.has(i+'|'+k)?marked([['',x]],rmR.get(i+'|'+k)):esc(x)}</span></div>`));
           const n=C.start+i, k=C.kinds[i]; if(RF) EX.codeAt.set(RF.path+'|n:'+n,srcL[n-1]||l);
           rows.push(`<div class="l ${k||''}${EX.hl===n||EX.hl==='n:'+n?' hl':''}" data-cl="${n}"><span class="n" data-line="${n}" data-in="${esc(id)}">${n}</span>${RF?`<button class="rv-plus" data-note="n:${n}" data-np="${esc(RF.path)}" title="Add a review note on this line (c)" aria-label="Add a note on this line">+</button>`:''}<span class="g">${k==='added'?'+':k==='changed'?'~':''}</span><span class="c">${linkify(i,n)}</span></div>`+(RF?(x=>x?`<div class="rv-under">${x}</div>`:'')(afterLine(RF,'n:'+n)):'')); });
-        return `<div class="ex-code">${rows.join('')}</div>`; }
+        return `<div class="ex-code"${edAttrs(r.flow.file,C.start,C.start+C.lines.length-1)}>${rows.join('')}</div>`; }
 
       // a line's tokens in colour, the first use of each called name a link to what it calls (cs: the calls on that line)
       // a name in code -> the project function or type it means (imported, this file's own), cached per graph
@@ -4723,6 +4734,114 @@ const SK=(()=>{
             ${h.note?`<p class="small muted" style="margin:0">${esc(h.note)}</p>`:''}<p class="small muted" style="margin:0">${{yes:'Sure: the analyzer resolved this to it.',maybe:'Possible: the name matches, but what it is called on could not be checked.',mention:'Only mentioned, in a comment or a string.'}[h.sure]}</p>`; }
         return {l,c:head+`<div class="ex-ulist" role="listbox">${body}</div>`,r:rt}; }
       // a file of the project: what it declares, its code
+      // ---- editing the code: a box unlocks as plain text; Keep puts the change in memory; nothing reaches the files until
+      // "Review and write" (the project folder, when the browser may write to it) or a patch for git apply ----
+      // EDITS: path -> { base: the text analyzed, hunks: [{ a, b, lines }] (lines a..b of base become lines; b = a - 1 inserts) }
+      const EDITS=new Map(); EX.edits=EDITS;
+      const hEnd=h=>Math.max(h.a,h.b), hOver=(h,a,b)=>h.a<=b&&hEnd(h)>=a;
+      const edBase=path=>(SQ.graph.sources.get(path)||'');
+      const edLive=path=>{ const X=EDITS.get(path); return X&&X.base===edBase(path)?X:null; };   // edits made on the text that is loaded now
+      // the stretch a..b of a file as it is now: grown to whole edits it touches; its lines, which changed, what was removed before each
+      function edSpan(path,a,b){ const X=edLive(path), H=X?X.hunks:[]; let A=a,B=b,more=true;
+        while(more){ more=false; for(const h of H) if(hOver(h,A,B)&&(h.a<A||hEnd(h)>B)){ A=Math.min(A,h.a); B=Math.max(B,h.b); more=true; } }
+        const base=edBase(path).split(/\r?\n/), lines=[], kinds=[], removed=new Map(); let o=A;
+        for(const h of H.filter(h=>hOver(h,A,B)).sort((x,y)=>x.a-y.a)){
+          while(o<h.a){ lines.push(base[o-1]); kinds.push(''); o++; }
+          const old=base.slice(h.a-1,h.b), nw=h.lines; let p=0; while(p<old.length&&p<nw.length&&old[p]===nw[p]) p++;
+          let q=0; while(q<old.length-p&&q<nw.length-p&&old[old.length-1-q]===nw[nw.length-1-q]) q++;
+          const gone=old.slice(p,old.length-q);
+          nw.forEach((x,i)=>{ if(i===p&&gone.length) removed.set(lines.length,gone); lines.push(x); kinds.push(i>=p&&i<nw.length-q?(gone.length?'changed':'added'):''); });
+          if(nw.length-p-q<=0&&gone.length) removed.set(lines.length-q,gone);
+          o=h.b+1; }
+        while(o<=B){ lines.push(base[o-1]); kinds.push(''); o++; }
+        let W0=A; for(const h of H) if(hEnd(h)<A&&!hOver(h,A,B)) W0+=h.lines.length-(h.b-h.a+1);
+        return {A,B,W0,lines,kinds,removed}; }
+      // the whole file with its edits
+      function edText(path){ const X=EDITS.get(path), raw=X.base, eol=raw.includes('\r\n')?'\r\n':'\n', L=raw.split(/\r?\n/);
+        for(const h of [...X.hunks].sort((x,y)=>y.a-x.a)) L.splice(h.a-1,h.b-h.a+1,...h.lines);
+        return L.join(eol); }
+      // a unified diff of one file (git apply), and its counts
+      function edPatch(path){ const X=EDITS.get(path), base=X.base.split(/\r?\n/), nl=base[base.length-1]==='', nb=base.length-(nl?1:0), C=3, NO='\\ No newline at end of file';
+        const segs=[...X.hunks].sort((x,y)=>x.a-y.a).map(h=>{ let a=h.a, old=base.slice(h.a-1,h.b), nw=[...h.lines];
+            while(old.length&&nw.length&&old[0]===nw[0]){ old.shift(); nw.shift(); a++; }
+            while(old.length&&nw.length&&old[old.length-1]===nw[nw.length-1]&&(nl||a+old.length-1<nb)){ old.pop(); nw.pop(); }
+            if(!nl&&!old.length&&nw.length&&a===nb+1){ a--; old=[base[nb-1]]; nw.unshift(base[nb-1]); }   // the last line gets a newline now: it changes too
+            if(!nl&&!nw.length&&old.length&&a+old.length-1===nb&&a>1){ a--; old.unshift(base[a-1]); nw=[base[a-1]]; }   // the line before becomes the last: it loses its newline
+            return {a,old,nw}; }).filter(x=>x.old.length||x.nw.length);
+        const groups=[]; for(const g of segs){ const G=groups[groups.length-1]; if(G&&g.a-G.end<=2*C){ G.segs.push(g); G.end=g.a+g.old.length; } else groups.push({segs:[g],end:g.a+g.old.length}); }
+        let out=`diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n`, delta=0, add=0, del=0;
+        for(const G of groups){ const s0=Math.max(1,G.segs[0].a-C), e0=Math.min(nb,G.end-1+C), body=[]; let o=s0, oc=0, nc=0;
+          while(o<=e0||G.segs.some(g=>g.a===o&&!g.used)){ const g=G.segs.find(g=>g.a===o&&!g.used);
+            if(g){ g.used=true; const end=!nl&&g.a+g.old.length-1===nb; for(const x of g.old){ body.push('-'+x); oc++; del++; } if(end&&g.old.length) body.push(NO);
+              for(const x of g.nw){ body.push('+'+x); nc++; add++; } if(end&&g.nw.length) body.push(NO); o+=g.old.length; continue; }
+            if(o>e0) break; body.push(' '+base[o-1]); if(!nl&&o===nb) body.push(NO); oc++; nc++; o++; }
+          out+=`@@ -${s0},${oc} +${s0+delta},${nc} @@\n`+body.join('\n')+'\n'; delta+=nc-oc; }
+        return {text:out,add,del}; }
+      // a code box's stretch: the editor, the edited text, or null (the box as it is)
+      function edBox(path,a,b){ if(!path||!SQ.graph.sources.has(path)) return null; const k=path+'|'+a+'|'+b;
+        if(EX.editing&&EX.editing.k===k) return edEditorHtml();
+        const X=edLive(path); if(X&&X.hunks.some(h=>hOver(h,a,b))) return edViewHtml(path,a,b);
+        return null; }
+      const edAttrs=(path,a,b)=>` data-ep="${esc(path)}" data-ea="${a}" data-eb="${b}"`;
+      function edViewHtml(path,a,b){ const S=edSpan(path,a,b), lg=HL.langOf(path), T=HL.has(lg)?HL.lines(S.lines.join('\n'),lg):S.lines.map(x=>[['',x]]), rows=[];
+        const emit=i=>{ const rm=S.removed.get(i)||[]; if(rm.length){ const ix=[]; for(let j=i;j<S.lines.length&&S.kinds[j]==='changed'&&(j===i||!S.removed.has(j));j++) ix.push(j);
+            const P=pairLines(rm,ix.map(j=>S.lines[j])); P.b.forEach((x,k)=>{ if(x) T[ix[k]]=markToks(T[ix[k]]||[],x); });
+            rm.forEach((x,k)=>rows.push(`<div class="rm"><span class="ln"></span><code>${marked(HL.has(lg)?HL.lines([x],lg)[0]||[]:[['',x]],P.a[k])}</code></div>`)); } };
+        S.lines.forEach((_,i)=>{ emit(i); rows.push(`<div class="${S.kinds[i]}"><span class="ln">${S.W0+i}</span><code>${(T[i]||[]).map(t=>t[2]?`<mark class="dx">${HL.span(t)}</mark>`:HL.span(t)).join('')}</code></div>`); });
+        emit(S.lines.length);
+        return `<div class="ed-note"><b>✎ Edited here</b><span class="small muted">not written to the files yet; calls are linked again once it is</span><span class="sp"></span><button class="btn" data-act="edUndo" data-path="${esc(path)}" data-ea="${S.A}" data-eb="${S.B}" title="Throw away the edits in this stretch">Undo this edit</button><button class="btn" data-act="edOpen">Review and write…</button></div><div class="ex-file ed-view"${edAttrs(path,a,b)}>${rows.join('')}</div>`; }
+      function edEditorHtml(){ const E=EX.editing, n=E.text.split('\n').length;
+        return `<div class="ed-box"><div class="ed-bar"><b>✎ Editing</b><span class="small muted">${esc(E.path)} · plain text · nothing is written until you review and write</span><span class="sp"></span><button class="btn primary" data-act="edKeep" title="Keep this change (⌘ / Ctrl S)">Keep</button><button class="btn" data-act="edCancel" title="Throw this edit away (Esc)">Cancel</button></div>
+          <div class="ed-wrap"><pre class="ed-ln" aria-hidden="true">${Array.from({length:n},(_,i)=>E.W0+i).join('\n')}</pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" wrap="off" rows="${n+1}" aria-label="The code of ${esc(E.path)}">${esc(E.text)}</textarea></div></div>`; }
+      function edStart(box){ const path=box.dataset.ep, a=+box.dataset.ea, b=+box.dataset.eb;
+        if(EX.editing&&EX.editing.text!==EX.editing.orig){ toast('Keep or cancel the edit that is open first'); go(EX.editing.at); return; }
+        const S=edSpan(path,a,b), t=S.lines.join('\n'); EX.editing={k:path+'|'+a+'|'+b,path,A:S.A,B:S.B,W0:S.W0,orig:t,text:t,s0:0,s1:0,focus:true,at:EX.focus}; render(); }
+      function edKeep(){ const E=EX.editing; if(!E) return; const base=edBase(E.path); let X=edLive(E.path); if(!X){ X={base,hunks:[]}; EDITS.set(E.path,X); }
+        X.hunks=X.hunks.filter(h=>!hOver(h,E.A,E.B)); const nl=E.text.split('\n'), bl=base.split(/\r?\n/).slice(E.A-1,E.B);
+        if(!(nl.length===bl.length&&nl.every((x,i)=>x===bl[i]))) X.hunks.push({a:E.A,b:E.B,lines:nl});
+        if(!X.hunks.length) EDITS.delete(E.path); EX.editing=null; render(); toast(EDITS.size?`Kept. ${pl(EDITS.size,'file')} changed, not written yet: Review and write at the top`:'No change left'); }
+      function edCancel(){ EX.editing=null; render(); }
+      // the strip at the top: what is changed, the diff of each file, write / patch
+      function edPanelHtml(){ for(const [p,X] of EDITS) if(X.base!==edBase(p)) X.stale=true;
+        const files=[...EDITS.keys()], open=EX.editing&&EX.editing.text!==EX.editing.orig; if(!files.length&&!open) return '';
+        const P=new Map(files.map(p=>[p,edPatch(p)])), add=[...P.values()].reduce((s,x)=>s+x.add,0), del=[...P.values()].reduce((s,x)=>s+x.del,0);
+        const live=files.filter(p=>!EDITS.get(p).stale), canWrite=!!SQ.dirHandle&&live.length;
+        const bar=`<div class="ed-hd"><b>✎ Changed, not written yet</b><span class="small">${pl(files.length,'file')} · <span class="rv-a">+${add}</span> <span class="rv-d">−${del}</span>${open?' · an edit is still open (Keep or Cancel it)':''}</span><span class="sp"></span>
+          ${files.length?`<button class="btn" data-act="edOpen" aria-expanded="${!!EX.edOpen}">${EX.edOpen?'Hide the changes':'Review and write…'}</button>`:''}${open?`<button class="btn" data-act="edGoOpen">The open edit</button>`:''}</div>`;
+        if(!EX.edOpen||!files.length) return `<div class="ed-panel">${bar}</div>`;
+        const diffHtml=t=>t.split('\n').filter((x,i,a)=>x||i<a.length-1).map(x=>`<div class="${x.startsWith('+')&&!x.startsWith('+++')?'add':x.startsWith('-')&&!x.startsWith('---')?'del':x.startsWith('@@')?'hh':''}">${esc(x)||' '}</div>`).join('');
+        const per=files.map(p=>{ const X=EDITS.get(p), x=P.get(p); return `<div class="ed-file"><div class="ed-fh"><button class="ex-t" data-openfile="${esc(p)}">${esc(p)}</button><span class="rv-a">+${x.add}</span><span class="rv-d">−${x.del}</span>${X.stale?'<span class="rv-stale">the file changed since it was loaded: not written; copy its patch</span>':''}<span class="sp"></span><button class="btn" data-act="edUndoFile" data-path="${esc(p)}">Undo this file</button></div><div class="ed-diff">${diffHtml(x.text.split('\n').slice(3).join('\n'))}</div></div>`; }).join('');
+        const all=files.map(p=>P.get(p).text).join('');
+        EX.edPatchText=all;
+        const how=SQ.dirHandle?`Writes into <b>${esc(SQ.dirHandle.name)}</b> (the browser asks to allow changes the first time), then reads the project again.`:`This project was not opened from a folder the browser can write to (a pack, a link, or a browser without folder access): apply the patch in <b>${esc(SQ.root||'the project folder')}</b> with <code>git apply</code>.`;
+        return `<div class="ed-panel open">${bar}${per}<div class="ed-ft"><p class="small muted" style="margin:0">${how}</p><span class="sp"></span>
+          ${canWrite?`<button class="btn primary${EX.edArm?' arm':''}" data-act="edWrite">${EX.edArm?`Click again to write ${pl(live.length,'file')}`:`Write ${pl(live.length,'file')}`}</button>`:''}
+          <button class="btn" data-act="edCopy" title="A unified diff for git apply">Copy patch</button><button class="btn" data-act="edSave">Download patch</button><button class="btn" data-act="edDiscard">${EX.edDiscArm?'Click again to discard all':'Discard all'}</button></div></div>`; }
+      async function edWrite(){ const h=SQ.dirHandle; if(!h){ toast('The browser cannot write to this project: use the patch'); return; }
+        if(!EX.edArm){ EX.edArm=true; render(); setTimeout(()=>{ if(EX.edArm){ EX.edArm=false; render(); } },6000); return; }
+        EX.edArm=false; if(!await fsAllowed(h,'readwrite')){ toast('Writing to the folder was not allowed: use the patch instead'); render(); return; }
+        const done=[], moved=[], failed=[];
+        for(const [p,X] of [...EDITS]){ if(X.stale){ moved.push(p); continue; }
+          try{ const parts=p.split('/'); let d=h; for(const x of parts.slice(0,-1)) d=await d.getDirectoryHandle(x); const fh=await d.getFileHandle(parts[parts.length-1]);
+            const now=await (await fh.getFile()).text(); if(now!==X.base){ X.stale=true; moved.push(p); continue; }
+            const w=await fh.createWritable(); await w.write(edText(p)); await w.close(); done.push(p); }
+          catch(e){ failed.push(p); } }
+        for(const p of done) EDITS.delete(p); if(!EDITS.size) EX.edOpen=false;
+        toast([done.length?`Wrote ${pl(done.length,'file')}`:'',moved.length?`${pl(moved.length,'file')} changed on disk since loading, not written: ${moved.map(p=>p.split('/').pop()).join(', ')}`:'',failed.length?`could not write ${failed.join(', ')}`:''].filter(Boolean).join(' · ')||'Nothing to write');
+        if(done.length) await SQ.reloadFolder(); render(); }
+      view.addEventListener('input',e=>{ if(!e.target.matches||!e.target.matches('.ed-ta')||!EX.editing) return; const t=e.target; EX.editing.text=t.value; EX.editing.s0=t.selectionStart; EX.editing.s1=t.selectionEnd;
+        const n=t.value.split('\n').length; t.rows=n+1; const g=t.parentElement.querySelector('.ed-ln'); if(g&&g.childNodes.length!==n) g.textContent=Array.from({length:n},(_,i)=>EX.editing.W0+i).join('\n'); });
+      view.addEventListener('select',e=>{ if(e.target.matches&&e.target.matches('.ed-ta')&&EX.editing){ EX.editing.s0=e.target.selectionStart; EX.editing.s1=e.target.selectionEnd; } },true);
+      view.addEventListener('keydown',e=>{ const t=e.target; if(!t.matches||!t.matches('.ed-ta')||!EX.editing) return;
+        if((e.metaKey||e.ctrlKey)&&(e.key==='s'||e.key==='S')){ e.preventDefault(); e.stopPropagation(); edKeep(); return; }
+        if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); if(EX.editing.text!==EX.editing.orig&&!EX.edEscArm){ EX.edEscArm=true; toast('Esc again throws this edit away (⌘ / Ctrl S keeps it)'); setTimeout(()=>{ EX.edEscArm=false; },3000); return; } EX.edEscArm=false; edCancel(); return; }
+        if(e.key==='Tab'&&!e.metaKey&&!e.ctrlKey&&!e.altKey){ e.preventDefault(); e.stopPropagation(); const unit=/^\t/m.test(edBase(EX.editing.path))?'\t':'    ', a=t.selectionStart, b=t.selectionEnd, v=t.value;
+          if(a===b&&!e.shiftKey){ t.setRangeText(unit,a,b,'end'); }
+          else { const ls=v.lastIndexOf('\n',a-1)+1, seg=v.slice(ls,b), out=e.shiftKey?seg.replace(/^(\t| {1,4})/gm,''):seg.replace(/^/gm,unit); t.setRangeText(out,ls,b,'select'); }
+          t.dispatchEvent(new Event('input',{bubbles:true})); return; }
+        if(e.key==='Enter'&&!e.metaKey&&!e.ctrlKey&&!e.altKey){ e.preventDefault(); const a=t.selectionStart, v=t.value, ind=(/^[\t ]*/.exec(v.slice(v.lastIndexOf('\n',a-1)+1))||[''])[0]; t.setRangeText('\n'+ind,a,t.selectionEnd,'end'); t.dispatchEvent(new Event('input',{bubbles:true})); } });
+      // closing the tab with edits not written: the browser asks first
+      addEventListener('beforeunload',e=>{ if(EDITS.size||(EX.editing&&EX.editing.text!==EX.editing.orig)){ e.preventDefault(); e.returnValue=''; } });
       // C++: what each header declares whose body is in another file (a .cpp), and which files pair up as header and source
       let hdrIdx=null;
       function hdrIndex(){ const g=SQ.graph; if(hdrIdx&&hdrIdx.g===g) return hdrIdx; const decls=new Map(), pairs=new Map(), add=(a,b)=>{ if(!pairs.has(a)) pairs.set(a,new Map()); pairs.get(a).set(b,(pairs.get(a).get(b)||0)+1); };
@@ -4757,7 +4876,8 @@ const SK=(()=>{
         const r=`<h4>Next to it in ${esc(cut(d||'/',40))}</h4><div class="ex-list">${sib.slice(0,80).map(p=>`<button class="ex-t" data-openfile="${esc(p)}">${esc(cut(p.slice(d.length),40))}</button>`).join('')||'<p class="ex-empty">Nothing else.</p>'}</div>`;
         const asG=ui.exFileAs==='graph', sw=`<div class="ex-seg fg-sw" role="tablist" aria-label="Show the file as"><button role="tab" data-fileas="code" aria-selected="${!asG}">Code</button><button role="tab" data-fileas="graph" aria-selected="${asG}">Graph</button></div>`;
         const hd=head.replace(/(<div class="meta">(?:(?!<div class="meta">)[^])*?)(<\/div>\s*<\/div>\s*)$/,`$1${sw}$2`);
-        return asG?{l:'',r:'',wide:true,c:hd+fileGraphHtml(path)}:{l:l+r,c:hd+`<div class="ex-file">${code}</div>`,r:'',two:true}; }
+        const nL=Math.min(lines.length-(lines[lines.length-1]===''?1:0),MAX), eb=edBox(path,1,nL);
+        return asG?{l:'',r:'',wide:true,c:hd+fileGraphHtml(path)}:{l:l+r,c:hd+(eb||`<div class="ex-file"${edAttrs(path,1,nL)}>${code}</div>`),r:'',two:true}; }
 
       // ---- the architecture as folders: each folder (and file) here as a card, ordered so the ones that use others come first ----
       // the file tree first: a calm start in a new codebase (the method and class maps are one click away)
@@ -4915,7 +5035,7 @@ const SK=(()=>{
       function codeWins(){ const tall=ui.cwTall||{}; let maxed=null;
         view.querySelectorAll('.ex-code,.ex-file,.rv-diff,.fg').forEach(b=>{ if(b.previousElementSibling&&b.previousElementSibling.classList.contains('cw-bar')) return;
           const k=cwKind(b), bar=document.createElement('div'); bar.className='cw-bar'; b.classList.add('cw-box'); if(tall[k]) b.classList.add('cw-tall');
-          bar.innerHTML=`<span class="cw-t">${esc(cwTitle())}</span><button data-cw-act="tall"${k==='fg'?' hidden':''} aria-pressed="${!!tall[k]}" title="Show every line here, without scrolling inside the box">${tall[k]?'⇡ Fit':'⇣ Expand'}</button><button data-cw-act="max" title="Bigger view: most of the window, still clickable (Esc closes)">⤢ Bigger</button><button data-cw-act="pop" title="Open a copy in its own window (to put on another screen)">⧉ Pop out</button>`;
+          bar.innerHTML=`<span class="cw-t">${esc(cwTitle())}</span><button data-cw-act="tall"${k==='fg'?' hidden':''} aria-pressed="${!!tall[k]}" title="Show every line here, without scrolling inside the box">${tall[k]?'⇡ Fit':'⇣ Expand'}</button>${b.dataset.ep?`<button data-cw-act="edit" title="Edit this code. Nothing is written to the files until you review the changes and write them">✎ Edit</button>`:''}<button data-cw-act="max" title="Bigger view: most of the window, still clickable (Esc closes)">⤢ Bigger</button><button data-cw-act="pop" title="Open a copy in its own window (to put on another screen)">⧉ Pop out</button>`;
           b.before(bar); if(EX.cwMax===k&&!maxed) maxed=b; });
         // a box that fills the space left must not shrink to a sliver: at least all of it, or half the window
         view.querySelectorAll('.ex-code.cw-box,.ex-file.cw-box').forEach(b=>{ b.style.minHeight=''; if(!b.classList.contains('cw-tall')) b.style.minHeight=Math.round(Math.min(b.scrollHeight+2,innerHeight*.5))+'px'; });
@@ -4933,7 +5053,8 @@ const SK=(()=>{
       function cwAct(btn){ const bar=btn.closest('.cw-bar'), b=bar&&bar.nextElementSibling; if(!b) return; const k=cwKind(b), a=btn.dataset.cwAct;
         if(a==='tall'){ const T=ui.cwTall||(ui.cwTall={}); T[k]=!T[k]; save(); render(); }
         else if(a==='max'){ if(EX.cwMax===k){ cwClose(); render(); } else { EX.cwMax=k; cwMaxOn(b); b.focus?.(); if(k==='fg') fgDraw(); } }
-        else if(a==='pop') cwPop(b); }
+        else if(a==='pop') cwPop(b);
+        else if(a==='edit') edStart(b); }
       // a copy of the box in its own window, with the page's styles and theme (a snapshot: clicks do nothing there)
       function cwPop(b){ const w=window.open('','_blank','popup,width=1100,height=820'); if(!w){ toast('The browser blocked the window: allow pop-ups for this page'); return; }
         const css=[...document.querySelectorAll('link[rel="stylesheet"]')].map(l=>`<link rel="stylesheet" href="${esc(new URL(l.getAttribute('href'),location.href).href)}">`).join('')+[...document.querySelectorAll('style')].map(x=>x.outerHTML).join('');
@@ -5325,6 +5446,7 @@ const SK=(()=>{
         if(!T||!T.file) return '<p class="ex-empty">No code for this type.</p>';
         const path=T.file.path, src=SQ.graph.sources.get(path); if(src==null) return '<p class="ex-empty">The file is not loaded.</p>';
         const all=src.split(/\r?\n/), a=T.facade?1:Math.max(1,T.line||1), b=T.facade?all.length:Math.min(all.length,(T.decl&&T.decl.endLine)||all.length);
+        { const e=edBox(path,a,b); if(e) return e; }
         const lg=self.HL?HL.langOf(path):'', toks=lg?HL.lines(all.slice(0,b).join('\n'),lg):null;
         const byLine=new Map(); for(const m of T.methods) if(!m.external){ const inf=minfo(m.id); for(const c of (inf&&inf.calls)||[]) if(c.targets.length&&!c.external){ if(!byLine.has(c.line)) byLine.set(c.line,[]); byLine.get(c.line).push(c); } }
         const starts=new Map(T.methods.filter(m=>!m.external&&m.fn&&m.file===path).map(m=>[m.line,m]));
@@ -5345,7 +5467,7 @@ const SK=(()=>{
           rows.push(`<div class="${EX.hl===n?'hl':''}${st?' ms':''}${bm?' im':''}${k?' '+k:''}" data-tl="${n}"><span class="ln">${n}</span><code>${toks?linkToks(toks[n-1]||[],byLine.get(n),path,ownerAt(path,n)):esc(all[n-1])}</code>${st?`<button class="ex-mo" data-m="${esc(st.id)}" title="Open ${esc(st.name)}">open →</button>`:bm?`<button class="ex-mo" data-m="${esc(bm.id)}" data-mtab="code" title="Its body: ${esc(bm.file)}:${bm.line}">body in ${esc(bm.file.split('/').pop())} →</button>`:''}</div>`); }
         flush();
         return `<div class="dg-bar"><span class="small muted">${pathHtml(path,a)} · lines ${a}–${b}${T.facade?' (the whole file)':''}</span>${st0?statHtml(st0):''}<span class="sp"></span>${st0?`<button class="btn${only?' on':''}" data-act="tchgT" aria-pressed="${only}" title="Fold the lines the change did not touch">Only the changes</button>`:''}<button class="btn" data-openfile="${esc(path)}" data-fline="${a}">Whole file</button></div>
-          <div class="ex-file">${rows.join('')}${b-a+1>MAX?`<p class="ex-empty">${b-a+1-MAX} more lines; open the whole file.</p>`:''}</div>
+          <div class="ex-file"${edAttrs(path,a,b)}>${rows.join('')}${b-a+1>MAX?`<p class="ex-empty">${b-a+1-MAX} more lines; open the whole file.</p>`:''}</div>
           <p class="small muted" style="margin:6px 0 0">Click a name to open what it calls; double-click a line to open its method there.</p>`; }
 
       // ---- what a React component renders: its JSX as a tree (HTML tags, components, conditions, loops), its hooks, what it is made of ----
@@ -5812,25 +5934,37 @@ const SK=(()=>{
       const BPIG=()=>{ const L=String(ui.exBpIgnore||'').split(/[,\n]+/).map(x=>x.trim()).filter(Boolean); return { words:L.filter(x=>!/[\/*]/.test(x)), paths:L.filter(x=>/[\/*]/.test(x)) }; };
       // the project's code files, and its other text files (tests, config, styles) for markers outside the analyzed code
       async function bpTexts(){ const out=[...(SQ.files||[])], have=new Set(out.map(f=>f.path)), word=(EX.M&&EX.M.markerWords?EX.M.markerWords(BPM()):BPM().split(/[\s:]+/)).filter(Boolean).sort((a,b)=>b.length-a.length)[0]||'claude', wre=new RegExp(word.replace(/[^\w]/g,''),'i');
-        if(SQ.dirFiles&&!SQ.dirTexts) SQ.dirTexts=(await Promise.all(SQ.dirFiles.map(async x=>({path:x.rel,text:await x.f.text().catch(()=>'')})))).filter(x=>x.text&&wre.test(x.text));
-        for(const f of SQ.dirTexts||[]) if(!have.has(f.path)) out.push(f);
+        if(SQ.dirFiles&&!SQ.dirAll) SQ.dirAll=(await Promise.all(SQ.dirFiles.map(async x=>({path:x.rel,text:await x.f.text().catch(()=>'')})))).filter(x=>x.text);
+        if(SQ.dirAll&&!SQ.dirTexts) SQ.dirTexts=SQ.dirAll.filter(x=>wre.test(x.text));
+        const G=await bpGit();
+        for(const f of SQ.dirTexts||[]) if(!have.has(f.path)){ out.push(f); have.add(f.path); }
+        if(G) for(const f of SQ.dirAll||[]) if(!have.has(f.path)&&G.changed.has(f.path)){ out.push(f); have.add(f.path); }
         return out; }
+      // the changes since the last commit, read from the folder's .git (once per load); null: off, no folder or no repository
+      async function bpGit(){ if(ui.exBpGit===false||!SQ.dirHandle) return null;
+        if(SQ.git===undefined){ try{ const M=await seqMod(); if(!M.uncommitted){ SQ.git=null; return null; }
+            const files=[...(SQ.files||[])], have=new Set(files.map(f=>f.path)); for(const f of SQ.dirAll||[]) if(!have.has(f.path)) files.push(f);
+            SQ.git=await M.uncommitted(SQ.dirHandle,files,{keep:p=>(M.langOf(p)&&!M.isTestPath(p))||M.TEXT_FILE.test(p),skip:n=>M.SKIP_DIR.test(n)}); }
+          catch(e){ console.warn('reading .git',e); SQ.git=null; } }
+        return SQ.git; }
       function bpInfo(){ const el=$('#exBpInfo'), b=$('#exBp'); if(!el||!b) return; const r=SQ.bpFound;
         b.disabled=!SQ.graph; b.classList.toggle('primary',!!(r&&r.regions.length)&&!SQ.bp); b.textContent=SQ.bp?'Scan again':'Review Claude\'s code';
-        el.textContent=!SQ.graph||!r||SQ.bp?'':r.regions.length?`${pl(r.regions.length,'marked part')} in ${pl(new Set(r.regions.map(x=>x.path)).size,'file')}, ${pl(r.lines,'line')}`:'no markers in this project'; }
+        const gf=r&&r.gitFiles?r.gitFiles.length:0;
+        el.textContent=!SQ.graph||!r||SQ.bp?'':(r.regions.length?`${pl(r.regions.length,'marked part')} in ${pl(new Set(r.regions.map(x=>x.path)).size,'file')}`:'no markers')+(gf?`, uncommitted changes in ${pl(gf,'file')}`:'')+(r.regions.length||gf?`; ${pl(r.lines,'line')} to understand`:''); }
       async function bpScan(){ if(!SQ.graph){ SQ.bpFound=null; bpInfo(); return null; } const M=await seqMod(); if(!M.boilerplate) return null;
-        const I=BPIG(); SQ.bpFound=M.boilerplate(await bpTexts(),{marker:BPM(),ignore:I.words,ignorePaths:I.paths}); bpInfo(); return SQ.bpFound; }
+        const I=BPIG(), T=await bpTexts(); SQ.bpFound=M.boilerplate(T,{marker:BPM(),ignore:I.words,ignorePaths:I.paths,git:await bpGit()}); bpInfo(); return SQ.bpFound; }
       async function bpStart(reload){ if(!SQ.graph){ toast('Open the project folder first'); return; }
         const r=await bpScan(); if(!r) return;
-        if(!r.regions.length){
+        const gf=r.gitFiles?r.gitFiles.length:0;
+        if(!r.regions.length&&!gf){
           if(SQ.bp){ SQ.bp=null; SQ.diff=null; SQ.changes=null; $('#seqDiffName').textContent=''; $('#seqDiffClear').hidden=true; await seqReviewRun(); if(EXR) EXR(); toast('No markers left: Claude\'s code is reviewed. Ready to push.'); }
-          else if(!reload) rvMsg(`No comments with “${BPM()}” in ${SQ.root||'the project'}${r.ignoredFiles?` (${pl(r.ignoredFiles,'ignored file')} skipped)`:''}. Ask Claude to put one above every part it writes or changes, then open the folder again.`);
+          else if(!reload) rvMsg(`No uncommitted changes and no comments with “${BPM()}” in ${SQ.root||'the project'}${r.ignoredFiles?` (${pl(r.ignoredFiles,'ignored file')} skipped)`:''}. Ask Claude to put one above every part it writes or changes, then open the folder again.`);
           bpInfo(); return; }
-        SQ.bp={marker:BPM(),regions:r.regions,lines:r.lines}; SQ.mrMeta=null; setRV(); SQ.diff=r.diff;
+        SQ.bp={marker:BPM(),regions:r.regions,lines:r.lines,git:gf,gitHead:SQ.git&&SQ.git.head}; SQ.mrMeta=null; setRV(); SQ.diff=r.diff;
         $('#seqDiffName').textContent='Claude\'s code'; $('#seqDiffName').title=''; $('#seqDiffClear').hidden=false;
         await seqReviewRun(); bpInfo();
         { const st=rvSt(); if(st.stripped){ st.stripped=false; rvSave(); } } // markers found again: not removed yet
-        rvMsg(`Claude's code: ${pl(r.regions.length,'marked part')} in ${pl(new Set(r.regions.map(x=>x.path)).size,'file')}, ${pl(r.lines,'line')} to understand.`);
+        rvMsg(`Claude's code: ${r.regions.length?`${pl(r.regions.length,'marked part')} in ${pl(new Set(r.regions.map(x=>x.path)).size,'file')}`:'no marked parts'}${gf?` and every uncommitted change (${pl(gf,'file')})`:''}, ${pl(r.lines,'line')} to understand.`);
         if(!reload) EX.focus=null; if(EXR) EXR(); }
       SQ.bpHook=async why=>{ if(why==='reload'&&SQ.bp) await bpStart(true); else await bpScan(); };
       // the lines to understand: the marked code without blank lines. A line's key is its text (and which repeat of it), so it
@@ -5878,8 +6012,8 @@ const SK=(()=>{
         return `<span class="rv-bpn${all?' done':''}"><b>${n}</b> / ${ls.length} lines understood here</span><button class="btn" data-okf title="Tick every line of this file understood: only if you really do">${all?'Undo all':'All understood'}</button>`; };
       const bpHunkBtn=(F,h)=>{ const ns=new Set(h.lines.filter(l=>l.t==='+').map(l=>l.n)), xs=bpLines(F).filter(x=>ns.has(x.n)); if(!xs.length) return ''; const all=xs.every(okL);
         return `<button class="rv-hside${all?' on':''}" data-okh="${xs.map(x=>x.n).join(',')}" title="Tick every line of this part understood">${all?'✓ Understood':'Understood all '+xs.length}</button>`; };
-      function bpHead(){ const L=bpProg(), R=rv(), nf=R.files.length;
-        return `<h2>Claude's code to understand</h2><p class="rv-bpwhy" title="Read it line by line: click a line and press u once you understand it (or click its ○). Press q on a line you do not understand to write a question for Claude. Push only when every line is understood.">${pl(SQ.bp.regions.length,'part')} in ${pl(nf,'file')} marked with <code>${esc(BPM())}</code>. Tick each line you understand (<b>u</b>), ask about the rest (<b>q</b>).</p>`; }
+      function bpHead(){ const L=bpProg(), R=rv(), nf=new Set(SQ.bp.regions.map(x=>x.path)).size;
+        return `<h2>Claude's code to understand</h2><p class="rv-bpwhy" title="Read it line by line: click a line and press u once you understand it (or click its ○). Press q on a line you do not understand to write a question for Claude. Push only when every line is understood.">${SQ.bp.regions.length?`${pl(SQ.bp.regions.length,'part')} in ${pl(nf,'file')} marked with <code>${esc(BPM())}</code>`:'No marked parts'}${SQ.bp.git?`${SQ.bp.regions.length?', and':','} every change since the last commit${SQ.bp.gitHead?` (<code>${esc(SQ.bp.gitHead.slice(0,7))}</code>)`:''} in ${pl(SQ.bp.git,'file')}`:''}. Tick each line you understand (<b>u</b>), ask about the rest (<b>q</b>).</p>`; }
       function bpGoHtml(){ const L=bpProg(), t=bpNext(null,null);
         return `<div class="rv-go"><div class="rv-prog big"><i style="width:${L.of?L.n/L.of*100:0}%"></i></div><span>${L.n} of ${L.of} lines understood</span>${t?`<button class="btn primary" data-next>${L.n?'Continue':'Start'}: ${esc(cut(t.F.path.split('/').pop(),40))}, line ${t.x.n} →</button>`:'<span class="rv-done">Every line understood ✓ Remove the markers (right), then push.</span>'}</div>`; }
       function bpBoxHtml(){ const L=bpProg(), st=rvSt(), q=bpQuestions().length;
@@ -5978,7 +6112,7 @@ const SK=(()=>{
         else v=typeView(f.id);
         const sideCls=f&&(f.k==='m'||(f.k==='f'&&rv()&&rv().byPath.has(f.id)))&&sideTab()!=='info'?' side-dg'+(ui.exWide?' side-wide':''):'';
         view.classList.toggle('rv-read',!!(ui.rvRead&&f&&f.k==='f'&&rv()&&rv().byPath.has(f.id)));
-        view.innerHTML=bar+rvTopHtml()+(f&&v.wide?`<div class="ex-body" style="grid-template-columns:minmax(0,1fr)"><div class="ex-col ex-center">${v.c}</div></div>`:f&&v.two?`<div class="ex-body ex-two"><div class="ex-col">${v.l}</div><div class="ex-col ex-center">${v.c}</div></div>`:f?`<div class="ex-body${sideCls}"><div class="ex-col">${v.l}</div><div class="ex-col ex-center">${v.c}</div><div class="ex-col">${v.r}</div></div>`:`<div class="ex-body" style="grid-template-columns:1fr"><div class="ex-col ex-center">${v.c}</div></div>`);
+        view.innerHTML=bar+edPanelHtml()+rvTopHtml()+(f&&v.wide?`<div class="ex-body" style="grid-template-columns:minmax(0,1fr)"><div class="ex-col ex-center">${v.c}</div></div>`:f&&v.two?`<div class="ex-body ex-two"><div class="ex-col">${v.l}</div><div class="ex-col ex-center">${v.c}</div></div>`:f?`<div class="ex-body${sideCls}"><div class="ex-col">${v.l}</div><div class="ex-col ex-center">${v.c}</div><div class="ex-col">${v.r}</div></div>`:`<div class="ex-body" style="grid-template-columns:1fr"><div class="ex-col ex-center">${v.c}</div></div>`);
         codeWins(); fgDraw(); $('#exStartsCard').classList.toggle('is-off',(!f&&!!SQ.graph)||!!rv());   // the overview has it in the middle; a review lists its files on the left
         { const hk=$('#exHintText'); if(hk){ const R=rv(), k=R?(SQ.bp?'<b>n</b> next step · <b>u</b> line understood · <b>q</b> question · <b>c</b> note · <b>}</b> <b>{</b> next / previous file · <b>w</b> reading mode':'<b>n</b> next step · <b>v</b> viewed · <b>c</b> note · <b>}</b> <b>{</b> next / previous file · <b>w</b> reading mode · <b>r</b> summary'):'Click anything to open it · <b>/</b> search · <b>[</b> <b>]</b> back and forward · <b>f</b> usages · <b>p</b> pin'; if(hk.dataset.k!==k){ hk.innerHTML=k; hk.dataset.k=k; } } }
         EX.lastFile=f&&f.k==='f'?f.id:EX.lastFile;
@@ -5987,7 +6121,8 @@ const SK=(()=>{
         if(EX.nedFocus){ EX.nedFocus=false; const ta=view.querySelector('.rv-nta'); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); ta.closest('.rv-ned').scrollIntoView({block:'nearest'}); } }
         starts();
         if(fitMaps()&&!render.fitting){ render.fitting=true; try{ render(); } finally{ render.fitting=false; } }
-        if(!render.fitting) kbRestore(); }
+        if(!render.fitting) kbRestore();
+        if(EX.editing&&EX.editing.focus){ const ta=view.querySelector('.ed-ta'); if(ta){ ta.focus({preventScroll:true}); ta.setSelectionRange(EX.editing.s0||0,EX.editing.s1||0); if(!EX.editing.shown){ EX.editing.shown=true; ta.closest('.ed-box').scrollIntoView({block:'nearest'}); } } } }
       const rvBtn=f=>{ if(!SQ.diff||!SQ.changes) return ''; const P=rvProgress(); return `<button class="btn${f&&(f.k==='rv'||f.k==='f')?' on':''}" data-rvhome title="${SQ.bp?'Claude\'s code, line by line':'The merge request file by file, things to check, your notes'} (r)">${SQ.bp?`Claude's code <span class="rv-badge">${bpProg().n}/${bpProg().of}</span>`:`Review${P?` <span class="rv-badge">${P.n}/${P.of}</span>`:''}`}</button>`; };
       EXR=why=>{ EX.rv=null; EX.ned=null; infoCache.clear(); dgCache.clear(); EX.sideM=null;
         // a front end (JavaScript / TypeScript only): its layers are UI components, hooks, API clients and stores
@@ -6251,6 +6386,16 @@ const SK=(()=>{
         else if(a==='tchg'){ ui.exTTab='code'; ui.exTChg=true; save(); render(); }
         else if(a==='tchgT'||a==='tchgOff'){ ui.exTChg=a==='tchgOff'?false:ui.exTChg===false; save(); render(); }
         else if(a==='exside'){ exSide(); }
+        else if(a==='edKeep') edKeep();
+        else if(a==='edCancel') edCancel();
+        else if(a==='edOpen'){ EX.edOpen=!EX.edOpen; render(); if(EX.edOpen) view.querySelector('.ed-panel')?.scrollIntoView({block:'nearest'}); }
+        else if(a==='edGoOpen'){ if(EX.editing) go(EX.editing.at); }
+        else if(a==='edUndo'){ const p=t.dataset.path, A=+t.dataset.ea, B=+t.dataset.eb, X=EDITS.get(p); if(X){ X.hunks=X.hunks.filter(h=>!hOver(h,A,B)); if(!X.hunks.length) EDITS.delete(p); } render(); toast('Edit undone'); }
+        else if(a==='edUndoFile'){ EDITS.delete(t.dataset.path); if(!EDITS.size) EX.edOpen=false; render(); }
+        else if(a==='edDiscard'){ if(!EX.edDiscArm){ EX.edDiscArm=true; render(); setTimeout(()=>{ if(EX.edDiscArm){ EX.edDiscArm=false; render(); } },5000); return; } EX.edDiscArm=false; EDITS.clear(); EX.edOpen=false; render(); toast('Every change discarded'); }
+        else if(a==='edWrite') edWrite();
+        else if(a==='edCopy'){ edPanelHtml(); copyText(EX.edPatchText||'','Patch copied: git apply it in the project folder'); }
+        else if(a==='edSave'){ edPanelHtml(); const u=URL.createObjectURL(new Blob([EX.edPatchText||''],{type:'text/x-diff'})), l=document.createElement('a'); l.href=u; l.download=(SQ.root||'changes').replace(/[^\w.-]+/g,'-')+'.patch'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); }
         else if(a==='rvOrder'){ ui.rvOrder=t.dataset.v; save(); render(); }
         else if(a==='viewed'||a==='viewednext'){ const F=rv()&&rv().byPath.get(EX.focus.id); if(!F) return; const was=seenF(F)==='yes';
           if(a==='viewed'){ toggleF(F); render(); } else { if(!was) toggleF(F); const n=nextUnseen(F); if(n) go({k:'f',id:n.path}); else { go({k:'rv',id:'rv'}); toast('Every file viewed: time for the verdict'); } } }
@@ -6291,7 +6436,8 @@ const SK=(()=>{
       $('#exDiffPick').addEventListener('click',()=>$('#seqDiff').click());
       $('#exDiffClear').addEventListener('click',()=>$('#seqDiffClear').click());
       $('#exBp').addEventListener('click',()=>bpStart(false));
-      $('#exBpMarker').value=ui.exBpMarker||''; $('#exBpMarker').addEventListener('change',e=>{ ui.exBpMarker=e.target.value.trim(); save(); SQ.dirTexts=null; bpScan(); });
+      $('#exBpMarker').value=ui.exBpMarker||''; $('#exBpMarker').addEventListener('change',e=>{ ui.exBpMarker=e.target.value.trim(); save(); SQ.dirTexts=null; SQ.dirAll=null; bpScan(); });
+      $('#exBpGit').checked=ui.exBpGit!==false; $('#exBpGit').addEventListener('change',async e=>{ ui.exBpGit=e.target.checked; save(); if(SQ.bp) await bpStart(true); else bpScan(); });
       $('#exBpIgnore').value=ui.exBpIgnore||''; $('#exBpIgnore').addEventListener('change',e=>{ ui.exBpIgnore=e.target.value.trim(); save(); bpScan(); });
       $('#exMr').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#exMrLoad').click(); });
     }

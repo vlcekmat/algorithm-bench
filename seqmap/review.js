@@ -292,7 +292,9 @@ export const ignoredPath = (path, paths = []) => list(paths).some(p => { p = p.r
   if (/[*?]/.test(p)) { const re = new RegExp('(^|/)' + p.split('**').map(x => x.split('*').map(y => reEsc(y).replace(/\\\?/g, '[^/]')).join('[^/]*')).join('.*') + '$'); return re.test(path); }
   return path === p || path.startsWith(p.replace(/\/?$/, '/')) || path.includes('/' + p.replace(/\/?$/, '/')) || path.endsWith('/' + p); });
 const CSTART = '(?:\\/\\/+|#+|\\/\\*+|^\\s*\\*+|--|<!--|;+)';
-export function boilerplate(files, { marker = BP_MARKER, ignore = [], ignorePaths = [], context = 3 } = {}) {
+// Claude's code to review: the marked parts, and with `git` (uncommitted() of gitread.js) every change since the last
+// commit as well, the marked lines that were already committed shown as added among them
+export function boilerplate(files, { marker = BP_MARKER, ignore = [], ignorePaths = [], context = 3, git = null } = {}) {
   const m = markerSource(marker, ignore);
   const START = new RegExp(CSTART + m, 'i');
   // an end marker: the comment starts or finishes with "end"
@@ -300,8 +302,10 @@ export function boilerplate(files, { marker = BP_MARKER, ignore = [], ignorePath
   const COMMENT_ONLY = /^\s*(\/\/+|#+|\/\*+|\*+|--|<!--|;+|%+|')/;
   const regions = [], parts = []; let lines = 0, ignored = 0;
   const first = markerWords(marker).sort((a, b) => b.length - a.length)[0] || 'claude';
+  const gitFiles = new Set(); let changedLines = 0;
   for (const f of files) {
-    if (!f.text || !f.text.toLowerCase().includes(first) || !START.test(f.text.split(/\r?\n/).find(l => START.test(l)) || '')) continue;
+    const old = git && git.changed.has(f.path) && !ignoredPath(f.path, ignorePaths) ? git.changed.get(f.path) : undefined;
+    if (old === undefined && (!f.text || !f.text.toLowerCase().includes(first) || !START.test(f.text.split(/\r?\n/).find(l => START.test(l)) || ''))) continue;
     if (ignoredPath(f.path, ignorePaths)) { ignored++; continue; }
     const L = f.text.split(/\r?\n/), add = new Set(), py = /\.py$/.test(f.path), ind = s => (s.match(/^[ \t]*/)[0].replace(/\t/g, '    ')).length;
     const blank = s => !s.trim();
@@ -331,11 +335,62 @@ export function boilerplate(files, { marker = BP_MARKER, ignore = [], ignorePath
       for (let j = s; j <= e; j++) if (!(isMarker(j) && COMMENT_ONLY.test(L[j])) && !(END.test(L[j]) && START.test(L[j]) && COMMENT_ONLY.test(L[j]))) add.add(j + 1);
       regions.push({ path: f.path, marker: i + 1, from: s + 1, to: e + 1, inline });
     }
+    if (old !== undefined) {
+      const D = mergedDiff(f.path, old === null ? [] : old.split(/\r?\n/), L, add, context, old === null);
+      if (D.text) { parts.push(D.text); lines += D.lines; changedLines += D.changed; gitFiles.add(f.path); }
+      continue; }
     if (!add.size) continue;
     lines += [...add].filter(n => !blank(L[n - 1])).length;
     parts.push(fileDiff(f.path, L, add, context));
   }
-  return { diff: parts.join(''), regions, lines, ignoredFiles: ignored };
+  for (const d of (git && git.deleted) || []) { if (ignoredPath(d.path, ignorePaths)) continue;
+    const D = mergedDiff(d.path, d.text.split(/\r?\n/), [], new Set(), context, false, true); if (D.text) { parts.push(D.text); gitFiles.add(d.path); } }
+  return { diff: parts.join(''), regions, lines, ignoredFiles: ignored, gitFiles: [...gitFiles], changedLines };
+}
+// line by line, a to b: [{ t: ' ' | '-' | '+', o, n }] (o, n: 1-based); the shared start and end are cut off first,
+// a middle too big to compare (over 4M cells) counts as removed and added whole
+export function lineOps(a, b) {
+  let p = 0; while (p < a.length && p < b.length && a[p] === b[p]) p++;
+  let q = 0; while (q < a.length - p && q < b.length - p && a[a.length - 1 - q] === b[b.length - 1 - q]) q++;
+  const A = a.slice(p, a.length - q), B = b.slice(p, b.length - q), mid = [];
+  if (A.length * B.length > 4e6) { A.forEach((_, i) => mid.push({ t: '-', o: p + i + 1 })); B.forEach((_, j) => mid.push({ t: '+', n: p + j + 1 })); }
+  else { const W = B.length + 1, T = new Uint32Array((A.length + 1) * W);
+    for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) T[i * W + j] = A[i] === B[j] ? T[(i + 1) * W + j + 1] + 1 : Math.max(T[(i + 1) * W + j], T[i * W + j + 1]);
+    let i = 0, j = 0;
+    while (i < A.length || j < B.length) {
+      if (i < A.length && j < B.length && A[i] === B[j]) { mid.push({ t: ' ', o: p + i + 1, n: p + j + 1 }); i++; j++; }
+      else if (j < B.length && (i >= A.length || T[i * W + j + 1] >= T[(i + 1) * W + j])) { mid.push({ t: '+', n: p + j + 1 }); j++; }
+      else { mid.push({ t: '-', o: p + i + 1 }); i++; } }
+    // removed lines before the added ones of each change
+    for (let k = 0; k < mid.length; k++) { if (mid[k].t !== '+') continue; let e = k; while (e < mid.length && mid[e].t !== ' ') e++;
+      const run = mid.slice(k, e); mid.splice(k, run.length, ...run.filter(x => x.t === '-'), ...run.filter(x => x.t === '+')); k = e - 1; } }
+  const out = []; for (let i = 0; i < p; i++) out.push({ t: ' ', o: i + 1, n: i + 1 });
+  out.push(...mid);
+  for (let i = 0; i < q; i++) out.push({ t: ' ', o: a.length - q + i + 1, n: b.length - q + i + 1 });
+  return out;
+}
+// a file's change since the last commit, with the marked lines (`add`, new line numbers) that did not change shown as added
+function mergedDiff(path, oldL, newL, add, ctx, isNew, isGone) {
+  if (oldL.length && oldL[oldL.length - 1] === '') oldL = oldL.slice(0, -1);
+  if (newL.length && newL[newL.length - 1] === '') newL = newL.slice(0, -1);
+  const ops = lineOps(oldL, newL);
+  for (const x of ops) if (x.t === ' ' && add.has(x.n)) x.t = '+m';
+  const hot = ops.map((x, i) => x.t !== ' ' ? i : -1).filter(i => i >= 0); if (!hot.length) return { text: '', lines: 0, changed: 0 };
+  const groups = []; for (const i of hot) { const g = groups[groups.length - 1]; if (g && i - g.to <= ctx * 2 + 1) g.to = i; else groups.push({ from: i, to: i }); }
+  let out = `diff --git a/${path} b/${path}\n` + (isNew ? 'new file mode 100644\n' : isGone ? 'deleted file mode 100644\n' : '') + `--- ${isNew ? '/dev/null' : 'a/' + path}\n+++ ${isGone ? '/dev/null' : 'b/' + path}\n`;
+  let lines = 0, changed = 0, oldSeen = 0, newSeen = 0, at = 0;
+  const count = x => { if (x.t === ' ' || x.t === '-') oldSeen++; if (x.t !== '-') newSeen++; };
+  for (const g of groups) {
+    const a = Math.max(0, g.from - ctx), b = Math.min(ops.length - 1, g.to + ctx);
+    while (at < a) count(ops[at++]);
+    const o0 = oldSeen, n0 = newSeen; let oc = 0, nc = 0, body = '';
+    for (let i = a; i <= b; i++) { const x = ops[i]; count(x); at = i + 1;
+      if (x.t === ' ') { body += ' ' + newL[x.n - 1] + '\n'; oc++; nc++; }
+      else if (x.t === '-') { body += '-' + oldL[x.o - 1] + '\n'; oc++; }
+      else { const s = newL[x.n - 1]; body += '+' + s + '\n'; nc++; if (s.trim()) { lines++; if (x.t === '+') changed++; } } }
+    out += `@@ -${oc ? o0 + 1 : o0},${oc} +${nc ? n0 + 1 : n0},${nc} @@\n` + body;
+  }
+  return { text: out, lines, changed };
 }
 // net count of opening brackets on a line (strings and line comments skipped)
 function openCount(s) {
