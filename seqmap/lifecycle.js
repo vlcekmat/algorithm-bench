@@ -26,7 +26,7 @@ function sigIndex(graph) { let X = SIG.get(graph); if (X) return X; X = { takes:
     if (inf.ret) for (const id of inf.ret.ids) put(X.gives, id, m.id); }
   SIG.set(graph, X); return X; }   // entries per stage: a class used in hundreds of places keeps the first ones and a count
 
-export function lifecycle(graph, fqn) {
+export function lifecycle(graph, fqn, { cap = CAP } = {}) {
   const t = graph.types.get(fqn); if (!t || !t.file) return null;
   const lang = t.file.lang, mine = m => m && m.owner === t;
   const ti = typeInfo(graph, fqn), U = usages(graph, 't:' + fqn) || { hits: [] };
@@ -34,7 +34,7 @@ export function lifecycle(graph, fqn) {
   const st = { born: [], kept: [], passed: [], changed: [], read: [], ended: [] }, more = { born: 0, kept: 0, passed: 0, changed: 0, read: 0, ended: 0 };
   const seen = new Set();
   const add = (stage, e) => { const k = stage + '|' + (e.path || '') + ':' + (e.line || 0) + '|' + (e.via || '') + '|' + (e.how || ''); if (seen.has(k)) return; seen.add(k);
-    if (st[stage].length >= CAP) { more[stage]++; return; } st[stage].push(e); };
+    if (st[stage].length >= cap) { more[stage]++; return; } st[stage].push(e); };
   const lineText = (path, line) => ((graph.sources.get(path) || '').split(/\r?\n/)[line - 1] || '').trim();
 
   // ---- its own methods: which change it (write a field), which end it, which only read

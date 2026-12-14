@@ -527,6 +527,27 @@ button.lc-chipb{cursor:pointer;color:inherit}button.lc-chipb:hover{border-color:
 .fk-chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 4px;flex:none}.fk-chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:12.5px var(--f-ui);padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
 .fk-chip i{width:9px;height:9px;border-radius:3px;display:inline-block}.fk-chip b{font-weight:600;color:var(--muted)}.fk-chip:hover{border-color:var(--accent)}.fk-chip[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 .fk-list{display:flex;flex-wrap:wrap;gap:2px 12px;margin:4px 0 8px;flex:none}.fk-list .ex-t{font-size:12.5px}
+.dv-wrap{flex:none;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table.dv{border-collapse:separate;border-spacing:0;font:12px var(--f-ui)}.dv th,.dv td{border-bottom:1px solid var(--line);border-right:1px solid color-mix(in srgb,var(--line) 55%,transparent);padding:0}
+.dv-corner{position:sticky;left:0;z-index:2;background:var(--surface);font:500 11px var(--f-ui);color:var(--muted);text-align:left;vertical-align:bottom;padding:6px 8px!important;white-space:nowrap}
+.dv-col{vertical-align:bottom;background:var(--surface);border-top:3px solid var(--rc)}.dv-col button{all:unset;cursor:pointer;writing-mode:vertical-rl;transform:rotate(180deg);padding:6px 5px;font:12px var(--f-mono);max-height:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+.dv-col button:hover,.dv-row button:hover{color:var(--accent)}.dv-row{position:sticky;left:0;z-index:1;background:var(--surface);text-align:left;white-space:nowrap;padding:2px 10px 2px 8px!important;font-weight:400}
+.dv-row button{all:unset;cursor:pointer;font:12.5px var(--f-mono)}.dv-row.on,.dv-col.on{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.dv-c{min-width:34px;height:24px;text-align:center;font:700 11px var(--f-mono);white-space:nowrap;letter-spacing:.5px}.dv-c[data-dv]{cursor:pointer}.dv-c[data-dv]:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.dv-c.x{background:color-mix(in srgb,var(--accent) 5%,transparent)}.dv-c.on{background:color-mix(in srgb,var(--accent) 22%,transparent);outline:2px solid var(--accent);outline-offset:-2px}
+.dv-C{color:var(--done)}.dv-R{color:color-mix(in srgb,var(--fg) 50%,transparent)}.dv-U{color:var(--cmp)}.dv-D{color:var(--swap)}.dv-P{color:var(--muted);font-style:normal}
+.dv-hot{margin-left:6px;font:600 10.5px var(--f-ui);color:var(--cmp)}.dv-unt{margin-top:6px;flex:none}.dv-unt summary{cursor:pointer}.dv-unt .ex-t{margin-right:8px}
+.dv-det{flex:none;border:1px solid var(--line);border-radius:10px;padding:8px 12px 10px;background:var(--surface);margin-top:8px}.dv-dh{display:flex;align-items:center;gap:8px}.dv-dh h4{margin:0;flex:1;font-size:13.5px}.dv-dh .btn{font-size:12px;padding:2px 8px}
+.dv-dl{margin-top:8px}.dv-lh{font:600 12.5px var(--f-ui);margin-bottom:2px}.dv-ev{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:3px 0 3px 18px;font-size:12.5px;min-width:0}
+.dv-ev code{font:12px var(--f-mono);color:var(--muted);flex-basis:100%;overflow-wrap:anywhere}.dv-ev .muted{font-size:12px}
+.wi-form{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:2px 0 6px;flex:none}.wi-form input{flex:1;min-width:180px;font:12.5px var(--f-mono)}.wi-mid{font-size:12.5px;color:var(--muted)}
+.wi-list{margin:2px 0 8px;padding-left:24px;font-size:13px;flex:none}.wi-list li{margin:3px 0}.wi-list li.bad{color:var(--swap)}.wi-list .btn{font-size:11px;padding:1px 6px;margin-left:8px}
+table.wi-m td{min-width:32px;height:22px;text-align:center;font:12px var(--f-mono);color:var(--fg)}.wi-m .wi-n{font:600 11px var(--f-mono);color:var(--muted);padding:4px 6px!important;text-align:center}
+.wi-m td.wi-d{background:color-mix(in srgb,var(--line) 45%,transparent)}.wi-new{background:color-mix(in srgb,var(--done) 22%,transparent);font-weight:700}.wi-gone{color:var(--muted)}.wi-chg{background:color-mix(in srgb,var(--cmp) 20%,transparent)}
+.loop{box-shadow:inset 0 0 0 2px var(--swap)}.dv-row.cyc button{color:var(--swap);font-weight:600}.wi-key{display:inline-block;padding:0 5px;border-radius:4px;font:12px var(--f-mono)}
+.wi-bad{color:var(--swap);font-weight:600;margin:4px 0;font-size:13px;flex:none}.wi-good{color:var(--done);font-weight:600;margin:4px 0;font-size:13px;flex:none}
+.wi-t-new b{color:var(--done)}.wi-t-gone b{color:var(--muted)}.wi-t-bad b{color:var(--swap)}.wi-why{color:var(--muted);font-size:12px;flex-basis:100%}.wi-touch{flex:none}
+.wi-exp{margin-top:10px;flex:none}.wi-exp summary{cursor:pointer}.wi-exp summary h4{display:inline}#wiNote{width:100%;box-sizing:border-box;font:12.5px var(--f-ui);margin:4px 0 6px;resize:vertical}
 #exStarts .st-sec{margin-bottom:6px}#exStarts .st-sub{flex-wrap:wrap;row-gap:0}
 .ex-more{margin:4px 0;font-size:12.5px;padding:3px 10px;align-self:flex-start}
 .btn.danger{color:var(--swap);border-color:var(--swap);font-weight:600}
@@ -4647,7 +4668,7 @@ const SK=(()=>{
         const FKd=EX.M.fileKind?EX.M.fileKind(SQ.graph,path):null;
         const head=`<div class="ex-head"><div class="meta">${FKd?`<span class="ex-chip fk-k" style="--kc:${KC[FKd.k]||'var(--fg)'}" title="What this file is, from its name, folder and contents">${esc(FKd.label)}</span>`:'<span class="ex-chip">file</span>'}<span>${pl(lines.length,'line')}</span>${ts.filter(t=>!t.facade).length?`<span>${pl(ts.filter(t=>!t.facade).length,'class')}</span>`:''}<span>${pl(ms.length,ms.some(m=>m.owner.facade)?'function':'method')}</span></div>
           <h2>${pathHtml(path,null,{big:true})}</h2>
-          <div class="meta">${fac?`<button class="btn" data-usage="t:${esc(fac.fqn)}" title="Files that import this one, and calls to its functions (f)">Who uses this file</button>`:''}${ts.filter(t=>!t.facade).slice(0,4).map(t=>`<button class="btn" data-usage="t:${esc(t.fqn)}">Usages of ${esc(cut(t.name,30))}</button>`).join('')}</div></div>`;
+          <div class="meta"><button class="btn" data-act="wiFile" data-path="${esc(path)}" title="Draft moving or removing this file and see what it does to the project">What if…</button>${fac?`<button class="btn" data-usage="t:${esc(fac.fqn)}" title="Files that import this one, and calls to its functions (f)">Who uses this file</button>`:''}${ts.filter(t=>!t.facade).slice(0,4).map(t=>`<button class="btn" data-usage="t:${esc(t.fqn)}">Usages of ${esc(cut(t.name,30))}</button>`).join('')}</div></div>`;
         const MAX=4000, tl=lg?HL.lines(lines.slice(0,MAX).join('\n'),lg):null;
         const byLine=new Map(); for(const m of g.methods.values()) if(!m.external&&m.file===path&&m.fn){ const inf=minfo(m.id); for(const c of (inf&&inf.calls)||[]) if(c.targets.length&&!c.external){ if(!byLine.has(c.line)) byLine.set(c.line,[]); byLine.get(c.line).push(c); } }
         const code=lines.slice(0,MAX).map((t,i)=>`<div class="${EX.hl===i+1?'hl':''}" data-fl="${i+1}"><span class="ln">${i+1}</span><code>${tl?linkToks(tl[i]||[],byLine.get(i+1),path,ownerAt(path,i+1)):esc(t)}</code></div>`).join('')+(lines.length>MAX?`<p class="ex-empty">${lines.length-MAX} more lines not shown.</p>`:'');
@@ -4729,6 +4750,83 @@ const SK=(()=>{
         const bar=`<div class="ex-rolebar fk-bar" role="img" aria-label="Files by kind">${ks.map(k=>`<i style="flex:${K.get(k).length};background:${KC[k]||'var(--fg)'}" title="${esc(FKN(k))}: ${K.get(k).length}"></i>`).join('')}</div>`;
         const list=open?`<div class="fk-list">${moreList('fk:'+open,K.get(open).map(p=>`<button class="ex-t" data-openfile="${esc(p)}" title="${esc(p)}">${p.includes('/')?`<span class="muted">${esc(cutMid(p.slice(0,p.lastIndexOf('/')+1),40))}</span>`:''}${esc(p.split('/').pop())}</button>`),40)}</div>`:'';
         return `<h4>Files by kind</h4><p class="small muted st-lead">${pl(tot,'file')}, each named by what it is (from its folder, name and contents). Click a kind for its files.</p>${bar}<div class="fk-chips">${chips}</div>${list}`; }
+      // ---- Data: the data and domain classes against who creates, reads, changes and deletes them (EX.M.dataView) ----
+      const DVL={C:'creates',R:'reads',U:'changes',D:'deletes',P:'passes it along'};
+      const oldAnalyzer='<p class="ex-empty">Reload the page: the analyzer loaded in this tab is older than the page.</p>';
+      const scopeKey=()=>{ const S=scope(); return S&&S.active?flt().dir+'|'+flt().off.join(','):''; };
+      function dataHtml(){
+        if(!EX.M.dataView) return oldAnalyzer;
+        const SC=scope(), by=ui.exDataBy==='entry'?'entry':'class', tests=!!ui.exDataTests, k=dgKey('data',by,tests?1:0,scopeKey());
+        // read in slices between frames: on a big project every data class means a search through all of it
+        if(!dgCache.has(k)){ if(!EX.dvJob||EX.dvJob.k!==k||EX.dvJob.g!==SQ.graph){ const J={k,g:SQ.graph,job:EX.M.dataViewJob?EX.M.dataViewJob(SQ.graph,{by,tests,keep:SC&&SC.active?SC.type:null}):null}; EX.dvJob=J;
+            if(!J.job){ dgCache.set(k,EX.M.dataView(SQ.graph,{by,tests,keep:SC&&SC.active?SC.type:null})); EX.dvJob=null; }
+            else { const tick=()=>{ if(EX.dvJob!==J) return; if(J.job.step(25)){ dgCache.set(k,J.job.result()); EX.dvJob=null; if(S0()) render(); return; }
+                const p=view.querySelector('#dvProg'); if(p) p.textContent=`Reading the data classes: ${J.job.done} of ${J.job.total}…`; setTimeout(tick,0); };
+              const S0=()=>S.mode==='explore'&&!EX.focus&&archMode()==='data'; setTimeout(tick,0); } }
+          if(!dgCache.has(k)) return `<p class="ex-empty" id="dvProg">Reading the data classes: ${EX.dvJob.job.done} of ${EX.dvJob.job.total}…</p>`; }
+        const D=dgCache.get(k), ent=by==='entry';
+        const bar=`<div class="dg-bar"><span>Columns</span><span class="ex-seg" role="tablist">${[['class','Classes'],['entry','Entry points']].map(([v,l])=>`<button role="tab" data-act="dvBy" data-v="${v}" aria-selected="${by===v}">${l}</button>`).join('')}</span>
+          <label class="small" title="Count what the tests do too"><input type="checkbox" data-dgopt="exDataTests"${tests?' checked':''}> tests too</label><span class="sp"></span>
+          <span>${pl(D.rows.length,'data class')} × ${pl(D.cols.length,ent?'entry point':'class')}${D.moreCols?` (the busiest; ${D.moreCols} more)`:''}${D.moreRows?` · ${D.moreRows} more rows`:''}</span></div>`;
+        if(!D.rows.length) return bar+`<p class="ex-empty">${D.total?`Nothing ${ent?'an entry point reaches':'here'} creates, reads or changes the ${pl(D.total,'data class')}.`:'No data or domain classes found (entities, DTOs, records, data classes, and classes with state that others take, return or hold).'}</p>`;
+        const sel=EX.dvSel&&D.cells.has(EX.dvSel)?EX.dvSel:null, selR=sel?+sel.slice(0,sel.indexOf('|')):-1, selC=sel?sel.slice(sel.indexOf('|')+1):null;
+        const colName=c=>c.k==='m'?(c.label&&/^([A-Z]+ )?\//.test(c.label)?c.label:c.name.split('.').slice(-2).join('.')):c.name;
+        const colH=c=>`<th class="dv-col${c.key===selC?' on':''}" style="--rc:${RC[c.role]||'var(--fg)'}"><button ${c.k==='m'?`data-m="${esc(c.key)}"`:`data-t="${esc(c.key)}"`} title="${esc(c.name+(c.label?' · '+c.label:'')+` · ${RN[c.role]||c.role} · touches ${pl(c.rows,'data class')}, writes ${c.writes}`)}"><span>${esc(cut(colName(c),30))}</span></button></th>`;
+        const cell=(r,c)=>{ const key=r.i+'|'+c.key, x=D.cells.get(key); if(!x) return `<td class="dv-c${r.i===selR||c.key===selC?' x':''}"></td>`; const Ls=['C','R','U','D'].filter(L=>x[L]);
+          const tip=`${r.name} · ${c.name}: `+(Ls.map(L=>DVL[L]+' ('+x[L].n+')').join(', ')||DVL.P)+'. Click for the lines.';
+          return `<td class="dv-c${sel===key?' on':r.i===selR||c.key===selC?' x':''}" data-dv="${esc(key)}" title="${esc(tip)}">${Ls.map(L=>`<b class="dv-${L}">${L}</b>`).join('')||'<i class="dv-P">·</i>'}</td>`; };
+        const rowH=r=>`<th class="dv-row${r.i===selR?' on':''}"><button data-t="${esc(r.id)}" title="${esc(r.id)}">${esc(cut(r.name,34))}</button>${r.writers>=3?`<span class="dv-hot" title="Created, changed or deleted in ${pl(r.writers,ent?'flow':'class')}">${r.writers}✎</span>`:''}</th>`;
+        const table=`<div class="dv-wrap"><table class="dv"><thead><tr><th class="dv-corner">data ↓ · ${ent?'entry points':'classes'} →</th>${D.cols.map(colH).join('')}</tr></thead><tbody>${D.rows.map(r=>`<tr>${rowH(r)}${D.cols.map(c=>cell(r,c)).join('')}</tr>`).join('')}</tbody></table></div>`;
+        let det='';
+        if(sel){ const r=D.rows.find(x=>x.i===selR), c=D.cols.find(x=>x.key===selC), x=D.cells.get(sel);
+          if(r&&c) det=`<div class="dv-det"><div class="dv-dh"><h4>${tLink(r.id,r.name)} <span class="muted">in</span> ${c.k==='m'?`<button class="ex-t" data-m="${esc(c.key)}">${esc(colName(c))}</button>`:tLink(c.key,c.name)}</h4><button class="btn" data-act="dvClose" title="Close (or click the cell again)">✕</button></div>${ent?`<p class="small muted" style="margin:0 0 4px">Somewhere in the calls ${esc(c.name)} makes:</p>`:''}
+            ${['C','U','D','R','P'].filter(L=>x[L]).map(L=>`<div class="dv-dl"><div class="dv-lh"><b class="dv-${L}">${L==='P'?'·':L}</b> ${DVL[L]} <span class="muted">(${x[L].n})</span></div>${x[L].ev.map(e=>`<div class="dv-ev"><button class="ex-t" data-openfile="${esc(e.path)}" data-fline="${e.line}" title="${esc(e.path+':'+e.line)}">${esc(e.path.split('/').pop())}:${e.line}</button><span class="muted">${e.where&&e.where.name?'in '+esc(cut(e.where.name,50)):''}${e.via?' · via '+esc(e.via)+'()':''}${e.fields&&e.fields.length?' · '+esc(e.fields.slice(0,4).join(', ')):''}</span><code>${esc(cut(e.text,150))}</code></div>`).join('')}${x[L].n>x[L].ev.length?`<div class="small muted">+${x[L].n-x[L].ev.length} more</div>`:''}</div>`).join('')}</div>`; }
+        const key=`<div class="mp-key"><span><b class="dv-C">C</b> creates (new, a constructor, a factory) · <b class="dv-R">R</b> reads (its getters, or loads it) · <b class="dv-U">U</b> changes (calls a method that writes a field) · <b class="dv-D">D</b> deletes · <i class="dv-P">·</i> only passes it along</span><span>${ent?'A column is everything the entry point\'s calls reach. A call that could go to more than 3 implementations is not followed, so generic code (a base controller, Function.apply) may show less than it does.':'Rows: entities, DTOs, records and domain classes; columns: the classes that touch them, by layer.'} Click a cell for its lines, a name to open it.</span></div>`;
+        const hot=D.hot.length?`<p class="small muted" style="margin:6px 0 0">Worth a look: ${D.hot.map(h=>`<button class="ex-t" ${h.k==='col'&&ent?`data-m="${esc(h.id)}"`:`data-t="${esc(h.id)}"`} title="Many writers make data harder to keep consistent">${esc(h.text)}</button>`).join(' · ')}</p>`:'';
+        const unt=D.untouched.length?`<details class="dv-unt small muted"><summary>${pl(D.untouched.length,'data class')} nothing ${ent?'an entry point reaches':'here'} creates, reads or changes</summary>${D.untouched.map(t=>tLink(t.id,t.name)).join(' ')}</details>`:'';
+        return bar+table+det+key+hot+unt; }
+
+      // ---- What if: draft a change (move, remove, cut a dependency) and see what it does to the modules (EX.M.whatIf) ----
+      const WI=()=>{ const all=ui.exWI||(ui.exWI={}); return all[PK()]||(all[PK()]={changes:[],depth:1,title:'',note:''}); };
+      function wiResult(){ const W=WI(), k=dgKey('wi',JSON.stringify(W.changes),W.depth); if(!dgCache.has(k)) dgCache.set(k,EX.M.whatIf(SQ.graph,W.changes,{depth:W.depth})); return dgCache.get(k); }
+      function wiMd(forClaude){ const W=WI(); return EX.M.whatIfMarkdown(wiResult(),W.changes,{title:W.title.trim()||'Proposal for '+(SQ.root||'the project'),note:W.note,forClaude}); }
+      const wiCode=t=>esc(t).replace(/`([^`]*)`/g,'<code>$1</code>');
+      const WIK={move:['into','a folder: existing or new','Move a file or folder into another folder'],remove:['','','Remove a file or folder: what uses it breaks'],cut:['stops using','a file or folder','Make one part stop using another: every place it does now']};
+      function whatIfHtml(){
+        if(!EX.M.whatIf) return oldAnalyzer;
+        const W=WI(), g=SQ.graph, files=[...g.sources.keys()], R=wiResult(), kind=EX.wiKind||'move';
+        const dirs=[...new Set(files.flatMap(p=>{ const a=p.split('/'); a.pop(); return a.map((_,i)=>a.slice(0,i+1).join('/')); }))].sort();
+        const form=`<div class="wi-form"><select id="wiKind" aria-label="What to do" title="${esc(WIK[kind][2])}">${[['move','Move'],['remove','Remove'],['cut','Cut a dependency:']].map(([v,l])=>`<option value="${v}"${kind===v?' selected':''}>${l}</option>`).join('')}</select>
+            <input id="wiFrom" list="wiPaths" placeholder="a file or folder" value="${esc(EX.wiPre||'')}" autocomplete="off" spellcheck="false">
+            ${kind==='remove'?'':`<span class="wi-mid">${WIK[kind][0]}</span><input id="wiTo" list="${kind==='cut'?'wiPaths':'wiDirs'}" placeholder="${WIK[kind][1]}" autocomplete="off" spellcheck="false">`}
+            <button class="btn primary" data-act="wiAdd">Add</button></div>
+          <datalist id="wiPaths">${[...dirs.map(d=>d+'/'),...files].slice(0,6000).map(p=>`<option value="${esc(p)}">`).join('')}</datalist><datalist id="wiDirs">${dirs.slice(0,4000).map(p=>`<option value="${esc(p)}">`).join('')}</datalist>`;
+        const isUnknown=c=>R.unknown.some(u=>EX.M.changeText(u)===EX.M.changeText(c));
+        const list=W.changes.length?`<ol class="wi-list">${W.changes.map((c,i)=>`<li${isUnknown(c)?' class="bad" title="Matches no file of the project: it changes nothing"':''}><span>${wiCode(EX.M.changeText(c))}${isUnknown(c)?' <b>· matches nothing</b>':''}</span><button class="btn" data-act="wiDel" data-i="${i}" title="Drop this change">✕</button></li>`).join('')}</ol>`:'';
+        const lv=`<div class="dg-bar"><span>Modules are folders at level</span><span class="ex-seg" role="tablist">${[1,2,3,4].map(d=>`<button role="tab" data-act="wiDepth" data-v="${d}" aria-selected="${W.depth===d}" title="A folder with no files and one subfolder counts as one level with it">${d}</button>`).join('')}</span><span class="sp"></span>${W.changes.length?'<button class="btn" data-act="wiClear">Start over</button>':''}</div>`;
+        // the modules as a matrix: a number where the row uses the column, coloured by what the change does to it
+        const mods=R.modules.filter(m=>m.before||m.after), shown=mods.slice(0,40), E=new Map(R.edges.map(e=>[e.a+'\n'+e.b,e])), cyc=new Set(R.cyclesAfter.flat());
+        const cellOf=(a,b)=>{ if(a===b) return '<td class="wi-d"></td>'; const e=E.get(a+'\n'+b); if(!e) return '<td></td>';
+          const back=E.get(b+'\n'+a), loop=e.after&&back&&back.after?' loop':'', t=`${a} → ${b}: ${e.before} → ${e.after} uses`;
+          return e.st==='new'?`<td class="wi-new${loop}" title="${esc(t)} (new)">+${e.after}</td>`:e.st==='gone'?`<td class="wi-gone" title="${esc(t)} (dropped)"><s>${e.before}</s></td>`
+            :e.st==='same'?`<td class="${loop.trim()}" title="${esc(t)}">${e.after}</td>`:`<td class="wi-chg${loop}" title="${esc(t)}">${e.before}→${e.after}</td>`; };
+        const matrix=shown.length?`<div class="dv-wrap"><table class="dv wi-m"><thead><tr><th class="dv-corner">uses →</th>${shown.map((m,i)=>`<th class="wi-n" title="${esc(m.id)}">${i+1}</th>`).join('')}</tr></thead><tbody>${shown.map((m,i)=>`<tr><th class="dv-row${cyc.has(m.id)?' cyc':''}" title="${esc(m.id)}: ${m.before} → ${m.after} files"><span class="wi-n">${i+1}</span> <button data-scope="${esc(m.id==='(root)'?'':m.id.replace(/\/$/,''))}" title="Show only this folder">${esc(cutMid(m.id,40))}</button>${m.before!==m.after?` <span class="muted">${m.before}→${m.after}</span>`:''}</th>${shown.map(o=>cellOf(m.id,o.id)).join('')}</tr>`).join('')}</tbody></table></div>${mods.length>shown.length?`<p class="small muted">${mods.length-shown.length} more modules: pick a lower level.</p>`:''}`:'';
+        const cycTxt=c=>c.map(esc).join(' ⇄ ');
+        const now=!W.changes.length;
+        const intro=now?`<p class="small muted" style="margin:4px 0 8px">Draft a change to the structure and see what it does before anyone writes code: <b>Move</b> files or folders, <b>Remove</b> them, or <b>Cut</b> a dependency (make one part stop using another). Below is the project as it is now, folders as modules${R.cyclesBefore.length?`, with ${pl(R.cyclesBefore.length,'cycle')} between them`:''}. A file's page has <i>What if…</i> too.</p>`:'';
+        const tile=(n,l,cls='')=>`<div class="ex-tile ${cls}"><b>${n}</b><span>${l}</span></div>`;
+        const nw=R.edges.filter(e=>e.st==='new').length, gone=R.edges.filter(e=>e.st==='gone').length;
+        const tiles=now?'':`<div class="ex-tiles">${tile(nw,nw===1?'new dependency':'new dependencies',nw?'wi-t-new':'')}${tile(gone,'dropped',gone?'wi-t-gone':'')}${tile(R.cyclesBefore.length+' → '+R.cyclesAfter.length,'cycles',R.made.length?'wi-t-bad':R.broke.length?'wi-t-new':'')}${tile(R.touch.length,'files to touch')}${tile(R.moved.length,'moved')}${tile(R.removed.length,'removed')}</div>`;
+        const cycles=(R.made.length?`<p class="wi-bad">New cycle${R.made.length>1?'s':''}: ${R.made.map(cycTxt).join('; ')}</p>`:'')+(R.broke.length?`<p class="wi-good">Cycle${R.broke.length>1?'s':''} gone: ${R.broke.map(cycTxt).join('; ')}</p>`:'')
+          +(now&&R.cyclesBefore.length?`<p class="wi-bad">Cycles now: ${R.cyclesBefore.map(cycTxt).join('; ')}</p>`:'');
+        const evl=(key,xs)=>moreList(key,xs.map(e=>`<div class="dv-ev"><button class="ex-t" data-openfile="${esc(e.path)}" data-fline="${e.line}" title="${esc(e.path+':'+e.line)}">${esc(cutMid(e.path,48))}:${e.line}</button><span class="muted">${esc(e.how)}</span><code>${esc(cut(e.text,150))}</code></div>`),12);
+        const touch=R.touch.length?`<h4>Files to touch (${R.touch.length})</h4><div class="wi-touch">${moreList('wit',R.touch.map(t=>`<div class="dv-ev"><button class="ex-t" data-openfile="${esc(t.path)}">${esc(cutMid(t.path,56))}</button>${t.to?`<span class="muted">→ ${esc(cutMid(t.to,56))}</span>`:''}<span class="wi-why">${esc(t.why.join('; '))}</span></div>`),14)}</div>`:'';
+        const broken=R.broken.length?`<h4>What uses the removed files (${R.broken.length})</h4>${evl('wib',R.broken)}`:'';
+        const cuts=R.cuts.map((c,i)=>`<h4>Where ${esc(c.a)} uses ${esc(c.b)} (${c.ev.length})</h4>${c.ev.length?evl('wic'+i,c.ev):'<p class="small muted">Nowhere: it already does not.</p>'}`).join('');
+        const exp=now?'':`<details class="wi-exp" open><summary><h4>Share the proposal</h4></summary><div class="wi-form"><input id="wiTitle" placeholder="Title (Proposal for ${esc(SQ.root||'the project')})" value="${esc(W.title)}"></div><textarea id="wiNote" rows="3" placeholder="Why: the problem it solves, what you considered instead">${esc(W.note)}</textarea>
+          <div class="row"><button class="btn primary" data-act="wiCopy" title="The changes, what they do to the modules (with a Mermaid diagram), the files to touch and the lines to change">Copy as Markdown</button><button class="btn" data-act="wiClaude" title="The same, as a task list for Claude, asking it to mark every change for your line-by-line review">Copy as a task for Claude</button><button class="btn" data-act="wiSave">Save .md</button></div></details>`;
+        const key=`<div class="mp-key"><span>A row uses a column that many times (calls, types it takes or holds, imports). <span class="wi-key wi-new">+3</span> new · <span class="wi-key wi-gone"><s>3</s></span> dropped · <span class="wi-key wi-chg">2→5</span> changed · <span class="wi-key loop">4</span> both use each other · a red name is in a cycle.</span></div>`;
+        return form+list+lv+intro+tiles+cycles+matrix+key+touch+broken+cuts+exp; }
 
       // ---- code windows: every code box gets Expand (no inner scroll), Bigger view (most of the window, still clickable) and Pop out (its own window) ----
       const CWK=[['rv-diff','Changes'],['ex-code','Code'],['ex-file','File'],['fg','Graph']];
@@ -4893,12 +4991,12 @@ const SK=(()=>{
         const banner=R?`<div class="rv-banner"><div><b>${SQ.mrMeta&&SQ.mrMeta.info?esc(SQ.mrMeta.info.ref+' '+cut(SQ.mrMeta.info.title,80)):'A diff is loaded'}</b><div class="small muted">${pl(R.files.length,'file')} changed · ${P.n} viewed · ${pl(rvSt().notes.length,'note')}</div></div><button class="btn primary" data-rvhome>Open the review →</button></div>`:'';
         const meta=`<h2>${esc(SQ.root||'Project')}</h2><div class="meta">${esc((g.lang||[]).join(', '))}${st.unresolved?` · ${pl(st.unresolved,'call')} not resolved`:''}${st.parseErrors&&st.parseErrors.length?` · ${pl(st.parseErrors.length,'file')} only partly parsed`:''}</div>`;
         // Files first: the name, the tree; the numbers, the folder filter and the maps of classes after it
-        const archHd=()=>`<div class="ex-archhd"><h4>${archMode()==='tree'?'Files':'Architecture'}${S&&S.active&&S.dir?` <span class="small muted">· ${esc(cut(S.dir,60))}/</span>`:''}</h4><div class="ex-seg" role="tablist">${[['tree','Files'],['folders','Folders'],['layers','Layers']].map(([k,l])=>`<button role="tab" data-arch="${k}" aria-selected="${archMode()===k}">${l}</button>`).join('')}</div>
+        const archHd=()=>`<div class="ex-archhd"><h4>${{tree:'Files',data:'Data',whatif:'What if'}[archMode()]||'Architecture'}${S&&S.active&&S.dir?` <span class="small muted">· ${esc(cut(S.dir,60))}/</span>`:''}</h4><div class="ex-seg" role="tablist">${[['tree','Files'],['folders','Folders'],['layers','Layers'],['data','Data','Who creates, reads, changes and deletes each data class'],['whatif','What if','Draft a change to the structure and see what it does']].map(([k,l,tt])=>`<button role="tab" data-arch="${k}" aria-selected="${archMode()===k}"${tt?` title="${tt}"`:''}>${l}</button>`).join('')}</div>
             ${archMode()==='layers'?`<button class="btn" data-act="allLayers" title="Every class on the map, or only the busiest ones per layer">${ui.exAllL?'Only the main ones':'Show all classes'}</button>`:''}</div>`;
         const rest=()=>ovSec('start','Where to start',`${EX.M.startHere?startHtml(false):`<h4>Where flows start</h4><div class="ex-ov">${entries}</div>`}`,true)
           +ovSec('kinds','Files by kind',`${EX.M.fileKinds?kindsHtml():''}`,false)
           +ovSec('types','All types',`<div class="ex-ov">${roles.map(r=>`<section data-sec="${r}"><h4><i class="ex-dot" style="background:${RC[r]}"></i>${RN[r]} (${o.byRole[r].length})</h4>${o.byRole[r].slice(0,80).map(t=>`<div>${tLink(t.id,t.name)}${SQ.changes&&SQ.changes.types.get(t.id)?tag(SQ.changes.types.get(t.id)):''} <span class="small muted">${t.facade?(g.types.get(t.id)&&g.types.get(t.id).file.lang==='cpp'?'functions':'module'):t.kind}${t.methods?', '+pl(t.methods,'method'):''}</span></div>`).join('')}</section>`).join('')}</div>`,false);
-        const map=archMode()==='tree'?treeHtml():archMode()==='folders'?folderMapHtml():layerMapHtml()||'<p class="ex-empty">No classes here with these layers.</p>';
+        const map=archMode()==='tree'?treeHtml():archMode()==='data'?dataHtml():archMode()==='whatif'?whatIfHtml():archMode()==='folders'?folderMapHtml():layerMapHtml()||'<p class="ex-empty">No classes here with these layers.</p>';
         // the name, the map; then sections you fold (remembered): the numbers, the folder filter, where to start, files by kind, all types
         return banner+`<div class="ov-title">${meta}</div>${archHd()}${map}${ovSec('nums','Numbers and layers',`<div class="ex-head ov-nums">${tiles}${bar}</div>`,false)}${filterHtml()}${rest()}`; }
 
@@ -5764,7 +5862,7 @@ const SK=(()=>{
       // ---- the keyboard cursor: everything clickable in Explore can be reached and opened from the keyboard ----
       // arrows (or h j k l) move it to the nearest thing in that direction (lists, columns, cards, boxes in diagrams, lines of code),
       // Tab / Shift Tab in reading order, Enter opens; it is remembered per page, so going back returns to where you were
-      const KBSEL='button:not([disabled]),a[href],select,input:not([type=hidden]),summary,[data-m],[data-t],[data-usage],[data-openfile],[data-scope],[data-fl],[data-tl],[data-rk],[data-cl],[data-uhit],.cs-r,[data-line],[data-dl]';
+      const KBSEL='button:not([disabled]),a[href],select,input:not([type=hidden]),summary,[data-m],[data-t],[data-usage],[data-openfile],[data-scope],[data-fl],[data-tl],[data-rk],[data-cl],[data-uhit],.cs-r,[data-line],[data-dl],[data-dv]';
       const KBROW='[data-fl],[data-tl],[data-rk],[data-cl],[data-uhit]';
       const KB={el:null,on:false,page:null,mem:new Map()};
       const kbPage=()=>EX.focus?EX.focus.k+':'+EX.focus.id:'home';
@@ -5903,6 +6001,7 @@ const SK=(()=>{
           if(i>=0) L.splice(i,1); else if(open) EX.lastFile='';   /* open only because the last file is inside: close it */ else L.push(p); save(); render(); return; }
         const dgo=e.target.closest('[data-dgopen]'); if(dgo){ const L=treeOpen(), k=dgo.dataset.dgopen, i=L.indexOf(k); if(i>=0){ for(let j=L.length-1;j>=0;j--) if(L[j]===k||L[j].startsWith(k+'/')) L.splice(j,1); } else L.push(k); save(); render(); return; }
         const tra=e.target.closest('[data-trall]'); if(tra){ treeAll(tra.dataset.trall==='1'); return; }
+        const dvc=e.target.closest('[data-dv]'); if(dvc){ EX.dvSel=EX.dvSel===dvc.dataset.dv?null:dvc.dataset.dv; render(); return; }
         const fk=e.target.closest('[data-fkind]'); if(fk){ ui.exKind=ui.exKind===fk.dataset.fkind?null:fk.dataset.fkind; save(); render(); return; }
         const mo=e.target.closest('[data-more]'); if(mo){ moreOpen.add(mo.dataset.more); render(); return; }
         const rx=e.target.closest('[data-rexp]'); if(rx){ ui.exRExp=+rx.dataset.rexp; save(); render(); return; }
@@ -5937,6 +6036,20 @@ const SK=(()=>{
         else if(a==='allLayers'){ ui.exAllL=!ui.exAllL; save(); render(); }
         else if(a==='fAll'){ ui.exFAll=true; render(); }
         else if(a==='csAll'){ ui.exCsAll=!ui.exCsAll; save(); render(); }
+        else if(a==='dvBy'){ ui.exDataBy=t.dataset.v; EX.dvSel=null; save(); render(); }
+        else if(a==='dvClose'){ EX.dvSel=null; render(); }
+        else if(a==='wiAdd'){ const k=EX.wiKind||'move', f=($('#wiFrom')||{}).value||'', to=($('#wiTo')||{}).value||'', W=WI(), cl=x=>x.trim().replace(/^\.?\/+/,'').replace(/\/+$/,'');
+          if(!cl(f)){ toast('Pick a file or folder first'); $('#wiFrom')?.focus(); return; }
+          if(k==='cut'&&!cl(to)){ toast('Pick what it should stop using'); $('#wiTo')?.focus(); return; }
+          W.changes.push(k==='move'?{kind:'move',from:cl(f),to:cl(to)}:k==='remove'?{kind:'remove',path:cl(f)}:{kind:'cut',a:cl(f),b:cl(to)}); EX.wiPre=''; save(); render(); }
+        else if(a==='wiDel'){ WI().changes.splice(+t.dataset.i,1); save(); render(); }
+        else if(a==='wiClear'){ const W=WI(); W.changes=[]; W.title=''; W.note=''; save(); render(); }
+        else if(a==='wiDepth'){ WI().depth=+t.dataset.v; save(); render(); }
+        else if(a==='wiCopy') copyText(wiMd(false),'Proposal copied as Markdown');
+        else if(a==='wiClaude') copyText(wiMd(true),'Copied as a task for Claude: paste it into Claude Code');
+        else if(a==='wiSave'){ const W=WI(), name=('proposal-'+(W.title.trim()||SQ.root||'project')).replace(/[^\w.-]+/g,'-').replace(/-+/g,'-').slice(0,80)+'.md';
+          const url=URL.createObjectURL(new Blob([wiMd(false)],{type:'text/markdown'})), x=document.createElement('a'); x.href=url; x.download=name; document.body.appendChild(x); x.click(); x.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000); }
+        else if(a==='wiFile'){ EX.wiPre=t.dataset.path; EX.wiKind='move'; ui.exArch='whatif'; EX.focus=null; save(); render(true); setTimeout(()=>$('#wiTo')?.focus(),50); }
         else if(a==='tmap'){ ui.exTMap=ui.exTMap===false; save(); render(); }
         else if(a==='archTop'){ EX.archTop=true; render(); }
         else if(a==='pick') pickFolder();
@@ -5959,12 +6072,15 @@ const SK=(()=>{
             else { const spec=m.owner.name+'.'+m.sig; $('#seqStart').value=spec; $('#seqEnd').value=''; ui.seqStart=spec; ui.seqEnd=''; save(); SQ.last=null; $('#seqDraw').click(); } },30); }
       });
       view.addEventListener('change',e=>{ if(e.target.id!=='exGo'||e.target.tagName!=='INPUT') return; const v=e.target.value.trim(), f=EX.find.get(v)||[...EX.find.entries()].find(([k])=>k.toLowerCase().startsWith(v.toLowerCase()))?.[1]; if(f) go(f); else toast('Nothing called that in the project'); });
+      view.addEventListener('keydown',e=>{ if((e.target.id==='wiFrom'||e.target.id==='wiTo')&&e.key==='Enter'){ e.preventDefault(); view.querySelector('[data-act="wiAdd"]')?.click(); return; } });
       view.addEventListener('keydown',e=>{ if(e.target.id==='exGo'&&e.key==='Enter') e.target.dispatchEvent(new Event('change',{bubbles:true}));
         if(e.target.classList.contains('rv-nta')){ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); saveNote(); } else if(e.key==='Escape'){ e.preventDefault(); EX.ned=null; render(); } } });
       view.addEventListener('change',e=>{ const t=e.target;
         if(t.dataset.dgopt){ ui[t.dataset.dgopt]=t.type==='checkbox'?t.checked:+t.value; save(); render(); }
-        else if(t.dataset.sidepick!=null){ EX.sideM=t.value; render(); } });
-      view.addEventListener('input',e=>{ if(e.target.id==='rvSummary'){ rvSt().summary=e.target.value; rvSave(); } else if(e.target.classList.contains('rv-nta')&&EX.ned) EX.ned.text=e.target.value; });
+        else if(t.dataset.sidepick!=null){ EX.sideM=t.value; render(); }
+        else if(t.id==='wiKind'){ EX.wiKind=t.value; EX.wiPre=($('#wiFrom')||{}).value||''; render(); $('#wiFrom')?.focus(); } });
+      view.addEventListener('input',e=>{ if(e.target.id==='wiTitle'||e.target.id==='wiNote'){ WI()[e.target.id==='wiTitle'?'title':'note']=e.target.value; save(); return; }
+        if(e.target.id==='rvSummary'){ rvSt().summary=e.target.value; rvSave(); } else if(e.target.classList.contains('rv-nta')&&EX.ned) EX.ned.text=e.target.value; });
       $('#exPick').addEventListener('click',()=>pickFolder());
       $('#exReload').addEventListener('click',()=>reloadFolder());
       $('#exPack').addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(f) loadPack(f); });

@@ -19,7 +19,7 @@ import { flowOf, annotateFlow, flowPlantUML, flowMermaid, flowPseudo, flowSteps 
 
 const FRONTENDS = { java, kotlin, python, cpp, ts, tsx: ts };
 // what the page can rely on; bump when the page starts using something new (2: an empty end draws the whole call tree)
-export const API = 14;   // 3: participant roles, data types (diagram.data); 4: diffs (review), argument labels, data depth; 5: explore, Python; 6: C++, explore maps; 7: review in Explore; 8: JavaScript / TypeScript, boilerplate review; 9: packs, stripMarkers; 10: search, scope filters; 11: usages; 12: lifecycle; 13: component lifecycle; 14: file kinds, startHere, ui role
+export const API = 15;   // 3: participant roles, data types (diagram.data); 4: diffs (review), argument labels, data depth; 5: explore, Python; 6: C++, explore maps; 7: review in Explore; 8: JavaScript / TypeScript, boilerplate review; 9: packs, stripMarkers; 10: search, scope filters; 11: usages; 12: lifecycle; 13: component lifecycle; 14: file kinds, startHere, ui role; 15: architecture data view and what if
 export { langOf, findMethods, symbolList, toPlantUML, toMermaid, parseTrace, ROLES, ROLE_STYLE, roleOf };
 export { fileDeps } from './explore.js';
 export { exploreIndex, methodInfo, typeInfo, overview, layerMap, methodMap, typeMap, folderMap, scopeFilter, folders, fuzzy, searchIndex, search, searchText, methodAtLine, fileType, fileKind, fileKinds, FILE_KINDS, startHere } from './explore.js';
@@ -27,6 +27,7 @@ export { reviewFiles, reviewChecks, reviewMarkdown, impact, methodAt, permalink,
 export { parseDiff };
 export { usages, usedBySummary, usageTarget, lexMask } from './usages.js';
 export { lifecycle, componentLifecycle } from './lifecycle.js';
+export { dataView, dataViewJob, dataTypes, cellOf, CRUD, whatIf, whatIfMarkdown, whatIfMermaid, changeText, evidence } from './arch.js';
 
 // other text files (tests, config, styles, docs): searched for review markers only
 export const TEXT_FILE = /\.(java|kts?|py|c|cc|cpp|cxx|h|hh|hpp|hxx|cs|go|rs|rb|php|swift|scala|m|mm|[mc]?[jt]sx?|vue|svelte|html?|css|scss|sass|less|sql|ya?ml|json|xml|toml|ini|properties|gradle|sh|bash|zsh|ps1|tf|graphql|proto|md)$|(^|\/)(Dockerfile|Makefile)$/i;
