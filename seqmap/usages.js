@@ -65,24 +65,26 @@ function index(graph) {
   for (const [from, es] of graph.edges) { const m = graph.methods.get(from); if (!m || m.external) continue;
     for (const e of es) { push(callsAt, m.file + ':' + e.line, e); for (const t of e.targets || []) push(byTarget, t.id, e); if (e.declared) push(byTarget, e.declared, e); } }
   for (const u of graph.stats.unresolvedCalls || []) { const m = graph.methods.get(u.from); if (m) push(unresAt, m.file + ':' + u.line, u); }
-  for (const m of graph.methods.values()) if (!m.external && m.fn) push(mAt, m.file + ':' + m.fn.line, m);
-  for (const t of graph.types.values()) if (t.file) { if (!t.facade) push(tAt, t.file.path + ':' + t.line, t); if (!files.has(t.file.path)) files.set(t.file.path, t.file); }
-  graph._ux = { callsAt, unresAt, mAt, tAt, files, byTarget };
+  // and per file: its methods and types (for around()), its lexer mask and line starts (made on first use)
+  const mIn = new Map(), tIn = new Map(), facadeIn = new Map(), lex = new Map();
+  for (const m of graph.methods.values()) if (!m.external && m.fn) { push(mAt, m.file + ':' + m.fn.line, m); push(mIn, m.file, m); }
+  for (const t of graph.types.values()) if (t.file) { if (!t.facade) { push(tAt, t.file.path + ':' + t.line, t); push(tIn, t.file.path, t); } else if (!facadeIn.has(t.file.path)) facadeIn.set(t.file.path, t); if (!files.has(t.file.path)) files.set(t.file.path, t.file); }
+  graph._ux = { callsAt, unresAt, mAt, tAt, files, byTarget, mIn, tIn, facadeIn, lex };
   return graph._ux;
 }
 // methods / types declared at a line, or a few lines above it (annotations, decorators, a modifier on its own line)
 const declsNear = (M, path, line, ok) => { const out = []; for (let l = line; l >= Math.max(1, line - 8); l--) for (const x of M.get(path + ':' + l) || []) if (ok(x)) out.push(x); return out; };
 const DECLISH = /^[\s\w$<>[\],.?@:*&'"()=]*$/;
 // the innermost method and type around a line
+// (only the file's own declarations: walking the whole project for every match froze big projects)
 function around(graph, path, line) {
-  let m = null, t = null;
-  for (const x of graph.methods.values()) { if (x.external || x.file !== path || !x.fn) continue; const a = x.fn.line, b = x.fn.endLine || a;
+  const X = index(graph); let m = null, t = null;
+  for (const x of X.mIn.get(path) || []) { const a = x.fn.line, b = x.fn.endLine || a;
     if (a <= line && line <= b && (!m || b - a < (m.fn.endLine || m.fn.line) - m.fn.line)) m = x; }
   if (m) return { m, t: m.owner };
-  for (const x of graph.types.values()) { if (!x.file || x.file.path !== path || x.facade) continue; const a = x.line, b = (x.decl && x.decl.endLine) || a;
+  for (const x of X.tIn.get(path) || []) { const a = x.line, b = (x.decl && x.decl.endLine) || a;
     if (a <= line && line <= b && (!t || b - a < ((t.decl && t.decl.endLine) || t.line) - t.line)) t = x; }
-  if (!t) for (const x of graph.types.values()) if (x.facade && x.file && x.file.path === path) { t = x; break; }
-  return { m: null, t };
+  return { m: null, t: t || X.facadeIn.get(path) || null };
 }
 const lineStarts = text => { const a = [0]; for (let i = 0; i < text.length; i++) if (text.charCodeAt(i) === 10) a.push(i + 1); return a; };
 const lineOf = (starts, pos) => { let lo = 0, hi = starts.length - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (starts[mid] <= pos) lo = mid; else hi = mid - 1; } return lo; };
@@ -114,7 +116,8 @@ export function usages(graph, key) {
   for (const [path, text] of graph.sources) {
     if (facade) break;   // a module / file: its imports and calls, below
     if (text.indexOf(name) < 0) continue;
-    const lang = langOf(path), mask = lexMask(text, lang), starts = lineStarts(text), fm = X.files.get(path);
+    let L = X.lex.get(path); if (!L || L.text !== text) X.lex.set(path, L = { text, mask: lexMask(text, langOf(path)), starts: lineStarts(text) });
+    const lang = langOf(path), mask = L.mask, starts = L.starts, fm = X.files.get(path);
     re.lastIndex = 0; let mt; const hidden = [];
     // a declaration of a parameter / local with the field's name: [from, to] where the name means that one instead
     const shadow = (text, mask, pos, before) => {
