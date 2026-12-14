@@ -508,7 +508,8 @@ export function link(models) {
     const defined = list.filter(x => !x.fn.proto), keep = [];
     for (const x of list) {
       if (x.fn.proto && defined.some(y => y.fn.name === x.fn.name && sameParams(y.fn, x.fn))) continue;
-      if (!x.fn.proto) { const p = list.find(y => y.fn.proto && y.fn.name === x.fn.name && sameParams(y.fn, x.fn)); if (p && !x.fn.ret) x.fn.ret = p.fn.ret; }
+      if (!x.fn.proto) { const p = list.find(y => y.fn.proto && y.fn.name === x.fn.name && sameParams(y.fn, x.fn)); if (p && !x.fn.ret) x.fn.ret = p.fn.ret;
+        if (p && p.fm !== x.fm) { x.fn.declLine = p.fn.line; x.fn.declFile = p.fm.path; } }   // declared in a header: where
       x.fn.srcFile = x.fm; keep.push(x);
     }
     if (!keep.length) continue;

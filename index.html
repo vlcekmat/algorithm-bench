@@ -96,6 +96,8 @@ a.btn{text-decoration:none}
 button:focus-visible,input[type=checkbox]:focus-visible,input[type=radio]:focus-visible,input[type=range]:focus-visible,input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 
 main.work{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;min-height:0}
+main.work.side-off{grid-template-columns:minmax(0,1fr)}main.work.side-off>aside.panel{display:none}
+.ex-sidebtn{display:inline-flex;align-items:center;justify-content:center}.ex-sidebtn.on{color:var(--accent)}
 .stage-wrap{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .toolbar{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);min-height:46px;flex-wrap:wrap}
 .toolbar > div{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
@@ -544,6 +546,7 @@ mark.dx{background:color-mix(in srgb,var(--done) 42%,transparent);color:inherit;
 .cw-box[contenteditable="true"]{caret-color:var(--accent);outline:none}.cw-box[contenteditable="true"]:focus{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 40%,transparent)}
 .cw-box[contenteditable="true"] .c,.cw-box[contenteditable="true"] code{cursor:text}.cw-box[contenteditable="true"] .ex-cl{cursor:pointer}
 .rv-l.okable,.rv-l.okable .c{cursor:pointer}.rv-l.okable:hover:not(.okd){box-shadow:inset 3px 0 var(--done)}
+.ex-file>div.im{grid-template-columns:40px 1fr auto}.ex-file>div.im .ex-mo{opacity:.55}.ex-file>div.im:hover .ex-mo{opacity:1}.ex-implh{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap}.ex-implh .ex-t{font-weight:600}
 .fk-list{display:flex;flex-wrap:wrap;gap:2px 12px;margin:4px 0 8px;flex:none}.fk-list .ex-t{font-size:12.5px}
 .dv-wrap{flex:none;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 table.dv{border-collapse:separate;border-spacing:0;font:12px var(--f-ui)}.dv th,.dv td{border-bottom:1px solid var(--line);border-right:1px solid color-mix(in srgb,var(--line) 55%,transparent);padding:0}
@@ -2146,6 +2149,7 @@ function setMode(m){
   $('#penBtn').hidden=$('#inkClear').hidden= m==='sketch'||flat;
   $('#stage').hidden=$('.caption').hidden=$('.player').hidden= flat;
   $('#todoSide').hidden= m==='todo'||m==='db';
+  if(m!=='explore') $('main.work').classList.remove('side-off');   // only Explore can put its side panel away (its render decides)
   if(m!=='sketch'){ SK.closeEdit(true); SK.hideOverlays(); }
   if(m==='sketch'||flat) setPen(false);
   resize(); TD.render();
@@ -4719,6 +4723,20 @@ const SK=(()=>{
             ${h.note?`<p class="small muted" style="margin:0">${esc(h.note)}</p>`:''}<p class="small muted" style="margin:0">${{yes:'Sure: the analyzer resolved this to it.',maybe:'Possible: the name matches, but what it is called on could not be checked.',mention:'Only mentioned, in a comment or a string.'}[h.sure]}</p>`; }
         return {l,c:head+`<div class="ex-ulist" role="listbox">${body}</div>`,r:rt}; }
       // a file of the project: what it declares, its code
+      // C++: what each header declares whose body is in another file (a .cpp), and which files pair up as header and source
+      let hdrIdx=null;
+      function hdrIndex(){ const g=SQ.graph; if(hdrIdx&&hdrIdx.g===g) return hdrIdx; const decls=new Map(), pairs=new Map(), add=(a,b)=>{ if(!pairs.has(a)) pairs.set(a,new Map()); pairs.get(a).set(b,(pairs.get(a).get(b)||0)+1); };
+        for(const m of g.methods.values()){ if(m.external||!m.fn||!m.fn.declLine) continue; const df=m.fn.declFile||(m.owner&&m.owner.file&&m.owner.file.path); if(!df||df===m.file) continue;
+          if(!decls.has(df)) decls.set(df,[]); decls.get(df).push({m,line:m.fn.declLine}); add(df,m.file); add(m.file,df); }
+        for(const l of decls.values()) l.sort((a,b)=>a.line-b.line);
+        return hdrIdx={g,decls,pairs}; }
+      const CXX=/\.(h|hh|hpp|hxx|h\+\+|ipp|inl|c|cc|cpp|cxx|c\+\+)$/i, isHdr=p=>/\.(h|hh|hpp|hxx|h\+\+|ipp|inl)$/i.test(p);
+      // the other half: the files its declarations or definitions are in, most first; else the file of the same name next to it
+      function partnerFiles(path){ if(!CXX.test(path)) return []; const P=hdrIndex().pairs.get(path), out=P?[...P].sort((a,b)=>b[1]-a[1]).map(([p])=>p):[];
+        const stem=path.replace(/\.[^./]*$/,''); for(const p of SQ.graph.sources.keys()) if(p!==path&&CXX.test(p)&&isHdr(p)!==isHdr(path)&&p.replace(/\.[^./]*$/,'')===stem&&!out.includes(p)) out.push(p);
+        return out; }
+      // the side panel (project, where to start, todo) can be put away: Explore takes the whole width
+      function exSide(){ if(!SQ.graph) return; ui.exSideOff=!ui.exSideOff; save(); render(); toast(ui.exSideOff?'Side panel hidden: b or the button by the search brings it back':'Side panel shown'); }
       function plainFileView(path){ const g=SQ.graph, src=g.sources.get(path);
         if(src==null) return {l:'',c:'<p class="ex-empty">This file is not in the loaded project.</p>',r:''};
         const lines=src.split(/\r?\n/), lg=self.HL?HL.langOf(path):'', ts=[...g.types.values()].filter(t=>t.file&&t.file.path===path), ms=[...g.methods.values()].filter(m=>!m.external&&m.file===path&&m.fn&&!m.ctor).sort((a,b)=>a.line-b.line);
@@ -4726,11 +4744,15 @@ const SK=(()=>{
         const FKd=EX.M.fileKind?EX.M.fileKind(SQ.graph,path):null;
         const head=`<div class="ex-head"><div class="meta">${FKd?`<span class="ex-chip fk-k" style="--kc:${KC[FKd.k]||'var(--fg)'}" title="What this file is, from its name, folder and contents">${esc(FKd.label)}</span>`:'<span class="ex-chip">file</span>'}<span>${pl(lines.length,'line')}</span>${ts.filter(t=>!t.facade).length?`<span>${pl(ts.filter(t=>!t.facade).length,'class')}</span>`:''}<span>${pl(ms.length,ms.some(m=>m.owner.facade)?'function':'method')}</span></div>
           <h2>${pathHtml(path,null,{big:true})}</h2>
-          <div class="meta"><button class="btn" data-act="wiFile" data-path="${esc(path)}" title="Draft moving or removing this file and see what it does to the project">What if…</button>${fac?`<button class="btn" data-usage="t:${esc(fac.fqn)}" title="Files that import this one, and calls to its functions (f)">Who uses this file</button>`:''}${ts.filter(t=>!t.facade).slice(0,4).map(t=>`<button class="btn" data-usage="t:${esc(t.fqn)}">Usages of ${esc(cut(t.name,30))}</button>`).join('')}</div></div>`;
+          <div class="meta">${partnerFiles(path).slice(0,3).map(p=>`<button class="btn" data-openfile="${esc(p)}" title="${isHdr(path)?'Where the bodies of what this header declares are':'The header this file implements'}: ${esc(p)}">${isHdr(path)?'Source':'Header'}: ${esc(p.split('/').pop())}</button>`).join('')}<button class="btn" data-act="wiFile" data-path="${esc(path)}" title="Draft moving or removing this file and see what it does to the project">What if…</button>${fac?`<button class="btn" data-usage="t:${esc(fac.fqn)}" title="Files that import this one, and calls to its functions (f)">Who uses this file</button>`:''}${ts.filter(t=>!t.facade).slice(0,4).map(t=>`<button class="btn" data-usage="t:${esc(t.fqn)}">Usages of ${esc(cut(t.name,30))}</button>`).join('')}</div></div>`;
         const MAX=4000, tl=lg?HL.lines(lines.slice(0,MAX).join('\n'),lg):null;
         const byLine=new Map(); for(const m of g.methods.values()) if(!m.external&&m.file===path&&m.fn){ const inf=minfo(m.id); for(const c of (inf&&inf.calls)||[]) if(c.targets.length&&!c.external){ if(!byLine.has(c.line)) byLine.set(c.line,[]); byLine.get(c.line).push(c); } }
-        const code=lines.slice(0,MAX).map((t,i)=>`<div class="${EX.hl===i+1?'hl':''}" data-fl="${i+1}"><span class="ln">${i+1}</span><code>${tl?linkToks(tl[i]||[],byLine.get(i+1),path,ownerAt(path,i+1)):esc(t)}</code></div>`).join('')+(lines.length>MAX?`<p class="ex-empty">${lines.length-MAX} more lines not shown.</p>`:'');
-        const l=`<h4>In this file</h4><div class="ex-list">${ts.filter(t=>!t.facade).map(t=>`<div>${tLink(t.fqn,t.name)} <button class="ex-pl" data-goline="${t.line}">:${t.line}</button></div>`).join('')}${ms.map(m=>`<div>${mLink(mRef(m.id))}<button class="ex-pl" data-goline="${m.line}">:${m.line}</button></div>`).join('')||'<p class="ex-empty">Nothing the analyzer understood.</p>'}</div>`;
+        const D=hdrIndex().decls.get(path)||[], bodyAt=new Map(D.map(x=>[x.line,x.m]));
+        const bodyBtn=m=>`<button class="ex-mo" data-m="${esc(m.id)}" data-mtab="code" title="Its body: ${esc(m.file)}:${m.line}">body in ${esc(m.file.split('/').pop())} →</button>`;
+        const code=lines.slice(0,MAX).map((t,i)=>{ const bm=bodyAt.get(i+1); return `<div class="${EX.hl===i+1?'hl':''}${bm?' im':''}" data-fl="${i+1}"><span class="ln">${i+1}</span><code>${tl?linkToks(tl[i]||[],byLine.get(i+1),path,ownerAt(path,i+1)):esc(t)}</code>${bm?bodyBtn(bm):''}</div>`; }).join('')+(lines.length>MAX?`<p class="ex-empty">${lines.length-MAX} more lines not shown.</p>`:'');
+        const byImpl=new Map(); for(const x of D){ if(!byImpl.has(x.m.file)) byImpl.set(x.m.file,[]); byImpl.get(x.m.file).push(x); }
+        const impl=[...byImpl].sort((a,b)=>b[1].length-a[1].length).map(([f,xs])=>`<h4 class="ex-implh">Implemented in <button class="ex-t" data-openfile="${esc(f)}" title="${esc(f)}">${esc(f.split('/').pop())}</button> (${xs.length})</h4><div class="ex-list">${xs.map(x=>`<div>${mLink(mRef(x.m.id))}<button class="ex-pl" data-goline="${x.line}" title="Its declaration here, line ${x.line}">:${x.line}</button></div>`).join('')}</div>`).join('');
+        const l=`<h4>In this file</h4><div class="ex-list">${ts.filter(t=>!t.facade).map(t=>`<div>${tLink(t.fqn,t.name)} <button class="ex-pl" data-goline="${t.line}">:${t.line}</button></div>`).join('')}${ms.map(m=>`<div>${mLink(mRef(m.id))}<button class="ex-pl" data-goline="${m.line}">:${m.line}</button></div>`).join('')||(D.length?'':'<p class="ex-empty">Nothing the analyzer understood.</p>')}</div>`+impl;
         const sib=[...g.sources.keys()].filter(p=>p!==path&&p.startsWith(d)&&!p.slice(d.length).includes('/')).sort();
         const r=`<h4>Next to it in ${esc(cut(d||'/',40))}</h4><div class="ex-list">${sib.slice(0,80).map(p=>`<button class="ex-t" data-openfile="${esc(p)}">${esc(cut(p.slice(d.length),40))}</button>`).join('')||'<p class="ex-empty">Nothing else.</p>'}</div>`;
         const asG=ui.exFileAs==='graph', sw=`<div class="ex-seg fg-sw" role="tablist" aria-label="Show the file as"><button role="tab" data-fileas="code" aria-selected="${!asG}">Code</button><button role="tab" data-fileas="graph" aria-selected="${asG}">Graph</button></div>`;
@@ -5075,7 +5097,8 @@ const SK=(()=>{
           +(inf.impls.length?`<h4>Implementations (${inf.impls.length})</h4><div class="ex-list">${inf.impls.map(x=>mLink(x)).join('')}</div>`:'');
         const head=`<div class="ex-head"><div class="meta"><i class="ex-dot" style="background:${RC[inf.role]||RC.other}"></i>${tLink(inf.owner,inf.ownerName)}<span>${esc(RN[inf.role]||'')}</span>${inf.isStatic&&inf.ownerKind!=='file'?'<span class="ex-chip">static</span>':''}${inf.abstract?'<span class="ex-chip">abstract</span>':''}${inf.annotations.slice(0,4).map(a=>`<span class="ex-chip">@${esc(cut(a,30))}</span>`).join('')}</div>
           <h2>${esc(cut(inf.name==='<init>'?inf.ownerName+' constructor':inf.name,120))}(${inf.params.map(p=>esc(p.n)).join(', ')}) ${tag(inf.diff)}</h2>
-          <div class="meta">${pathHtml(inf.file,inf.line)}${inf.ret?`<span>returns ${typeHtml(inf.ret.text,inf.ret.ids)}</span>`:''}<span>${pl(inf.calls.length,'call')}, ${pl(inf.callers.length,'caller')}</span></div>
+          <div class="meta">${pathHtml(inf.file,inf.line)}${(()=>{ const m=SQ.graph.methods.get(id), fn=m&&m.fn, df=fn&&fn.declLine?(fn.declFile||(m.owner.file&&m.owner.file.path)):null;
+            return df&&df!==m.file?`<span>declared in <button class="ex-t" data-openfile="${esc(df)}" data-fline="${fn.declLine}" title="${esc(df)}:${fn.declLine}">${esc(df.split('/').pop())}:${fn.declLine}</button></span>`:''; })()}${inf.ret?`<span>returns ${typeHtml(inf.ret.text,inf.ret.ids)}</span>`:''}<span>${pl(inf.calls.length,'call')}, ${pl(inf.callers.length,'caller')}</span></div>
           <div class="meta"><span>Sketch it:</span><button class="btn" data-act="seq" title="Draw this method's calls as a sequence diagram in Sketch">Sequence diagram</button><button class="btn" data-act="flow" title="Draw this method as a flowchart in Sketch">Flowchart</button></div>${rvStrip(id,inf)}</div>`;
         const jsx=!!(SQ.graph.methods.get(id)&&SQ.graph.methods.get(id).fn&&SQ.graph.methods.get(id).fn.jsx); if(EX.tab==='render'&&!jsx) EX.tab='map';
         const life=jsx&&!!EX.M.componentLifecycle; if(EX.tab==='life'&&!life) EX.tab='map';
@@ -5304,7 +5327,8 @@ const SK=(()=>{
         const all=src.split(/\r?\n/), a=T.facade?1:Math.max(1,T.line||1), b=T.facade?all.length:Math.min(all.length,(T.decl&&T.decl.endLine)||all.length);
         const lg=self.HL?HL.langOf(path):'', toks=lg?HL.lines(all.slice(0,b).join('\n'),lg):null;
         const byLine=new Map(); for(const m of T.methods) if(!m.external){ const inf=minfo(m.id); for(const c of (inf&&inf.calls)||[]) if(c.targets.length&&!c.external){ if(!byLine.has(c.line)) byLine.set(c.line,[]); byLine.get(c.line).push(c); } }
-        const starts=new Map(T.methods.filter(m=>!m.external&&m.fn).map(m=>[m.line,m]));
+        const starts=new Map(T.methods.filter(m=>!m.external&&m.fn&&m.file===path).map(m=>[m.line,m]));
+        const bodyAt=new Map(T.methods.filter(m=>!m.external&&m.fn&&m.file!==path&&m.fn.declLine).map(m=>[m.fn.declLine,m]));
         // a loaded change: its lines marked, the words that changed in them, the removed lines in between; the rest folded when asked
         const L=SQ.changes&&SQ.changes.lines?SQ.changes.lines.get(path):null, st0=L?lineStat(path,a,b):null, only=!!st0&&ui.exTChg!==false;
         const rmR=new Map();
@@ -5317,7 +5341,8 @@ const SK=(()=>{
           if(only&&!near(n)){ gap++; continue; } flush();
           if(st0&&n>a) (L.removed.get(n)||[]).forEach((x,k)=>rows.push(`<div class="rm"><span class="ln"></span><code>${marked(toks?HL.lines([x],lg)[0]||[]:[['',x]],(rmR.get(n)||[])[k])}</code></div>`));
           const k=st0?L.kinds.get(n)||'':'';
-          rows.push(`<div class="${EX.hl===n?'hl':''}${st?' ms':''}${k?' '+k:''}" data-tl="${n}"><span class="ln">${n}</span><code>${toks?linkToks(toks[n-1]||[],byLine.get(n),path,ownerAt(path,n)):esc(all[n-1])}</code>${st?`<button class="ex-mo" data-m="${esc(st.id)}" title="Open ${esc(st.name)}">open →</button>`:''}</div>`); }
+          const bm=bodyAt.get(n);
+          rows.push(`<div class="${EX.hl===n?'hl':''}${st?' ms':''}${bm?' im':''}${k?' '+k:''}" data-tl="${n}"><span class="ln">${n}</span><code>${toks?linkToks(toks[n-1]||[],byLine.get(n),path,ownerAt(path,n)):esc(all[n-1])}</code>${st?`<button class="ex-mo" data-m="${esc(st.id)}" title="Open ${esc(st.name)}">open →</button>`:bm?`<button class="ex-mo" data-m="${esc(bm.id)}" data-mtab="code" title="Its body: ${esc(bm.file)}:${bm.line}">body in ${esc(bm.file.split('/').pop())} →</button>`:''}</div>`); }
         flush();
         return `<div class="dg-bar"><span class="small muted">${pathHtml(path,a)} · lines ${a}–${b}${T.facade?' (the whole file)':''}</span>${st0?statHtml(st0):''}<span class="sp"></span>${st0?`<button class="btn${only?' on':''}" data-act="tchgT" aria-pressed="${only}" title="Fold the lines the change did not touch">Only the changes</button>`:''}<button class="btn" data-openfile="${esc(path)}" data-fline="${a}">Whole file</button></div>
           <div class="ex-file">${rows.join('')}${b-a+1>MAX?`<p class="ex-empty">${b-a+1-MAX} more lines; open the whole file.</p>`:''}</div>
@@ -5933,6 +5958,7 @@ const SK=(()=>{
 
       function render(top){
         if(S.mode!=='explore') return;
+        $('main.work').classList.toggle('side-off',!!ui.exSideOff&&!!SQ.graph);   // no project yet: the side panel is where you open one
         if(!SQ.graph){ view.innerHTML=SQ.diff?`<div class="ex-hero"><h2>A diff is loaded</h2><p>Now open the project folder, checked out on the merge request's source branch, so the review can show what each change calls and what reaches it.</p><button class="btn primary" data-act="pick">Project folder</button></div>`
           :`<div class="ex-hero"><h2>Explore a codebase, or review a merge request</h2><p>Open a Java, Kotlin, Python, C++, JavaScript or TypeScript project and click through it on maps: the architecture by layer, who calls a method and what it calls, how a type fits with the others, plus every method's steps and code.</p><p><b>Reviewing?</b> Paste the merge request or pull request link in the side panel. You get its files one by one with the diff, what each change reaches, things worth a second look, and your notes ready to paste back.</p><button class="btn primary" data-act="pick">Project folder</button></div>`; starts(); return; }
         if(!EX.M){ seqMod().then(M=>{ EX.M=M; if(!(M.API>=11)){ view.innerHTML='<div class="ex-hero"><h2>Reload the page</h2><p>The app was updated, but this page still has the old analyzer loaded.</p></div>'; return; } indexNames(); render(true); }); return; }
@@ -5942,7 +5968,7 @@ const SK=(()=>{
           <button class="btn${!f?' on':''}" data-act="home" title="The project overview">Overview</button>${rvBtn(f)}<div class="ex-crumbs">${crumbs}</div>
           ${(()=>{ const S=scope(); return S&&S.active?`<span class="ex-scopechip" title="The overview, Where to start and search show only this"><button data-act="home">${S.dir?esc(cut(S.dir.split('/').pop(),22))+'/':'filtered'}${S.off.length?` <i>−${S.off.length} layer${S.off.length>1?'s':''}</i>`:''}</button><button data-act="clearscope" title="Show everything" aria-label="Show everything">×</button></span>`:''; })()}
           ${(()=>{ const P=focusPin(); if(!P) return ''; const on=pinned(P.k,P.id); return `<button class="ib-s ex-pinbtn${on?' on':''}" data-act="pin" title="${on?'Unpin':'Pin'} ${esc(P.k==='d'?P.id+'/':nameOf(P))} (p)" aria-label="${on?'Unpin':'Pin'}">${on?'★':'☆'}</button>`; })()}
-          <button class="ex-search" id="exGo" data-act="search" title="Search classes, methods, files, folders and code (/ or Ctrl K)"><span>Search…</span><kbd>/</kbd></button></div>`;
+          <button class="ex-search" id="exGo" data-act="search" title="Search classes, methods, files, folders and code (/ or Ctrl K)"><span>Search…</span><kbd>/</kbd></button><button class="ib-s ex-sidebtn${ui.exSideOff?' on':''}" data-act="exside" title="${ui.exSideOff?'Show the side panel (b)':'Hide the side panel: Explore takes the whole width (b)'}" aria-label="${ui.exSideOff?'Show the side panel':'Hide the side panel'}" aria-pressed="${!!ui.exSideOff}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2" fill="none" stroke="currentColor"/><path d="M10 2.5v11" stroke="currentColor"/>${ui.exSideOff?'':'<rect x="10.5" y="3" width="3.5" height="10" fill="currentColor" opacity=".35"/>'}</svg></button></div>`;
         let v;
         if(!f) v={l:'',c:overviewHtml(),r:''};
         else if(f.k==='m') v=methodView(f.id);
@@ -6088,7 +6114,7 @@ const SK=(()=>{
         d.innerHTML=`<div class="kbh-card"><h3>Explore from the keyboard</h3><div class="kbh-cols">
           <div class="kbh-sec"><h4>Move</h4><div class="kbh-grid">${K('← ↑ → ↓','the cursor to the nearest thing that way (or h j k l)')}${K('Tab / Shift Tab','next / previous in reading order')}${K('Enter','open it (a line of code: what it calls)')}${K('Shift Enter','a line of code: the method it is in')}${K('in code','a caret like an editor: arrows, Home / End, ⌥ or Ctrl ← → by word, Shift selects, Enter opens what is under it, Esc leaves')}${K('Esc','hide the cursor')}</div></div>
           <div class="kbh-sec"><h4>Go</h4><div class="kbh-grid">${K('[ / ]','back / forward (also Alt ← / →, Backspace back)')}${K('o','overview')}${K('/ or Ctrl K','search')}${K('f','usages of what the cursor is on (or of this page)')}${K('p','pin this page')}</div></div>
-          <div class="kbh-sec"><h4>This page</h4><div class="kbh-grid">${K('t / Shift T','next / previous tab')}${K('m','fold or open the map (class page)')}${K('a','overview map: Files → Folders → Layers')}</div></div>
+          <div class="kbh-sec"><h4>This page</h4><div class="kbh-grid">${K('t / Shift T','next / previous tab')}${K('m','fold or open the map (class page)')}${K('b','hide or show the side panel')}${K('a','overview map: Files → Folders → Layers')}</div></div>
           <div class="kbh-sec"><h4>Mouse</h4><div class="kbh-grid">${K('click','a method, class, file or field opens it')}${K('a folder','in a path: show only that folder')}${K('#','in search: text in the code')}${K('Esc','closes a bigger code window')}</div></div>
           <div class="kbh-sec"><h4>Review</h4><div class="kbh-grid">${K('n','the next step')}${K('u / q / c','line understood / question / note (on the cursor\'s line)')}${K('} / {','next / previous file')}${K('w','reading mode: the code takes the whole area (Esc leaves)')}${K('v','viewed')}${K('r','summary')}</div></div>
         </div><p class="small muted">Press <kbd>?</kbd> or Esc to close.</p></div>`;
@@ -6133,6 +6159,7 @@ const SK=(()=>{
           if(key){ e.preventDefault(); go({k:'u',id:key}); return true; } }
         if((e.key==='p'||e.key==='P')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!isEd(e.target)&&SQ.graph){ const P=focusPin(); if(P){ e.preventDefault(); togglePin(P.k,P.id); return true; } }
         if(isEd(e.target)||e.metaKey||e.ctrlKey||e.altKey) return false;
+        if(e.key==='b'||e.key==='B'){ e.preventDefault(); exSide(); return true; }
         // [ ] back and forward, like Alt + ← / →
         if(e.key==='['||e.key===']'){ e.preventDefault(); if(e.key==='[') back(); else fwd(); return true; }
         // w: reading mode on a file of the review (the code takes the whole Explore area)
@@ -6223,6 +6250,7 @@ const SK=(()=>{
         else if(a==='collapse'){ EX.open.clear(); render(); }
         else if(a==='tchg'){ ui.exTTab='code'; ui.exTChg=true; save(); render(); }
         else if(a==='tchgT'||a==='tchgOff'){ ui.exTChg=a==='tchgOff'?false:ui.exTChg===false; save(); render(); }
+        else if(a==='exside'){ exSide(); }
         else if(a==='rvOrder'){ ui.rvOrder=t.dataset.v; save(); render(); }
         else if(a==='viewed'||a==='viewednext'){ const F=rv()&&rv().byPath.get(EX.focus.id); if(!F) return; const was=seenF(F)==='yes';
           if(a==='viewed'){ toggleF(F); render(); } else { if(!was) toggleF(F); const n=nextUnseen(F); if(n) go({k:'f',id:n.path}); else { go({k:'rv',id:'rv'}); toast('Every file viewed: time for the verdict'); } } }
