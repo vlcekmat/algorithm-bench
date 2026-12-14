@@ -108,14 +108,14 @@ export function usageTarget(graph, key) {
 export function usages(graph, key) {
   const T = usageTarget(graph, key); if (!T) return null;
   const X = index(graph), hits = [], seen = new Set(); let other = 0, decl = null;
-  const name = T.name, re = new RegExp(`(?<![\\w$])${name.replace(/\$/g, '\\$')}(?![\\w$])`, 'g');
+  const name = T.name, re = new RegExp(`(?<![\\w$])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w$])`, 'g');
   const add = h => { const k = h.path + ':' + h.line + ':' + h.col; if (seen.has(k)) return; seen.add(k); hits.push(h); };
   // the target's own methods and the methods that call into it, for 'calls into' and for the facade case
   const tMethods = T.k === 't' ? T.t.methods.filter(m => !m.external) : [];
   const facade = T.k === 't' && T.t.facade;
   for (const [path, text] of graph.sources) {
     if (facade) break;   // a module / file: its imports and calls, below
-    if (text.indexOf(name) < 0) continue;
+    if (!name || text.indexOf(name) < 0) continue;   // an empty name would match everywhere, forever
     let L = X.lex.get(path); if (!L || L.text !== text) X.lex.set(path, L = { text, mask: lexMask(text, langOf(path)), starts: lineStarts(text) });
     const lang = langOf(path), mask = L.mask, starts = L.starts, fm = X.files.get(path);
     re.lastIndex = 0; let mt; const hidden = [];
@@ -129,6 +129,7 @@ export function usages(graph, key) {
         if (c === '{') { depth++; entered = true; } else if (c === '}') { if (depth === 0) break; depth--; if (open > 0 && entered && depth === 0) break; } }
       hidden.push([pos, j]); return true; };
     while ((mt = re.exec(text))) {
+      if (!mt[0].length) { re.lastIndex++; continue; }
       const pos = mt.index, ln = lineOf(starts, pos), line = ln + 1, ls = starts[ln], le = (starts[ln + 1] || text.length + 1) - 1;
       const lt = text.slice(ls, le).replace(/\r$/, ''), col = pos - ls, before = lt.slice(0, col), after = lt.slice(col + name.length);
       const h = { path, line, col, len: name.length, text: lt };

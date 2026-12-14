@@ -33,6 +33,9 @@ const CASTS = /^(static_cast|dynamic_cast|reinterpret_cast|const_cast|static_poi
 // same length before parsing, so every line and column stays where it was.
 const blank = m => m.replace(/[^\n]/g, ' ');
 const EXPORT = /^(?:[A-Z][A-Z0-9]*_)+(?:EXPORT|EXPORTS|API|DLL|EXTERN|PUBLIC|LOCAL|VISIBLE|HIDDEN|INLINE|FORCEINLINE|NODISCARD|DEPRECATED|ALWAYS_INLINE|NOINLINE|PACKED|ALIGNED|ATTRIBUTE|CONSTEXPR|NOEXCEPT|FINAL)$|^(?:Q_DECL_\w+|Q_CORE_EXPORT|Q_GUI_EXPORT|Q_WIDGETS_EXPORT|DLLEXPORT|DLLIMPORT|FORCEINLINE|EXPORT|API|CALLBACK|WINAPI|APIENTRY|__declspec|__attribute__|__forceinline|__cdecl|__stdcall)$/;
+// a declaration's type and nothing more (the specifiers taken out): float, std::size_t, Foo<int>
+const DECL_SPEC = /\b(static|constexpr|consteval|constinit|const|inline|extern|volatile|mutable|thread_local|register|unsigned|signed|long|short)\b/g;
+const TYPE_ONLY = /^\s*(?:[\w:]+(?:\s*<[^;{}()]*>)?)?\s*$/;
 const KEYWORD_BEFORE = /\b(return|case|throw|co_return|co_yield|else|sizeof|alignof|new|delete|typename|goto|using|namespace|define|ifdef|ifndef|if|elif|undef|defined|enum|class|struct|union|operator|template|decltype|static_assert|default)\s*$/;
 const MARKER = /^(Q_OBJECT|Q_GADGET|Q_NAMESPACE|Q_ENUM_NS|GENERATED_\w+|[A-Z0-9_]*(DECLARE|DEFINE|IMPLEMENT|DISALLOW)[A-Z0-9_]*)$/;
 export function prepare(text) {
@@ -48,6 +51,8 @@ export function prepare(text) {
       if (/^(NULL|TRUE|FALSE|EOF)$/.test(mac) || inPreproc(str, at)) return m;
       const lineStart = str.lastIndexOf('\n', at) + 1, head = str.slice(lineStart, at + 1);
       if (KEYWORD_BEFORE.test(head) || !/[\w)\]>]\s*$/.test(head) || /^\s*[\w:]+$/.test(head) && !args) return m;   // return FOO_BAR; / case A_B: / a lone word
+      // static constexpr float SPRITE_HEADROOM = 16.f; / void f(int MAX_N): after a bare type it is the name being declared
+      if (!args && pre !== ')' && TYPE_ONLY.test(head.split(/[(;{},]/).pop().replace(DECL_SPEC, ' '))) return m;
       return pre + ws + blank(mac + (args || '')); });
   // the same annotation on a line of its own:  Status Recover(VersionEdit* edit)\n      EXCLUSIVE_LOCKS_REQUIRED(mutex_);
   s = s.replace(/^([ \t]*)([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+(?:[ \t]*\((?:[^()\n]|\([^()\n]*\))*\))?)(?=[ \t]*(?:;|\{|const\b|override\b|$))/gm, (m, a, mac, at, str) => {
