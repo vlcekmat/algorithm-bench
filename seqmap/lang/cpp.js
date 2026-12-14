@@ -100,7 +100,7 @@ function named(full, args) {
   if (PRIM[name]) return { n: PRIM[name], args: [] };
   if (std || /^(Q|T|F)/.test(last)) {
     if (STRING.test(last)) return { n: 'String', args: [] };
-    if (UNWRAP.test(last)) return args[0] || { n: 'Object', args: [] };
+    if (UNWRAP.test(last)) return args[0] || { n: 'std.' + last, args: [] };   // std::optional x = ... (deduced): a library type
     if (LIST.test(last)) return { n: 'List', args: args.slice(0, 1) };
     if (SET.test(last)) return { n: 'Set', args: args.slice(0, 1) };
     if (MAP.test(last)) return { n: 'Map', args: args.slice(0, 2) };
@@ -340,7 +340,8 @@ function callExpr(n, scopes) {
   switch (f.type) {
     case 'field_expression': {
       const o = field(f, 'argument'), fname = field(f, 'field'), name = fname ? bare(fname.text).split('::').pop().replace(/^~/, '~') : '?';
-      return { k: 'call', recv: o && o.type === 'this' ? { k: 'this' } : expr(o, scopes), n: name, argc: args.length, args: A() }; }
+      const op = field(f, 'operator');   // . or ->: opt.value() is the wrapper's own, opt->x() the value's
+      return { k: 'call', recv: o && o.type === 'this' ? { k: 'this' } : expr(o, scopes), n: name, argc: args.length, args: A(), dot: !!op && op.text === '.' }; }
     case 'identifier': {
       const nm = f.text;
       if (/^[A-Z]/.test(nm) && lookup(scopes, nm) === undefined) return { k: 'type', t: named(nm, []), argc: args.length };   // Order(...) builds an Order
@@ -438,7 +439,7 @@ function walk(n, scopes, fn, ctx) {
       const e = callExpr(n, scopes); if (!e) return;
       const nameN = f && f.type === 'field_expression' ? field(f, 'field') : f;
       if (e.k === 'call' && (e.indirect || PRIM[e.n])) return;   // (*fp)(x), callback_(x), int(x)
-      if (e.k === 'call') fn.calls.push({ line: line(nameN || n), n: e.n, argc: e.argc, recv: e.recv, args: e.args, text: argsText(field(n, 'arguments')), ctx });
+      if (e.k === 'call') fn.calls.push({ line: line(nameN || n), n: e.n, argc: e.argc, recv: e.recv, args: e.args, text: argsText(field(n, 'arguments')), ctx, ...(e.dot ? { dot: true } : {}) });
       else if (e.k === 'type' && !e.cast) ctorCall(fn, e.t, nameN || n, field(n, 'arguments'), ctx, e.argc, scopes);
       return; }
   }

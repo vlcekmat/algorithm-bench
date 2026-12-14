@@ -4,14 +4,16 @@
 import { langOf } from './parsers.js';
 import { parseDiff, typeChange } from './diff.js';
 import { roleOf } from './core.js';
-import { exploreIndex } from './explore.js';
+import { exploreIndex, fileDeps } from './explore.js';
 
 export const hash = s => { let h = 5381; s = String(s); for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 const isTest = p => /(^|\/)src\/(test|androidTest|testFixtures|integrationTest)\//.test(p) || /(^|\/)(tests?|__tests__|spec|specs)\//.test(p)
   || /(Test|Tests|IT|Spec)\.(java|kt|kts|scala|groovy)$/.test(p) || /(^|\/)(test_[^/]*|[^/]*_test|conftest)\.py$/.test(p) || /(_test|_unittest|Test)\.(cc|cpp|cxx|h|hpp)$/.test(p) || /\.(test|spec)\.[jt]sx?$/.test(p);
 
 // -> [{ path, old, status, add, del, hunks, src (path of the analyzed file, or null), code, test, hash, methods: [{ id, k }], types: [{ id, k }], threads }]
-export function reviewFiles(graph, changes, diffText, { threads = null } = {}) {
+//    order 'deps' (default): a changed file comes after the changed files it uses, so what it builds on is read first; 'layer': API first, data model last
+//    each file also gets: group, groupLabel (the sidebar's headings), uses / usedBy (the other changed files it uses / that use it), together (files that use each other)
+export function reviewFiles(graph, changes, diffText, { threads = null, order = 'deps' } = {}) {
   const files = parseDiff(diffText), paths = graph && graph.sources ? [...graph.sources.keys()] : [];
   const match = p => { let best = null; for (const q of paths) if (q === p || p.endsWith('/' + q) || q.endsWith('/' + p)) if (!best || q.length > best.length) best = q; return best; };
   const out = files.map(f => {
@@ -28,8 +30,62 @@ export function reviewFiles(graph, changes, diffText, { threads = null } = {}) {
       hash: hash(f.hunks.map(h => h.lines.map(l => l.t + l.s).join('\n')).join('\n@@\n')), methods, types, threads: th };
   });
   // the order a reviewer reads in: top-down through the layers (API first, data model last), then tests, then everything else
-  for (const f of out) f.layer = fileLayer(graph, f);
-  return out.sort((a, b) => LAYERS.indexOf(a.layer) - LAYERS.indexOf(b.layer) || a.path.localeCompare(b.path));
+  for (const f of out) { f.layer = fileLayer(graph, f); f.uses = []; f.usedBy = []; f.together = []; }
+  linkFiles(graph, out);
+  if (order !== 'deps') { for (const f of out) { f.group = f.layer; f.groupLabel = LAYER_NAMES[f.layer]; } return out.sort((a, b) => LAYERS.indexOf(a.layer) - LAYERS.indexOf(b.layer) || a.path.localeCompare(b.path)); }
+  return depOrder(out);
+}
+export const LAYER_NAMES = { controller: 'API / controllers', ui: 'UI components', service: 'Services', other: 'Other classes', integration: 'Messaging / HTTP clients', repository: 'Repositories', data: 'Data model', test: 'Tests', config: 'Config and other files' };
+
+// which changed files use which (calls, types named in the code, imports, includes), among the changed ones only
+function linkFiles(graph, files) {
+  const bySrc = new Map(files.filter(f => f.src).map(f => [f.src, f]));
+  if (!graph || bySrc.size < 2) return;
+  for (const [k] of fileDeps(graph)) { const i = k.indexOf('\n'), a = bySrc.get(k.slice(0, i)), b = bySrc.get(k.slice(i + 1));
+    if (a && b && a !== b) { a.uses.push(b.path); b.usedBy.push(a.path); } }
+  // C++: a .cpp and its own header are one piece: the header first
+  for (const f of files) if (f.src && /\.(c|cc|cpp|cxx)$/.test(f.src)) { const h = [...bySrc.values()].find(x => x !== f && /\.(h|hh|hpp|hxx)$/.test(x.src) && x.src.replace(/\.[^.]*$/, '') === f.src.replace(/\.[^.]*$/, ''));
+    if (h && !f.uses.includes(h.path)) { f.uses.push(h.path); h.usedBy.push(f.path); } }
+}
+
+// dependencies first: files that use each other (a cycle) are one step, read together; between files that are equally ready,
+// the lower layer first (the data model before what changes it), then the one more of the change builds on
+function depOrder(files) {
+  const code = files.filter(f => f.code && f.src && !f.test), tests = files.filter(f => f.test), rest = files.filter(f => !code.includes(f) && !f.test);
+  const at = new Map(code.map((f, i) => [f.path, i]));
+  // strongly connected groups (Tarjan)
+  let idx = 0; const st = [], on = new Set(), I = new Map(), low = new Map(), comp = new Map(), comps = [];
+  const visit = v => { I.set(v, idx); low.set(v, idx); idx++; st.push(v); on.add(v);
+    for (const w of code[v].uses.map(p => at.get(p)).filter(x => x != null)) { if (!I.has(w)) { visit(w); low.set(v, Math.min(low.get(v), low.get(w))); } else if (on.has(w)) low.set(v, Math.min(low.get(v), I.get(w))); }
+    if (low.get(v) === I.get(v)) { const c = []; let w; do { w = st.pop(); on.delete(w); comp.set(w, comps.length); c.push(w); } while (w !== v); comps.push(c); } };
+  for (let v = 0; v < code.length; v++) if (!I.has(v)) visit(v);
+  // step of each group: 1 + the highest step of what it uses
+  const need = comps.map(() => new Set()), step = new Array(comps.length).fill(0);
+  comps.forEach((c, ci) => { for (const v of c) for (const p of code[v].uses) { const w = at.get(p); if (w != null && comp.get(w) !== ci) need[ci].add(comp.get(w)); } });
+  const stepOf = ci => { if (step[ci]) return step[ci]; step[ci] = -1; let s = 1; for (const d of need[ci]) s = Math.max(s, (step[d] > 0 ? step[d] : stepOf(d)) + 1); return step[ci] = s; };
+  comps.forEach((_, ci) => stepOf(ci));
+  const rank = f => { const L = ['data', 'repository', 'integration', 'other', 'service', 'ui', 'controller']; const i = L.indexOf(f.layer); return i < 0 ? 3 : i; };
+  const key = ci => { const fs = comps[ci].map(v => code[v]); return [step[ci], Math.min(...fs.map(rank)), -Math.max(...fs.map(f => f.usedBy.length)), fs.map(f => f.path).sort()[0]]; };
+  const cmp = (a, b) => { const A = key(a), B = key(b); for (let i = 0; i < A.length; i++) if (A[i] !== B[i]) return A[i] < B[i] ? -1 : 1; return 0; };
+  const ordered = [];
+  for (const ci of comps.map((_, i) => i).sort(cmp)) {
+    // inside a group of files that use each other: next the one that uses the fewest of the group's unread files
+    const left = comps[ci].map(v => code[v]), fs = [], inG = new Set(left.map(f => f.path));
+    while (left.length) { const read = new Set(fs.map(f => f.path)), open = f => f.uses.filter(p => inG.has(p) && !read.has(p) && p !== f.path).length;
+      left.sort((a, b) => open(a) - open(b) || rank(a) - rank(b) || b.usedBy.length - a.usedBy.length || a.path.localeCompare(b.path)); fs.push(left.shift()); }
+    for (const f of fs) { f.step = step[ci]; f.together = fs.length > 1 ? fs.filter(x => x !== f).map(x => x.path) : []; ordered.push(f); }
+  }
+  const anyDeps = ordered.some(f => f.uses.length);
+  for (const f of ordered) { f.group = 'step' + f.step;
+    f.groupLabel = !anyDeps ? 'Changed code (none of it uses another changed file)' : f.step === 1 ? 'Step 1 · builds on no other change' : `Step ${f.step} · builds on step${f.step > 2 ? 's 1–' + (f.step - 1) : ' 1'}`;
+    if (f.together.length) f.groupLabel += ` · ${f.together.length + 1} files use each other`; }
+  // tests: after the code, in the order of the first changed file each one tests
+  const pos = new Map(ordered.map((f, i) => [f.path, i]));
+  const tpos = f => Math.min(Infinity, ...f.uses.map(p => pos.get(p)).filter(x => x != null));
+  tests.sort((a, b) => tpos(a) - tpos(b) || a.path.localeCompare(b.path));
+  for (const f of tests) { f.group = 'test'; f.groupLabel = 'Tests'; }
+  rest.sort((a, b) => a.path.localeCompare(b.path)); for (const f of rest) { f.group = 'config'; f.groupLabel = LAYER_NAMES.config; }
+  return [...ordered, ...tests, ...rest];
 }
 export const LAYERS = ['controller', 'ui', 'service', 'other', 'integration', 'repository', 'data', 'test', 'config'];
 // the layer of a changed file: the role of its changed type (or its first type); tests and non-code files have their own

@@ -23,7 +23,7 @@ export const API = 15;   // 3: participant roles, data types (diagram.data); 4: 
 export { langOf, findMethods, symbolList, toPlantUML, toMermaid, parseTrace, ROLES, ROLE_STYLE, roleOf };
 export { fileDeps } from './explore.js';
 export { exploreIndex, methodInfo, typeInfo, overview, layerMap, methodMap, typeMap, folderMap, scopeFilter, folders, fuzzy, searchIndex, search, searchText, methodAtLine, fileType, fileKind, fileKinds, FILE_KINDS, startHere } from './explore.js';
-export { reviewFiles, reviewChecks, reviewMarkdown, impact, methodAt, permalink, hash, NOTE_KINDS, changeMap, LAYERS, boilerplate, BP_MARKER, markerSource, markerWords, ignoredPath, stripMarkers } from './review.js';
+export { reviewFiles, reviewChecks, reviewMarkdown, impact, methodAt, permalink, hash, NOTE_KINDS, changeMap, LAYERS, LAYER_NAMES, boilerplate, BP_MARKER, markerSource, markerWords, ignoredPath, stripMarkers } from './review.js';
 export { parseDiff };
 export { usages, usedBySummary, usageTarget, lexMask } from './usages.js';
 export { lifecycle, componentLifecycle } from './lifecycle.js';

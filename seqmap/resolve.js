@@ -17,6 +17,9 @@ const SPRING_REPOS = /^(Crud|PagingAndSorting|Jpa|Mongo|Reactive|ReactiveCrud|Co
 const DEPTH = 12;
 
 const MODLANG = new Set(['python', 'ts', 'tsx']);
+// C++: what std::optional, the smart pointers and std::atomic have themselves (the types around a value are unwrapped to it)
+const CPP_WRAP_OWN = [[/^(value|has_value|value_or|emplace|and_then|or_else|transform)$/, 'optional'], [/^(get|release|reset|lock|expired|use_count|get_deleter|owner_before|swap)$/, 'smart_ptr'],
+  [/^(load|store|exchange|compare_exchange_\w+|fetch_\w+|is_lock_free|wait|notify_one|notify_all)$/, 'atomic']];
 export function buildGraph(files) {
   const types = new Map(), byPkg = new Map(), topFns = new Map();
   const stats = { files: files.length, types: 0, methods: 0, calls: 0, resolved: 0, unresolved: 0, external: 0, unresolvedSamples: [], unresolvedCalls: [] };
@@ -430,6 +433,13 @@ export function buildGraph(files) {
           list.push({ ...base, declared: decl.id, ambiguous: R.decls.length > 1, dispatch: tg.dispatch, noImpl: !!tg.noImpl, recvT: tg.dispatch ? R.recvT : null,
             targets: tg.list.map(x => ({ id: x.m.id, obj: objFor(x) })) });
         }
+      } else if (!R.ctor && !c.ctor && c.dot && m.cpp && CPP_WRAP_OWN.some(([re]) => re.test(c.n))
+        && (!R.recvT || !R.recvT.id.startsWith('ext:') || /^ext:(u?int\d*_t|size_t|ssize_t|ptrdiff_t|std\.\w+)$/.test(R.recvT.id))) {
+        // C++: opt.value(), ptr.reset(), counter.load() on a value the wrapper was unwrapped to (one of the project's
+        // classes, a number): a method of the std wrapper, not of the value
+        stats.external++;
+        const w = 'ext:std.' + CPP_WRAP_OWN.find(([re]) => re.test(c.n))[1], id = extMethod(w, c.n, null);
+        list.push({ ...base, declared: id, dispatch: false, external: true, targets: [{ id, obj: w }] });
       } else if (R.extName && R.recvT && !c.ctor) {
         stats.external++;
         const t = types.get(R.recvT.id), es = t && extSuper(t);

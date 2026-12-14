@@ -526,6 +526,21 @@ button.lc-chipb{cursor:pointer;color:inherit}button.lc-chipb:hover{border-color:
 .fk-k{border-color:var(--kc)!important;color:var(--fg)}.fk-k::before{content:'';display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--kc);margin-right:5px}
 .fk-chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 4px;flex:none}.fk-chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:12.5px var(--f-ui);padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
 .fk-chip i{width:9px;height:9px;border-radius:3px;display:inline-block}.fk-chip b{font-weight:600;color:var(--muted)}.fk-chip:hover{border-color:var(--accent)}.fk-chip[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.rv-ord{margin:6px 0 2px;display:flex}.rv-ord button{flex:1;font-size:11.5px;padding:3px 6px}
+.rv-deps{flex-wrap:wrap;gap:4px 6px;align-items:center}.rv-deps>span:not(.small){font-weight:600;color:var(--muted);margin-left:6px}.rv-deps>span:first-child{margin-left:0}
+.rv-dep{font:inherit;font-size:12px;padding:1px 7px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);cursor:pointer}.rv-dep:hover{border-color:var(--accent)}.rv-dep.seen{color:var(--muted)}.rv-dep.seen::before{content:'✓ '}
+mark.dx{background:color-mix(in srgb,var(--done) 42%,transparent);color:inherit;border-radius:2px;padding:0 1px;margin:0 -1px}
+.rm mark.dx,.del mark.dx,.l.rm mark.dx{background:color-mix(in srgb,var(--swap) 40%,transparent)}
+.ex-file>div.added{background:var(--done-soft);box-shadow:inset 3px 0 var(--done)}.ex-file>div.changed{background:var(--cmp-soft);box-shadow:inset 3px 0 var(--cmp)}.ex-file>div.rm{background:var(--swap-soft);color:var(--swap);box-shadow:inset 3px 0 var(--swap);cursor:default}
+.ex-gap{display:block;width:100%;text-align:left;font:11.5px var(--f-ui);color:var(--muted);background:var(--surface-2);border:0;border-block:1px dashed var(--line);padding:2px 12px;cursor:pointer}.ex-gap:hover{color:var(--accent)}
+.ex-st{display:inline-flex;gap:4px;margin-left:6px;font:11px var(--f-mono)}.ex-st i{font-style:normal}.ex-st .a{color:var(--done)}.ex-st .c{color:var(--cmp)}.ex-st .d{color:var(--swap)}
+.ex-chgbox{border:1px solid color-mix(in srgb,var(--cmp) 45%,var(--line));background:color-mix(in srgb,var(--cmp-soft) 50%,var(--surface));border-radius:10px;padding:8px 12px;margin:10px 0;display:flex;flex-direction:column;gap:8px}
+.ex-chgbox .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ex-chgbox .sp{flex:1}.ex-chgsec{display:grid;grid-template-columns:88px 1fr;gap:8px;align-items:start}.ex-chgsec>.k{font-size:12px;font-weight:600;color:var(--muted);padding-top:4px}
+.ex-chgsec .ex-list>div{display:flex;align-items:center;gap:6px}.ex-jump{all:unset;cursor:pointer;font-size:11.5px;color:var(--accent);margin-left:auto;padding:0 4px}.ex-jump:hover{text-decoration:underline}
+.ex-gone{text-decoration:line-through;color:var(--muted)}
+.ex-mdiff{font:12px var(--f-mono);border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:auto;padding:4px 0;min-width:0}.ex-mdiff>div{display:grid;grid-template-columns:34px 14px 1fr;gap:6px;padding:0 8px;white-space:pre}
+.ex-mdiff .ln{color:var(--muted);text-align:right;user-select:none}.ex-mdiff .g{color:var(--muted);user-select:none}
+.ex-mdiff>div.added{background:var(--done-soft)}.ex-mdiff>div.changed{background:var(--cmp-soft)}.ex-mdiff>div.rm{background:var(--swap-soft);color:var(--swap)}.ex-chgsec>div{min-width:0}
 .fk-list{display:flex;flex-wrap:wrap;gap:2px 12px;margin:4px 0 8px;flex:none}.fk-list .ex-t{font-size:12.5px}
 .dv-wrap{flex:none;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 table.dv{border-collapse:separate;border-spacing:0;font:12px var(--f-ui)}.dv th,.dv td{border-bottom:1px solid var(--line);border-right:1px solid color-mix(in srgb,var(--line) 55%,transparent);padding:0}
@@ -4310,7 +4325,16 @@ const SK=(()=>{
       const tag=d=>d?`<span class="ex-tag ${d}">${d==='added'?'NEW':d==='removed'?'REMOVED':'CHANGED'}</span>`:'';
       const where=r=>r.file?`${r.file}${r.line?':'+r.line:''}`:'';
       const mLink=(r,extra='')=>r.external?`<span class="ex-m ext" title="library"><i class="ex-dot" style="background:var(--muted)"></i><span>${esc(cut(r.display,90))}</span></span>`
-        :`<button class="ex-m" data-m="${esc(r.id)}" title="${esc(r.display+'  '+where(r))}"><i class="ex-dot" style="background:${RC[r.role]||RC.other}"></i><span>${esc(cut(r.display,90))}</span>${tag(r.diff)}${extra}</button>`;
+        :`<button class="ex-m" data-m="${esc(r.id)}" title="${esc(r.display+'  '+where(r))}"><i class="ex-dot" style="background:${RC[r.role]||RC.other}"></i><span>${esc(cut(r.display,90))}</span>${tag(r.diff)}${r.diff==='changed'?mStatHtml(r.id):''}${extra}</button>`;
+      // how many lines of a stretch of a file the change added, rewrote and removed
+      function lineStat(path,a,b){ const L=SQ.changes&&SQ.changes.lines&&SQ.changes.lines.get(path); if(!L) return null; let ad=0,ch=0,rm=0,first=0;
+        for(let n=a;n<=b;n++){ const k=L.kinds.get(n), r=n>a?L.removed.get(n):null; if(k==='added') ad++; else if(k==='changed') ch++; if(r) rm+=r.length; if(!first&&(k||r)) first=n; }
+        return ad+ch+rm?{ad,ch,rm,first}:null; }
+      const statCache=new Map();
+      const mStat=id=>{ if(statCache.ch!==SQ.changes){ statCache.clear(); statCache.ch=SQ.changes; } if(!statCache.has(id)){ const m=SQ.graph&&SQ.graph.methods.get(id);
+          statCache.set(id,m&&m.fn&&m.file?lineStat(m.file,m.fn.line,m.fn.endLine||m.fn.line):null); } return statCache.get(id); };
+      const statHtml=x=>x?`<span class="ex-st" title="${[x.ad&&pl(x.ad,'line')+' added',x.ch&&pl(x.ch,'line')+' changed',x.rm&&pl(x.rm,'line')+' removed'].filter(Boolean).join(', ')}">${x.ad?`<i class="a">+${x.ad}</i>`:''}${x.ch?`<i class="c">~${x.ch}</i>`:''}${x.rm?`<i class="d">−${x.rm}</i>`:''}</span>`:'';
+      const mStatHtml=id=>statHtml(mStat(id));
       const tLink=(id,name)=>`<button class="ex-t" data-t="${esc(id)}" title="${esc(id)}"><span>${esc(cut(name,60))}</span></button>`;
       // a type written out with the project's own types as links: List<OrderDetail> -> List<[OrderDetail]>
       const typeHtml=(text,ids)=>{ const g=SQ.graph, map=new Map(); for(const id of ids||[]){ const t=g.types.get(id); if(t) map.set(t.simple,id); }
@@ -4482,11 +4506,15 @@ const SK=(()=>{
         const lg=HL.langOf(r.flow.file)||langOfM(id), toks=HL.lines(C.lines,lg);
         // the line in colour; the first use of each called name on it is a link to what it calls
         const own0=(SQ.graph.methods.get(id)||{}).owner, own=own0&&!own0.facade?own0.fqn:null;
+        // the words that changed: each block of removed lines against the changed lines after it
+        const rmR=new Map();
+        C.lines.forEach((_,i)=>{ const rm=C.removed[i]; if(!rm||!rm.length) return; const ix=[]; for(let j=i;j<C.lines.length&&C.kinds[j]==='changed'&&(j===i||!C.removed[j]);j++) ix.push(j);
+          const P=pairLines(rm,ix.map(j=>C.lines[j])); P.a.forEach((x,k)=>{ if(x) rmR.set(i+'|'+k,x); }); P.b.forEach((x,k)=>{ if(x) toks[ix[k]]=markToks(toks[ix[k]]||[],x); }); });
         const linkify=(i,line)=>linkToks(toks[i]||[],byLine.get(line),r.flow.file,own);
         const R=rv(), RF=R&&R.bySrc.get(r.flow.file), src=RF&&SQ.graph.sources.get(r.flow.file), srcL=src?src.split(/\r?\n/):null;
-        C.lines.forEach((l,i)=>{ for(const x of C.removed[i]||[]) rows.push(`<div class="l rm"><span class="n"></span><span class="g">-</span>${esc(x)}</div>`);
+        C.lines.forEach((l,i)=>{ (C.removed[i]||[]).forEach((x,k)=>rows.push(`<div class="l rm"><span class="n"></span><span class="g">-</span><span class="c">${rmR.has(i+'|'+k)?marked([['',x]],rmR.get(i+'|'+k)):esc(x)}</span></div>`));
           const n=C.start+i, k=C.kinds[i]; if(RF) EX.codeAt.set(RF.path+'|n:'+n,srcL[n-1]||l);
-          rows.push(`<div class="l ${k||''}${EX.hl===n||EX.hl==='n:'+n?' hl':''}" data-cl="${n}"><span class="n" data-line="${n}" data-in="${esc(id)}">${n}</span>${RF?`<button class="rv-plus" data-note="n:${n}" data-np="${esc(RF.path)}" title="Add a review note on this line (c)" aria-label="Add a note on this line">+</button>`:''}<span class="g">${k==='added'?'+':k==='changed'?'~':''}</span>${linkify(i,n)}</div>`+(RF?(x=>x?`<div class="rv-under">${x}</div>`:'')(afterLine(RF,'n:'+n)):'')); });
+          rows.push(`<div class="l ${k||''}${EX.hl===n||EX.hl==='n:'+n?' hl':''}" data-cl="${n}"><span class="n" data-line="${n}" data-in="${esc(id)}">${n}</span>${RF?`<button class="rv-plus" data-note="n:${n}" data-np="${esc(RF.path)}" title="Add a review note on this line (c)" aria-label="Add a note on this line">+</button>`:''}<span class="g">${k==='added'?'+':k==='changed'?'~':''}</span><span class="c">${linkify(i,n)}</span></div>`+(RF?(x=>x?`<div class="rv-under">${x}</div>`:'')(afterLine(RF,'n:'+n)):'')); });
         return `<div class="ex-code">${rows.join('')}</div>`; }
 
       // a line's tokens in colour, the first use of each called name a link to what it calls (cs: the calls on that line)
@@ -4502,10 +4530,10 @@ const SK=(()=>{
       // a name that is a field of the class (or of a class it extends) -> 'fd:Class#name'
       const fieldOf=(own,name)=>{ if(!own) return null; for(const f of [own,...(SQ.graph.ancestors?SQ.graph.ancestors(own):[])]){ const t=SQ.graph.types.get(f); if(t&&t.fields&&t.fields.has(name)) return 'fd:'+f+'#'+name; } return null; };
       const linkToks=(ts,cs,path,own)=>{ const want=new Map(), implicit=path&&/\.(java|kt|kts|cc|cpp|cxx|hpp|hh|h)$/.test(path);
-        if(path) ts=ts.flatMap(([k,x])=>k===''?x.split(/([A-Za-z_$][\w$]*)/).filter(Boolean).map(p=>['',p]):[[k,x]]);   // plain text: names one by one
+        if(path) ts=ts.flatMap(([k,x,d])=>k===''?x.split(/([A-Za-z_$][\w$]*)/).filter(Boolean).map(p=>['',p,d]):[[k,x,d]]);   // plain text: names one by one
         for(const c of cs||[]){ const t=c.targets[0], nm=c.name==='<init>'?String(t.ownerName||'').split('.').pop():c.name; if(nm&&!want.has(nm)) want.set(nm,c); }
         const out=[];
-        ts.forEach(([k,x],j)=>{ const c=want.get(x), next=ts.slice(j+1).map(y=>y[1]).join('');
+        ts.forEach(([k,x,d],j)=>{ const o0=out.length, c=want.get(x), next=ts.slice(j+1).map(y=>y[1]).join('');
           if(c&&k!=='s'&&k!=='c'&&/^\s*\(/.test(next)){ want.delete(x); const t=c.targets[0];
             out.push(`<button class="ex-cl" data-m="${esc(t.id)}" title="${esc(c.targets.length>1?c.targets.length+' implementations: '+c.targets.map(x=>x.display).join(', '):t.display)}">${esc(x)}</button>`); }
           else { const r=path&&(k===''||k==='t'||k==='f')&&/^[A-Za-z_$][\w$]{1,}$/.test(x)?refIn(path,x):null;
@@ -4517,8 +4545,35 @@ const SK=(()=>{
               out.push(`<button class="ex-cl ref fd" data-usage="${esc(fd)}" title="${esc(nm)}: every place it is read and written">${esc(x)}</button>`); }
             else if(r){ const nm=r.k==='m'?(SQ.graph.methods.get(r.id)||{}).display||x:(SQ.graph.types.get(r.id)||{}).name||x;
               out.push(`<button class="ex-cl ref${r.k==='t'?' ty':''}" ${r.k==='m'?`data-m="${esc(r.id)}"`:`data-t="${esc(r.id)}"`} title="${esc(nm)}">${esc(x)}</button>`); }
-            else out.push(HL.span([k,x])); } });
+            else out.push(HL.span([k,x])); }
+          if(d&&out.length>o0) out[out.length-1]=`<mark class="dx">${out[out.length-1]}</mark>`; });
         return out.join(''); };
+      // ---- what exactly changed on a line: the words that differ from the old line it replaced ----
+      const wdTok=s=>s.match(/[A-Za-z0-9_$]+|\s+|[^A-Za-z0-9_$\s]/g)||[];
+      // -> { a: [[from,to]] in the old line, b: [...] in the new one }, or null when the line was rewritten (marking would light up all of it)
+      function wordDiff(a,b){ if(a===b) return null; const A=wdTok(a), B=wdTok(b), n=A.length, m=B.length; if(!n||!m||n*m>60000) return null;
+        const L=Array.from({length:n+1},()=>new Uint16Array(m+1));
+        for(let i=n-1;i>=0;i--) for(let j=m-1;j>=0;j--) L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+        const ra=[], rb=[], push=(r,x,y)=>{ const l=r[r.length-1]; if(l&&l[1]===x) l[1]=y; else r.push([x,y]); };
+        let i=0,j=0,pa=0,pb=0, same=0;
+        while(i<n||j<m){ if(i<n&&j<m&&A[i]===B[j]){ if(/\S/.test(A[i])) same+=A[i].length; pa+=A[i++].length; pb+=B[j++].length; }
+          else if(j>=m||(i<n&&L[i+1][j]>=L[i][j+1])){ push(ra,pa,pa+A[i].length); pa+=A[i++].length; } else { push(rb,pb,pb+B[j].length); pb+=B[j++].length; } }
+        // a lone space between two changed words is part of the change; a change that is only spaces is none
+        const tidy=(r,s)=>{ const o=[]; for(const x of r){ const l=o[o.length-1]; if(l&&!/\S/.test(s.slice(l[1],x[0]))) l[1]=x[1]; else o.push([...x]); } return o.filter(x=>/\S/.test(s.slice(x[0],x[1]))); };
+        const A2=tidy(ra,a), B2=tidy(rb,b), ns=s=>s.replace(/\s+/g,'').length||1;
+        if(same/Math.max(ns(a),ns(b))<0.4) return null;
+        if(!A2.length&&!B2.length) return null;
+        return {a:A2,b:B2}; }
+      // the removed lines and the added lines of one change, paired in order: each removed line with the next added line it resembles
+      function pairLines(olds,news){ const ra=olds.map(()=>null), rb=news.map(()=>null); let j0=0;
+        olds.forEach((o,i)=>{ for(let j=j0;j<news.length&&j<j0+4;j++){ const d=wordDiff(o,news[j]); if(d){ ra[i]=d.a; rb[j]=d.b; j0=j+1; break; } } });
+        return {a:ra,b:rb}; }
+      // split highlighted tokens at the marked ranges: [k, text, marked]
+      function markToks(ts,rs){ if(!rs||!rs.length) return ts; const out=[]; let at=0;
+        for(const [k,x] of ts){ let p=0; while(p<x.length){ const g=at+p, r=rs.find(r=>g>=r[0]&&g<r[1]), nx=r?r[1]:Math.min(...rs.map(r=>r[0]).filter(v=>v>g),Infinity), e=Math.min(x.length,nx-at);
+            out.push([k,x.slice(p,e),!!r]); p=e; } at+=x.length; }
+        return out; }
+      const marked=(ts,rs)=>markToks(ts,rs).map(t=>t[2]?`<mark class="dx">${HL.span(t)}</mark>`:HL.span(t)).join('');
       // ---- finding your way in a large project: the filter (a folder, layers switched off), pins, the search palette ----
       const PK=()=>SQ.root||'project';
       const flt=()=>{ const all=ui.exFlt||(ui.exFlt={}); const f=all[PK()]||(all[PK()]={dir:'',off:[]}); if(f.dir&&SQ.graph&&!EX.M.folders(SQ.graph).some(d=>d.dir===f.dir)) f.dir=''; return f; };
@@ -5057,7 +5112,29 @@ const SK=(()=>{
         const mapSec=`<div class="ex-fold"><button class="ex-foldh" data-act="tmap" aria-expanded="${open}"><span class="ar">${open?'▾':'▸'}</span>Map<span class="small muted">${open?'':`${pl(UB.length,'user')} · ${pl(t.supers.length+t.subs.length,'related type')}`}</span></button>${open?typeMapHtml(fqn):''}</div>`;
         const tabs=`<div class="ex-tabs" role="tablist">${[['members','Members'],['struct','Structure'],...(canLife?[['life','Lifecycle']]:[]),['code','Code']].map(([k,x])=>`<button role="tab" data-ttab="${k}" aria-selected="${TT===k}">${x}</button>`).join('')}</div>`;
         const body=TT==='struct'?structHtml(fqn,t,T):TT==='code'?typeCodeHtml(T):TT==='life'?lifecycleHtml(fqn,t):fields+consts+methods;
-        return {l,c:head+mapSec+tabs+body,r}; }
+        return {l,c:head+classChgHtml(fqn,t,T,TT)+mapSec+tabs+body,r}; }
+
+      // ---- what exactly changed in a class: its methods with line counts, its fields, the lines of its own (declaration, annotations) as a small diff ----
+      function classChgHtml(fqn,t,T,TT){ const C=SQ.changes; if(!C||!C.lines||!t.diff||!T||!T.file||T.facade) return '';
+        const path=T.file.path, L=C.lines.get(path); if(!L) return '';
+        const toCode=TT!=='code'||ui.exTChg===false?`<button class="btn" data-act="tchg" title="The class's code with the changes marked, the rest folded">Show the changes in the code</button>`:'';
+        if(t.diff==='added') return `<div class="ex-chgbox"><div class="hd"><b>New class</b><span class="small muted">${pl(t.methods.length,'method')}, ${pl(t.fields.length,'field')}</span><span class="sp"></span></div></div>`;
+        const g=SQ.graph, ms=t.methods.filter(m=>m.diff), rmM=(C.removedMethods||[]).filter(x=>x.startsWith(t.name+'.')), fs=t.fields.filter(f=>f.diff), rf=t.removedFields||[];
+        // lines of the class itself: not inside one of its methods or nested classes
+        const a=T.decl.line, b=T.decl.endLine||a, inner=[...T.methods.filter(m=>m.fn&&!m.external).map(m=>[m.fn.line,m.fn.endLine||m.fn.line]),...[...(T.nested||new Map()).values()].map(x=>[x.decl.line,x.decl.endLine||x.decl.line])];
+        const own=n=>n>=a&&n<=b&&!inner.some(([x,y])=>n>=x&&n<=y);
+        const src=(g.sources.get(path)||'').split(/\r?\n/), lg=HL.langOf(path), rows=[]; let nOwn=0;
+        for(let n=a;n<=b+1&&rows.length<14;n++){ if(!own(n)&&!(n===b+1&&own(b))) continue; const rm=n>a?L.removed.get(n)||[]:[], k=n<=b?L.kinds.get(n):null; if(!rm.length&&!k) continue;
+          const ix=[]; for(let j=n;j<=b&&L.kinds.get(j)==='changed'&&(j===n||!L.removed.get(j))&&own(j);j++) ix.push(j);
+          const P=rm.length?pairLines(rm,ix.map(j=>src[j-1]||'')):{a:[],b:[]}, tk=x=>HL.has(lg)?HL.lines([x],lg)[0]||[]:[['',x]];
+          rm.forEach((x,i)=>{ rows.push(`<div class="rm"><span class="ln"></span><span class="g">−</span><code>${marked(tk(x),P.a[i])}</code></div>`); nOwn++; });
+          if(k){ const i=ix.indexOf(n); rows.push(`<div class="${k}" data-tl="${n}"><span class="ln">${n}</span><span class="g">+</span><code>${marked(tk(src[n-1]||''),i>=0?P.b[i]:null)}</code></div>`); nOwn++; } }
+        const parts=[ms.length&&pl(ms.length,'method'),(fs.length||rf.length)&&pl(fs.length+rf.length,'field'),rmM.length&&pl(rmM.length,'removed method'),nOwn&&'the class itself'].filter(Boolean);
+        const mRow=m=>{ const x=mStat(m.id); return `<div>${mLink(m)}${x?`<button class="ex-jump" data-m="${esc(m.id)}" data-mtab="code" data-mline="${x.first}" title="Open its code at the first changed line">see lines →</button>`:''}</div>`; };
+        return `<div class="ex-chgbox"><div class="hd"><b>What changed</b><span class="small muted">${parts.join(' · ')||'only blank lines or comments'}</span><span class="sp"></span>${toCode}</div>
+          ${ms.length||rmM.length?`<div class="ex-chgsec"><span class="k">Methods</span><div class="ex-list">${ms.map(mRow).join('')}${rmM.map(x=>`<div><span class="ex-gone">${esc(x)}</span> ${tag('removed')}</div>`).join('')}</div></div>`:''}
+          ${fs.length||rf.length?`<div class="ex-chgsec"><span class="k">Fields</span><div class="ex-vars">${fs.map(f=>`<button class="ex-var" data-usage="fd:${esc(fqn+'#'+f.n)}" title="${esc(f.text||f.n)}">${esc(cut(f.n,40))} ${tag(f.diff)}</button>`).join('')}${rf.map(f=>`<span class="ex-var ex-gone" title="${esc(f.type||'')}">${esc(f.n)} ${tag('removed')}</span>`).join('')}</div></div>`:''}
+          ${rows.length?`<div class="ex-chgsec"><span class="k" title="Changed lines that are not inside a method: the declaration, annotations, fields">Class lines</span><div class="ex-mdiff">${rows.join('')}</div></div>`:''}</div>`; }
 
       // ---- the life of a class's objects: created (or loaded) → kept → passed along → changed → read → ended, and the states of its status field ----
       const LC=[['born','Created','where objects of it come into being: new, a factory, loaded from storage, rendered'],['kept','Kept in','fields of other classes that hold one (or many)'],['passed','Passed along','methods that take one as a parameter or hand one out'],['changed','Changed','calls of its methods that change its fields'],['read','Read','calls of its methods that only read or compute'],['ended','Ends','closed, disposed, cancelled, deleted, or dropped for the garbage collector']];
@@ -5219,10 +5296,21 @@ const SK=(()=>{
         const lg=self.HL?HL.langOf(path):'', toks=lg?HL.lines(all.slice(0,b).join('\n'),lg):null;
         const byLine=new Map(); for(const m of T.methods) if(!m.external){ const inf=minfo(m.id); for(const c of (inf&&inf.calls)||[]) if(c.targets.length&&!c.external){ if(!byLine.has(c.line)) byLine.set(c.line,[]); byLine.get(c.line).push(c); } }
         const starts=new Map(T.methods.filter(m=>!m.external&&m.fn).map(m=>[m.line,m]));
-        const MAX=3000, rows=[];
+        // a loaded change: its lines marked, the words that changed in them, the removed lines in between; the rest folded when asked
+        const L=SQ.changes&&SQ.changes.lines?SQ.changes.lines.get(path):null, st0=L?lineStat(path,a,b):null, only=!!st0&&ui.exTChg!==false;
+        const rmR=new Map();
+        if(st0) for(let n=a+1;n<=b;n++){ const rm=L.removed.get(n); if(!rm) continue; const ix=[]; for(let j=n;j<=b&&L.kinds.get(j)==='changed'&&(j===n||!L.removed.get(j));j++) ix.push(j);
+          const P=pairLines(rm,ix.map(j=>all[j-1]||'')); rmR.set(n,P.a); if(toks) P.b.forEach((x,k)=>{ if(x) toks[ix[k]-1]=markToks(toks[ix[k]-1]||[],x); }); }
+        const near=n=>{ for(let j=n-3;j<=n+3;j++) if(L.kinds.get(j)||(j>a&&L.removed.get(j))) return true; return false; };
+        const MAX=3000, rows=[]; let gap=0;
+        const flush=()=>{ if(gap) rows.push(`<button class="ex-gap" data-act="tchgOff" title="Show the whole class">⋯ ${pl(gap,'unchanged line')}</button>`); gap=0; };
         for(let n=a;n<=b&&n-a<MAX;n++){ const st=starts.get(n);
-          rows.push(`<div class="${EX.hl===n?'hl':''}${st?' ms':''}" data-tl="${n}"><span class="ln">${n}</span><code>${toks?linkToks(toks[n-1]||[],byLine.get(n),path,ownerAt(path,n)):esc(all[n-1])}</code>${st?`<button class="ex-mo" data-m="${esc(st.id)}" title="Open ${esc(st.name)}">open →</button>`:''}</div>`); }
-        return `<div class="dg-bar"><span class="small muted">${pathHtml(path,a)} · lines ${a}–${b}${T.facade?' (the whole file)':''}</span><span class="sp"></span><button class="btn" data-openfile="${esc(path)}" data-fline="${a}">Whole file</button></div>
+          if(only&&!near(n)){ gap++; continue; } flush();
+          if(st0&&n>a) (L.removed.get(n)||[]).forEach((x,k)=>rows.push(`<div class="rm"><span class="ln"></span><code>${marked(toks?HL.lines([x],lg)[0]||[]:[['',x]],(rmR.get(n)||[])[k])}</code></div>`));
+          const k=st0?L.kinds.get(n)||'':'';
+          rows.push(`<div class="${EX.hl===n?'hl':''}${st?' ms':''}${k?' '+k:''}" data-tl="${n}"><span class="ln">${n}</span><code>${toks?linkToks(toks[n-1]||[],byLine.get(n),path,ownerAt(path,n)):esc(all[n-1])}</code>${st?`<button class="ex-mo" data-m="${esc(st.id)}" title="Open ${esc(st.name)}">open →</button>`:''}</div>`); }
+        flush();
+        return `<div class="dg-bar"><span class="small muted">${pathHtml(path,a)} · lines ${a}–${b}${T.facade?' (the whole file)':''}</span>${st0?statHtml(st0):''}<span class="sp"></span>${st0?`<button class="btn${only?' on':''}" data-act="tchgT" aria-pressed="${only}" title="Fold the lines the change did not touch">Only the changes</button>`:''}<button class="btn" data-openfile="${esc(path)}" data-fline="${a}">Whole file</button></div>
           <div class="ex-file">${rows.join('')}${b-a+1>MAX?`<p class="ex-empty">${b-a+1-MAX} more lines; open the whole file.</p>`:''}</div>
           <p class="small muted" style="margin:6px 0 0">Click a name to open what it calls; double-click a line to open its method there.</p>`; }
 
@@ -5521,10 +5609,13 @@ const SK=(()=>{
         return all[k]; }
       const rvSave=()=>{ rvSt().at=Date.now(); save(); };
       function rv(){ if(!SQ.diff||!SQ.graph||!SQ.changes||!EX.M||!EX.M.reviewFiles) return null;
-        if(EX.rv&&EX.rv.diff===SQ.diff&&EX.rv.changes===SQ.changes&&EX.rv.g===SQ.graph&&EX.rv.meta===SQ.mrMeta) return EX.rv;
-        const threads=SQ.mrMeta&&SQ.mrMeta.threads||null, files=EX.M.reviewFiles(SQ.graph,SQ.changes,SQ.diff,{threads});
+        const order=ui.rvOrder||'deps';
+        if(EX.rv&&EX.rv.diff===SQ.diff&&EX.rv.changes===SQ.changes&&EX.rv.g===SQ.graph&&EX.rv.meta===SQ.mrMeta&&EX.rv.order===order) return EX.rv;
+        const threads=SQ.mrMeta&&SQ.mrMeta.threads||null, files=EX.M.reviewFiles(SQ.graph,SQ.changes,SQ.diff,{threads,order});
+        // (an older analyzer has no groups: by layer)
+        for(const f of files) if(!f.group){ f.group=f.layer; f.groupLabel=LN[f.layer]||f.layer; f.uses=f.uses||[]; f.usedBy=f.usedBy||[]; f.together=f.together||[]; }
         const ref=SQ.mrMeta&&SQ.mrMeta.info&&SQ.mrMeta.info.url?EX.M.parseReviewUrl(SQ.mrMeta.info.url):null;
-        EX.rv={diff:SQ.diff,changes:SQ.changes,g:SQ.graph,meta:SQ.mrMeta,files,byPath:new Map(files.map(f=>[f.path,f])),bySrc:new Map(files.filter(f=>f.src).map(f=>[f.src,f])),
+        EX.rv={diff:SQ.diff,changes:SQ.changes,g:SQ.graph,meta:SQ.mrMeta,order,files,byPath:new Map(files.map(f=>[f.path,f])),bySrc:new Map(files.filter(f=>f.src).map(f=>[f.src,f])),
           checks:EX.M.reviewChecks(SQ.graph,SQ.changes,files,{threads,skipped:SQ.mrMeta&&SQ.mr?SQ.mr.skipped:[]}),impact:new Map(),
           link:ref&&SQ.mr&&SQ.mr.headSha?{...ref,sha:SQ.mr.headSha}:null};
         // Claude's code: its own markers are not findings
@@ -5550,12 +5641,13 @@ const SK=(()=>{
 
       // the changed files, folder by folder, with a tick for the ones you viewed
       function rvNavHtml(cur){ const R=rv(), p=rvProgress(), st=rvSt();
-        let h=`<h4>Files · ${p.n} / ${p.of} viewed</h4><div class="rv-prog"><i style="width:${p.of?p.n/p.of*100:0}%"></i></div><button class="rv-file${EX.focus&&EX.focus.k==='rv'?' on':''}" data-rvhome title="Summary, things to check and your notes (r)"><i class="rv-ck home">≡</i><span class="nm">Summary</span></button><div class="rv-nav">`, dir=null;
+        let h=`<h4>Files · ${p.n} / ${p.of} viewed</h4><div class="rv-prog"><i style="width:${p.of?p.n/p.of*100:0}%"></i></div><button class="rv-file${EX.focus&&EX.focus.k==='rv'?' on':''}" data-rvhome title="Summary, things to check and your notes (r)"><i class="rv-ck home">≡</i><span class="nm">Summary</span></button><div class="seg rv-ord" role="group" aria-label="Order of the files">${[['deps','By dependencies','What a file builds on comes before it: read the changed code it uses first']
+          ,['layer','By layer','API first, the data model last']].map(([k,x,tt])=>`<button data-act="rvOrder" data-v="${k}" aria-pressed="${(ui.rvOrder||'deps')===k}" title="${tt}">${x}</button>`).join('')}</div><div class="rv-nav">`, dir=null;
         const names=new Map(); for(const F of R.files){ const n=F.path.split('/').pop(); names.set(n,(names.get(n)||0)+1); }
         for(const F of R.files){ const cut0=F.path.lastIndexOf('/'), d=cut0<0?'':F.path.slice(0,cut0), base=F.path.slice(cut0+1), s=seenF(F), nm=names.get(base)>1&&d?d.split('/').pop()+'/'+base:base;
-          if(F.layer!==dir){ dir=F.layer; const inL=R.files.filter(x=>x.layer===F.layer), sl=inL.filter(x=>seenF(x)==='yes').length; h+=`<div class="rv-dir${cur&&inL.some(x=>x.path===cur)?' here':''}" title="Files in this layer">${esc(LN[F.layer]||F.layer)}<span>${sl}/${inL.length}</span></div>`; }
+          if(F.group!==dir){ dir=F.group; const inL=R.files.filter(x=>x.group===F.group), sl=inL.filter(x=>seenF(x)==='yes').length; h+=`<div class="rv-dir${cur&&inL.some(x=>x.path===cur)?' here':''}" title="${esc(F.groupLabel)}">${esc(F.groupLabel)}<span>${sl}/${inL.length}</span></div>`; }
           const notes=st.notes.filter(n=>n.path===F.path).length, open=F.threads.filter(t=>t.resolved===false).length;
-          h+=`<button class="rv-file${cur===F.path?' on':''}${s==='yes'?' seen':''}" data-f="${esc(F.path)}" title="${esc(F.path)}${s==='stale'?' (changed since you viewed it)':''}"><i class="rv-ck ${s}">${ckHtml(s)}</i><span class="nm">${esc(nm)}</span>${F.status!=='modified'?`<span class="st ${F.status}">${F.status==='added'?'new':F.status==='deleted'?'gone':'moved'}</span>`:''}${F.test?'<span class="st">test</span>':''}${notes?`<span class="cnt" title="${pl(notes,'note')} of yours">✎${notes}</span>`:''}${open?`<span class="cnt th" title="${pl(open,'unresolved discussion')}">●${open}</span>`:''}<span class="pm"><b class="rv-a">+${F.add}</b><b class="rv-d">−${F.del}</b></span></button>`; }
+          h+=`<button class="rv-file${cur===F.path?' on':''}${s==='yes'?' seen':''}" data-f="${esc(F.path)}" title="${esc(F.path)}${s==='stale'?' (changed since you viewed it)':''}${F.uses.length?'\nBuilds on: '+esc(F.uses.map(p=>p.split('/').pop()).join(', ')):''}"><i class="rv-ck ${s}">${ckHtml(s)}</i><span class="nm">${esc(nm)}</span>${F.status!=='modified'?`<span class="st ${F.status}">${F.status==='added'?'new':F.status==='deleted'?'gone':'moved'}</span>`:''}${F.test?'<span class="st">test</span>':''}${notes?`<span class="cnt" title="${pl(notes,'note')} of yours">✎${notes}</span>`:''}${open?`<span class="cnt th" title="${pl(open,'unresolved discussion')}">●${open}</span>`:''}<span class="pm"><b class="rv-a">+${F.add}</b><b class="rv-d">−${F.del}</b></span></button>`; }
         return h+'</div>'; }
 
       // a finding in "Things to check": opens the file at the line, the method, or the type
@@ -5604,18 +5696,29 @@ const SK=(()=>{
           const fc=h.lines.find(l=>l.t!==' ')||h.lines[0], m=F.src&&fc?EX.M.methodAt(g,F.src,fc.n):null;
           rows.push(`<div class="rv-hh">${m?`<span>in</span>${mLink(mRef(m.id))}<button class="rv-hside${EX.sideM===m.id&&sideTab()!=='info'?' on':''}" data-sidem="${esc(m.id)}" title="Draw this method in the side panel: sequence, flowchart, classes">◧ Diagrams</button>`:''}<span class="sp"></span>${SQ.bp?bpHunkBtn(F,h):''}<span class="small muted">@@ −${h.oldStart} +${h.newStart} @@</span></div>`);
           const nl=h.lines.filter(l=>l.t!=='-'), ol=h.lines.filter(l=>l.t!=='+'), NT=toks(nl.map(l=>l.s)), OT=toks(ol.map(l=>l.s)); let ni=0, oi=0;
+          // the words that changed, removed line against the added line it became
+          const wr=new Map(); for(let i=0;i<h.lines.length;){ if(h.lines[i].t===' '){ i++; continue; } let j=i; while(j<h.lines.length&&h.lines[j].t!==' ') j++;
+            const B=h.lines.slice(i,j), mi=B.filter(l=>l.t==='-'), pi=B.filter(l=>l.t==='+');
+            if(mi.length&&pi.length){ const P=pairLines(mi.map(l=>l.s),pi.map(l=>l.s)); mi.forEach((l,k)=>P.a[k]&&wr.set(l,P.a[k])); pi.forEach((l,k)=>P.b[k]&&wr.set(l,P.b[k])); } i=j; }
           for(const l of h.lines){
-            if(l.t==='-'){ row('del',l.o,null,'−',(OT[oi++]||[]).map(HL.span).join(''),l.s); lastO=l.o; }
-            else if(l.t==='+'){ row('add',null,l.n,'+',linkToks(NT[ni++]||[],callsAt.get(l.n),F.src,ownerAt(F.src,l.n)),l.s); lastN=l.n; }
+            if(l.t==='-'){ row('del',l.o,null,'−',marked(OT[oi++]||[],wr.get(l)),l.s); lastO=l.o; }
+            else if(l.t==='+'){ row('add',null,l.n,'+',linkToks(markToks(NT[ni++]||[],wr.get(l)),callsAt.get(l.n),F.src,ownerAt(F.src,l.n)),l.s); lastN=l.n; }
             else { oi++; row('ctx',l.o,l.n,'',linkToks(NT[ni++]||[],callsAt.get(l.n),F.src,ownerAt(F.src,l.n)),l.s); lastN=l.n; lastO=l.o; } }
           if(!nl.length) lastN=Math.max(lastN,h.newStart-1); });
         if(srcL) gap(lastN+1,srcL.length,lastO-lastN,'end');
         return `<div class="rv-diff">${rows.join('')}</div>`; }
 
+      // the other changed files this one uses (read before it) and that use it (read after)
+      function rvDepsHtml(F,R){ if(!F.uses.length&&!F.usedBy.length) return '';
+        const ix=p=>R.files.findIndex(x=>x.path===p), link=p=>{ const G=R.byPath.get(p), s=G?seenF(G):''; return `<button class="rv-dep${s==='yes'?' seen':''}" data-f="${esc(p)}" title="${esc(p)} · file ${ix(p)+1}${s==='yes'?' · viewed':''}">${esc(p.split('/').pop())}</button>`; };
+        const by=(l,n)=>[...l].sort((a,b)=>ix(a)-ix(b)).slice(0,n).map(link).join('')+(l.length>n?`<span class="small muted"> +${l.length-n}</span>`:'');
+        const tog=new Set(F.together), u=F.uses.filter(p=>!tog.has(p)), ub=F.usedBy.filter(p=>!tog.has(p));
+        return `<div class="meta rv-deps">${u.length?`<span title="Changed files this one uses: their changes come first">Builds on</span>${by(u,6)}`:''}${F.together.length?`<span title="These changed files use each other">Goes with</span>${by(F.together,4)}`:''}${ub.length?`<span title="Changed files that use this one">Used by</span>${by(ub,6)}`:''}</div>`; }
       function fileView(path){ const R=rv(), F=R&&R.byPath.get(path);
         if(!F) return {l:R?rvNavHtml(null):'',c:'<p class="ex-empty">This file is not part of the loaded merge request.</p>',r:''};
         const s=seenF(F), i=R.files.indexOf(F), prev=R.files[i-1], next=R.files[i+1], nu=nextUnseen(F), d=F.path.slice(0,F.path.lastIndexOf('/')+1);
         const head=`<div class="ex-head rv-fhead"><div class="rv-ftitle"><h2>${pathHtml(F.path,null,{big:true})}</h2><div class="meta"><span>File ${i+1} of ${R.files.length}</span>${F.status!=='modified'?`<span class="ex-chip">${F.status==='added'?'new file':F.status==='deleted'?'deleted':'moved from '+esc(cut(F.old,60))}</span>`:''}${F.test?'<span class="ex-chip">test</span>':''}<span class="rv-a">+${F.add}</span><span class="rv-d">−${F.del}</span>${s==='stale'?'<span class="rv-stale">changed since you viewed it</span>':''}${!F.code?'<span>not analyzed (not Java, Kotlin, Python, C++, JavaScript or TypeScript)</span>':F.test?'<span>tests are not analyzed</span>':''}</div></div>
+          ${rvDepsHtml(F,R)}
           ${(()=>{ const n=F.methods.length+F.types.length; if(!n||sideTab()==='info') return '';   /* the side panel's Info lists them already */ const list=`<div class="meta rv-here">${n<=4?'<span>Changed here:</span>':''}${F.types.map(x=>{ const T=SQ.graph.types.get(x.id); return T?tLink(x.id,T.name)+tag(x.k):''; }).join('')}${F.methods.map(x=>mLink(mRef(x.id))).join('')}</div>`;
             return n<=4?list:`<details class="rv-chg"${ui.rvChgOpen?' open':''}><summary>Changed here: ${n} ${n===1?'type or method':'types and methods'}</summary>${list}</details>`; })()}
           <div class="rv-fbar">${SQ.bp?bpFileBar(F):''}<button class="btn${s==='yes'?' on':''}"${SQ.bp?' hidden':''} data-act="viewed" title="${ckTitle(s)} (v)">${s==='yes'?'✓ Viewed':'Mark viewed'}</button>${SQ.bp?'':s!=='yes'&&nu?`<button class="btn primary" data-act="viewednext" title="Mark this file viewed and open ${esc(nu.path)}">Viewed, next file →</button>`:s==='yes'&&nu?`<button class="btn primary" data-f="${esc(nu.path)}" title="${esc(nu.path)} (n)">Next unviewed →</button>`:''}<span class="sp"></span>
@@ -6055,6 +6158,9 @@ const SK=(()=>{
         else if(a==='pick') pickFolder();
         else if(a==='expand') expandAll(+$('#exDepth').value||3);
         else if(a==='collapse'){ EX.open.clear(); render(); }
+        else if(a==='tchg'){ ui.exTTab='code'; ui.exTChg=true; save(); render(); }
+        else if(a==='tchgT'||a==='tchgOff'){ ui.exTChg=a==='tchgOff'?false:ui.exTChg===false; save(); render(); }
+        else if(a==='rvOrder'){ ui.rvOrder=t.dataset.v; save(); render(); }
         else if(a==='viewed'||a==='viewednext'){ const F=rv()&&rv().byPath.get(EX.focus.id); if(!F) return; const was=seenF(F)==='yes';
           if(a==='viewed'){ toggleF(F); render(); } else { if(!was) toggleF(F); const n=nextUnseen(F); if(n) go({k:'f',id:n.path}); else { go({k:'rv',id:'rv'}); toast('Every file viewed: time for the verdict'); } } }
         else if(a==='whole'){ EX.whole=!EX.whole; render(); }
