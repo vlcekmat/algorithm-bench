@@ -548,12 +548,19 @@ mark.dx{background:color-mix(in srgb,var(--done) 42%,transparent);color:inherit;
 .rv-l.okable,.rv-l.okable .c{cursor:pointer}.rv-l.okable:hover:not(.okd){box-shadow:inset 3px 0 var(--done)}
 .ex-file>div.im{grid-template-columns:40px 1fr auto}.ex-file>div.im .ex-mo{opacity:.55}.ex-file>div.im:hover .ex-mo{opacity:1}.ex-implh{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap}.ex-implh .ex-t{font-weight:600}
 .ed-box{border:2px solid var(--accent);border-radius:10px;overflow:hidden;margin-top:12px;background:var(--surface)}.ed-bar,.ed-note,.ed-hd,.ed-ft,.ed-fh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ed-bar{padding:6px 10px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));border-bottom:1px solid var(--line)}.ed-bar .sp,.ed-note .sp,.ed-hd .sp,.ed-ft .sp,.ed-fh .sp{flex:1}
-.ed-wrap{display:grid;grid-template-columns:auto 1fr;font:12.5px/1.55 var(--f-mono);overflow:auto;max-height:none}.ed-ln{margin:0;padding:6px 8px 6px 10px;text-align:right;color:var(--muted);user-select:none;background:var(--surface-2);border-right:1px solid var(--line);font:inherit}
-.ed-ta{font:inherit;border:0;outline:none;resize:none;padding:6px 10px;background:var(--surface);color:var(--fg);tab-size:4;white-space:pre;overflow:hidden;min-height:3em;caret-color:var(--accent)}
+.ed-wrap{display:grid;grid-template-columns:auto minmax(0,1fr);font:13px/1.6 var(--f-mono);overflow:auto;min-height:min(340px,60vh);max-height:72vh;background:var(--surface);align-items:stretch}
+.ed-ln{margin:0;padding:10px 8px 10px 12px;text-align:right;color:var(--muted);user-select:none;background:var(--surface-2);border-right:1px solid var(--line);font:inherit}
+.ed-stack{display:grid;min-width:0;cursor:text}.ed-stack>*{grid-area:1/1;margin:0;padding:10px 14px 10px 12px;font:inherit;letter-spacing:0;tab-size:4;white-space:pre;border:0;min-width:100%;box-sizing:border-box}
+.ed-hl{pointer-events:none;color:var(--fg);background:transparent}
+.ed-ta{color:transparent;-webkit-text-fill-color:transparent;background:transparent;caret-color:var(--fg);resize:none;overflow:hidden;outline:none;width:100%;height:100%;min-height:min(320px,58vh)}
+.ed-ta::selection{background:color-mix(in srgb,var(--accent) 32%,transparent)}
+.ed-box.big{position:fixed;inset:3vh 3vw;z-index:70;margin:0;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.35)}.ed-box.big .ed-wrap{flex:1;max-height:none;min-height:0}
+.ed-shade{position:fixed;inset:0;z-index:69;background:rgba(0,0,0,.35);border:0;padding:0;cursor:default}
 .ed-note{margin-top:12px;padding:6px 10px;border:1px solid color-mix(in srgb,var(--cmp) 50%,var(--line));border-radius:8px;background:color-mix(in srgb,var(--cmp-soft) 60%,var(--surface))}.ed-note+.cw-bar,.ed-note+.ex-file{margin-top:6px}
 .ed-panel{margin:8px 12px 0;padding:8px 12px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--accent) 7%,var(--surface));display:flex;flex-direction:column;gap:10px}
 .ed-file{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}.ed-fh{padding:5px 10px;border-bottom:1px solid var(--line);background:var(--surface-2)}
 .ed-diff{font:12px/1.5 var(--f-mono);overflow:auto;max-height:340px}.ed-diff>div{white-space:pre;padding:0 10px}.ed-diff .add{background:var(--done-soft)}.ed-diff .del{background:var(--swap-soft);color:var(--swap)}.ed-diff .hh{color:var(--muted);background:var(--surface-2)}
+.rv-edit{padding:6px 10px 10px;border-top:1px solid var(--line);white-space:normal;font-family:var(--f-ui, inherit)}.rv-edit .ed-box,.rv-edit .ed-note{margin-top:4px}
 .btn.arm{background:var(--swap);border-color:var(--swap);color:#fff}
 .fk-list{display:flex;flex-wrap:wrap;gap:2px 12px;margin:4px 0 8px;flex:none}.fk-list .ex-t{font-size:12.5px}
 .dv-wrap{flex:none;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
@@ -4739,7 +4746,8 @@ const SK=(()=>{
       // EDITS: path -> { base: the text analyzed, hunks: [{ a, b, lines }] (lines a..b of base become lines; b = a - 1 inserts) }
       const EDITS=new Map(); EX.edits=EDITS;
       const hEnd=h=>Math.max(h.a,h.b), hOver=(h,a,b)=>h.a<=b&&hEnd(h)>=a;
-      const edBase=path=>(SQ.graph.sources.get(path)||'');
+      const edBase=path=>{ const g=SQ.graph&&SQ.graph.sources.get(path); if(g!=null) return g; const f=(SQ.dirAll||[]).find(x=>x.path===path); return f?f.text:''; };
+      const edHas=path=>!!path&&!!SQ.graph&&(SQ.graph.sources.has(path)||(SQ.dirAll||[]).some(x=>x.path===path));
       const edLive=path=>{ const X=EDITS.get(path); return X&&X.base===edBase(path)?X:null; };   // edits made on the text that is loaded now
       // the stretch a..b of a file as it is now: grown to whole edits it touches; its lines, which changed, what was removed before each
       function edSpan(path,a,b){ const X=edLive(path), H=X?X.hunks:[]; let A=a,B=b,more=true;
@@ -4778,7 +4786,7 @@ const SK=(()=>{
           out+=`@@ -${s0},${oc} +${s0+delta},${nc} @@\n`+body.join('\n')+'\n'; delta+=nc-oc; }
         return {text:out,add,del}; }
       // a code box's stretch: the editor, the edited text, or null (the box as it is)
-      function edBox(path,a,b){ if(!path||!SQ.graph.sources.has(path)) return null; const k=path+'|'+a+'|'+b;
+      function edBox(path,a,b){ if(!edHas(path)) return null; const k=path+'|'+a+'|'+b;
         if(EX.editing&&EX.editing.k===k) return edEditorHtml();
         const X=edLive(path); if(X&&X.hunks.some(h=>hOver(h,a,b))) return edViewHtml(path,a,b);
         return null; }
@@ -4790,16 +4798,19 @@ const SK=(()=>{
         S.lines.forEach((_,i)=>{ emit(i); rows.push(`<div class="${S.kinds[i]}"><span class="ln">${S.W0+i}</span><code>${(T[i]||[]).map(t=>t[2]?`<mark class="dx">${HL.span(t)}</mark>`:HL.span(t)).join('')}</code></div>`); });
         emit(S.lines.length);
         return `<div class="ed-note"><b>✎ Edited here</b><span class="small muted">not written to the files yet; calls are linked again once it is</span><span class="sp"></span><button class="btn" data-act="edUndo" data-path="${esc(path)}" data-ea="${S.A}" data-eb="${S.B}" title="Throw away the edits in this stretch">Undo this edit</button><button class="btn" data-act="edOpen">Review and write…</button></div><div class="ex-file ed-view"${edAttrs(path,a,b)}>${rows.join('')}</div>`; }
+      // the editor: the text, highlighted underneath a textarea whose own letters are invisible (only its caret and selection show)
+      const edHl=(text,path)=>{ const lg=self.HL?HL.langOf(path):''; return (lg&&HL.has(lg)?HL.lines(text,lg).map(T=>(T||[]).map(t=>HL.span(t)).join('')).join('\n'):esc(text))+'\n'; };
       function edEditorHtml(){ const E=EX.editing, n=E.text.split('\n').length;
-        return `<div class="ed-box"><div class="ed-bar"><b>✎ Editing</b><span class="small muted">${esc(E.path)} · plain text · nothing is written until you review and write</span><span class="sp"></span><button class="btn primary" data-act="edKeep" title="Keep this change (⌘ / Ctrl S)">Keep</button><button class="btn" data-act="edCancel" title="Throw this edit away (Esc)">Cancel</button></div>
-          <div class="ed-wrap"><pre class="ed-ln" aria-hidden="true">${Array.from({length:n},(_,i)=>E.W0+i).join('\n')}</pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" wrap="off" rows="${n+1}" aria-label="The code of ${esc(E.path)}">${esc(E.text)}</textarea></div></div>`; }
+        return `<div class="ed-box${E.big?' big':''}"><div class="ed-bar"><b>✎ Editing</b><span class="small muted">${esc(E.path)} · lines ${E.W0}–${E.W0+n-1} · ${SQ.dirHandle?'Save to file writes it now; Keep collects it with the others':'nothing is written until you review and write'}</span><span class="sp"></span>
+          <button class="btn" data-act="edBig" aria-pressed="${!!E.big}" title="${E.big?'Back into the page':'Edit in most of the window'}">${E.big?'⤡ Smaller':'⤢ Full window'}</button>${SQ.dirHandle?`<button class="btn primary" data-act="edSave" title="Write this change into ${esc(E.path.split('/').pop())} now, then read the project again (⌘ / Ctrl Enter)">Save to file</button>`:''}<button class="btn${SQ.dirHandle?'':' primary'}" data-act="edKeep" title="Keep this change with the others, to write or copy as a patch later (⌘ / Ctrl S)">Keep</button><button class="btn" data-act="edCancel" title="Throw this edit away (Esc twice)">Cancel</button></div>
+          <div class="ed-wrap"><pre class="ed-ln" aria-hidden="true">${Array.from({length:n},(_,i)=>E.W0+i).join('\n')}</pre><div class="ed-stack"><pre class="ed-hl" aria-hidden="true">${edHl(E.text,E.path)}</pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" wrap="off" rows="1" aria-label="The code of ${esc(E.path)}">${esc(E.text)}</textarea></div></div></div>${E.big?'<button class="ed-shade" data-act="edBig" tabindex="-1" aria-label="Back into the page"></button>':''}`; }
       function edStart(box){ const path=box.dataset.ep, a=+box.dataset.ea, b=+box.dataset.eb;
         if(EX.editing&&EX.editing.text!==EX.editing.orig){ toast('Keep or cancel the edit that is open first'); go(EX.editing.at); return; }
         const S=edSpan(path,a,b), t=S.lines.join('\n'); EX.editing={k:path+'|'+a+'|'+b,path,A:S.A,B:S.B,W0:S.W0,orig:t,text:t,s0:0,s1:0,focus:true,at:EX.focus}; render(); }
-      function edKeep(){ const E=EX.editing; if(!E) return; const base=edBase(E.path); let X=edLive(E.path); if(!X){ X={base,hunks:[]}; EDITS.set(E.path,X); }
+      function edKeep(quiet){ const E=EX.editing; if(!E) return; const base=edBase(E.path); let X=edLive(E.path); if(!X){ X={base,hunks:[]}; EDITS.set(E.path,X); }
         X.hunks=X.hunks.filter(h=>!hOver(h,E.A,E.B)); const nl=E.text.split('\n'), bl=base.split(/\r?\n/).slice(E.A-1,E.B);
         if(!(nl.length===bl.length&&nl.every((x,i)=>x===bl[i]))) X.hunks.push({a:E.A,b:E.B,lines:nl});
-        if(!X.hunks.length) EDITS.delete(E.path); EX.editing=null; render(); toast(EDITS.size?`Kept. ${pl(EDITS.size,'file')} changed, not written yet: Review and write at the top`:'No change left'); }
+        if(!X.hunks.length) EDITS.delete(E.path); EX.editing=null; if(quiet) return EDITS.has(E.path); render(); toast(EDITS.size?`Kept. ${pl(EDITS.size,'file')} changed, not written yet: Review and write at the top`:'No change left'); }
       function edCancel(){ EX.editing=null; render(); }
       // the strip at the top: what is changed, the diff of each file, write / patch
       function edPanelHtml(){ for(const [p,X] of EDITS) if(X.base!==edBase(p)) X.stale=true;
@@ -4817,23 +4828,34 @@ const SK=(()=>{
         return `<div class="ed-panel open">${bar}${per}<div class="ed-ft"><p class="small muted" style="margin:0">${how}</p><span class="sp"></span>
           ${canWrite?`<button class="btn primary${EX.edArm?' arm':''}" data-act="edWrite">${EX.edArm?`Click again to write ${pl(live.length,'file')}`:`Write ${pl(live.length,'file')}`}</button>`:''}
           <button class="btn" data-act="edCopy" title="A unified diff for git apply">Copy patch</button><button class="btn" data-act="edSave">Download patch</button><button class="btn" data-act="edDiscard">${EX.edDiscArm?'Click again to discard all':'Discard all'}</button></div></div>`; }
-      async function edWrite(){ const h=SQ.dirHandle; if(!h){ toast('The browser cannot write to this project: use the patch'); return; }
-        if(!EX.edArm){ EX.edArm=true; render(); setTimeout(()=>{ if(EX.edArm){ EX.edArm=false; render(); } },6000); return; }
+      async function edWrite(only){ const h=SQ.dirHandle; if(!h){ toast('The browser cannot write to this project: use the patch'); return; }
+        if(!only&&!EX.edArm){ EX.edArm=true; render(); setTimeout(()=>{ if(EX.edArm){ EX.edArm=false; render(); } },6000); return; }
         EX.edArm=false; if(!await fsAllowed(h,'readwrite')){ toast('Writing to the folder was not allowed: use the patch instead'); render(); return; }
-        const done=[], moved=[], failed=[];
-        for(const [p,X] of [...EDITS]){ if(X.stale){ moved.push(p); continue; }
+        const done=[], moved=[], failed=[], mine=new Map();
+        for(const [p,X] of [...EDITS]){ if(only&&p!==only) continue; if(X.stale){ moved.push(p); continue; }
           try{ const parts=p.split('/'); let d=h; for(const x of parts.slice(0,-1)) d=await d.getDirectoryHandle(x); const fh=await d.getFileHandle(parts[parts.length-1]);
             const now=await (await fh.getFile()).text(); if(now!==X.base){ X.stale=true; moved.push(p); continue; }
-            const w=await fh.createWritable(); await w.write(edText(p)); await w.close(); done.push(p); }
+            const nt=edText(p), w=await fh.createWritable(); await w.write(nt); await w.close(); done.push(p);
+            if(EX.M&&EX.M.lineOps){ const nl=nt.split(/\r?\n/), T=new Map(); for(const o of EX.M.lineOps(X.base.split(/\r?\n/),nl)) if(o.t==='+'&&nl[o.n-1].trim()){ const t=nl[o.n-1].trim(); T.set(t,(T.get(t)||0)+1); } mine.set(p,T); } }
           catch(e){ failed.push(p); } }
         for(const p of done) EDITS.delete(p); if(!EDITS.size) EX.edOpen=false;
         toast([done.length?`Wrote ${pl(done.length,'file')}`:'',moved.length?`${pl(moved.length,'file')} changed on disk since loading, not written: ${moved.map(p=>p.split('/').pop()).join(', ')}`:'',failed.length?`could not write ${failed.join(', ')}`:''].filter(Boolean).join(' · ')||'Nothing to write');
-        if(done.length) await SQ.reloadFolder(); render(); }
+        if(done.length){ const at=EX.focus; await SQ.reloadFolder(); if(at) EX.focus=at; edMine(mine); } render(); }
+      // lines you typed yourself need no ticking in the review of Claude's code
+      function edMine(mine){ if(!SQ.bp||!mine.size||typeof bpLines!=='function') return; const R=rv(); if(!R||!R.files) return; const xs=[];
+        for(const F of R.files){ const T=mine.get(F.src||F.path)||mine.get(F.path); if(!T) continue; const text=new Map(); for(const h of F.hunks) for(const l of h.lines) if(l.t==='+') text.set(l.n,l.s.trim());
+          for(const x of bpLines(F)){ const t=text.get(x.n), c=T.get(t); if(c){ xs.push(x); T.set(t,c-1); } } }
+        if(xs.length) setOk(xs,true); }
+      async function edSave(){ const E=EX.editing; if(!E) return; const p=E.path; if(!edKeep(true)){ render(); toast('No change to save'); return; } await edWrite(p); }
       view.addEventListener('input',e=>{ if(!e.target.matches||!e.target.matches('.ed-ta')||!EX.editing) return; const t=e.target; EX.editing.text=t.value; EX.editing.s0=t.selectionStart; EX.editing.s1=t.selectionEnd;
-        const n=t.value.split('\n').length; t.rows=n+1; const g=t.parentElement.querySelector('.ed-ln'); if(g&&g.childNodes.length!==n) g.textContent=Array.from({length:n},(_,i)=>EX.editing.W0+i).join('\n'); });
+        const box=t.closest('.ed-box'), n=t.value.split('\n').length, g=box.querySelector('.ed-ln'), hl=box.querySelector('.ed-hl');
+        if(g&&g.textContent.split('\n').length!==n) g.textContent=Array.from({length:n},(_,i)=>EX.editing.W0+i).join('\n');
+        hl.textContent=t.value+'\n';   // plain at once, so the letters line up while typing; colours on the next frame
+        cancelAnimationFrame(EX.edRaf); EX.edRaf=requestAnimationFrame(()=>{ if(EX.editing&&hl.isConnected) hl.innerHTML=edHl(t.value,EX.editing.path); }); });
       view.addEventListener('select',e=>{ if(e.target.matches&&e.target.matches('.ed-ta')&&EX.editing){ EX.editing.s0=e.target.selectionStart; EX.editing.s1=e.target.selectionEnd; } },true);
       view.addEventListener('keydown',e=>{ const t=e.target; if(!t.matches||!t.matches('.ed-ta')||!EX.editing) return;
         if((e.metaKey||e.ctrlKey)&&(e.key==='s'||e.key==='S')){ e.preventDefault(); e.stopPropagation(); edKeep(); return; }
+        if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); if(SQ.dirHandle) edSave(); else edKeep(); return; }
         if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); if(EX.editing.text!==EX.editing.orig&&!EX.edEscArm){ EX.edEscArm=true; toast('Esc again throws this edit away (⌘ / Ctrl S keeps it)'); setTimeout(()=>{ EX.edEscArm=false; },3000); return; } EX.edEscArm=false; edCancel(); return; }
         if(e.key==='Tab'&&!e.metaKey&&!e.ctrlKey&&!e.altKey){ e.preventDefault(); e.stopPropagation(); const unit=/^\t/m.test(edBase(EX.editing.path))?'\t':'    ', a=t.selectionStart, b=t.selectionEnd, v=t.value;
           if(a===b&&!e.shiftKey){ t.setRangeText(unit,a,b,'end'); }
@@ -5847,15 +5869,19 @@ const SK=(()=>{
           if(srcL&&(EX.whole||EX.exp.has(F.path+'|'+key)||(hlN>=from&&hlN<=to))) ctx(from,to,shift);
           else rows.push(`<button class="rv-gap" ${srcL?`data-gap="${esc(F.path+'|'+key)}" title="Show these lines"`:'disabled'}>${srcL?'⋯ Show ':'⋯ '}${pl(to-from+1,'unchanged line')}</button>`); };
         let lastN=0, lastO=0;
+        const eP=SQ.dirHandle||SQ.bp?(F.src&&edHas(F.src)?F.src:edHas(F.path)?F.path:null):null;
         F.hunks.forEach((h,hi)=>{
           gap(lastN+1,h.newStart-1,h.oldStart-h.newStart,'h'+hi);
+          const ns=h.lines.filter(l=>l.t!=='-').map(l=>l.n), eA=ns.length?ns[0]:Math.max(1,h.newStart), eB=ns.length?ns[ns.length-1]:Math.max(1,h.newStart), eBox=eP&&F.status!=='deleted'?edBox(eP,eA,eB):null;
+          const eBtn=eP&&F.status!=='deleted'&&!eBox?`<button class="rv-hside" data-act="edHunk" data-ep="${esc(eP)}" data-ea="${eA}" data-eb="${eB}" title="Edit these lines of ${esc(eP.split('/').pop())} (lines ${eA}–${eB})">✎ Edit</button>`:'';
           const fc=h.lines.find(l=>l.t!==' ')||h.lines[0], m=F.src&&fc?EX.M.methodAt(g,F.src,fc.n):null;
-          rows.push(`<div class="rv-hh">${m?`<span>in</span>${mLink(mRef(m.id))}<button class="rv-hside${EX.sideM===m.id&&sideTab()!=='info'?' on':''}" data-sidem="${esc(m.id)}" title="Draw this method in the side panel: sequence, flowchart, classes">◧ Diagrams</button>`:''}<span class="sp"></span>${SQ.bp?bpHunkBtn(F,h):''}<span class="small muted">@@ −${h.oldStart} +${h.newStart} @@</span></div>`);
+          rows.push(`<div class="rv-hh">${m?`<span>in</span>${mLink(mRef(m.id))}<button class="rv-hside${EX.sideM===m.id&&sideTab()!=='info'?' on':''}" data-sidem="${esc(m.id)}" title="Draw this method in the side panel: sequence, flowchart, classes">◧ Diagrams</button>`:''}<span class="sp"></span>${eBtn}${SQ.bp&&!eBox?bpHunkBtn(F,h):''}<span class="small muted">@@ −${h.oldStart} +${h.newStart} @@</span></div>`);
           const nl=h.lines.filter(l=>l.t!=='-'), ol=h.lines.filter(l=>l.t!=='+'), NT=toks(nl.map(l=>l.s)), OT=toks(ol.map(l=>l.s)); let ni=0, oi=0;
           // the words that changed, removed line against the added line it became
           const wr=new Map(); for(let i=0;i<h.lines.length;){ if(h.lines[i].t===' '){ i++; continue; } let j=i; while(j<h.lines.length&&h.lines[j].t!==' ') j++;
             const B=h.lines.slice(i,j), mi=B.filter(l=>l.t==='-'), pi=B.filter(l=>l.t==='+');
             if(mi.length&&pi.length){ const P=pairLines(mi.map(l=>l.s),pi.map(l=>l.s)); mi.forEach((l,k)=>P.a[k]&&wr.set(l,P.a[k])); pi.forEach((l,k)=>P.b[k]&&wr.set(l,P.b[k])); } i=j; }
+          if(eBox){ rows.push(`<div class="rv-edit" contenteditable="false">${eBox}</div>`); for(const l of h.lines){ if(l.t!=='+') lastO=l.o??lastO; if(l.t!=='-') lastN=l.n; } return; }
           for(const l of h.lines){
             if(l.t==='-'){ row('del',l.o,null,'−',marked(OT[oi++]||[],wr.get(l)),l.s); lastO=l.o; }
             else if(l.t==='+'){ row('add',null,l.n,'+',linkToks(markToks(NT[ni++]||[],wr.get(l)),callsAt.get(l.n),F.src,ownerAt(F.src,l.n)),l.s); lastN=l.n; }
@@ -6387,6 +6413,9 @@ const SK=(()=>{
         else if(a==='tchgT'||a==='tchgOff'){ ui.exTChg=a==='tchgOff'?false:ui.exTChg===false; save(); render(); }
         else if(a==='exside'){ exSide(); }
         else if(a==='edKeep') edKeep();
+        else if(a==='edSave') edSave();
+        else if(a==='edBig'){ if(EX.editing){ const ta=view.querySelector('.ed-ta'); if(ta){ EX.editing.s0=ta.selectionStart; EX.editing.s1=ta.selectionEnd; } EX.editing.big=!EX.editing.big; EX.editing.focus=true; render(); } }
+        else if(a==='edHunk'){ edStart({dataset:{ep:t.dataset.ep,ea:t.dataset.ea,eb:t.dataset.eb}}); }
         else if(a==='edCancel') edCancel();
         else if(a==='edOpen'){ EX.edOpen=!EX.edOpen; render(); if(EX.edOpen) view.querySelector('.ed-panel')?.scrollIntoView({block:'nearest'}); }
         else if(a==='edGoOpen'){ if(EX.editing) go(EX.editing.at); }
