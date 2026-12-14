@@ -541,6 +541,9 @@ mark.dx{background:color-mix(in srgb,var(--done) 42%,transparent);color:inherit;
 .ex-mdiff{font:12px var(--f-mono);border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:auto;padding:4px 0;min-width:0}.ex-mdiff>div{display:grid;grid-template-columns:34px 14px 1fr;gap:6px;padding:0 8px;white-space:pre}
 .ex-mdiff .ln{color:var(--muted);text-align:right;user-select:none}.ex-mdiff .g{color:var(--muted);user-select:none}
 .ex-mdiff>div.added{background:var(--done-soft)}.ex-mdiff>div.changed{background:var(--cmp-soft)}.ex-mdiff>div.rm{background:var(--swap-soft);color:var(--swap)}.ex-chgsec>div{min-width:0}
+.cw-box[contenteditable="true"]{caret-color:var(--accent);outline:none}.cw-box[contenteditable="true"]:focus{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 40%,transparent)}
+.cw-box[contenteditable="true"] .c,.cw-box[contenteditable="true"] code{cursor:text}.cw-box[contenteditable="true"] .ex-cl{cursor:pointer}
+.rv-l.okable,.rv-l.okable .c{cursor:pointer}.rv-l.okable:hover:not(.okd){box-shadow:inset 3px 0 var(--done)}
 .fk-list{display:flex;flex-wrap:wrap;gap:2px 12px;margin:4px 0 8px;flex:none}.fk-list .ex-t{font-size:12.5px}
 .dv-wrap{flex:none;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 table.dv{border-collapse:separate;border-spacing:0;font:12px var(--f-ui)}.dv th,.dv td{border-bottom:1px solid var(--line);border-right:1px solid color-mix(in srgb,var(--line) 55%,transparent);padding:0}
@@ -4894,6 +4897,12 @@ const SK=(()=>{
           b.before(bar); if(EX.cwMax===k&&!maxed) maxed=b; });
         // a box that fills the space left must not shrink to a sliver: at least all of it, or half the window
         view.querySelectorAll('.ex-code.cw-box,.ex-file.cw-box').forEach(b=>{ b.style.minHeight=''; if(!b.classList.contains('cw-tall')) b.style.minHeight=Math.round(Math.min(b.scrollHeight+2,innerHeight*.5))+'px'; });
+        // Expand only where lines are hidden behind the box's own scrolling
+        view.querySelectorAll('.cw-box:not(.fg)').forEach(b=>{ const t=b.previousElementSibling&&b.previousElementSibling.querySelector('[data-cw-act="tall"]'); if(t&&!b.classList.contains('cw-tall')) t.hidden=b.scrollHeight<=b.clientHeight+2; });
+        // the code reads like an editor: a caret, selection, word jumps; nothing can be typed
+        view.querySelectorAll('.cw-box:not(.fg)').forEach(b=>{ if(b.isContentEditable) return;
+          for(const [k,v] of [['contenteditable','true'],['spellcheck','false'],['inputmode','none'],['autocapitalize','off'],['autocorrect','off'],['translate','no'],['role','textbox'],['aria-readonly','true'],['aria-multiline','true'],['aria-label','Code (read only): move with the arrow keys, Enter opens what is under the caret, Esc leaves']]) b.setAttribute(k,v);
+          b.querySelectorAll(CARET_OFF).forEach(x=>x.setAttribute('contenteditable','false')); });
         if(EX.cwMax&&!maxed) cwClose(); else if(maxed) cwMaxOn(maxed); }
       function cwMaxOn(b){ const bar=b.previousElementSibling; b.classList.add('cw-max'); bar.classList.add('cw-max');
         const mb=bar.querySelector('[data-cw-act="max"]'); mb.textContent='⤡ Close'; mb.setAttribute('aria-pressed','true'); mb.title='Back to the page (Esc)';
@@ -4906,7 +4915,7 @@ const SK=(()=>{
       // a copy of the box in its own window, with the page's styles and theme (a snapshot: clicks do nothing there)
       function cwPop(b){ const w=window.open('','_blank','popup,width=1100,height=820'); if(!w){ toast('The browser blocked the window: allow pop-ups for this page'); return; }
         const css=[...document.querySelectorAll('link[rel="stylesheet"]')].map(l=>`<link rel="stylesheet" href="${esc(new URL(l.getAttribute('href'),location.href).href)}">`).join('')+[...document.querySelectorAll('style')].map(x=>x.outerHTML).join('');
-        const c=b.cloneNode(true); c.classList.remove('cw-max','cw-tall'); c.querySelectorAll('.rv-ckb,.rv-plus,[data-cw-act]').forEach(x=>x.remove());
+        const c=b.cloneNode(true); c.classList.remove('cw-max','cw-tall'); for(const a of ['contenteditable','role','aria-readonly','aria-multiline','inputmode']) c.removeAttribute(a); c.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable')); c.querySelectorAll('.rv-ckb,.rv-plus,[data-cw-act]').forEach(x=>x.remove());
         c.querySelectorAll('button').forEach(x=>{ const sp=document.createElement('span'); sp.className=x.className; sp.innerHTML=x.innerHTML; x.replaceWith(sp); });   // links do nothing in the copy: plain text in their colour
         const th=document.documentElement.dataset.theme||'';
         w.document.open(); w.document.write(`<!doctype html><html${th?` data-theme="${esc(th)}"`:''}><head><meta charset="utf-8"><title>${esc(cwTitle())}</title>${css}<style>html,body{height:100%;margin:0;background:var(--bg)}body{display:flex;flex-direction:column;padding:10px 14px;box-sizing:border-box;gap:8px;color:var(--fg);font-family:var(--f-ui)}.cw-ph{font:600 13px var(--f-ui);display:flex;gap:10px;align-items:baseline}.cw-ph span{color:var(--muted);font-weight:400;font-size:12px}.cw-box{flex:1;min-height:0;overflow:auto!important;max-height:none!important;font-size:13.5px}</style></head><body><div class="cw-ph">${esc(cwTitle())}<span>a copy from Algorithm Bench, ${new Date().toLocaleTimeString()}</span></div>${c.outerHTML}</body></html>`); w.document.close(); }
@@ -5684,7 +5693,7 @@ const SK=(()=>{
         const row=(cls,o,n,sign,html,code)=>{ const k=n!=null?'n:'+n:'o:'+o; EX.codeAt.set(F.path+'|'+k,code);
           const bx=SQ.bp&&cls==='add'?bpLine(F,n):null, ok=bx&&okL(bx);
           if(bx) sign=`<button class="rv-ok${ok?' on':''}" data-okl="${n}" title="${ok?'Understood (click to undo)':'Click when you understand this line (u)'}" aria-label="${ok?'Understood':'Not understood yet'}">${ok?'✓':'○'}</button>`;
-          rows.push(`<div class="rv-l ${cls}${ok?' okd':''}${EX.hl===k?' hl':''}" data-rk="${k}"><span class="o">${o??''}</span><span class="n">${n??''}</span><button class="rv-plus" data-note="${k}" data-np="${esc(F.path)}" title="Add a note on this line (c)" aria-label="Add a note on this line">+</button><span class="g">${sign}</span><span class="c">${html}</span></div>`+afterLine(F,k)); };
+          rows.push(`<div class="rv-l ${cls}${ok?' okd':''}${bx?' okable':''}${EX.hl===k?' hl':''}" data-rk="${k}"${bx?` title="${ok?'Understood: click to undo':'Click when you understand this line (u)'}"`:''}><span class="o">${o??''}</span><span class="n">${n??''}</span><button class="rv-plus" data-note="${k}" data-np="${esc(F.path)}" title="Add a note on this line (c)" aria-label="Add a note on this line">+</button><span class="g">${sign}</span><span class="c">${html}</span></div>`+afterLine(F,k)); };
         const ctx=(from,to,shift)=>{ const T=toks(srcL.slice(from-1,to)); for(let n=from;n<=to;n++) row('ctx',n+shift,n,'',linkToks(T[n-from]||[],callsAt.get(n),F.src,ownerAt(F.src,n)),srcL[n-1]); };
         const hlN=typeof EX.hl==='string'&&EX.hl.startsWith('n:')?+EX.hl.slice(2):0;
         const gap=(from,to,shift,key)=>{ if(srcL) to=Math.min(to,srcL.length); if(to<from) return;
@@ -5885,6 +5894,8 @@ const SK=(()=>{
         if(D.verdict){ const st=rvSt(); st.verdict=st.verdict===D.verdict?'':D.verdict; rvSave(); render(); return true; }
         if(D.mtab||D.mline){ go({k:'m',id:D.m,tab:D.mtab||'code',line:D.mline?+D.mline:null}); return true; }
         if(b.classList.contains('rv-l')){ if(e.target.closest('button,a')) return false; const k=b.dataset.rk; EX.hl=k; view.querySelectorAll('.rv-l.hl').forEach(x=>x.classList.remove('hl')); b.classList.add('hl');
+          // Claude's code: a click on a line ticks it understood (again: not understood); not when the click selected text
+          if(SQ.bp&&e.detail===1&&k.startsWith('n:')&&getSelection().isCollapsed){ const F0=curF(), x=F0&&bpLine(F0,+k.slice(2)); if(x){ setOk([x],!okL(x)); render(); return true; } }
           // the side panel follows the method of the line you click
           const F=EX.focus&&EX.focus.k==='f'&&rv().byPath.get(EX.focus.id), n=k.startsWith('n:')?+k.slice(2):null, m=F&&F.src&&n?EX.M.methodAt(SQ.graph,F.src,n):null;
           if(m&&m.id!==fileSideM(F)&&sideTab()!=='info'){ EX.sideM=m.id; render(); } else if(m) EX.sideM=m.id;
@@ -5969,7 +5980,7 @@ const SK=(()=>{
       const KBROW='[data-fl],[data-tl],[data-rk],[data-cl],[data-uhit]';
       const KB={el:null,on:false,page:null,mem:new Map()};
       const kbPage=()=>EX.focus?EX.focus.k+':'+EX.focus.id:'home';
-      const kbTyping=t=>t&&(['INPUT','TEXTAREA','SELECT'].includes(t.tagName)||t.isContentEditable);
+      const kbTyping=t=>t&&(['INPUT','TEXTAREA','SELECT'].includes(t.tagName)||t.isContentEditable&&!(t.closest&&t.closest('.cw-box[contenteditable="true"]')));
       // built once per page state: any change to the page (a render, a folded section opened) makes it build again
       let kbCache=null, kbSigs=null; new MutationObserver(()=>{ kbCache=null; kbSigs=null; }).observe(view,{childList:true,subtree:true,attributes:true,attributeFilter:['open','hidden']});
       function kbList(){ if(kbCache) return kbCache; const out=[];
@@ -5979,9 +5990,11 @@ const SK=(()=>{
           out.push(el); }
         return kbCache=out; }
       const kbSig=el=>{ const d=el.dataset||{}; return el.tagName+'|'+Object.keys(d).filter(k=>k!=='u').sort().map(k=>k+'='+d[k]).join('&')+'|'+(el.textContent||'').trim().slice(0,40); };
-      function kbShow(el,{scroll=true,focus=true}={}){
+      function kbShow(el,{scroll=true,focus=true,caret=true}={}){
         view.querySelectorAll('.kb').forEach(x=>x.classList.remove('kb'));
         KB.el=el; KB.page=kbPage(); if(!el) return;
+        if(caret&&focus&&cRow(el)===el&&!kbTyping(document.activeElement)){ KB.on=true;
+          const k=cKey(el); caretAt(el,CARET&&k&&CARET.key===k?CARET.off:0); if(scroll) el.scrollIntoView({block:'nearest',inline:'nearest'}); return; }
         el.classList.add('kb'); KB.on=true;
         if(el.matches('[data-uhit]')&&EX.focus&&EX.focus.k==='u'){ const F=UF(); if(F.sel!==+el.dataset.uhit){ F.sel=+el.dataset.uhit; render(); return; } }
         const L=kbList(), sg=kbSig(el); if(!kbSigs){ kbSigs=new Map(); for(const x of L){ const k=kbSig(x); if(!kbSigs.has(k)) kbSigs.set(k,[]); kbSigs.get(k).push(x); } }
@@ -5990,6 +6003,54 @@ const SK=(()=>{
         if(scroll) el.scrollIntoView({block:'nearest',inline:'nearest'});
         el.dispatchEvent(new MouseEvent('mouseover',{bubbles:true})); }   // what hover shows (lit-up neighbours, fields a method touches) shows for the cursor too
       function kbClear(){ view.querySelectorAll('.kb').forEach(x=>x.classList.remove('kb')); KB.el=null; KB.on=false; }
+      // ---- the caret in code: a code box is read-only text with the browser's own caret (arrows, Home / End, ⌥ or Ctrl word jumps,
+      // Shift to select, copy); the caret's line is the highlighted line, so the keys that act on "the line" act on it ----
+      const CARET_OFF='.n,.ln,.o,.g,.rv-plus,.rv-ok,.ex-mo,.rv-hh,.rv-gap,.ex-gap,.rv-under,.rv-thr,.rv-note,.rv-ned,.rv-fthr';
+      const CROW='.l,.rv-l,.ex-file>div,.ex-code>div';
+      let CARET=null, CDIR=0, CSNAP=0;   // CARET { kind, key, off }: where the caret was, to put it back after a render; CDIR: which way the last key moved it
+      const cBox=el=>el&&el.closest?el.closest('.cw-box[contenteditable="true"]'):null;
+      const cRow=el=>{ const r=el&&el.closest?el.closest(CROW):null; return r&&cBox(r)?r:null; };
+      const cKey=r=>{ const d=r.dataset; return d.cl!=null?'cl='+d.cl:d.tl!=null?'tl='+d.tl:d.fl!=null?'fl='+d.fl:d.rk!=null?'rk='+d.rk:null; };
+      const cCode=r=>r.querySelector(':scope>.c,:scope>code')||r;
+      const cOff=(r,node,o)=>{ const c=cCode(r); if(!c.contains(node)) return 0; const R=document.createRange(); R.setStart(c,0); try{ R.setEnd(node,o); }catch{ return 0; } return R.toString().length; };
+      function caretAt(r,off){ const b=cBox(r); if(!b) return; b.focus({preventScroll:true});
+        const c=cCode(r), w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('[contenteditable="false"]')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+        let n, left=Math.max(0,off||0), last=null; const R=document.createRange();
+        while((n=w.nextNode())){ last=n; if(left<=n.length){ R.setStart(n,left); break; } left-=n.length; }
+        if(!R.startContainer||R.startContainer===document) { if(last) R.setStart(last,last.length); else R.setStart(c,0); }
+        R.collapse(true); const S=getSelection(); S.removeAllRanges(); S.addRange(R); }
+      // the caret moved: remember it, light up its line, make it the keyboard cursor's line
+      document.addEventListener('selectionchange',()=>{ const S=getSelection(); if(!S.rangeCount) return; const n=S.focusNode, el=n&&(n.nodeType===3?n.parentElement:n);
+        const b=cBox(el); if(!b||!view.contains(b)||document.activeElement!==b) return; const r=cRow(el); if(!r) return; const k=cKey(r);
+        // a caret beside the code (on the line number, between two lines): into the code, on along the way it was going
+        if(S.isCollapsed){ const c=cCode(r), R=document.createRange(); R.selectNodeContents(c); let cmp=0; try{ cmp=R.comparePoint(S.focusNode,S.focusOffset); }catch{}
+          if(!cmp&&!el.closest('[contenteditable="false"]')) CSNAP=0;
+          else if(CSNAP++<3){ const rows=cRows(b), i=rows.indexOf(r);
+            if(cmp<0&&CDIR<0&&i>0) caretAt(rows[i-1],1e9); else if(cmp>0&&CDIR>0&&i<rows.length-1) caretAt(rows[i+1],0); else caretAt(r,cmp>0?1e9:0); return; } }
+        CARET={kind:cwKind(b),key:k,off:cOff(r,S.focusNode,S.focusOffset)};
+        if(k&&!r.classList.contains('hl')){ const d=r.dataset; EX.hl=d.rk!=null?d.rk:+(d.cl??d.tl??d.fl); view.querySelectorAll('.cw-box .hl').forEach(x=>x.classList.remove('hl')); r.classList.add('hl'); }
+        view.querySelectorAll('.kb').forEach(x=>x.classList.remove('kb')); KB.el=r; KB.on=true; KB.page=kbPage(); });
+      const cRows=b=>[...b.querySelectorAll(CROW)].filter(x=>cRow(x)===x&&!x.matches(CARET_OFF)&&x.getClientRects().length);
+      view.addEventListener('mousedown',()=>{ CDIR=0; },true);
+      // nothing can be typed, pasted, dropped or cut into the code
+      view.addEventListener('beforeinput',e=>{ if(cBox(e.target)&&!e.target.closest('textarea,input')) e.preventDefault(); });
+      // keys in code: true when handled (moving keys are left to the browser)
+      function caretKey(e,b){ const S=getSelection(), n=S.focusNode, r=cRow(n&&(n.nodeType===3?n.parentElement:n)), k=e.key, mod=e.metaKey||e.ctrlKey||e.altKey;
+        if(!r) return false;
+        const rows=cRows(b); CDIR=/^(ArrowLeft|ArrowUp|Home|PageUp|h|k)$/.test(k)?-1:/^(ArrowRight|ArrowDown|End|PageDown|j|l)$/.test(k)?1:CDIR;
+        // out of the code: the keyboard ring on what is next (a line of the box itself only shows the ring: focusing it would focus the box again)
+        const out=el=>{ S.removeAllRanges(); b.blur(); kbShow(el||r,{caret:false,focus:!!el&&!b.contains(el)}); };
+        const leave=dir=>{ e.preventDefault(); out(kbNear(b,dir,kbList().filter(x=>!b.contains(x)))); };
+        if((k==='ArrowUp'&&!e.shiftKey&&!mod&&rows[0]===r)||(k==='ArrowDown'&&!e.shiftKey&&!mod&&rows[rows.length-1]===r)){ leave(k==='ArrowUp'?'up':'down'); return true; }
+        if(/^(Arrow(Up|Down|Left|Right)|Home|End|PageUp|PageDown)$/.test(k)) return true;   // the browser moves the caret
+        if(!mod&&/^[hjkl]$/.test(k)){ e.preventDefault(); S.modify(e.shiftKey?'extend':'move',{h:'backward',l:'forward',j:'forward',k:'backward'}[k],k==='h'||k==='l'?'character':'line'); return true; }
+        if(k==='Escape'){ e.preventDefault(); out(null); return true; }
+        if(k==='Tab'){ e.preventDefault(); const L=kbList(); const after=L.filter(x=>!b.contains(x)&&(b.compareDocumentPosition(x)&(e.shiftKey?Node.DOCUMENT_POSITION_PRECEDING:Node.DOCUMENT_POSITION_FOLLOWING)));
+          out(e.shiftKey?after[after.length-1]:after[0]); return true; }
+        if(k==='Enter'){ e.preventDefault(); const at=n&&(n.nodeType===3?n.parentElement:n), link=at&&at.closest('.ex-cl,[data-m],[data-t],[data-usage]');
+          if(link&&r.contains(link)&&!e.shiftKey){ link.click(); return true; } kbOpen(r,e.shiftKey); return true; }
+        if(k==='Backspace'||k==='Delete'){ e.preventDefault(); return true; }
+        return false; }
       // where the cursor starts on a page: where it was last time, else the first thing below the page's header
       function kbFind(L){ const m=KB.mem.get(kbPage());
         if(m){ const same=L.filter(x=>kbSig(x)===m.sg); if(same.length) return same[Math.min(Math.max(0,m.idx),same.length-1)]; }
@@ -6025,7 +6086,7 @@ const SK=(()=>{
         d=document.createElement('div'); d.id='kbHelp'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','Keyboard keys in Explore');
         const K=(k,t)=>`<kbd>${k}</kbd><span>${t}</span>`;
         d.innerHTML=`<div class="kbh-card"><h3>Explore from the keyboard</h3><div class="kbh-cols">
-          <div class="kbh-sec"><h4>Move</h4><div class="kbh-grid">${K('← ↑ → ↓','the cursor to the nearest thing that way (or h j k l)')}${K('Tab / Shift Tab','next / previous in reading order')}${K('Enter','open it (a line of code: what it calls)')}${K('Shift Enter','a line of code: the method it is in')}${K('Esc','hide the cursor')}</div></div>
+          <div class="kbh-sec"><h4>Move</h4><div class="kbh-grid">${K('← ↑ → ↓','the cursor to the nearest thing that way (or h j k l)')}${K('Tab / Shift Tab','next / previous in reading order')}${K('Enter','open it (a line of code: what it calls)')}${K('Shift Enter','a line of code: the method it is in')}${K('in code','a caret like an editor: arrows, Home / End, ⌥ or Ctrl ← → by word, Shift selects, Enter opens what is under it, Esc leaves')}${K('Esc','hide the cursor')}</div></div>
           <div class="kbh-sec"><h4>Go</h4><div class="kbh-grid">${K('[ / ]','back / forward (also Alt ← / →, Backspace back)')}${K('o','overview')}${K('/ or Ctrl K','search')}${K('f','usages of what the cursor is on (or of this page)')}${K('p','pin this page')}</div></div>
           <div class="kbh-sec"><h4>This page</h4><div class="kbh-grid">${K('t / Shift T','next / previous tab')}${K('m','fold or open the map (class page)')}${K('a','overview map: Files → Folders → Layers')}</div></div>
           <div class="kbh-sec"><h4>Mouse</h4><div class="kbh-grid">${K('click','a method, class, file or field opens it')}${K('a folder','in a path: show only that folder')}${K('#','in search: text in the code')}${K('Esc','closes a bigger code window')}</div></div>
@@ -6054,11 +6115,13 @@ const SK=(()=>{
         if((k==='f'||k==='F')&&KB.on&&KB.el&&KB.el.isConnected){ const d=KB.el.dataset, key=d.usage||(d.t?'t:'+d.t:d.m?'m:'+d.m:null); if(key){ e.preventDefault(); go({k:'u',id:key}); return true; } }
         return false; }
       view.addEventListener('mousedown',e=>{ const el=e.target.closest&&e.target.closest(KBSEL); kbClear(); if(el&&view.contains(el)){ const L=kbList(), sg=kbSig(el); KB.mem.set(kbPage(),{sg,idx:L.filter(x=>kbSig(x)===sg).indexOf(el)}); } });
-      EXK=e=>{ if(e.altKey&&e.key==='ArrowLeft'){ e.preventDefault(); back(); return true; } if(e.altKey&&e.key==='ArrowRight'){ e.preventDefault(); fwd(); return true; }
+      EXK=e=>{ const cb=cBox(e.target); if(cb&&view.contains(cb)&&!e.target.closest('textarea,input')&&caretKey(e,cb)) return true;
+        const isEd=t=>['INPUT','TEXTAREA','SELECT'].includes(t.tagName)||t.isContentEditable&&!cBox(t);
+        if(e.altKey&&e.key==='ArrowLeft'){ e.preventDefault(); back(); return true; } if(e.altKey&&e.key==='ArrowRight'){ e.preventDefault(); fwd(); return true; }
         if((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey)&&!e.altKey){ e.preventDefault(); palOpen(); return true; }
         if(!$('#exPal')?.hidden&&$('#exPal')) return false;
-        if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)&&!e.target.isContentEditable){ e.preventDefault(); palOpen(); return true; }
-        const typing=['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)||e.target.isContentEditable||e.metaKey||e.ctrlKey||e.altKey;
+        if(e.key==='/'&&!isEd(e.target)){ e.preventDefault(); palOpen(); return true; }
+        const typing=isEd(e.target)||e.metaKey||e.ctrlKey||e.altKey;
         if(!typing&&EX.focus&&EX.focus.k==='u'&&(!KB.on||!KB.el||KB.el.matches('[data-uhit]'))&&['ArrowDown','ArrowUp','j','k','Enter'].includes(e.key)){ if(!KB.on){ const L=kbList(); KB.on=true; KB.page=kbPage(); KB.el=view.querySelector('.ex-urow.on')||kbFind(L); } const r=useRes(EX.focus.id), vis=r?useHits(r):[], F=UF();
           if(e.key==='ArrowDown'||e.key==='j'){ e.preventDefault(); F.sel=Math.min(vis.length-1,F.sel+1); render(); view.querySelector('.ex-urow.on')?.scrollIntoView({block:'nearest'}); return true; }
           if(e.key==='ArrowUp'||e.key==='k'){ e.preventDefault(); F.sel=Math.max(0,F.sel-1); render(); view.querySelector('.ex-urow.on')?.scrollIntoView({block:'nearest'}); return true; }
@@ -6068,8 +6131,8 @@ const SK=(()=>{
         if(!typing&&(e.key==='f'||e.key==='F')&&SQ.graph&&EX.focus){ const f=EX.focus; let key=f.k==='t'?'t:'+f.id:f.k==='m'?'m:'+f.id:null;
           if(f.k==='f'){ const fac=[...SQ.graph.types.values()].find(t=>t.facade&&t.file&&t.file.path===f.id), one=EX.M.fileType(SQ.graph,f.id); key=fac?'t:'+fac.fqn:one?'t:'+one:null; }
           if(key){ e.preventDefault(); go({k:'u',id:key}); return true; } }
-        if((e.key==='p'||e.key==='P')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)&&!e.target.isContentEditable&&SQ.graph){ const P=focusPin(); if(P){ e.preventDefault(); togglePin(P.k,P.id); return true; } }
-        if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)||e.target.isContentEditable||e.metaKey||e.ctrlKey||e.altKey) return false;
+        if((e.key==='p'||e.key==='P')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!isEd(e.target)&&SQ.graph){ const P=focusPin(); if(P){ e.preventDefault(); togglePin(P.k,P.id); return true; } }
+        if(isEd(e.target)||e.metaKey||e.ctrlKey||e.altKey) return false;
         // [ ] back and forward, like Alt + ← / →
         if(e.key==='['||e.key===']'){ e.preventDefault(); if(e.key==='[') back(); else fwd(); return true; }
         // w: reading mode on a file of the review (the code takes the whole Explore area)
