@@ -2422,6 +2422,21 @@ const SK=(()=>{
     case 'frame': return {x:it.x,y:it.y,w:it.w,h:it.h};
   } return {x:0,y:0,w:0,h:0}; }
 
+  // what a dragged selection box takes: whatever lies mostly (half or more) inside it, a lifeline by its head, a fragment
+  // frame only when it is all inside (it surrounds other things), and an arrow when most of it is inside or both of what it
+  // joins are taken
+  function marqueeHits(r){ const out=new Set(), area=b=>Math.max(b.w,1)*Math.max(b.h,1);
+    const ov=b=>{ const w=Math.min(b.x+b.w,r.x+r.w)-Math.max(b.x,r.x), h=Math.min(b.y+b.h,r.y+r.h)-Math.max(b.y,r.y); return w<0||h<0?0:Math.max(w,1)*Math.max(h,1); };
+    const inR=b=>b.x>=r.x&&b.y>=r.y&&b.x+b.w<=r.x+r.w&&b.y+b.h<=r.y+r.h, inP=q=>q.x>=r.x&&q.x<=r.x+r.w&&q.y>=r.y&&q.y<=r.y+r.h;
+    const items=D().items;
+    for(const it of items){ if(it.type==='arrow') continue; const b=it.type==='lifeline'?lifeGeom(it).head:bb(it);
+      if(inR(b)||(it.type!=='frame'&&ov(b)>=area(b)/2)) out.add(it.id); }
+    for(const it of items){ if(it.type!=='arrow') continue; const b=bb(it);
+      const endIn=e=>e&&(e.id!=null?out.has(e.id):inP(e));
+      if(inR(b)||(endIn(it.a)&&endIn(it.b))){ out.add(it.id); continue; }
+      const [a,c]=arrowPts(it), n=24; let k=0; for(let i=0;i<=n;i++) if(inP({x:a.x+(c.x-a.x)*i/n,y:a.y+(c.y-a.y)*i/n})) k++;
+      if(k>=(n+1)/2) out.add(it.id); }
+    return out; }
   /* arrows */
   function anchorRect(it){ return it.type==='array'?arrBody(it): it.type==='var'?varParts(it).box: it.type==='lifeline'?lifeGeom(it).head: bb(it); }
   function endInfo(e){
@@ -2654,7 +2669,11 @@ const SK=(()=>{
     if(tg) for(const q of handlePts(tg)){ ctx.beginPath(); ctx.arc(q.x,q.y,5/z,0,Math.PI*2); ctx.fillStyle=T.surface; ctx.fill(); ctx.lineWidth=1.5/z; ctx.strokeStyle=T.accent; ctx.stroke();
       ctx.beginPath(); ctx.arc(q.x,q.y,2/z,0,Math.PI*2); ctx.fillStyle=T.accent; ctx.fill(); }
     if(act&&act.type==='arrow'){ const a=clipTo(endInfo(act.a),act.p); ctx.setLineDash([6/z,5/z]); ctx.strokeStyle=T.accent; ctx.lineWidth=2/z; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(act.p.x,act.p.y); ctx.stroke(); ctx.setLineDash([]); head(a,act.p,11/z,T.accent); }
-    if(act&&act.type==='marquee'){ const r=normR(act.p0,act.p); ctx.globalAlpha=.35; ctx.fillStyle=T['accent-soft']; ctx.fillRect(r.x,r.y,r.w,r.h); ctx.globalAlpha=1; ctx.strokeStyle=T.accent; ctx.lineWidth=1/z; ctx.strokeRect(r.x,r.y,r.w,r.h); }
+    if(act&&act.type==='marquee'){ const r=normR(act.p0,act.p); ctx.globalAlpha=.35; ctx.fillStyle=T['accent-soft']; ctx.fillRect(r.x,r.y,r.w,r.h); ctx.globalAlpha=1; ctx.strokeStyle=T.accent; ctx.lineWidth=1/z; ctx.strokeRect(r.x,r.y,r.w,r.h);
+      // what letting go selects, outlined while dragging
+      if(act.hits) for(const id of act.hits){ if(sel.has(id)) continue; const it=ITEM(id); if(!it) continue; ctx.lineWidth=1.5/z; ctx.strokeStyle=T.accent;
+        if(it.type==='arrow'){ const [a,b]=arrowPts(it); ctx.globalAlpha=.45; ctx.lineWidth=7/z; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); ctx.globalAlpha=1; continue; }
+        const b=bb(it), pd=4/z; ctx.setLineDash([4/z,3/z]); ctx.strokeRect(b.x-pd,b.y-pd,b.w+2*pd,b.h+2*pd); ctx.setLineDash([]); } }
     if(act&&act.type==='val'&&act.moved){ const v=String(slotGet(act.from)||' '), s=toS(act.p.x,act.p.y); ctx.save(); ctx.setTransform(dpr,0,0,dpr,0,0);
       const w=Math.max(30,measure(v,`600 15px ${FM}`)+16); rr(s.x-w/2,s.y-34,w,28,6); ctx.fillStyle=T.accent; ctx.fill(); txt(v,s.x,s.y-20,`600 15px ${FM}`,T['on-accent']); ctx.restore(); }
   }
@@ -3038,7 +3057,8 @@ const SK=(()=>{
       case 'shape': { const it=act.it; let w=p.x-act.p0.x, h=p.y-act.p0.y;
         if(e.shiftKey){ const m=Math.max(Math.abs(w),Math.abs(h)); w=Math.sign(w||1)*m; h=Math.sign(h||1)*m; }
         it.x=Math.min(act.p0.x,act.p0.x+w); it.y=Math.min(act.p0.y,act.p0.y+h); it.w=Math.abs(w); it.h=Math.abs(h); render(); break; }
-      case 'arrow': case 'marquee': act.p=p; render(); break;
+      case 'arrow': act.p=p; render(); break;
+      case 'marquee': { act.p=p; const r=normR(act.p0,act.p); act.hits=r.w*V().z>3||r.h*V().z>3?marqueeHits(r):new Set(); render(); break; }
       case 'move': { if(!act.moved){ if(Math.hypot(s.x-act.s.x,s.y-act.s.y)<3) return; commit(); act.moved=true; }
         const dx=p.x-act.last.x, dy=p.y-act.last.y; act.last=p; for(const id of sel){ const it=ITEM(id); if(it) translate(it,dx,dy); } render(); break; }
       case 'val': if(!act.moved&&Math.hypot(s.x-act.s.x,s.y-act.s.y)<5) return; act.moved=true; act.p=p; render(); break;
@@ -3064,7 +3084,7 @@ const SK=(()=>{
         const LA=it.a.dy!=null?ITEM(it.a.id):null, LB=it.b.dy!=null?ITEM(it.b.id):null;   // sequence messages: snap nearly level ones to level
         if(LA&&LB&&Math.abs((LA.y+it.a.dy)-(LB.y+it.b.dy))<16) it.b.dy=LA.y+it.a.dy-LB.y;
         commit(); D().items.push(it); sel=new Set([it.id]); selCell=null; changed(); break; }
-      case 'marquee': { const r=normR(a.p0,a.p); if(r.w*z>3||r.h*z>3) for(const it of D().items){ const b=bb(it); if(b.x>=r.x&&b.y>=r.y&&b.x+b.w<=r.x+r.w&&b.y+b.h<=r.y+r.h) sel.add(it.id); }
+      case 'marquee': { const r=normR(a.p0,a.p); if(r.w*z>3||r.h*z>3) for(const id of marqueeHits(r)) sel.add(id);
         props(); render(); break; }
       case 'move': if(a.moved){ for(const id of sel){ const it=ITEM(id); if(it&&it.type==='ptr') snapPtr(it); if(it&&it.type==='arrow') pinEnds(it); } changed(); } break;
       case 'val': { if(!a.moved){ render(); break; } const t=slotOf(hit(p,x=>['array','matrix','node','var'].includes(x.type)));
