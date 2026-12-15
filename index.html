@@ -4420,6 +4420,12 @@ const SK=(()=>{
     // ---- the class diagram on the board, back to text: for Claude (a task), Mermaid or PlantUML ----
     const pln=(n,one,many)=>`${n} ${n===1?one:many||one+'s'}`;
     const memLines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(x=>x&&!/^… \d+ more /.test(x));
+    // a member line as the user wrote it: "NEW: + fire(): int", "+ fire(): int  (new)", "REMOVE: - ammo: int" -> {text, mark}
+    const MARK_NEW=/^(?:new|add|added)\s*[:\-–]\s*|\s*[(\[]?\b(?:new|added)\b[)\]]?\s*$/i, MARK_DEL=/^(?:remove|removed|delete|del|drop)\s*[:\-–]\s*|\s*[(\[]?\b(?:remove|removed|delete)\b[)\]]?\s*$/i;
+    const memMark=x=>{ let t=x.replace(/\s+[+~] (NEW|CHANGED)$/,''), mark=null;   // the analyzer's own "+ NEW" / "~ CHANGED" (a review) are not requests
+      if(MARK_DEL.test(t)){ mark='del'; t=t.replace(MARK_DEL,'').trim(); } else if(MARK_NEW.test(t)){ mark='new'; t=t.replace(MARK_NEW,'').trim(); }
+      return {text:t,mark}; };
+    const truncated=t=>/(^|\n)\s*… \d+ more /.test(String(t||''));
     // what an arrow means in UML, from its line and its ends: [kind, from, to] (from extends / owns / has / uses to)
     function arrowKind(ar){ const h=ar.head||'none', t=ar.tail||'none', d=ar.line==='dashed';
       if(h==='triangle') return [d?'realize':'inherit',ar.a.id,ar.b.id]; if(t==='triangle') return [d?'realize':'inherit',ar.b.id,ar.a.id];
@@ -4427,15 +4433,27 @@ const SK=(()=>{
       if(t==='diamond') return ['aggr',ar.a.id,ar.b.id]; if(h==='diamond') return ['aggr',ar.b.id,ar.a.id];
       if(h==='open'||h==='arrow') return [d?'depend':'assoc',ar.a.id,ar.b.id]; if(t==='open'||t==='arrow') return [d?'depend':'assoc',ar.b.id,ar.a.id];
       return ['link',ar.a.id,ar.b.id]; }
-    function boardDesign(){ const all=D().items, picked=sel&&sel.size?all.filter(x=>sel.has(x.id)):null;
+    // code: Map(class key -> {attrs, ops}) as the code has them, for classes drawn before the board kept a copy (1.49)
+    function boardDesign(code){ const all=D().items, picked=sel&&sel.size?all.filter(x=>sel.has(x.id)):null;
       const isCls=x=>x.type==='class', byId=new Map(all.map(x=>[x.id,x]));
-      let cls=(picked||all).filter(isCls); const ids=new Set(cls.map(x=>x.id));
+      let cls=(picked||all).filter(isCls); const ids=new Set(cls.map(x=>x.id)), blind=[];
       const arrows=all.filter(x=>x.type==='arrow'&&x.a&&x.b&&x.a.id&&x.b.id);
-      const C=cls.map(it=>{ const o=it.orig, A=memLines(it.attrs), O=memLines(it.ops);
+      const C=cls.map(it=>{ const mA=memLines(it.attrs).map(memMark), mO=memLines(it.ops).map(memMark);
+        // the members the class gets: marked removals left out, the marks taken off
+        const A=mA.filter(x=>x.mark!=='del').map(x=>x.text), O=mO.filter(x=>x.mark!=='del').map(x=>x.text);
+        const markedNew=[...mA,...mO].filter(x=>x.mark==='new').map(x=>x.text), markedDel=[...mA,...mO].filter(x=>x.mark==='del').map(x=>x.text);
         let status='new', added=[], removed=[];
-        if(it.dkey){ const oA=memLines(o&&o.attrs), oO=memLines(o&&o.ops); added=[...A.filter(x=>!oA.includes(x)),...O.filter(x=>!oO.includes(x))]; removed=[...oA.filter(x=>!A.includes(x)),...oO.filter(x=>!O.includes(x))];
-          status=o&&(o.name!==it.name||o.stereo!==it.stereo||!!o.abstract!==!!it.abstract||added.length||removed.length)?'changed':o?'same':'same'; }
+        if(it.dkey){ const twin=!it.orig&&all.find(x=>x.type==='class'&&x.dkey===it.dkey&&x.orig), base=it.orig||(twin&&twin.orig)||(code&&code.get(it.dkey)), o=it.orig;
+          if(!base) blind.push(it.name);
+          if(base){ const oA=memLines(base.attrs).map(x=>memMark(x).text), oO=memLines(base.ops).map(x=>memMark(x).text), cut=truncated(it.attrs)||truncated(it.ops)||(!it.orig&&!twin);
+            added=[...A.filter(x=>!oA.includes(x)),...O.filter(x=>!oO.includes(x))];
+            // a box that shows only part of the members (… n more), or one compared with the code, only removes what is marked
+            removed=cut?[]:[...oA.filter(x=>!A.includes(x)),...oO.filter(x=>!O.includes(x))]; }
+          for(const x of markedNew) if(!added.includes(x)) added.push(x);
+          for(const x of markedDel) if(!removed.includes(x)) removed.push(x);
+          status=(o&&(o.name!==it.name||o.stereo!==it.stereo||!!o.abstract!==!!it.abstract))||added.length||removed.length?'changed':'same'; }
         const src=it.dkey&&it.src?it.src:null;
+        const o=it.orig;
         return {id:it.id,key:it.id,name:String(it.name||'Unnamed').trim(),was:o&&o.name!==it.name?o.name:null,stereo:it.stereo||'',abstract:!!it.abstract,attrs:A,ops:O,status,added,removed,file:src?src.replace(/:\d+$/,''):'',line:src?+src.split(':').pop():0,notes:[]}; });
       // one code class drawn more than once (the diagram drawn again): one box for it, the edited one if any, the others' arrows moved to it
       const same=new Map(), alias=new Map(); for(const c of C){ const it=byId.get(c.id); if(!it.dkey) continue; const k=it.dkey, o=same.get(k);
@@ -4450,7 +4468,7 @@ const SK=(()=>{
       const general=[]; for(const n of (picked||all).filter(x=>x.type==='note'||(x.type==='text'&&picked))){ const txt=String(n.text||'').trim(); if(!txt) continue;
         const link=arrows.find(ar=>(ar.a.id===n.id&&cOf.has(to(ar.b.id)))||(ar.b.id===n.id&&cOf.has(to(ar.a.id))));
         if(link) cOf.get(to(link.a.id===n.id?link.b.id:link.a.id)).notes.push(txt); else if(n.type==='note') general.push(txt); }
-      return {classes:C,relations:R,notes:general,picked:!!picked}; }
+      return {classes:C,relations:R,notes:general,picked:!!picked,blind}; }
     const umlOf=Dg=>({classes:Dg.classes.map(c=>({key:c.id,name:c.name,stereo:c.stereo,abstract:c.abstract,attrs:c.attrs,ops:c.ops})),relations:Dg.relations.map(r=>({a:r.a,b:r.b,kind:r.kind,label:r.label,many:r.many,mult:r.mult}))});
     // in words, from one class's side
     const relWords=(r,me,N)=>{ const other=N(r.a===me?r.b:r.a), out=r.a===me, lab=r.label?` as \`${r.label}\``:'', mu=r.mult?` (${r.mult})`:'';
@@ -4461,7 +4479,11 @@ const SK=(()=>{
         case 'assoc': return out?`has a reference to ${other}${lab}${mu}`:`is referenced by ${other}${lab}`;
         case 'depend': return out?`uses ${other}${r.label?' ('+r.label+')':''}`:`is used by ${other}`;
         default: return `is associated with ${other}${r.label?' ('+r.label+')':''}`; } };
-    async function forClaude(){ const Dg=boardDesign(), C=Dg.classes;
+    async function codeMembers(){ const items=D().items.filter(x=>x.type==='class'&&x.dkey&&!x.orig); if(!items.length||!SQ.graph) return null;
+      const M=await seqMod(); if(!M.umlModel) return null; const want=new Set(items.map(x=>x.dkey)), out=new Map();
+      const U=M.umlModel(SQ.graph,{keep:t=>want.has(t.fqn),members:'all',max:1e6}); for(const c of U.classes) out.set(c.key,{attrs:c.attrs.join('\n'),ops:c.ops.join('\n')});
+      return out; }
+    async function forClaude(){ const Dg=boardDesign(await codeMembers()), C=Dg.classes;
       if(!C.length){ toast('No classes on the board'+(Dg.picked?' in the selection':'')); return; }
       const nw=C.filter(c=>c.status==='new'), ch=C.filter(c=>c.status==='changed'), relNew=Dg.relations.filter(r=>r.isNew);
       if(!nw.length&&!ch.length&&!relNew.length){ toast('Nothing new yet: add a class, change one or draw an arrow, then copy again'); return; }
@@ -4469,24 +4491,30 @@ const SK=(()=>{
       const focus=new Set([...nw,...ch].map(c=>c.id)); for(const r of relNew){ focus.add(r.a); focus.add(r.b); }
       const ctx=C.filter(c=>c.status==='same'&&(Dg.picked||Dg.relations.some(r=>(focus.has(r.a)&&r.b===c.id)||(focus.has(r.b)&&r.a===c.id)))).slice(0,40);
       const rels=id=>Dg.relations.filter(r=>r.a===id||r.b===id);
+      // the nearest class from the code, following the arrows (over other new classes): where a new class goes
+      const placeOf=id=>{ const seen=new Set([id]), q=[[id,null]];
+        while(q.length){ const [k,via]=q.shift(); for(const r of rels(k)){ const o=r.a===k?r.b:r.a; if(seen.has(o)) continue; seen.add(o); const c=cOf.get(o); if(!c) continue;
+            if(c.file) return {c,via}; q.push([o,via||c.name]); } } return null; };
+      const dirs=C.filter(c=>c.file).map(c=>c.file.replace(/[^/]*$/,'')), home=dirs.length?dirs.sort((a,b)=>dirs.filter(x=>x===b).length-dirs.filter(x=>x===a).length)[0]:'';
       const files=C.filter(c=>c.file).map(c=>c.file), ext=(files.map(f=>(/\.(\w+)$/.exec(f)||[])[1]).find(Boolean))||'';
       const LANG={java:'Java',kt:'Kotlin',py:'Python',ts:'TypeScript',tsx:'TypeScript',js:'JavaScript',jsx:'JavaScript',cpp:'C++',cc:'C++',h:'C++',hpp:'C++'};
       const L=[`# Implement this class design${SQ.root?` in ${SQ.root}`:''}`,'',
         `Implement the design below${LANG[ext]?` in ${LANG[ext]}`:''}. It was drawn as a UML class diagram on top of the existing code: classes marked *new* do not exist yet, *changed* classes exist and get the listed changes, everything else is context and should not change unless the design needs it. Follow the structure, naming and style of the files listed. Member notation: \`+\` public, \`-\` private, \`#\` protected, \`name: Type\`, \`op(param: Type): Result\`. If something in the design is unclear or conflicts with the code, ask before guessing.`,''];
       const block=(c,head)=>{ L.push(`### ${head}`); if(c.stereo) L.push(`Kind: ${c.stereo}${c.abstract?', abstract':''}`); else if(c.abstract) L.push('Kind: abstract class');
         if(c.file) L.push(`File: \`${c.file}\`${c.line?` (line ${c.line})`:''}`);
-        else { const nb=rels(c.id).map(r=>cOf.get(r.a===c.id?r.b:r.a)).filter(o=>o&&o.file); if(nb.length){ const dir=nb[0].file.replace(/[^/]*$/,''); L.push(`Place: next to \`${nb[0].name}\`${dir?` in \`${dir}\``:''}, unless the project keeps such classes elsewhere`); } }
+        else { const near=placeOf(c.id); if(near){ const dir=near.c.file.replace(/[^/]*$/,''); L.push(`Place: ${near.via?`with \`${near.via}\` (new), `:''}next to \`${near.c.name}\`${dir?` in \`${dir}\``:''}, unless the project keeps such classes elsewhere`); }
+          else if(home) L.push(`Place: \`${home}\` (where most of the classes in this design live), unless the project keeps such classes elsewhere`); }
         return L; };
       if(nw.length){ L.push('## New classes',''); for(const c of nw){ block(c,`\`${c.name}\`${c.stereo?` «${c.stereo}»`:''} (new)`);
         if(c.attrs.length) L.push('Fields:',...c.attrs.map(x=>`- \`${x}\``)); if(c.ops.length) L.push('Operations:',...c.ops.map(x=>`- \`${x}\``));
         const rs=rels(c.id); if(rs.length) L.push('Relations:',...rs.map(r=>'- '+relWords(r,c.id,N)));
         if(c.notes.length) L.push('Notes:',...c.notes.map(x=>'- '+x.replace(/\n+/g,' '))); L.push(''); } }
-      const chRel=id=>relNew.filter(r=>(r.a===id||r.b===id)&&cOf.get(r.a).status!=='new'&&cOf.get(r.b).status!=='new');
+      const chRel=id=>relNew.filter(r=>r.a===id||r.b===id);   // every new arrow at an existing class, to new classes too (it needs the field, the base class...)
       const touched=C.filter(c=>c.status!=='new'&&(c.status==='changed'||chRel(c.id).length));
       if(touched.length){ L.push('## Changes to existing classes',''); for(const c of touched){ block(c,`\`${c.name}\`${c.was?` (renamed from \`${c.was}\`)`:''}`);
         if(c.added.length) L.push('Add:',...c.added.map(x=>`- \`${x}\``)); if(c.removed.length) L.push('Remove:',...c.removed.map(x=>`- \`${x}\``));
         const o=C.find(x=>x.id===c.id); if(o&&o.stereo&&c.status==='changed'&&!c.added.length&&!c.removed.length&&!c.was) L.push(`Make it: ${o.stereo}${o.abstract?', abstract':''}`);
-        const rs=chRel(c.id).filter(r=>r.a===c.id||cOf.get(r.a).status==='same'&&r.b===c.id); if(rs.length) L.push('New relations:',...rs.map(r=>'- '+relWords(r,c.id,N)));
+        const rs=chRel(c.id); if(rs.length) L.push('New relations:',...rs.map(r=>'- '+relWords(r,c.id,N)));
         if(c.notes.length) L.push('Notes:',...c.notes.map(x=>'- '+x.replace(/\n+/g,' '))); L.push(''); } }
       if(ctx.length){ L.push('## Context: existing classes it connects to (keep them as they are)','');
         for(const c of ctx) L.push(`- \`${c.name}\`${c.file?` in \`${c.file}\``:''}${(()=>{ const rs=rels(c.id).filter(r=>focus.has(r.a===c.id?r.b:r.a)); return rs.length?': '+rs.map(r=>relWords(r,c.id,N)).join('; '):''; })()}`); L.push(''); }
@@ -4495,9 +4523,10 @@ const SK=(()=>{
       const keep=new Set([...focus,...ctx.map(c=>c.id)]), sub={classes:C.filter(c=>keep.has(c.id)),relations:Dg.relations.filter(r=>keep.has(r.a)&&keep.has(r.b)),notes:[]};
       const M=await seqMod(); L.push('## Diagram','','```mermaid',M.umlMermaid(umlOf(sub)).trimEnd(),'```','');
       L.push(`When it is done, list the files you created or changed.`);
+      if(Dg.blind.length) setTimeout(()=>toast(`${pln(Dg.blind.length,'class','classes')} drawn before 1.50 (${Dg.blind.slice(0,3).join(', ')}${Dg.blind.length>3?'…':''}): open the project to find what you changed in them, or write NEW: / REMOVE: before a line`),2600);
       copyBoard(L.join('\n'),`Task for Claude copied: ${pln(nw.length,'new class','new classes')}${touched.length?', '+pln(touched.length,'changed class','changed classes'):''}. Paste it into Claude`); }
     async function copyBoard(text,ok){ try{ await navigator.clipboard.writeText(text); toast(ok); }catch(_){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'})); a.download='class-design.md'; document.body.appendChild(a); a.click(); a.remove(); toast('The browser did not allow copying: saved as a file instead'); } }
-    async function boardText(as){ const Dg=boardDesign(); if(!Dg.classes.length){ toast('No classes on the board'+(Dg.picked?' in the selection':'')); return; }
+    async function boardText(as){ const Dg=boardDesign(await codeMembers()); if(!Dg.classes.length){ toast('No classes on the board'+(Dg.picked?' in the selection':'')); return; }
       const M=await seqMod(); copyBoard(as==='mermaid'?M.umlMermaid(umlOf(Dg)):M.umlPlantUML(umlOf(Dg)),`Class diagram copied as ${as==='mermaid'?'Mermaid':'PlantUML'} (${pln(Dg.classes.length,'class','classes')})`); }
     $('#skForClaude').addEventListener('click',forClaude); $('#seqUmlTask').addEventListener('click',forClaude);
     $('#skMermaid').addEventListener('click',()=>boardText('mermaid'));
