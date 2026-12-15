@@ -121,24 +121,28 @@ export function umlModel(graph, { keep = null, dir = '', around = null, depth = 
   return { classes, relations, total, cut };
 }
 
-// the model as PlantUML and Mermaid text, for other tools
+// the model as PlantUML and Mermaid text, for other tools. Relation kinds: inherit, realize (a extends / implements b),
+// comp, aggr (a owns / holds b), assoc, depend (a has / uses b), link (no direction); mult: how many b (or many: '*')
+const ARROW = { inherit: ['<|--', 'b'], realize: ['<|..', 'b'], comp: ['*--', 'a'], aggr: ['o--', 'a'], assoc: ['-->', 'a'], depend: ['..>', 'a'], link: ['--', 'a'] };
+function relLine(r, al, clean) {
+  const [ar, first] = ARROW[r.kind] || ARROW.link, m = r.kind === 'inherit' || r.kind === 'realize' ? '' : r.mult || (r.many ? '*' : '');
+  const lab = r.label ? ' : ' + clean(r.label) : '';
+  if (first === 'b') return `${al.get(r.b)} ${ar} ${al.get(r.a)}${lab}`;
+  return `${al.get(r.a)} ${ar}${m ? ` "${m.replace(/"/g, "'")}"` : ''} ${al.get(r.b)}${lab}`;
+}
 export function umlPlantUML(M, title) {
   const al = new Map(M.classes.map((c, i) => [c.key, 'C' + (i + 1)])), L = ['@startuml', 'hide empty members'];
   if (title) L.push('title ' + title);
   for (const c of M.classes) { const kw = c.stereo === 'interface' ? 'interface' : c.stereo === 'enumeration' ? 'enum' : c.abstract ? 'abstract class' : 'class';
     L.push(`${kw} "${c.name.replace(/"/g, "'")}" as ${al.get(c.key)}${c.stereo && !/^(interface|enumeration)$/.test(c.stereo) ? ` <<${c.stereo}>>` : ''} {`, ...c.attrs.map(a => '  ' + a), ...(c.ops.length ? ['  --', ...c.ops.map(o => '  ' + o)] : []), '}'); }
-  const AR = { inherit: '<|--', realize: '<|..', assoc: '<--', comp: '*--', depend: '<..' };
-  for (const r of M.relations) { const [x, y] = r.kind === 'comp' ? [r.a, r.b] : [r.b, r.a];
-    L.push(`${al.get(x)} ${AR[r.kind]}${r.many && r.kind !== 'inherit' ? ' "*"' : ''} ${al.get(y)}${r.label ? ' : ' + r.label : ''}`); }
+  for (const r of M.relations) if (al.has(r.a) && al.has(r.b)) L.push(relLine(r, al, s => s));
   L.push('@enduml'); return L.join('\n') + '\n';
 }
 export function umlMermaid(M) {
-  const al = new Map(M.classes.map((c, i) => [c.key, 'C' + (i + 1)])), L = ['classDiagram'], clean = s => s.replace(/[<>]/g, '~').replace(/[{}]/g, '');
+  const al = new Map(M.classes.map((c, i) => [c.key, 'C' + (i + 1)])), L = ['classDiagram'], clean = s => String(s).replace(/[<>]/g, '~').replace(/[{}"]/g, '');
   for (const c of M.classes) { L.push(`  class ${al.get(c.key)}["${c.name.replace(/"/g, "'")}"] {`);
     if (c.stereo) L.push(`    <<${c.stereo}>>`);
     for (const a of c.attrs) L.push('    ' + clean(a)); for (const o of c.ops) L.push('    ' + clean(o)); L.push('  }'); }
-  const AR = { inherit: '<|--', realize: '<|..', assoc: '<--', comp: '*--', depend: '<..' };
-  for (const r of M.relations) { const [x, y] = r.kind === 'comp' ? [r.a, r.b] : [r.b, r.a];
-    L.push(`  ${al.get(x)} ${AR[r.kind]}${r.many && r.kind !== 'inherit' ? ' "*"' : ''} ${al.get(y)}${r.label ? ' : ' + clean(r.label) : ''}`); }
+  for (const r of M.relations) if (al.has(r.a) && al.has(r.b)) L.push('  ' + relLine(r, al, clean));
   return L.join('\n') + '\n';
 }

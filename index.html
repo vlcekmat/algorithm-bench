@@ -1202,7 +1202,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
         <p class="small" id="seqMsg" style="margin:0;white-space:pre-line" aria-live="polite"></p>
         <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" id="seqUml" title="A UML class diagram on the board: classes with fields and operations, extends, implements, what their fields hold">Class diagram</button>
           <input type="text" class="mono" id="seqUmlOf" list="seqUmlList" placeholder="whole project, a folder/ or a class" autocomplete="off" spellcheck="false" aria-label="Class diagram of" style="flex:1;min-width:150px">
-          <datalist id="seqUmlList"></datalist></div>
+          <datalist id="seqUmlList"></datalist><button class="btn" id="seqUmlTask" title="Your new and changed classes on the board (and the arrows you drew) as a task for Claude to implement, with the existing classes they touch and the diagram as Mermaid">Copy for Claude</button></div>
         <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><select id="seqUmlMembers" aria-label="Members in the boxes" style="width:auto"><option value="all">All members</option><option value="public">Public members</option><option value="none">Names only</option></select>
           <select id="seqUmlDepth" aria-label="Around a class" title="With a class: how far around it" style="width:auto"><option value="1">1 step around</option><option value="2">2 steps around</option><option value="3">3 steps around</option></select>
           <label class="check" title="Also dashed arrows where a class calls another, or takes or returns it, and nothing stronger connects them"><input type="checkbox" id="seqUmlUses"> Uses</label></div>
@@ -1271,6 +1271,8 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
           <button class="btn" data-ins="frame" id="ins-frame">Fragment (alt)</button>
         </div>
         <p class="small muted" style="margin:0">Select an arrow to make it inheritance, composition, a return message and so on.</p>
+        <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn primary" id="skForClaude" title="The new and changed classes on the board as a task for Claude: what to add, change and connect, with the existing classes they touch (files included) and the diagram as Mermaid">Copy as a task for Claude</button><button class="btn" id="skMermaid" title="The class diagram on the board as Mermaid text">Mermaid</button><button class="btn" id="skPlant" title="The class diagram on the board as PlantUML text">PlantUML</button></div>
+        <p class="small muted" style="margin:0">Uses the selected classes, or every class on the board. Classes you add are <b>new</b>; classes drawn from the code that you edit are <b>changed</b>; arrows you draw are new relations; notes linked to a class go with it.</p>
       </div>
       <div class="card" data-for="sketch" data-ptab="draw">
         <h3>Board</h3>
@@ -3800,6 +3802,7 @@ const SK=(()=>{
     const lines=(a,more)=>a.length>CAP?[...a.slice(0,CAP-1),`… ${a.length-CAP+1} more ${more}`]:a;
     for(const c of U.classes){ const col=c.diff==='added'?'done':c.diff==='changed'?'cmp':'fg';
       const it={id:nid(),type:'class',x:0,y:0,name:clampS(c.name,48),stereo:c.stereo,abstract:c.abstract,attrs:lines(c.attrs.map(a=>clampS(a,64)),'fields').join('\n'),ops:lines(c.ops.map(o=>clampS(o,64)),'operations').join('\n'),color:col,m:c.diff?col:null,dkey:c.key,src:c.file+':'+c.line};
+      it.orig={name:it.name,stereo:it.stereo,abstract:it.abstract,attrs:it.attrs,ops:it.ops};
       const G=classGeom(it); B.set(c.key,{it,w:G.w,h:G.h}); }
     const R=U.relations.filter(r=>B.has(r.a)&&B.has(r.b));
     // layering edges: parent above child, owner above part (dependencies only for grouping and order)
@@ -4391,9 +4394,94 @@ const SK=(()=>{
       const what=around?`around ${g.types.get(around).name}${depth>1?` (${depth} steps)`:''}`:dir?dir:(SQ.root||'the project');
       const title=`Class diagram: ${what}  (${U.classes.length}${U.cut?' of '+U.total:''} classes)`;
       sketchFor('Classes: '+what); SQ.uml=U; SQ.umlTitle=title; SQ.mode='uml'; insertUml(U,title);
-      seqMsg(`${title}. ${U.relations.length} relations.${U.cut?` The ${U.cut} least connected classes were left out: draw a folder or one class to see them.`:''} Add your own class with the board's class tool (or copy one and rename it), then connect it with arrows.`);
+      seqMsg(`${title}. ${U.relations.length} relations.${U.cut?` The ${U.cut} least connected classes were left out: draw a folder or one class to see them.`:''} Add your own class (Draw → UML → Class, or copy one and rename it), connect it with arrows, then Copy for Claude turns the design into a task to paste.`);
       toast(`Class diagram: ${U.classes.length} classes`); }
     umlFn=seqUml;
+    // ---- the class diagram on the board, back to text: for Claude (a task), Mermaid or PlantUML ----
+    const pln=(n,one,many)=>`${n} ${n===1?one:many||one+'s'}`;
+    const memLines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(x=>x&&!/^… \d+ more /.test(x));
+    // what an arrow means in UML, from its line and its ends: [kind, from, to] (from extends / owns / has / uses to)
+    function arrowKind(ar){ const h=ar.head||'none', t=ar.tail||'none', d=ar.line==='dashed';
+      if(h==='triangle') return [d?'realize':'inherit',ar.a.id,ar.b.id]; if(t==='triangle') return [d?'realize':'inherit',ar.b.id,ar.a.id];
+      if(t==='fdiamond') return ['comp',ar.a.id,ar.b.id]; if(h==='fdiamond') return ['comp',ar.b.id,ar.a.id];
+      if(t==='diamond') return ['aggr',ar.a.id,ar.b.id]; if(h==='diamond') return ['aggr',ar.b.id,ar.a.id];
+      if(h==='open'||h==='arrow') return [d?'depend':'assoc',ar.a.id,ar.b.id]; if(t==='open'||t==='arrow') return [d?'depend':'assoc',ar.b.id,ar.a.id];
+      return ['link',ar.a.id,ar.b.id]; }
+    function boardDesign(){ const all=D().items, picked=sel&&sel.size?all.filter(x=>sel.has(x.id)):null;
+      const isCls=x=>x.type==='class', byId=new Map(all.map(x=>[x.id,x]));
+      let cls=(picked||all).filter(isCls); const ids=new Set(cls.map(x=>x.id));
+      const arrows=all.filter(x=>x.type==='arrow'&&x.a&&x.b&&x.a.id&&x.b.id);
+      const C=cls.map(it=>{ const o=it.orig, A=memLines(it.attrs), O=memLines(it.ops);
+        let status='new', added=[], removed=[];
+        if(it.dkey){ const oA=memLines(o&&o.attrs), oO=memLines(o&&o.ops); added=[...A.filter(x=>!oA.includes(x)),...O.filter(x=>!oO.includes(x))]; removed=[...oA.filter(x=>!A.includes(x)),...oO.filter(x=>!O.includes(x))];
+          status=o&&(o.name!==it.name||o.stereo!==it.stereo||!!o.abstract!==!!it.abstract||added.length||removed.length)?'changed':o?'same':'same'; }
+        const src=it.dkey&&it.src?it.src:null;
+        return {id:it.id,key:it.id,name:String(it.name||'Unnamed').trim(),was:o&&o.name!==it.name?o.name:null,stereo:it.stereo||'',abstract:!!it.abstract,attrs:A,ops:O,status,added,removed,file:src?src.replace(/:\d+$/,''):'',line:src?+src.split(':').pop():0,notes:[]}; });
+      // one code class drawn more than once (the diagram drawn again): one box for it, the edited one if any, the others' arrows moved to it
+      const same=new Map(), alias=new Map(); for(const c of C){ const it=byId.get(c.id); if(!it.dkey) continue; const k=it.dkey, o=same.get(k);
+        if(!o) same.set(k,c); else if(c.status!=='same'&&o.status==='same'){ alias.set(o.id,c.id); same.set(k,c); } else alias.set(c.id,o.id); }
+      for(const [a,b] of [...alias]){ let t=b; while(alias.has(t)) t=alias.get(t); alias.set(a,t); }
+      const Ck=C.filter(c=>!alias.has(c.id)); C.length=0; C.push(...Ck);
+      const cOf=new Map(C.map(c=>[c.id,c])), to=id=>alias.get(id)||id, seenR=new Set();
+      const R=[]; for(const ar0 of arrows){ const ar={...ar0,a:{id:to(ar0.a.id)},b:{id:to(ar0.b.id)}}, [kind,a,b]=arrowKind(ar); if(!cOf.has(a)||!cOf.has(b)) continue;
+        const rk=a+'|'+b+'|'+kind+'|'+String(ar.label||'').trim(); if(seenR.has(rk)) continue; seenR.add(rk);
+        R.push({a,b,kind,label:String(ar.label||'').trim(),ta:ar.ta||'',tb:ar.tb||'',many:/\*|\.\.n\b/i.test(kind==='inherit'||kind==='realize'?'':(a===ar.a.id?ar.tb:ar.ta)||''),mult:(a===ar.a.id?ar.tb:ar.ta)||'',isNew:!ar.gen}); }
+      // notes: linked to a class by an arrow go with it, the rest (in the selection, or near the new classes) are general
+      const general=[]; for(const n of (picked||all).filter(x=>x.type==='note'||(x.type==='text'&&picked))){ const txt=String(n.text||'').trim(); if(!txt) continue;
+        const link=arrows.find(ar=>(ar.a.id===n.id&&cOf.has(to(ar.b.id)))||(ar.b.id===n.id&&cOf.has(to(ar.a.id))));
+        if(link) cOf.get(to(link.a.id===n.id?link.b.id:link.a.id)).notes.push(txt); else if(n.type==='note') general.push(txt); }
+      return {classes:C,relations:R,notes:general,picked:!!picked}; }
+    const umlOf=Dg=>({classes:Dg.classes.map(c=>({key:c.id,name:c.name,stereo:c.stereo,abstract:c.abstract,attrs:c.attrs,ops:c.ops})),relations:Dg.relations.map(r=>({a:r.a,b:r.b,kind:r.kind,label:r.label,many:r.many,mult:r.mult}))});
+    // in words, from one class's side
+    const relWords=(r,me,N)=>{ const other=N(r.a===me?r.b:r.a), out=r.a===me, lab=r.label?` as \`${r.label}\``:'', mu=r.mult?` (${r.mult})`:'';
+      switch(r.kind){ case 'inherit': return out?`extends ${other}`:`is extended by ${other}`;
+        case 'realize': return out?`implements ${other}`:`is implemented by ${other}`;
+        case 'comp': return out?`owns ${other}${lab}${mu} (composition: it creates and holds it)`:`is owned by ${other}${lab} (composition)`;
+        case 'aggr': return out?`holds ${other}${lab}${mu} (aggregation: shared, not owned)`:`is held by ${other}${lab} (aggregation)`;
+        case 'assoc': return out?`has a reference to ${other}${lab}${mu}`:`is referenced by ${other}${lab}`;
+        case 'depend': return out?`uses ${other}${r.label?' ('+r.label+')':''}`:`is used by ${other}`;
+        default: return `is associated with ${other}${r.label?' ('+r.label+')':''}`; } };
+    async function forClaude(){ const Dg=boardDesign(), C=Dg.classes;
+      if(!C.length){ toast('No classes on the board'+(Dg.picked?' in the selection':'')); return; }
+      const nw=C.filter(c=>c.status==='new'), ch=C.filter(c=>c.status==='changed'), relNew=Dg.relations.filter(r=>r.isNew);
+      if(!nw.length&&!ch.length&&!relNew.length){ toast('Nothing new yet: add a class, change one or draw an arrow, then copy again'); return; }
+      const cOf=new Map(C.map(c=>[c.id,c])), N=id=>{ const c=cOf.get(id); return '`'+c.name+'`'+(c.status==='new'?' (new)':''); };
+      const focus=new Set([...nw,...ch].map(c=>c.id)); for(const r of relNew){ focus.add(r.a); focus.add(r.b); }
+      const ctx=C.filter(c=>c.status==='same'&&(Dg.picked||Dg.relations.some(r=>(focus.has(r.a)&&r.b===c.id)||(focus.has(r.b)&&r.a===c.id)))).slice(0,40);
+      const rels=id=>Dg.relations.filter(r=>r.a===id||r.b===id);
+      const files=C.filter(c=>c.file).map(c=>c.file), ext=(files.map(f=>(/\.(\w+)$/.exec(f)||[])[1]).find(Boolean))||'';
+      const LANG={java:'Java',kt:'Kotlin',py:'Python',ts:'TypeScript',tsx:'TypeScript',js:'JavaScript',jsx:'JavaScript',cpp:'C++',cc:'C++',h:'C++',hpp:'C++'};
+      const L=[`# Implement this class design${SQ.root?` in ${SQ.root}`:''}`,'',
+        `Implement the design below${LANG[ext]?` in ${LANG[ext]}`:''}. It was drawn as a UML class diagram on top of the existing code: classes marked *new* do not exist yet, *changed* classes exist and get the listed changes, everything else is context and should not change unless the design needs it. Follow the structure, naming and style of the files listed. Member notation: \`+\` public, \`-\` private, \`#\` protected, \`name: Type\`, \`op(param: Type): Result\`. If something in the design is unclear or conflicts with the code, ask before guessing.`,''];
+      const block=(c,head)=>{ L.push(`### ${head}`); if(c.stereo) L.push(`Kind: ${c.stereo}${c.abstract?', abstract':''}`); else if(c.abstract) L.push('Kind: abstract class');
+        if(c.file) L.push(`File: \`${c.file}\`${c.line?` (line ${c.line})`:''}`);
+        else { const nb=rels(c.id).map(r=>cOf.get(r.a===c.id?r.b:r.a)).filter(o=>o&&o.file); if(nb.length){ const dir=nb[0].file.replace(/[^/]*$/,''); L.push(`Place: next to \`${nb[0].name}\`${dir?` in \`${dir}\``:''}, unless the project keeps such classes elsewhere`); } }
+        return L; };
+      if(nw.length){ L.push('## New classes',''); for(const c of nw){ block(c,`\`${c.name}\`${c.stereo?` «${c.stereo}»`:''} (new)`);
+        if(c.attrs.length) L.push('Fields:',...c.attrs.map(x=>`- \`${x}\``)); if(c.ops.length) L.push('Operations:',...c.ops.map(x=>`- \`${x}\``));
+        const rs=rels(c.id); if(rs.length) L.push('Relations:',...rs.map(r=>'- '+relWords(r,c.id,N)));
+        if(c.notes.length) L.push('Notes:',...c.notes.map(x=>'- '+x.replace(/\n+/g,' '))); L.push(''); } }
+      const chRel=id=>relNew.filter(r=>(r.a===id||r.b===id)&&cOf.get(r.a).status!=='new'&&cOf.get(r.b).status!=='new');
+      const touched=C.filter(c=>c.status!=='new'&&(c.status==='changed'||chRel(c.id).length));
+      if(touched.length){ L.push('## Changes to existing classes',''); for(const c of touched){ block(c,`\`${c.name}\`${c.was?` (renamed from \`${c.was}\`)`:''}`);
+        if(c.added.length) L.push('Add:',...c.added.map(x=>`- \`${x}\``)); if(c.removed.length) L.push('Remove:',...c.removed.map(x=>`- \`${x}\``));
+        const o=C.find(x=>x.id===c.id); if(o&&o.stereo&&c.status==='changed'&&!c.added.length&&!c.removed.length&&!c.was) L.push(`Make it: ${o.stereo}${o.abstract?', abstract':''}`);
+        const rs=chRel(c.id).filter(r=>r.a===c.id||cOf.get(r.a).status==='same'&&r.b===c.id); if(rs.length) L.push('New relations:',...rs.map(r=>'- '+relWords(r,c.id,N)));
+        if(c.notes.length) L.push('Notes:',...c.notes.map(x=>'- '+x.replace(/\n+/g,' '))); L.push(''); } }
+      if(ctx.length){ L.push('## Context: existing classes it connects to (keep them as they are)','');
+        for(const c of ctx) L.push(`- \`${c.name}\`${c.file?` in \`${c.file}\``:''}${(()=>{ const rs=rels(c.id).filter(r=>focus.has(r.a===c.id?r.b:r.a)); return rs.length?': '+rs.map(r=>relWords(r,c.id,N)).join('; '):''; })()}`); L.push(''); }
+      if(Dg.notes.length){ L.push('## Notes',''); for(const n of Dg.notes) L.push('- '+n.replace(/\n+/g,' ')); L.push(''); }
+      // the diagram of the design and its context
+      const keep=new Set([...focus,...ctx.map(c=>c.id)]), sub={classes:C.filter(c=>keep.has(c.id)),relations:Dg.relations.filter(r=>keep.has(r.a)&&keep.has(r.b)),notes:[]};
+      const M=await seqMod(); L.push('## Diagram','','```mermaid',M.umlMermaid(umlOf(sub)).trimEnd(),'```','');
+      L.push(`When it is done, list the files you created or changed.`);
+      copyBoard(L.join('\n'),`Task for Claude copied: ${pln(nw.length,'new class','new classes')}${touched.length?', '+pln(touched.length,'changed class','changed classes'):''}. Paste it into Claude`); }
+    async function copyBoard(text,ok){ try{ await navigator.clipboard.writeText(text); toast(ok); }catch(_){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'})); a.download='class-design.md'; document.body.appendChild(a); a.click(); a.remove(); toast('The browser did not allow copying: saved as a file instead'); } }
+    async function boardText(as){ const Dg=boardDesign(); if(!Dg.classes.length){ toast('No classes on the board'+(Dg.picked?' in the selection':'')); return; }
+      const M=await seqMod(); copyBoard(as==='mermaid'?M.umlMermaid(umlOf(Dg)):M.umlPlantUML(umlOf(Dg)),`Class diagram copied as ${as==='mermaid'?'Mermaid':'PlantUML'} (${pln(Dg.classes.length,'class','classes')})`); }
+    $('#skForClaude').addEventListener('click',forClaude); $('#seqUmlTask').addEventListener('click',forClaude);
+    $('#skMermaid').addEventListener('click',()=>boardText('mermaid'));
+    $('#skPlant').addEventListener('click',()=>boardText('plant'));
     // the last class diagram as PlantUML or Mermaid (the format chosen under Export as text)
     async function umlText(){ const M=await seqMod(), F=seqFmt(); return {text:F.key==='mermaid'?M.umlMermaid(SQ.uml):M.umlPlantUML(SQ.uml,SQ.umlTitle),label:F.label,ext:F.ext}; }
     $('#seqUml').addEventListener('click',()=>seqUml());
