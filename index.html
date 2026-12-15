@@ -1200,6 +1200,12 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
         <datalist id="seqSyms"></datalist>
         <div class="row"><button class="btn primary" id="seqDraw">Draw sequence</button><button class="btn" id="seqDetailBtn" title="The start method's own statements: a flowchart, pseudocode or the code, with its variables">Method detail</button><select id="seqDetailAs" style="width:auto;flex:1" aria-label="Method detail as" title="How Method detail draws the method"><option value="flow">as flowchart</option><option value="pseudo">as pseudocode</option><option value="code">as code (diff)</option><option value="split">as before / after</option></select></div>
         <p class="small" id="seqMsg" style="margin:0;white-space:pre-line" aria-live="polite"></p>
+        <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" id="seqUml" title="A UML class diagram on the board: classes with fields and operations, extends, implements, what their fields hold">Class diagram</button>
+          <input type="text" class="mono" id="seqUmlOf" list="seqUmlList" placeholder="whole project, a folder/ or a class" autocomplete="off" spellcheck="false" aria-label="Class diagram of" style="flex:1;min-width:150px">
+          <datalist id="seqUmlList"></datalist></div>
+        <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><select id="seqUmlMembers" aria-label="Members in the boxes" style="width:auto"><option value="all">All members</option><option value="public">Public members</option><option value="none">Names only</option></select>
+          <select id="seqUmlDepth" aria-label="Around a class" title="With a class: how far around it" style="width:auto"><option value="1">1 step around</option><option value="2">2 steps around</option><option value="3">3 steps around</option></select>
+          <label class="check" title="Also dashed arrows where a class calls another, or takes or returns it, and nothing stronger connects them"><input type="checkbox" id="seqUmlUses"> Uses</label></div>
         <div id="seqReview" hidden>
           <div class="seq-step"><b>3</b><span>Review <span class="small muted" id="seqDiffName" title=""></span></span><button class="btn" id="seqDiffClear" hidden>Remove</button></div>
           <p class="small" id="seqDiffMsg" style="margin:0;white-space:pre-line" aria-live="polite"></p>
@@ -3787,6 +3793,64 @@ const SK=(()=>{
       out.push(Object.assign({id:nid(),type:'arrow',a:{id:box.get(e.a).c.id},b:{id:box.get(e.b).c.id},color:'ink',label:lbl.length>48?lbl.slice(0,45)+'...':lbl,tb:e.many&&!e.bi?'0..*':''},APRE.find(x=>x[0]===(e.bi?'line':'dassoc'))[2])); }
     out.forEach(x=>x.dat=1);   // part of the data-types panel
     return out; }
+  // a UML class diagram of the project (seqmap umlModel): parents above the classes that extend them, owners above what
+  // their fields hold; each group of connected classes laid out on its own, classes with no relation in a grid after them
+  function umlItems(U,title){
+    const out=[], B=new Map(), CAP=12, GX=56, GY=120, ROWW=2400;
+    const lines=(a,more)=>a.length>CAP?[...a.slice(0,CAP-1),`… ${a.length-CAP+1} more ${more}`]:a;
+    for(const c of U.classes){ const col=c.diff==='added'?'done':c.diff==='changed'?'cmp':'fg';
+      const it={id:nid(),type:'class',x:0,y:0,name:clampS(c.name,48),stereo:c.stereo,abstract:c.abstract,attrs:lines(c.attrs.map(a=>clampS(a,64)),'fields').join('\n'),ops:lines(c.ops.map(o=>clampS(o,64)),'operations').join('\n'),color:col,m:c.diff?col:null,dkey:c.key,src:c.file+':'+c.line};
+      const G=classGeom(it); B.set(c.key,{it,w:G.w,h:G.h}); }
+    const R=U.relations.filter(r=>B.has(r.a)&&B.has(r.b));
+    // layering edges: parent above child, owner above part (dependencies only for grouping and order)
+    const up=R.filter(r=>r.kind!=='depend').map(r=>r.kind==='inherit'||r.kind==='realize'?{s:r.b,t:r.a,h:1}:{s:r.a,t:r.b,h:0}).sort((x,y)=>y.h-x.h);
+    const keys=[...B.keys()], adj=new Map(keys.map(k=>[k,[]])), und=new Map(keys.map(k=>[k,new Set()]));
+    for(const e of up) adj.get(e.s).push(e); for(const r of R){ und.get(r.a).add(r.b); und.get(r.b).add(r.a); }
+    // connected groups, biggest first
+    const comp=new Map(), groups=[]; for(const k of keys){ if(comp.has(k)) continue; const g=[k]; comp.set(k,groups.length);
+      for(let i=0;i<g.length;i++) for(const o of und.get(g[i])) if(!comp.has(o)){ comp.set(o,groups.length); g.push(o); } groups.push(g); }
+    const lone=groups.filter(g=>g.length===1).flat().sort((a,b)=>(B.get(a).it.src).localeCompare(B.get(b).it.src)), big=groups.filter(g=>g.length>1).sort((a,b)=>b.length-a.length);
+    let X=0; const Y0=0;
+    for(const g of big){ const inG=new Set(g), st=new Map(), dag=[];
+      const dfs=k=>{ st.set(k,1); for(const e of adj.get(k)){ if(!inG.has(e.t)) continue; const s=st.get(e.t); if(s===1) continue; dag.push(e); if(!s) dfs(e.t); } st.set(k,2); };
+      const roots=g.filter(k=>!up.some(e=>e.t===k&&inG.has(e.s))); for(const k of [...roots,...g]) if(!st.get(k)) dfs(k);
+      const L=new Map(g.map(k=>[k,0])); for(let i=0;i<g.length;i++) for(const e of dag) if(L.get(e.t)<L.get(e.s)+1) L.set(e.t,L.get(e.s)+1);
+      const nL=Math.max(...L.values())+1; let rows=Array.from({length:nL},()=>[]); g.forEach(k=>rows[L.get(k)].push(k));
+      // order inside the rows: by the average place of the neighbours, a few sweeps down and up
+      const pos=new Map(); rows.forEach(r=>r.forEach((k,i)=>pos.set(k,i)));
+      for(let sw=0;sw<6;sw++){ const order=sw%2?[...rows.keys()].reverse():[...rows.keys()];
+        for(const i of order){ const bc=k=>{ const n=[...und.get(k)].filter(o=>inG.has(o)&&L.get(o)!==L.get(k)); return n.length?n.reduce((a,o)=>a+pos.get(o),0)/n.length:pos.get(k); };
+          rows[i].sort((a,b)=>bc(a)-bc(b)); rows[i].forEach((k,j)=>pos.set(k,j)); } }
+      // a row wider than ROWW wraps
+      rows=rows.flatMap(r=>{ const o=[]; let cur=[], w=0; for(const k of r){ const bw=B.get(k).w+GX; if(cur.length&&w+bw>ROWW){ o.push(cur); cur=[]; w=0; } cur.push(k); w+=bw; } if(cur.length) o.push(cur); return o; });
+      // x: under the boxes it hangs from, kept in order without overlaps; y: row after row
+      const cx=new Map(); let y=Y0, gw=0;
+      for(const r of rows){ const want=r.map(k=>{ const p=[...und.get(k)].filter(o=>cx.has(o)); return p.length?p.reduce((a,o)=>a+cx.get(o),0)/p.length:null; });
+        let x=0; const xs=r.map((k,i)=>{ const w=B.get(k).w, w0=want[i]!=null?want[i]-w/2:x; const at=Math.max(x,w0); x=at+w+GX; return at; });
+        for(let i=r.length-2;i>=0;i--){ const lim=xs[i+1]-GX-B.get(r[i]).w; if(xs[i]>lim) xs[i]=lim; }
+        const minX=Math.min(...xs); if(minX<0) for(let i=0;i<xs.length;i++) xs[i]-=minX;
+        let rh=0; r.forEach((k,i)=>{ const b=B.get(k); b.it.x=X+xs[i]; b.it.y=y; cx.set(k,xs[i]+b.w/2); rh=Math.max(rh,b.h); gw=Math.max(gw,xs[i]+b.w); });
+        y+=rh+GY; }
+      X+=gw+GX*3; }
+    // classes with no relation: a grid, ordered by file
+    if(lone.length){ const cols=Math.max(3,Math.ceil(Math.sqrt(lone.length*1.6))); let x=X, y=Y0, rh=0, n=0;
+      if(big.length) out.push({id:nid(),type:'text',x:X,y:Y0-34,text:'No relation to the others',color:'muted',size:13});
+      for(const k of lone){ const b=B.get(k); if(n&&n%cols===0){ x=X; y+=rh+40; rh=0; } b.it.x=x; b.it.y=y; x+=b.w+40; rh=Math.max(rh,b.h); n++; } }
+    out.unshift({id:nid(),type:'text',x:0,y:Y0-96,text:clampS(title,110),color:'fg',size:18},
+      {id:nid(),type:'text',x:0,y:Y0-66,text:'△ extends   ⇢△ implements   ◆ owns (holds it)   → has (a field)   ⇢ uses'+(U.cut?`   ·   ${U.cut} less connected classes left out`:''),color:'muted',size:12});
+    for(const b of B.values()) out.push(b.it);
+    const P=k=>APRE.find(x=>x[0]===k)[2];
+    for(const r of R){ const a=B.get(r.a).it.id, b=B.get(r.b).it.id, lbl=r.label.length>40?r.label.slice(0,37)+'...':r.label;
+      if(r.kind==='inherit'||r.kind==='realize') out.push(Object.assign({id:nid(),type:'arrow',a:{id:a},b:{id:b},color:'fg',label:''},P(r.kind)));
+      else if(r.kind==='comp') out.push(Object.assign({id:nid(),type:'arrow',a:{id:a},b:{id:b},color:'fg',label:lbl,tb:r.many?'0..*':''},P('comp')));
+      else if(r.kind==='assoc') out.push(Object.assign({id:nid(),type:'arrow',a:{id:a},b:{id:b},color:'fg',label:lbl,tb:r.many?'0..*':''},P('dassoc')));
+      else out.push(Object.assign({id:nid(),type:'arrow',a:{id:a},b:{id:b},color:'muted',label:''},P('depend'))); }
+    return out; }
+  function insertUml(U,title){ if(!isLive()){ stopPlay(); go(1e9); } if(edT) closeEdit(true); commit();
+    const out=umlItems(U,title), c=toW(W/2,H/2);
+    const prev=scene; scene=D().items.concat(out); const b=boardBox(out); scene=prev;
+    shiftOut(out,c.x-b.x-b.w/2,c.y-b.y-Math.min(b.h,H/V().z)/2+40); place(out); out.forEach(x=>x.gen=1); D().items.push(...out);
+    sel=new Set(); selCell=null; setTool('select'); changed(); fitTop(out); return out; }
   // a class diagram on its own (the data model a diff changes)
   function insertData(data,title){ if(!isLive()){ stopPlay(); go(1e9); } if(edT) closeEdit(true); commit();
     const out=dataItems(data,0,title); out.forEach(x=>delete x.dat); const c=toW(W/2,H/2);
@@ -3968,7 +4032,7 @@ const SK=(()=>{
     toast('Method detail drawn: select a statement with a blue dot to open what it calls'); return out; }
   // the words in an item, for Copy text
   const itemText=it=>it.type==='class'?[(it.stereo?'«'+it.stereo+'» ':'')+it.name,it.attrs,it.ops].filter(Boolean).join('\n'):it.type==='arrow'?it.label||'':it.type==='var'?`${it.name} = ${it.v??''}`:it.type==='lifeline'||['text','rect','ellipse','note','actor'].includes(it.type)?it.full||it.text||'':it.type==='frame'?it.text||'':'';
-  let jumpBack=null, seqDetailFn=null;
+  let jumpBack=null, seqDetailFn=null, umlFn=null;
   /* RV: the merge request being reviewed, set by the card: { info, threads (null: not readable), range(methodId) -> {path, from, to} } */
   let RV=null, EXR=null, EXK=null;   // EXR / EXK: the Explore workspace's render and keys (set by the code card)
   // long strings: clamp keeps the start and marks the cut; brk splits tokens longer than a line (URLs, long identifiers)
@@ -4311,6 +4375,35 @@ const SK=(()=>{
     const sketchFor=name=>{ if($('#seqNewSketch').checked) newSketch(name,SQ.root||''); };
     for(const [id,k,def] of [['seqNewSketch','seqNewSketch',false],['seqSteps','seqSteps',true]]){ $('#'+id).checked=ui[k]==null?def:!!ui[k]; $('#'+id).addEventListener('change',e=>{ ui[k]=e.target.checked; save(); }); }
     $('#seqDetailAs').value=ui.seqDetailAs||'flow'; $('#seqDetailAs').addEventListener('change',e=>{ ui.seqDetailAs=e.target.value; save(); });
+    // a UML class diagram: of: '' (the whole project), a folder (ends with /, or a folder of the project), or a class
+    async function seqUml(of,opt={}){
+      if(!SQ.graph){ seqMsg('Choose a project folder first.',true); toast('Open a project first'); return; }
+      const M=await seqMod(); if(!M.umlModel){ seqMsg('The app was updated but this page still has the old analyzer loaded. Reload the page.',true); return; }
+      const g=SQ.graph, v=String(of??$('#seqUmlOf').value).trim().replace(/^\.?\//,'');
+      let dir='', around=null;
+      if(v){ const T=[...g.types.values()].filter(t=>!t.facade), lo=v.toLowerCase();
+        const t=g.types.get(v)||T.find(t=>t.name===v)||T.find(t=>t.fqn.endsWith('.'+v))||(!v.endsWith('/')?T.find(t=>t.name.toLowerCase()===lo):null);
+        if(t&&!v.endsWith('/')) around=t.fqn;
+        else { const d=v.replace(/\/?$/,'/'); if([...g.sources.keys()].some(p=>p.startsWith(d))) dir=d; else { seqMsg(`No class or folder called “${v}” in ${SQ.root||'the project'}.`,true); toast('No class or folder called '+v); return; } } }
+      const members=opt.members||$('#seqUmlMembers').value, depth=+(opt.depth||$('#seqUmlDepth').value)||1, uses=opt.uses??$('#seqUmlUses').checked;
+      const U=M.umlModel(g,{keep:t=>!M.isTestPath(t.file.path),dir,around,depth,members,uses,max:80,changes:SQ.changes});
+      if(!U.classes.length){ seqMsg(dir?`No classes in ${dir}.`:'No classes in this project (only functions).',true); toast('No classes to draw'); return; }
+      const what=around?`around ${g.types.get(around).name}${depth>1?` (${depth} steps)`:''}`:dir?dir:(SQ.root||'the project');
+      const title=`Class diagram: ${what}  (${U.classes.length}${U.cut?' of '+U.total:''} classes)`;
+      sketchFor('Classes: '+what); SQ.uml=U; SQ.umlTitle=title; SQ.mode='uml'; insertUml(U,title);
+      seqMsg(`${title}. ${U.relations.length} relations.${U.cut?` The ${U.cut} least connected classes were left out: draw a folder or one class to see them.`:''} Add your own class with the board's class tool (or copy one and rename it), then connect it with arrows.`);
+      toast(`Class diagram: ${U.classes.length} classes`); }
+    umlFn=seqUml;
+    // the last class diagram as PlantUML or Mermaid (the format chosen under Export as text)
+    async function umlText(){ const M=await seqMod(), F=seqFmt(); return {text:F.key==='mermaid'?M.umlMermaid(SQ.uml):M.umlPlantUML(SQ.uml,SQ.umlTitle),label:F.label,ext:F.ext}; }
+    $('#seqUml').addEventListener('click',()=>seqUml());
+    $('#seqUmlOf').value=ui.seqUmlOf||''; $('#seqUmlOf').addEventListener('change',e=>{ ui.seqUmlOf=e.target.value.trim(); save(); });
+    $('#seqUmlOf').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); seqUml(); } });
+    $('#seqUmlOf').addEventListener('focus',()=>{ const g=SQ.graph, dl=$('#seqUmlList'); if(!g||dl.dataset.for===SQ.root+g.types.size) return; dl.dataset.for=SQ.root+g.types.size;
+      const dirs=new Set(); for(const p of g.sources.keys()){ const parts=p.split('/'); for(let i=1;i<parts.length;i++) dirs.add(parts.slice(0,i).join('/')+'/'); }
+      dl.innerHTML=[...[...dirs].sort().slice(0,300),...[...g.types.values()].filter(t=>!t.facade).map(t=>t.name).sort().slice(0,1500)].map(x=>`<option value="${esc(x)}">`).join(''); });
+    for(const [id,k] of [['seqUmlMembers','seqUmlMembers'],['seqUmlDepth','seqUmlDepth']]){ if(ui[k]) $('#'+id).value=ui[k]; $('#'+id).addEventListener('change',e=>{ ui[k]=e.target.value; save(); }); }
+    $('#seqUmlUses').checked=!!ui.seqUmlUses; $('#seqUmlUses').addEventListener('change',e=>{ ui.seqUmlUses=e.target.checked; save(); });
     seqDetailFn=seqDetail; $('#seqDetailBtn').addEventListener('click',()=>seqDetail(null));
     async function seqRun(){
       if(!SQ.graph){ seqMsg('Choose a project folder first.',true); return null; }
@@ -4329,11 +4422,13 @@ const SK=(()=>{
       return {text:r[F.key],label:F.label,ext:F.ext}; };
     $('#seqCopy').addEventListener('click',async()=>{
       if(SQ.mode==='detail'&&SQ.flow){ const D_=detailText(); try{ await navigator.clipboard.writeText(D_.text); toast(D_.label+' copied'); }catch(_){ seqMsg('The browser did not allow copying; use Save file instead.',true); } return; }
+      if(SQ.mode==='uml'&&SQ.uml){ const T=await umlText(); try{ await navigator.clipboard.writeText(T.text); toast('Class diagram as '+T.label+' copied'); }catch(_){ seqMsg('The browser did not allow copying; use Save file instead.',true); } return; }
       const r=await seqRun(); if(!r) return;
       const F=seqFmt(); try{ await navigator.clipboard.writeText(seqText(r,F)); toast(F.label+' copied'); }catch(_){ seqMsg('The browser did not allow copying; use Save file instead.',true); } });
     $('#seqSave').addEventListener('click',async()=>{
       let text, name;
       if(SQ.mode==='detail'&&SQ.flow){ const D_=detailText(); text=D_.text; name=SQ.flow.flow.title.replace(/[^\w.-]+/g,'-')+(D_.ext==='.txt'?'.pseudo.txt':D_.ext); }
+      else if(SQ.mode==='uml'&&SQ.uml){ const T=await umlText(); text=T.text; name=(SQ.umlTitle||'classes').replace(/\s*\(.*$/,'').replace(/[^\w.-]+/g,'-').replace(/^-+|-+$/g,'')+T.ext; }
       else { const r=await seqRun(); if(!r) return; const F=seqFmt(); text=seqText(r,F); name=(r.diagram.title||'sequence').replace(/[^\w.-]+/g,'-').replace(/^-+|-+$/g,'')+F.ext; }
       const url=URL.createObjectURL(new Blob([text],{type:'text/plain'})), a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000); });
 
@@ -5275,7 +5370,7 @@ const SK=(()=>{
           <button class="btn${nU?' primary':''}" data-usage="t:${esc(fqn)}" title="Every place, line by line (f)">${(nU)===1?'The one usage':`All ${nU} usages`}, line by line →</button>`
           +(t.heldBy.length?`<h4>Held by</h4><div class="ex-list">${t.heldBy.map(h=>`<div>${tLink(h.id,h.name)}<span class="small muted">.${esc(h.field)}</span></div>`).join('')}</div>`:'');
         const head=`<div class="ex-head"><div class="meta"><i class="ex-dot" style="background:${RC[t.role]||RC.other}"></i><span>${esc(RN[t.role]||'')}</span><span class="ex-chip">${esc(t.facade?'module':t.kind)}</span>${t.annotations.slice(0,4).map(a=>`<span class="ex-chip">@${esc(cut(a,30))}</span>`).join('')}</div>
-          <h2>${esc(cut(t.name,120))} ${tag(t.diff)}</h2><div class="meta">${pathHtml(t.file,t.line)}</div></div>`;
+          <h2>${esc(cut(t.name,120))} ${tag(t.diff)}</h2><div class="meta">${pathHtml(t.file,t.line)}</div>${t.facade?'':`<div class="meta"><span>Sketch it:</span><button class="btn" data-act="uml" data-uml="${esc(fqn)}" title="A UML class diagram of this class and the classes around it, on the board: design a new class next to them">Class diagram</button></div>`}</div>`;
         const fields=t.fields.length||t.removedFields.length?`<h4>Fields (${t.fields.length})</h4><div class="ex-kv">${t.fields.map(f=>`<span class="k"><button class="ex-fu" data-usage="fd:${esc(fqn+'#'+f.n)}" title="Where ${esc(f.n)} is read and written">${esc(cut(f.n,40))}</button>${f.property?' <span class="small muted">(property)</span>':''}</span><span class="v">${typeHtml(cut(f.text,100),f.ids)} ${tag(f.diff)}</span>`).join('')}${t.removedFields.map(f=>`<span class="k" style="text-decoration:line-through">${esc(f.n)}</span><span class="v">${esc(f.type||'')} ${tag('removed')}</span>`).join('')}</div>`:'';
         const consts=t.constants.length?`<h4>Values</h4><div class="ex-vars">${t.constants.slice(0,60).map(c=>`<span class="ex-var">${esc(cut(typeof c==='string'?c:c.n||c.name||'',40))}</span>`).join('')}</div>`:'';
         const methods=`<h4>Methods (${t.methods.length})</h4><div class="ex-list">${t.methods.map(m=>`<div>${mLink(m)}</div>`).join('')||'<p class="ex-empty">None.</p>'}</div>`;
@@ -6438,6 +6533,7 @@ const SK=(()=>{
         else if(a==='rvsave'){ const I=SQ.mrMeta&&SQ.mrMeta.info, name=('review-'+(I?I.ref+'-'+I.title:'diff')).replace(/[^\w.-]+/g,'-').replace(/-+/g,'-').slice(0,80)+'.md';
           const url=URL.createObjectURL(new Blob([rvMd()],{type:'text/markdown'})), x=document.createElement('a'); x.href=url; x.download=name; document.body.appendChild(x); x.click(); x.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000); rvSt().shared=true; rvSave(); render(); }
         else if(a==='rvclear'){ if(!EX.clearArm){ EX.clearArm=true; render(); setTimeout(()=>{ if(EX.clearArm){ EX.clearArm=false; render(); } },4000); return; } EX.clearArm=false; const st=rvSt(); st.notes=[]; st.summary=''; st.verdict=''; rvSave(); render(); toast('Notes deleted'); }
+        else if(a==='uml'){ const of=t.dataset.uml; setMode('sketch'); setTimeout(()=>{ if(umlFn) umlFn(of); },30); }
         else if(a==='seq'||a==='flow'){ const m=SQ.graph.methods.get(t.dataset.id||EX.focus.id); if(!m) return;
           setMode('sketch'); setTimeout(()=>{ if(a==='flow') seqDetail(m.id,'flow');
             else { const spec=m.owner.name+'.'+m.sig; $('#seqStart').value=spec; $('#seqEnd').value=''; ui.seqStart=spec; ui.seqEnd=''; save(); SQ.last=null; $('#seqDraw').click(); } },30); }
