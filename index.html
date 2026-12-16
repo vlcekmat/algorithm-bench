@@ -975,6 +975,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
             <button data-t="erase" id="skt-erase" title="Eraser (E)" aria-label="Eraser"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14h8M2.5 10.5l6-6 4 4-4.5 4.5H5z"/></svg></button>
             <button data-t="rect" id="skt-rect" title="Box (R)" aria-label="Box"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/></svg></button>
             <button data-t="ellipse" id="skt-ellipse" title="Circle (O)" aria-label="Circle"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="8" cy="8" rx="6" ry="5"/></svg></button>
+            <button data-t="grid" id="skt-grid" title="Grid (G): drag to draw one, then click or drag across its cells to paint them" aria-label="Grid"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="1"/><path d="M6 2v12M10 2v12M2 6h12M2 10h12"/><rect x="6" y="6" width="4" height="4" fill="currentColor" stroke="none"/></svg></button>
             <button data-t="arrow" id="skt-arrow" title="Arrow (A): drag between things to connect them" aria-label="Arrow"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5L13 3M7 3h6v6"/></svg></button>
             <button data-t="text" id="skt-text" title="Text (T)" aria-label="Text"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3.5h10M8 3.5V13M6 13h4"/></svg></button>
             <button data-t="hand" id="skt-hand" title="Pan (H)" aria-label="Pan"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5v13M1.5 8h13M5.5 4L8 1.5 10.5 4M5.5 12L8 14.5l2.5-2.5M4 5.5L1.5 8 4 10.5M12 5.5l2.5 2.5-2.5 2.5"/></svg></button>
@@ -1527,7 +1528,7 @@ let pendingInsert=null;   // #sketch:stack etc. drops that structure on the boar
   if(m==='grid'&&['bfs','dfs','dijkstra','astar','greedy'].includes(a)) S.grid.algo=a;
   if(m==='custom'&&TPL[a]){ S.custom.code=TPL[a].code; S.custom.input=TPL[a].input; }
   if(m==='db'&&['sql','cost','mongo','cypher','xml','norm'].includes(a)) S.db.tab=a;
-  if(m==='sketch'&&['array','stack','queue','matrix','list','tree','hash','var','ptr','box','class','interface','note','actor','usecase','lifeline','umlclass','umlseq','frame'].includes(a)) pendingInsert=a;
+  if(m==='sketch'&&['array','stack','queue','matrix','list','tree','hash','var','ptr','box','class','interface','note','actor','usecase','lifeline','umlclass','umlseq','frame','grid'].includes(a)) pendingInsert=a;
   try{ history.replaceState(null,'',location.pathname+location.search); }catch(_){}
 })();
 let saveT=0, saveBlocked=false;   // blocked while a backup is being restored, so the old state can't overwrite it
@@ -2420,7 +2421,10 @@ const SK=(()=>{
     case 'stroke': { let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(const [x,y] of it.pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);} return {x:x0,y:y0,w:x1-x0,h:y1-y0}; }
     case 'arrow': { if(isSelf(it)){ const Q=selfPts(it); return lblOf(it)?union(normR(Q[0],Q[2]),labelRect(it)):normR(Q[0],Q[2]); } const [a,b]=arrowPts(it); return normR(a,b); }
     case 'frame': return {x:it.x,y:it.y,w:it.w,h:it.h};
+    case 'grid': { const g={x:it.x,y:it.y,w:it.cols*it.cs,h:it.rows*it.cs}; return it.coords?{x:g.x-18,y:g.y-16,w:g.w+18,h:g.h+16}:g; }
   } return {x:0,y:0,w:0,h:0}; }
+  // a grid's cell under p, or null
+  const gridCell=(it,p)=>{ const c=Math.floor((p.x-it.x)/it.cs), r=Math.floor((p.y-it.y)/it.cs); return c>=0&&r>=0&&c<it.cols&&r<it.rows?{r,c}:null; };
 
   // what a dragged selection box takes: whatever lies mostly (half or more) inside it, a lifeline by its head, a fragment
   // frame only when it is all inside (it surrounds other things), and an arrow when most of it is inside or both of what it
@@ -2504,13 +2508,15 @@ const SK=(()=>{
         for(let i=0;i<it.rows.length;i++) if(inR(p,rowHdrRect(it,i,rw))) return {it,hr:i};
         return inR(p,gripRect(it))?{it,grip:true}:null; }
       case 'node': return inR(p,bb(it))?{it,port:p.x>it.x+64?'next':null}:null;
+      case 'grid': return inR(p,bb(it))?{it,cell:gridCell(it,p)}:null;
       case 'var': { const P=varParts(it); return inR(p,P.box)?{it,f:'v'}:inR(p,P.name)?{it,f:'name'}:null; }
       case 'ellipse': { const cx=it.x+it.w/2,cy=it.y+it.h/2,a=Math.max(1,it.w/2+tol/2),b=Math.max(1,it.h/2+tol/2); return ((p.x-cx)**2/(a*a)+(p.y-cy)**2/(b*b))<=1?{it}:null; }
       default: return inR(p,bb(it))?{it}:null;
     } }
+  // arrows and pointers first, grids last: they lie under everything
   function hit(p,filter){ const L=items(), tol=7/V().z;
-    for(const pass of [0,1]) for(let n=L.length-1;n>=0;n--){ const it=L[n], top=it.type==='arrow'||it.type==='ptr';
-      if((pass===0)!==top) continue; if(filter&&!filter(it)) continue; const h=hitItem(it,p,tol); if(h) return h; }
+    for(const pass of [0,1,2]) for(let n=L.length-1;n>=0;n--){ const it=L[n], top=it.type==='arrow'||it.type==='ptr';
+      if(pass!==(top?0:it.type==='grid'?2:1)) continue; if(filter&&!filter(it)) continue; const h=hitItem(it,p,tol); if(h) return h; }
     return null; }
   const solid=it=>it.type!=='arrow'&&it.type!=='stroke'&&it.type!=='ptr';
   const BOXY=new Set(['rect','ellipse','note']);                                // resizable, centered text
@@ -2556,6 +2562,18 @@ const SK=(()=>{
   function drawItem(it,live){
     const c=col(it.color);
     switch(it.type){
+      case 'grid': { const cs=it.cs, W2=it.cols*cs, H2=it.rows*cs;
+        ctx.fillStyle=T.surface; ctx.fillRect(it.x,it.y,W2,H2);
+        for(const [k,v] of Object.entries(it.cells||{})){ const [r,cc]=k.split(',').map(Number); if(r>=it.rows||cc>=it.cols) continue;
+          ctx.globalAlpha=.55; ctx.fillStyle=col(v); ctx.fillRect(it.x+cc*cs,it.y+r*cs,cs,cs); ctx.globalAlpha=1; }
+        ctx.strokeStyle=c; ctx.globalAlpha=.35; ctx.lineWidth=1; ctx.beginPath();
+        for(let k=1;k<it.cols;k++){ ctx.moveTo(it.x+k*cs,it.y); ctx.lineTo(it.x+k*cs,it.y+H2); }
+        for(let k=1;k<it.rows;k++){ ctx.moveTo(it.x,it.y+k*cs); ctx.lineTo(it.x+W2,it.y+k*cs); }
+        ctx.stroke(); ctx.globalAlpha=1; ctx.lineWidth=1.5; ctx.strokeRect(it.x,it.y,W2,H2);
+        if(it.coords){ const f=`500 ${Math.min(11,Math.max(8,cs*.32))}px ${FM}`;
+          for(let k=0;k<it.cols;k++) txt(String(k),it.x+k*cs+cs/2,it.y-8,f,T.muted);
+          for(let k=0;k<it.rows;k++) txt(String(k),it.x-9,it.y+k*cs+cs/2,f,T.muted); }
+        break; }
       case 'stroke': { const P=it.pts; ctx.strokeStyle=c; ctx.lineWidth=it.w||2.5; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(P[0][0],P[0][1]);
         for(let i=1;i<P.length-1;i++) ctx.quadraticCurveTo(P[i][0],P[i][1],(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2);
         const L=P[P.length-1]; ctx.lineTo(L[0]+(P.length===1?.1:0),L[1]); ctx.stroke(); break; }
@@ -2653,7 +2671,8 @@ const SK=(()=>{
         break; }
     } }
   function renderAll(list,live){ const prev=scene; scene=list;
-    for(const it of list) if(it.type!=='arrow'&&it.type!=='ptr') drawItem(it,live);
+    for(const it of list) if(it.type==='grid') drawItem(it,live);   // grids lie under everything: things drawn on a map stay visible
+    for(const it of list) if(it.type!=='arrow'&&it.type!=='ptr'&&it.type!=='grid') drawItem(it,live);
     for(const it of list) if(it.type==='arrow') drawItem(it,live);
     for(const it of list) if(it.type==='ptr') drawItem(it,live);
     scene=prev; }
@@ -2711,10 +2730,11 @@ const SK=(()=>{
     D().items.push(n,{id:nid(),type:'arrow',a:{id:it.id,port:'next'},b:{id:n.id},color:'fg'}); sel=new Set([n.id]); selCell=null; changed(); openEdit({id:n.id,f:'v',newNode:true},''); }
   // resizing: boxes have a square on every corner and a draggable border; text, arrays and tables scale from a square in the corner
   const SCALY=new Set(['text','array','matrix']);
-  const sizable=it=>!!it&&(BOXY.has(it.type)||it.type==='frame'||it.type==='lifeline'||(SCALY.has(it.type)&&(it.type!=='text'||String(it.text||'').trim())));
+  const sizable=it=>!!it&&(BOXY.has(it.type)||it.type==='frame'||it.type==='grid'||it.type==='lifeline'||(SCALY.has(it.type)&&(it.type!=='text'||String(it.text||'').trim())));
   function sizeHandles(it){ if(!it) return [];
     if(BOXY.has(it.type)||it.type==='frame') return [['nw',it.x,it.y],['ne',it.x+it.w,it.y],['se',it.x+it.w,it.y+it.h],['sw',it.x,it.y+it.h]].map(([k,x,y])=>({k,x,y}));
     if(it.type==='lifeline') return [{k:'s',x:lifeGeom(it).cx,y:it.y+it.h}];
+    if(it.type==='grid'){ const x1=it.x+it.cols*it.cs, y1=it.y+it.rows*it.cs; return [['nw',it.x,it.y],['ne',x1,it.y],['se',x1,y1],['sw',it.x,y1]].map(([k,x,y])=>({k,x,y})); }
     if(sizable(it)){ const b=bb(it); return [{k:'scale',x:b.x+b.w,y:b.y+b.h}]; }
     return []; }
   // which handle (or, for boxes, which side of the border) is under p
@@ -2725,9 +2745,17 @@ const SK=(()=>{
     if(inX&&Math.abs(p.y-it.y)<=t) return 'n'; if(inX&&Math.abs(p.y-it.y-it.h)<=t) return 's';
     if(inY&&Math.abs(p.x-it.x)<=t) return 'w'; if(inY&&Math.abs(p.x-it.x-it.w)<=t) return 'e'; return null; }
   const RCUR={nw:'nwse-resize',se:'nwse-resize',ne:'nesw-resize',sw:'nesw-resize',n:'ns-resize',s:'ns-resize',e:'ew-resize',w:'ew-resize',scale:'nwse-resize'};
-  const sizeOf=it=>({size:it.size||18,cw:it.cw,ch:it.ch});
+  const sizeOf=it=>({size:it.size||18,cw:it.cw,ch:it.ch,cs:it.cs});
+  // dragging a grid's corner adds or removes whole rows and columns; the opposite corner stays, and so do the painted cells
+  function gridResize(a,p){ const it=a.it, b=a.b0, cs=it.cs, k=a.k, x1=b.x+b.w, y1=b.y+b.h;
+    const cols=clamp(Math.round((k.includes('w')?x1-p.x:p.x-b.x)/cs),1,200), rows=clamp(Math.round((k.includes('n')?y1-p.y:p.y-b.y)/cs),1,200);
+    const dc=k.includes('w')?cols-a.o.cols:0, dr=k.includes('n')?rows-a.o.rows:0;   // growing left or up shifts what is painted, so it stays where it was
+    const C={}; for(const [key,v] of Object.entries(a.o.cells)){ const [r,c]=key.split(',').map(Number), R=r+dr, Cc=c+dc; if(R>=0&&Cc>=0&&R<rows&&Cc<cols) C[R+','+Cc]=v; }
+    it.cells=C; it.cols=cols; it.rows=rows; it.x=k.includes('w')?x1-cols*cs:b.x; it.y=k.includes('n')?y1-rows*cs:b.y; }
+  const clipCells=it=>{ for(const key of Object.keys(it.cells||{})){ const [r,c]=key.split(',').map(Number); if(r>=it.rows||c>=it.cols) delete it.cells[key]; } };
   function scaleItem(it,o,f){   // text: font size; arrays and tables: cell size
     if(it.type==='text') it.size=clamp(Math.round(o.size*f),8,120);
+    else if(it.type==='grid') it.cs=clamp(Math.round(o.cs*f),8,160);
     else { it.cw=clamp(Math.round(o.cw*f),20,240); it.ch=clamp(Math.round(o.ch*f),18,200); } }
   function resizeTo(a,p,keep){ const it=a.it, b=a.b0, k=a.k, MIN=16;
     let x0=b.x, y0=b.y, x1=b.x+b.w, y1=b.y+b.h;
@@ -2740,7 +2768,7 @@ const SK=(()=>{
   function growItem(it,f){
     if(BOXY.has(it.type)||it.type==='frame'){ const cx=it.x+it.w/2, cy=it.y+it.h/2; it.w=Math.max(16,Math.round(it.w*f)); it.h=Math.max(16,Math.round(it.h*f)); it.x=Math.round(cx-it.w/2); it.y=Math.round(cy-it.h/2); }
     else if(it.type==='lifeline') it.h=Math.max(90,Math.round(it.h*f));
-    else if(SCALY.has(it.type)) scaleItem(it,sizeOf(it),f); }
+    else if(it.type==='grid'||SCALY.has(it.type)) scaleItem(it,sizeOf(it),f); }
   function render(){
     if(!W) return; const f=curFrame(), live=!f||!!f.live, v=V();
     ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle=T.surface; ctx.fillRect(0,0,W,H);
@@ -3027,11 +3055,15 @@ const SK=(()=>{
     if(tool==='pen'){ commit(); const it={id:nid(),type:'stroke',pts:[[p.x,p.y]],color,w:2.5}; D().items.push(it); act={type:'stroke',it,created:true}; render(); return; }
     if(tool==='erase'){ act={type:'erase',committed:false}; eraseAt(p); return; }
     if(tool==='rect'||tool==='ellipse'){ commit(); const it={id:nid(),type:tool,x:p.x,y:p.y,w:0,h:0,text:'',color,m:null}; D().items.push(it); act={type:'shape',it,p0:p,created:true}; return; }
+    if(tool==='grid'){ const g=hit(p,x=>x.type==='grid'), cell=g&&g.cell;
+      if(cell){ commit(); const it=g.it, C=it.cells||(it.cells={}), key=cell.r+','+cell.c, erase=C[key]===color;   // a cell already in this colour: the drag clears instead
+        if(erase) delete C[key]; else C[key]=color; sel=new Set([it.id]); selCell=null; act={type:'paint',it,erase,last:key}; props(); render(); return; }
+      commit(); const it={id:nid(),type:'grid',x:snapG(p.x),y:snapG(p.y),cols:1,rows:1,cs:GRID_CS,cells:{},color:'fg'}; D().items.push(it); act={type:'grid',it,p0:{x:it.x,y:it.y},created:true}; render(); return; }
     if(tool==='arrow'){ act={type:'arrow',a:attachAt(p,true),p0:p,p}; return; }
     if(tool==='text'){ const h=hit(p,it=>TEXTY.has(it.type)||it.type==='class'); if(h){ sel=new Set([h.it.id]); selCell=null; render(); props(); openEdit(slotOf(h)); return; } newText(p); return; }
     const one=sel.size===1?ITEM([...sel][0]):null, z=V().z;
     if(one&&one.type==='arrow'){ const [a,b]=arrowPts(one); for(const [end,q] of [['a',a],['b',b]]) if(dist(p,q)<10/z){ commit(); act={type:'aend',it:one,end}; return; } }
-    const rk=one?sizeHandleAt(one,p,false):null; if(rk){ commit(); act={type:'resize',it:one,k:rk,b0:rk==='scale'?bb(one):{x:one.x,y:one.y,w:one.w,h:one.h},o:sizeOf(one)}; return; }
+    const rk=one?sizeHandleAt(one,p,false):null; if(rk){ commit(); act={type:'resize',it:one,k:rk,b0:rk==='scale'?bb(one):one.type==='grid'?{x:one.x,y:one.y,w:one.cols*one.cs,h:one.rows*one.cs}:{x:one.x,y:one.y,w:one.w,h:one.h},o:one.type==='grid'?{cols:one.cols,rows:one.rows,cells:{...one.cells}}:sizeOf(one)}; return; }
     const tg=handleTarget(); if(tg) for(const q of handlePts(tg)) if(dist(p,q)<10/z){ act={type:'arrow',a:{id:tg.id},p0:p,p}; render(); return; }
     const ek=one?sizeHandleAt(one,p,true):null; if(ek){ commit(); act={type:'resize',it:one,k:ek,b0:{x:one.x,y:one.y,w:one.w,h:one.h},o:sizeOf(one)}; return; }
     const pc=plusTarget(), pq=pc&&plusAt(pc,p); if(pq){ pressPlus(pc,pq); return; }
@@ -3044,6 +3076,7 @@ const SK=(()=>{
     if(!sel.has(it.id)) sel=new Set([it.id]); selCell=null;
     act={type:'move',s,last:p,moved:false}; props(); render();
   }
+  const GRID_CS=32, snapG=v=>Math.round(v/8)*8;   // new grids start on the board's 8px raster, so two grids line up
   function newText(p){ commit(); const it={id:nid(),type:'text',x:p.x,y:p.y-12,text:'',color,size:18}; D().items.push(it); sel=new Set([it.id]); selCell=null; render(); openEdit({id:it.id,f:'text',fresh:true}); }
   function eraseAt(p){ const h=hit(p); if(!h) return; if(!act.committed){ commit(); act.committed=true; } removeItems([h.it.id]); render(); }
   function move(e){ const s=pt(e); if(touches.has(e.pointerId)) touches.set(e.pointerId,s);
@@ -3058,6 +3091,12 @@ const SK=(()=>{
         if(e.shiftKey){ const m=Math.max(Math.abs(w),Math.abs(h)); w=Math.sign(w||1)*m; h=Math.sign(h||1)*m; }
         it.x=Math.min(act.p0.x,act.p0.x+w); it.y=Math.min(act.p0.y,act.p0.y+h); it.w=Math.abs(w); it.h=Math.abs(h); render(); break; }
       case 'arrow': act.p=p; render(); break;
+      case 'grid': { const it=act.it, cs=it.cs, dx=p.x-act.p0.x, dy=p.y-act.p0.y;
+        it.cols=Math.max(1,Math.round(Math.abs(dx)/cs)); it.rows=Math.max(1,Math.round(Math.abs(dy)/cs));
+        if(e.shiftKey) it.cols=it.rows=Math.max(it.cols,it.rows);
+        it.x=dx<0?act.p0.x-it.cols*cs:act.p0.x; it.y=dy<0?act.p0.y-it.rows*cs:act.p0.y; render(); break; }
+      case 'paint': { const h=hitItem(act.it,p,0), c=h&&h.cell; if(!c) break; const key=c.r+','+c.c; if(key===act.last) break; act.last=key;
+        if(act.erase) delete act.it.cells[key]; else act.it.cells[key]=color; render(); break; }
       case 'marquee': { act.p=p; const r=normR(act.p0,act.p); act.hits=r.w*V().z>3||r.h*V().z>3?marqueeHits(r):new Set(); render(); break; }
       case 'move': { if(!act.moved){ if(Math.hypot(s.x-act.s.x,s.y-act.s.y)<3) return; commit(); act.moved=true; }
         const dx=p.x-act.last.x, dy=p.y-act.last.y; act.last=p; for(const id of sel){ const it=ITEM(id); if(it) translate(it,dx,dy); } render(); break; }
@@ -3065,6 +3104,7 @@ const SK=(()=>{
       case 'aend': act.it[act.end]={x:p.x,y:p.y}; render(); break;
       case 'resize': { const it=act.it, b=act.b0;
         if(it.type==='lifeline') it.h=Math.max(90,p.y-it.y);
+        else if(it.type==='grid') gridResize(act,p);
         else if(act.k==='scale') scaleItem(it,act.o,Math.max(.15,((p.x-b.x)+(p.y-b.y))/Math.max(1,b.w+b.h)));
         else resizeTo(act,p,e.shiftKey);
         render(); break; }
@@ -3074,7 +3114,9 @@ const SK=(()=>{
     if(!act) return; const a=act; act=null; const s=pt(e), p=toW(s.x,s.y), z=V().z;
     switch(a.type){
       case 'pan': save(); break;
-      case 'stroke': case 'erase': case 'resize': changed(); break;
+      case 'stroke': case 'erase': case 'resize': case 'paint': changed(); break;
+      case 'grid': { const it=a.it; if(dist(a.p0,p)*z<8){ it.cols=it.rows=8; }   // a click: an 8 × 8 grid
+        sel=new Set([it.id]); selCell=null; changed(); props(); break; }   // the Grid tool stays on, so its cells can be painted at once
       case 'shape': { const it=a.it; if(it.w<8&&it.h<8){ it.w=it.type==='ellipse'?60:130; it.h=it.type==='ellipse'?60:70; it.x=a.p0.x-it.w/2; it.y=a.p0.y-it.h/2; }
         sel=new Set([it.id]); selCell=null; setTool('select'); changed(); break; }
       case 'arrow': { if(dist(a.p0,p)*z<8){ render(); break; }
@@ -3115,7 +3157,7 @@ const SK=(()=>{
       if(h&&!(h.it.type==='lifeline'&&h.line)) hid=h.it.id;
       else if(hoverId!=null&&ITEM(hoverId)){ const b=bb(ITEM(hoverId)), o=34/z; if(inR(p,{x:b.x-o,y:b.y-o,w:b.w+2*o,h:b.h+2*o})) hid=hoverId; } }
     if(hid!==hoverId){ hoverId=hid; render(); }
-    if(tool==='hand') c='grab'; else if(tool==='text') c='text'; else if(tool!=='select') c='crosshair';
+    if(tool==='hand') c='grab'; else if(tool==='text') c='text'; else if(tool==='grid'&&isLive()&&(hit(p,x=>x.type==='grid')||{}).cell) c='cell'; else if(tool!=='select') c='crosshair';
     else { const tg=handleTarget(), h=hit(p), one=sel.size===1&&isLive()?ITEM([...sel][0]):null, rk=one&&(sizeHandleAt(one,p,false)||(!(tg&&handlePts(tg).some(q=>dist(p,q)<10/z))&&sizeHandleAt(one,p,true)));
       if(rk) c=RCUR[rk];
       else if(tg&&handlePts(tg).some(q=>dist(p,q)<10/z)) c='crosshair';
@@ -3155,7 +3197,7 @@ const SK=(()=>{
     if(one&&e.key==='Enter'){ const t=one.type==='ptr'?{id:one.id,f:'name'}:TEXTY.has(one.type)?{id:one.id,f:'text'}:one.type==='class'?{id:one.id,f:'name'}:one.type==='arrow'?{id:one.id,f:'label'}:(one.type==='node'||one.type==='var')?{id:one.id,f:'v'}:(one.type==='array'||one.type==='matrix')?{id:one.id,f:'label'}:null;
       if(t){ e.preventDefault(); openEdit(t); return true; } }
     if((e.key==='i'||e.key==='I')&&keyMenu(e)) return true;
-    const TK={v:'select',d:'pen',p:'pen',e:'erase',r:'rect',o:'ellipse',a:'arrow',t:'text',h:'hand'}, k=e.key.toLowerCase();
+    const TK={v:'select',d:'pen',p:'pen',e:'erase',r:'rect',o:'ellipse',g:'grid',a:'arrow',t:'text',h:'hand'}, k=e.key.toLowerCase();
     if(TK[k]){ setTool(TK[k]); return true; }
     return false;
   }
@@ -3203,6 +3245,7 @@ const SK=(()=>{
     if(BOXY.has(it.type)||it.type==='frame') f=num('W','w',it.w,16,4000)+num('H','h',it.h,16,4000);
     else if(it.type==='lifeline') f=num('Length','h',it.h,90,8000);
     else if(it.type==='text') f=num('Font','size',it.size||18,8,120);
+    else if(it.type==='grid') f=num('Columns','cols',it.cols,1,200)+num('Rows','rows',it.rows,1,200)+num('Cell','cs',it.cs,8,160);
     else f=num('Cell W','cw',it.cw,20,240)+num('H','ch',it.ch,18,200);
     return `<div class="size-row"><span class="prop-l">Size</span>${f}<button class="btn" data-act="shrink" title="${keyLabel('Minus')}">−</button><button class="btn" data-act="grow" title="${keyLabel('Equal')}">+</button></div>`; };
   const pick=(label,prop,opts,cur)=>`<label class="field"><span>${label}</span><select data-prop="${prop}">${opts.map(([v,l])=>`<option value="${v}"${v===cur?' selected':''}>${esc(l)}</option>`).join('')}</select><span></span></label>`;
@@ -3211,7 +3254,7 @@ const SK=(()=>{
     if(!ids.length){ el.innerHTML='<p class="small muted" style="margin:0">Click something to select it, double-click to edit it, or drag across empty space to select several things. Hover a shape and drag one of its blue dots to draw an arrow. Double-click empty space to write text.</p>'; return; }
     let h='';
     if(ids.length>1){ const w=wrapTargets().length; h=`<div class="prop-title">${ids.length} items</div>`+colorRow('')+'<div class="row">'+(w?`<button class="btn" data-act="seqWrap" title="${keyLabel('W')}">Wrap ${w} message${w>1?'s':''} in fragment</button>`:'')+''+(ids.some(id=>sizable(ITEM(id)))?`<button class="btn" data-act="shrink">Smaller</button><button class="btn" data-act="grow">Bigger</button>`:'')+'<button class="btn" data-act="dup">Duplicate</button><button class="btn" data-act="del">Delete</button></div>'; el.innerHTML=h; return; }
-    const it=ITEM(ids[0]), NAMES={array:it.vertical?'Stack (vertical array)':'Array',matrix:'Table',node:'List node',var:'Variable',ptr:'Pointer',rect:'Box',ellipse:skind(it)==='tnode'?'Tree node':'Circle / use case',text:'Text',stroke:'Drawing',arrow:'Arrow',
+    const it=ITEM(ids[0]), NAMES={array:it.vertical?'Stack (vertical array)':'Array',matrix:'Table',node:'List node',grid:'Grid',var:'Variable',ptr:'Pointer',rect:'Box',ellipse:skind(it)==='tnode'?'Tree node':'Circle / use case',text:'Text',stroke:'Drawing',arrow:'Arrow',
       class:it.stereo?`Class «${it.stereo}»`:'Class',note:'Note',actor:'Actor',lifeline:'Lifeline',frame:'Fragment'};
     h=`<div class="prop-title">${NAMES[it.type]||it.type}</div>`;
     if(it.type==='array'){ const k=selCell&&selCell.id===it.id?selCell.k:null;
@@ -3226,6 +3269,10 @@ const SK=(()=>{
       h+=`<label class="field"><span>Rows</span><input type="text" class="mono" data-prop="rowNames" value="${esc(hdrList('rowNames',it.rows.length))}" placeholder="${esc(it.rows.map((_,k)=>k).join(', '))}"><span></span></label>`;
       h+='<p class="small muted" style="margin:0">Header names, separated by commas. Leave a name empty to show its number. You can also double-click a header on the board. For a DP table, try <code>ε, A, B, C</code>.</p>';
       if(sc) h+=markRow(it.rows[sc.i]?.[sc.j]?.m);
+    } else if(it.type==='grid'){ const n=Object.keys(it.cells||{}).length;
+      h+=`<div class="row" style="gap:16px"><label class="check"><input type="checkbox" data-prop="coords"${it.coords?' checked':''}> Row and column numbers</label></div>`;
+      if(n) h+=`<div class="row"><button class="btn" data-act="gridClear">Clear ${n} painted cell${n>1?'s':''}</button></div>`;
+      h+=`<p class="small muted" style="margin:0">With the Grid tool (<b>G</b>), click or drag across cells to paint them in the colour picked above; start on a cell already in that colour to clear instead. Drag a corner square to add or remove rows and columns. Boxes, text and arrows drawn on top stay above the grid.</p>`;
     } else if(it.type==='node'){ h+=markRow(it.m)+'<div class="row"><button class="btn" data-act="nextNode">Insert node after</button></div>';
     } else if(it.type==='var'||BOXY.has(it.type)){ h+=markRow(it.m);
     } else if(it.type==='class'){
@@ -3260,6 +3307,7 @@ const SK=(()=>{
       case 'del': commit(); removeItems(ids); break;
       case 'dup': duplicate(); return;
       case 'grow': case 'shrink': { const L=ids.map(ITEM).filter(sizable); if(!L.length) return; commit(); for(const x of L) growItem(x,a==='grow'?1.15:1/1.15); changed(); props(); return; }
+      case 'gridClear': { if(!it||it.type!=='grid') return; commit(); it.cells={}; changed(); props(); break; }
       case 'addSec': { if(!it||it.type!=='frame') return; commit(); const S=it.secs||(it.secs=[]), last=S.length?S[S.length-1].dy:22; if(it.h-last<70) it.h=last+120; S.push({dy:Math.round((last+it.h)/2),text:'else'}); props(); break; }
       case 'delSec': { if(!it||it.type!=='frame'||!(it.secs||[]).length) return; commit(); it.secs.pop(); props(); break; }
       case 'clearActs': { if(!it) return; commit(); delete it.acts; props(); break; }
@@ -3328,6 +3376,8 @@ const SK=(()=>{
     else if(p==='values'){ const vals=el.value.trim()===''?[]:el.value.split(',').map(s=>s.trim()); it.cells=vals.map((v,i)=>({v,m:it.cells[i]?it.cells[i].m:null})); clean(); }
     else if(p==='vertical'){ const n=Math.max(1,it.cells.length); if(el.checked&&!it.vertical) it.y+=n*it.ch; else if(!el.checked&&it.vertical) it.y-=n*it.ch; it.vertical=el.checked; }
     else if(p==='idx') it.idx=el.checked;
+    else if(p==='coords') it.coords=el.checked;
+    else if(['cols','rows','cs'].includes(p)){ const v=+el.value; if(!isFinite(v)||el.value===''){ props(); return; } it[p]=clamp(Math.round(v),+el.min,+el.max); el.value=it[p]; clipCells(it); }
     else if(['w','h','size','cw','ch'].includes(p)){ const v=+el.value, lo=+el.min||1, hi=+el.max||9999; if(!isFinite(v)||el.value===''){ props(); return; }
       const n=clamp(Math.round(v),lo,hi); it[p]=n; el.value=n; }
     else if(p==='op') it.op=el.value;
@@ -3592,7 +3642,7 @@ const SK=(()=>{
   function runOp(id,a,v){ const it=ITEM(id); if(!it||!isLive()) return; if(!sel.has(id)||sel.size>1){ if(!(selCell&&selCell.id===id)) selCell=null; sel=new Set([id]); }
     doAct(a,v); }
   /* right-click / two-finger click menu */
-  const INSERTABLE=[['array','Array'],['stack','Stack'],['queue','Queue'],['matrix','Table / DP'],['list','Linked list'],['tree','Binary tree'],['hash','Hash table'],['var','Variable'],['ptr','Pointer'],['box','Box'],['class','Class'],['interface','Interface'],['note','Note'],['actor','Actor'],['usecase','Use case'],['lifeline','Lifeline'],['frame','Fragment (alt)']];
+  const INSERTABLE=[['array','Array'],['stack','Stack'],['queue','Queue'],['matrix','Table / DP'],['list','Linked list'],['tree','Binary tree'],['hash','Hash table'],['var','Variable'],['ptr','Pointer'],['box','Box'],['class','Class'],['interface','Interface'],['note','Note'],['actor','Actor'],['usecase','Use case'],['lifeline','Lifeline'],['frame','Fragment (alt)'],['grid','Grid']];
   let menuAt=null;
   let lastPt=null;   // last pointer position over the board, so keyboard-opened menus appear where you are looking
   const openMenu=e=>openMenuAt(pt(e));
@@ -3633,6 +3683,7 @@ const SK=(()=>{
       case 'array': out.push(Object.assign(arr(c.x-144,c.y-22,E?[]:[4,8,15,16,23,42],'arr'),{kind:'array'})); break;
       case 'stack': { const s=Object.assign(arr(c.x-24,c.y+66,E?[]:[7,3,9],'stack',true),{kind:'stack'}); out.push(s,ptr('top',s.id,E?0:2)); break; }
       case 'queue': { const q=Object.assign(arr(c.x-96,c.y-40,E?[]:[5,1,8,6],'queue'),{kind:'queue'}); out.push(q,ptr('front',q.id,0),ptr('back',q.id,E?0:3)); break; }
+      case 'grid': out.push({id:nid(),type:'grid',x:snapG(c.x-128),y:snapG(c.y-128),cols:8,rows:8,cs:GRID_CS,cells:{},color:'fg'}); break;
       case 'matrix': out.push({id:nid(),type:'matrix',x:c.x-110,y:c.y-80,rows:Array.from({length:4},()=>Array.from({length:5},()=>cell(''))),cw:44,ch:40,label:'table',color:'fg'}); break;
       case 'list': { const ns=(E?['']:[12,7,31,4]).map((v,k)=>node(c.x-270+k*140,c.y-20,v)); const hd={id:nid(),type:'text',x:c.x-270,y:c.y-80,text:'head',color:'muted',size:15};
         out.push(...ns,hd,arrow({id:hd.id},{id:ns[0].id},'muted')); ns.slice(0,-1).forEach((n,k)=>out.push(arrow({id:n.id,port:'next'},{id:ns[k+1].id}))); break; }
@@ -4151,6 +4202,7 @@ const SK=(()=>{
   function init(){
     $$('#skTools button').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.t)));
     $$('#skColors button').forEach(b=>b.addEventListener('click',()=>{ color=b.dataset.c; syncColor(); const ids=[...sel].filter(id=>ITEM(id));
+      if(tool==='grid') return;   // with the Grid tool a colour is the paint for cells, not the grid's lines
       if(ids.length&&isLive()){ commit(); ids.forEach(id=>ITEM(id).color=color); changed(); } }));
     $('#skUndo').addEventListener('click',undo); $('#skRedo').addEventListener('click',redo);
     $('#skFit').addEventListener('click',fit); $('#skFit2').addEventListener('click',fit); $('#skPng').addEventListener('click',exportPng);
