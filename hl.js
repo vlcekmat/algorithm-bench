@@ -149,13 +149,17 @@
     if (plain) out.push(['', plain]); return out;
   }
   // a template string that holds GraphQL: tagged gql / graphql, or after a /* GraphQL */ comment
-  const GQL_TAG = /(?:\b(?:gql|graphql)|\/\*\s*GraphQL\s*\*\/)\s*$/;
+  const GQL_TAG = /(?:\b(?:gql|graphql)\s*\(?|\/\*\s*GraphQL\s*\*\/)\s*$/;
   // the operations, fragments and definitions of a GraphQL text: [{ kind, name, line, vars: [{ name, type }], on, fields: [{ name, alias, args, line, spread, on, children }] }]
+  // in JavaScript also const: the name the gql string is kept under (const GET_ME = gql`…`, or GET_ME: gql`…` in an object)
   function gqlOps(text, lang) {
-    text = String(text ?? '');
+    text = String(text ?? ''); const tmpls = [];
     if (lang !== 'graphql') {   // JavaScript: only the gql strings count, the rest is blanked out (lines kept)
-      const keep = new Array(text.length).fill(false); const re = /(?:\b(?:gql|graphql)|\/\*\s*GraphQL\s*\*\/)\s*`/g; let m, any = false;
-      while ((m = re.exec(text))) { const st = m.index + m[0].length, P = tmplParts(text, st); for (let k = st; k < P.end; k++) keep[k] = true; for (const [a, b] of P) for (let k = a; k < b; k++) keep[k] = false; re.lastIndex = P.end + 1; any = true; }
+      const keep = new Array(text.length).fill(false); const re = /(?:\b(?:gql|graphql)\s*\(?\s*|\/\*\s*GraphQL\s*\*\/\s*)`/g; let m, any = false;
+      const lineAt = k => { let l = 1; for (let j = 0; j < k; j++) if (text[j] === '\n') l++; return l; };
+      while ((m = re.exec(text))) { const st = m.index + m[0].length, P = tmplParts(text, st); for (let k = st; k < P.end; k++) keep[k] = true; for (const [a, b] of P) for (let k = a; k < b; k++) keep[k] = false; re.lastIndex = P.end + 1; any = true;
+        const before = text.slice(Math.max(0, m.index - 200), m.index), c = /(?:\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*(?::[^=;]*)?=|([A-Za-z_$][\w$]*)\s*:)\s*$/.exec(before);
+        tmpls.push({ a: lineAt(st), b: lineAt(P.end), name: c ? c[1] || c[2] : null }); }
       if (!any) return [];
       text = Array.from(text, (c, k) => keep[k] || c === '\n' ? c : ' ').join(''); }
     const T = []; { let i = 0, line = 1; const n = text.length;
@@ -193,6 +197,7 @@
         if (peek().v === '{') { next(); while (p < T.length && peek().v !== '}') { const f = next(); if (!f.name) continue; const args = peek().v === '(' ? balanced('(', ')') : ''; let ty = ''; if (peek().v === ':') { next(); while (p < T.length && (peek().v === '[' || peek().v === ']' || peek().v === '!' || (peek().name && !ty.replace(/[\[\]!]/g, '')))) ty += next().v; while (peek().v === ']' || peek().v === '!') ty += next().v; } directives(); op.fields.push({ name: f.v, args, type: ty, line: f.line, children: [] }); } next(); }
         ops.push(op); continue; }
       next(); }
+    for (const o of ops) { const t = tmpls.find(t => o.line >= t.a && o.line <= t.b); if (t && t.name) o.const = t.name; }
     return ops; }
   function tokens(text, lang) {
     text = String(text ?? ''); if (lang === 'xml') return xmlTokens(text); if (lang === 'graphql') return gqlTokens(text); const g = L[lang]; if (!g) return [['', text]];

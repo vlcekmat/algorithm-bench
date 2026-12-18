@@ -76,6 +76,7 @@ img{max-width:100%}
 .gq-vars{margin:2px 0 2px 14px;color:var(--muted)}.gq-vars b{color:var(--hl-a);font-weight:500}
 .gq ul{list-style:none;margin:0;padding-left:14px;border-left:1px dashed var(--line)}.gq li{margin:1px 0}.gq ul ul{margin-left:3px}
 .gq-f{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}.gq-f:hover{color:var(--accent);text-decoration:underline}.gq-f.obj{color:var(--hl-f);font-weight:600}
+.gq-used{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin:3px 0 3px 14px;font:12px var(--f-ui)}.gq-used>span{color:var(--muted)}.gq-used.none{color:var(--muted);font-style:italic}.gq-from{font-family:var(--f-ui);margin-bottom:-4px}
 .gq-al{color:var(--muted)}.gq-ar{color:var(--muted);font-size:11.5px}.gq-ty{color:var(--hl-t)}.gq-sp{color:var(--hl-a)}
 
 html,body{height:100%}
@@ -5184,18 +5185,58 @@ const SK=(()=>{
       function exSide(){ if(!SQ.graph) return; ui.exSideOff=!ui.exSideOff; save(); render(); toast(ui.exSideOff?'Side panel hidden: b or the button by the search brings it back':'Side panel shown'); }
       // ---- GraphQL: the operations of a .graphql file, or of a JS / TS file's gql`…` strings, as foldable field trees ----
       // at(line) -> the attributes of a button that shows that line
-      function gqlHtml(src,path,at){ if(!self.HL||!HL.gqlOps) return ''; const lg=HL.langOf(path); if(lg!=='graphql'&&lg!=='js') return '';
-        let ops; try{ ops=HL.gqlOps(src,lg); }catch(_){ return ''; } if(!ops.length) return '';
-        const frag=new Map(ops.filter(o=>o.kind==='fragment').map(o=>[o.name,o.line]));
+      // which code uses which GraphQL operation: its gql constant (useQuery(GET_ME), imported where it is not defined),
+      // graphql-codegen's hooks and documents (useGetOrdersQuery, GetOrdersDocument), or a name imported from the .graphql file
+      // -> { ops: [{ op, path }], users: Map(path|line -> [{ path, line, m }]), byMethod: Map(method id -> [{ op, path }]) }
+      const gqlIx={g:null};
+      function gqlIndex(){ const g=SQ.graph; if(!g||!self.HL||!HL.gqlOps) return null; if(gqlIx.g===g) return gqlIx.v; gqlIx.g=g;
+        const ops=[], js=[...g.sources.keys()].filter(p=>HL.langOf(p)==='js');
+        for(const [path,src] of g.sources){ const lg=HL.langOf(path); if(lg!=='graphql'&&lg!=='js') continue; if(lg==='js'&&!/\b(gql|graphql)\s*\(?\s*`|GraphQL\s*\*\/\s*`/.test(src)) continue;
+          let L; try{ L=HL.gqlOps(src,lg); }catch(_){ continue; } for(const op of L) if(/^(query|mutation|subscription)$/.test(op.kind)) ops.push({op,path}); }
+        const users=new Map(), byMethod=new Map(), v={ops,users,byMethod}; gqlIx.v=v; if(!ops.length) return v;
+        const rx=s=>s.replace(/[$]/g,'\\$'), cap=s=>s?s[0].toUpperCase()+s.slice(1):s, dirOf=p=>p.slice(0,p.lastIndexOf('/')+1);
+        const norm=p=>{ const out=[]; for(const x of p.split('/')){ if(x==='..') out.pop(); else if(x&&x!=='.') out.push(x); } return out.join('/'); };
+        // the names that stand for each operation, and in which files they count
+        const want=[];   // { re, O, only: path | null (the defining file), imp: name that must be imported }
+        for(const O of ops){ const {op,path}=O, N=cap(op.name), K=cap(op.kind);
+          if(op.const) want.push({word:op.const,O,def:path});
+          if(N) want.push({re:new RegExp(`\\b(?:use${rx(N)}(?:Lazy|Suspense|Background)?(?:${K})?|${rx(N)}(?:${K})?Document)\\b`),O}); }
+        const add=(O,p,line)=>{ const k=O.path+'|'+O.op.line, m=EX.M.methodAtLine?EX.M.methodAtLine(g,p,line):null, L=users.get(k)||[];
+          if(L.some(u=>u.path===p&&(m?u.m===m:u.line===line))) return; L.push({path:p,line,m}); users.set(k,L);
+          if(m){ const B=byMethod.get(m)||[]; if(!B.includes(O)) B.push(O); byMethod.set(m,B); } };
+        for(const p of js){ const src=g.sources.get(p); if(!src) continue; const lines=src.split(/\r?\n/);
+          // names imported from a .graphql file of the project: import { GetOrders } from './orders.graphql', or its default import
+          const fromFile=[]; for(const im of src.matchAll(/import\s+([^;]+?)\s+from\s+['"]([^'"]+\.(?:graphql|gql))['"]/g)){ const rel=im[2], to=rel.startsWith('.')?norm(dirOf(p)+rel):null;
+            const file=[...g.sources.keys()].find(q=>to?q===to||q.endsWith('/'+to):q.endsWith(rel.replace(/^[@~]\//,'').replace(/^.*?\//,'/'))||q.split('/').pop()===rel.split('/').pop());
+            if(!file) continue; const inFile=ops.filter(O=>O.path===file), names=/\{([^}]*)\}/.exec(im[1]), def=/^\s*([A-Za-z_$][\w$]*)/.exec(im[1].replace(/\{[^}]*\}/,''));
+            if(names) for(const x of names[1].split(',')){ const [a,b]=x.trim().split(/\s+as\s+/); const O=inFile.find(O=>O.op.name===a); if(O) fromFile.push({word:b||a,O}); }
+            if(def&&def[1]!=='type') for(const O of inFile) fromFile.push({word:def[1],O}); }
+          const here=[...want.filter(w=>w.re||(w.def===p||new RegExp(`import[^;]*\\b${rx(w.word)}\\b`).test(src))),...fromFile];
+          if(!here.length) continue;
+          lines.forEach((t,i)=>{ if(/^\s*(import|export\s+\{|\/\/|\*)/.test(t)) return;
+            for(const w of here){ const hit=w.re?w.re.test(t):new RegExp(`(^|[^\\w$.])${rx(w.word)}(?![\\w$])`).test(t); if(!hit) continue;
+              if(w.word&&new RegExp(`\\b(const|let|var)\\s+${rx(w.word)}\\b|^\\s*${rx(w.word)}\\s*:`).test(t)) continue;   // where the constant is defined
+              add(w.O,p,i+1); } }); }
+        return v; }
+      // the places that use an operation, as links: the component or function, else the file and line
+      const gqlUsersHtml=(path,op,skip=null)=>{ const I=gqlIndex(), L0=I&&I.users.get(path+'|'+op.line), L=L0&&skip?L0.filter(u=>u.m!==skip):L0; if(skip&&L0&&L0.length&&!L.length) return ''; if(!L||!L.length) return /^(query|mutation|subscription)$/.test(op.kind)&&I?'<div class="gq-used none">Not used in the project\'s code</div>':'';
+        return `<div class="gq-used"><span>${skip?'Also used by':'Used by'}</span>${L.slice(0,12).map(u=>u.m?mLink(mRef(u.m)):`<button class="ex-t" data-openfile="${esc(u.path)}" data-fline="${u.line}" title="${esc(u.path)}:${u.line}">${esc(u.path.split('/').pop())}:${u.line}</button>`).join('')}${L.length>12?`<span class="small muted">+${L.length-12}</span>`:''}</div>`; };
+      // only: the line of the one operation to show (a method page shows the operations it uses), without the heading
+      function gqlHtml(src,path,at,{only=null,skip=null}={}){ if(!self.HL||!HL.gqlOps) return ''; const lg=HL.langOf(path); if(lg!=='graphql'&&lg!=='js') return '';
+        let ops; try{ ops=HL.gqlOps(src,lg); }catch(_){ return ''; } if(only!=null){ const all=ops; ops=all.filter(o=>o.line===only); ops.frags=all; } if(!ops.length) return '';
+        const frag=new Map((ops.frags||ops).filter(o=>o.kind==='fragment').map(o=>[o.name,o.line]));
         const nm=f=>`${f.alias?`<span class="gq-al">${esc(f.alias)}: </span>`:''}${esc(f.name)}`;
         const tree=fs=>`<ul>${fs.map(f=>{
           if(f.spread) return `<li><button class="gq-f gq-sp" ${at(frag.get(f.name)||f.line)} title="${frag.has(f.name)?'The fragment '+esc(f.name)+', line '+frag.get(f.name):'A fragment from another file'}">…${esc(f.name)}</button></li>`;
           const tail=`${f.args?`<span class="gq-ar">${esc(cut(f.args,80))}</span>`:''}${f.type?` <span class="gq-ty">${esc(f.type)}</span>`:''}`;
           return f.children.length?`<li><details open><summary><button class="gq-f obj" ${at(f.line)} title="Line ${f.line}">${nm(f)}</button>${tail} <span class="gq-ar">${pl(f.children.length,'field')}</span></summary>${tree(f.children)}</details></li>`
             :`<li><button class="gq-f" ${at(f.line)} title="Line ${f.line}">${nm(f)}</button>${tail}</li>`; }).join('')}</ul>`;
-        const body=ops.slice(0,60).map(o=>`<details class="gq-op" open><summary><span class="gq-k ${esc(o.kind.split(' ')[0])}">${esc(o.kind)}</span><button class="gq-f" ${at(o.line)} title="Line ${o.line}">${esc(o.name||'(no name)')}</button>${o.on?` <span class="gq-ar">on</span> <span class="gq-ty">${esc(o.on)}</span>`:''}</summary>${o.vars.length?`<div class="gq-vars">${o.vars.map(v=>`<b>${esc(v.name)}</b>: ${esc(v.type)}`).join(', ')}</div>`:''}${o.fields.length?tree(o.fields):''}</details>`).join('');
+        const body=ops.slice(0,60).map(o=>`<details class="gq-op" open><summary><span class="gq-k ${esc(o.kind.split(' ')[0])}">${esc(o.kind)}</span><button class="gq-f" ${at(o.line)} title="Line ${o.line}">${esc(o.name||'(no name)')}</button>${o.on?` <span class="gq-ar">on</span> <span class="gq-ty">${esc(o.on)}</span>`:''}</summary>${o.vars.length?`<div class="gq-vars">${o.vars.map(v=>`<b>${esc(v.name)}</b>: ${esc(v.type)}`).join(', ')}</div>`:''}${gqlUsersHtml(path,o,skip)}${o.fields.length?tree(o.fields):''}</details>`).join('');
         const n=k=>ops.filter(o=>o.kind===k).length, sum=['query','mutation','subscription','fragment'].filter(n).map(k=>pl(n(k),k==='query'?'query':k)).join(' · ').replace(/querys/,'queries');
-        return `<h4 title="${esc(sum)}">GraphQL (${ops.length})</h4><div class="gq">${body}</div>`; }
+        return only!=null?body:`<h4 title="${esc(sum)}">GraphQL (${ops.length})</h4><div class="gq">${body}</div>`; }
+      // on a method page: the GraphQL operations it uses, each with its fields (a click opens the operation where it is written)
+      function gqlUsedHtml(id){ const I=gqlIndex(), L=I&&I.byMethod.get(id); if(!L||!L.length) return '';
+        return `<h4>GraphQL (${L.length})</h4><div class="gq">${L.map(O=>{ const src=SQ.graph.sources.get(O.path); return src==null?'':`<div class="small muted gq-from">in ${esc(O.path.split('/').pop())}${O.op.const?' as '+esc(O.op.const):''}</div>`+gqlHtml(src,O.path,n=>`data-openfile="${esc(O.path)}" data-fline="${n}"`,{only:O.op.line,skip:id}); }).join('')}</div>`; }
       function plainFileView(path){ const g=SQ.graph, src=g.sources.get(path);
         if(src==null) return {l:'',c:'<p class="ex-empty">This file is not in the loaded project.</p>',r:''};
         const lines=src.split(/\r?\n/), lg=self.HL?HL.langOf(path):'', ts=[...g.types.values()].filter(t=>t.file&&t.file.path===path), ms=[...g.methods.values()].filter(m=>!m.external&&m.file===path&&m.fn&&!m.ctor).sort((a,b)=>a.line-b.line);
@@ -5576,7 +5617,7 @@ const SK=(()=>{
         else if(EX.tab==='flow') body=flowHtml(id);
         else body=codeHtml(id);
         const used=new Map(); for(const p of inf.params) for(const t of p.ids) used.set(t,1); if(inf.ret) for(const t of inf.ret.ids) used.set(t,1);
-        const r=`<h4>Takes</h4>${inf.params.length?`<div class="ex-kv">${inf.params.map(p=>`<span class="k">${esc(cut(p.n,30))}</span><span class="v">${typeHtml(cut(p.text,80),p.ids)}</span>`).join('')}</div>`:'<p class="ex-empty">No parameters.</p>'}
+        const r=gqlUsedHtml(id)+`<h4>Takes</h4>${inf.params.length?`<div class="ex-kv">${inf.params.map(p=>`<span class="k">${esc(cut(p.n,30))}</span><span class="v">${typeHtml(cut(p.text,80),p.ids)}</span>`).join('')}</div>`:'<p class="ex-empty">No parameters.</p>'}
           <h4>Returns</h4>${inf.ret&&inf.ret.text?`<div class="ex-kv"><span class="v" style="grid-column:1/-1">${typeHtml(cut(inf.ret.text,100),inf.ret.ids)}</span></div>`:'<p class="ex-empty">Nothing (or not declared).</p>'}
           ${used.size?`<h4>Data it handles</h4><div class="ex-list">${[...used.keys()].map(t=>{ const T=SQ.graph.types.get(t); return T?`<div>${tLink(t,T.name)}</div>`:''; }).join('')}</div>`:''}`;
         return {l,c:head+tabs+body,r:sideHtml(r,id)}; }
@@ -6478,7 +6519,7 @@ const SK=(()=>{
         if(!render.fitting) kbRestore();
         if(EX.editing&&EX.editing.focus){ const ta=view.querySelector('.ed-ta'); if(ta){ ta.focus({preventScroll:true}); ta.setSelectionRange(EX.editing.s0||0,EX.editing.s1||0); if(!EX.editing.shown){ EX.editing.shown=true; ta.closest('.ed-box').scrollIntoView({block:'nearest'}); } } } }
       const rvBtn=f=>{ if(!SQ.diff||!SQ.changes) return ''; const P=rvProgress(); return `<button class="btn${f&&(f.k==='rv'||f.k==='f')?' on':''}" data-rvhome title="${SQ.bp?'Claude\'s code, line by line':'The merge request file by file, things to check, your notes'} (r)">${SQ.bp?`Claude's code <span class="rv-badge">${bpProg().n}/${bpProg().of}</span>`:`Review${P?` <span class="rv-badge">${P.n}/${P.of}</span>`:''}`}</button>`; };
-      EXR=why=>{ EX.rv=null; EX.ned=null; infoCache.clear(); dgCache.clear(); EX.sideM=null;
+      EXR=why=>{ EX.rv=null; EX.ned=null; gqlIx.g=null; infoCache.clear(); dgCache.clear(); EX.sideM=null;
         // a front end (JavaScript / TypeScript only): its layers are UI components, hooks, API clients and stores
         const fe=!!(SQ.graph&&SQ.graph.lang.length===1&&SQ.graph.lang[0]==='js/ts');
         Object.assign(RN,fe?{controller:'Pages / routes',ui:'React components',service:'Hooks / services',integration:'API clients',repository:'Stores / state'}:{controller:'Controllers / API',ui:'UI components',service:'Services',integration:'Messaging / HTTP clients',repository:'Repositories'});
