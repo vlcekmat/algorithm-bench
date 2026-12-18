@@ -2,7 +2,7 @@
 importScripts('version.js');
 const VERSION = 'algobench-' + self.APP_VERSION;
 const FILES = [
-  './', './index.html', './guide.html', './version.js', './hl.js', './calc.js', './fonts.css', './manifest.webmanifest',
+  './', './index.html', './guide.html', './version.js', './hl.js', './themes.js', './calc.js', './fonts.css', './manifest.webmanifest',
   // Database workspace (loads when its tab opens)
   './db/db.css', './db/view.js', './db/examples.js', './db/sql.js', './db/cost.js', './db/mongo.js', './db/cypher.js', './db/xquery.js', './db/norm.js',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
