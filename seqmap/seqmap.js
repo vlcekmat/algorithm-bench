@@ -32,7 +32,9 @@ export { lifecycle, componentLifecycle } from './lifecycle.js';
 export { dataView, dataViewJob, dataTypes, cellOf, CRUD, whatIf, whatIfMarkdown, whatIfMermaid, changeText, evidence } from './arch.js';
 
 // other text files (tests, config, styles, docs): searched for review markers only
-export const TEXT_FILE = /\.(java|kts?|py|c|cc|cpp|cxx|h|hh|hpp|hxx|cs|go|rs|rb|php|swift|scala|m|mm|[mc]?[jt]sx?|vue|svelte|html?|css|scss|sass|less|sql|ya?ml|json|xml|toml|ini|properties|gradle|sh|bash|zsh|ps1|tf|graphql|proto|md)$|(^|\/)(Dockerfile|Makefile|CMakeLists\.txt|\.gitignore|\.dockerignore)$/i;
+// GraphQL files are loaded with the code (not parsed): Explore shows them, coloured, with an outline of their operations
+export const GQL_FILE = /\.(graphqls?|gql)$/i;
+export const TEXT_FILE = /\.(java|kts?|py|c|cc|cpp|cxx|h|hh|hpp|hxx|cs|go|rs|rb|php|swift|scala|m|mm|[mc]?[jt]sx?|vue|svelte|html?|css|scss|sass|less|sql|ya?ml|json|xml|toml|ini|properties|gradle|sh|bash|zsh|ps1|tf|graphqls?|gql|proto|md)$|(^|\/)(Dockerfile|Makefile|CMakeLists\.txt|\.gitignore|\.dockerignore)$/i;
 // a project packed into one file by `seqmap --pack` (for folders too large for the browser's folder picker)
 export const PACK_FORMAT = 'algobench-pack';
 // directories that never hold the code you want to trace

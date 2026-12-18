@@ -70,7 +70,13 @@ img{max-width:100%}
   --cmp:#F0B13E; --cmp-soft:#4A3912; --swap:#FF7B65; --swap-soft:#4D2620; --done:#3CC8A4; --done-soft:#153F36;
   --ink:#FF62A6; --wall:#8E9BB1; --mud:#86663F; --bar:#4B5B78; color-scheme:dark;
   --hl-k:#C792EA; --hl-t:#5CCFC0; --hl-s:#EDA463; --hl-c:#7D8AA0; --hl-n:#F48FB1; --hl-f:#82AAFF; --hl-a:#E5C07B;}
-.hl-k,.hl-o{color:var(--hl-k)}.hl-t{color:var(--hl-t)}.hl-s{color:var(--hl-s)}.hl-c{color:var(--hl-c);font-style:italic}.hl-n,.hl-l{color:var(--hl-n)}.hl-f{color:var(--hl-f)}.hl-a{color:var(--hl-a)}
+.hl-k,.hl-o{color:var(--hl-k)}.hl-t{color:var(--hl-t)}.hl-s{color:var(--hl-s)}.hl-c{color:var(--hl-c);font-style:italic}.hl-n,.hl-l{color:var(--hl-n)}.hl-f{color:var(--hl-f)}.hl-a{color:var(--hl-a)}.hl-g{color:var(--hl-f);font-weight:600}.hl-p{color:inherit}
+.gq{display:flex;flex-direction:column;gap:6px;font:12.5px var(--f-mono)}.gq summary{cursor:pointer;list-style-position:outside}.gq-op>summary{font-weight:600}
+.gq-k{font:600 10.5px var(--f-ui);text-transform:uppercase;letter-spacing:.04em;color:var(--hl-k);margin-right:4px}.gq-k.mutation{color:var(--swap)}.gq-k.subscription{color:var(--cmp)}
+.gq-vars{margin:2px 0 2px 14px;color:var(--muted)}.gq-vars b{color:var(--hl-a);font-weight:500}
+.gq ul{list-style:none;margin:0;padding-left:14px;border-left:1px dashed var(--line)}.gq li{margin:1px 0}.gq ul ul{margin-left:3px}
+.gq-f{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}.gq-f:hover{color:var(--accent);text-decoration:underline}.gq-f.obj{color:var(--hl-f);font-weight:600}
+.gq-al{color:var(--muted)}.gq-ar{color:var(--muted);font-size:11.5px}.gq-ty{color:var(--hl-t)}.gq-sp{color:var(--hl-a)}
 
 html,body{height:100%}
 body{background:var(--bg);color:var(--fg);font:14px/1.45 var(--f-ui)}
@@ -280,6 +286,7 @@ ol.steps li.on{background:var(--accent-soft)}
 .ex-code{font:12.5px/1.55 var(--f-mono);border:1px solid var(--line);border-radius:10px;overflow:auto;background:var(--surface)}
 .ex-code .l{display:flex;white-space:pre;min-width:max-content}.ex-code .n{flex:none;width:52px;text-align:right;padding-right:10px;color:var(--muted);user-select:none;cursor:pointer}.ex-code .g{flex:none;width:14px;color:var(--muted);user-select:none}
 .ex-code .l.added{background:var(--done-soft)}.ex-code .l.changed{background:var(--cmp-soft)}.ex-code .l.rm{background:var(--swap-soft);color:var(--swap)}.ex-code .l.hl{outline:2px solid var(--accent);outline-offset:-2px}
+.ex-cl.decl{color:inherit;font-weight:600;text-decoration-style:dotted}.ex-cl.decl:hover{color:var(--accent)}
 .ex-cl.ref{color:inherit;text-decoration-style:dotted;text-decoration-color:color-mix(in srgb,var(--accent) 70%,transparent)}.ex-cl.ref:hover{color:var(--accent)}
 .ex-cl{border:0;background:none;padding:0;font:inherit;color:var(--accent);cursor:pointer;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 40%,transparent);text-underline-offset:2px}.ex-cl:hover{background:var(--accent-soft)}
 .ex-flow{display:flex;flex-direction:column;gap:2px;font-size:12.5px}
@@ -737,6 +744,8 @@ kbd{font:11px var(--f-mono);padding:1px 5px;border:1px solid var(--line);border-
 .ex-dchip{border:1px solid var(--line);background:none;border-radius:999px;padding:0 8px;font:inherit;font-size:12px;cursor:pointer;color:var(--fg);white-space:nowrap}.ex-dchip span{color:var(--muted);font-size:11px}.ex-dchip.out{border-style:dashed;color:var(--muted)}.ex-dchip:hover{border-color:var(--accent);color:var(--accent)}
 .ex-cmd{margin:0;padding:6px 8px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);font:11.5px var(--f-mono);white-space:pre-wrap;word-break:break-all;user-select:all}
 .rv-bpbox{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}.rv-bpbox .row .btn{width:100%;justify-content:center}
+.ex-body.r-off{grid-template-columns:minmax(170px,240px) minmax(0,1fr) 30px}.ex-rstrip{display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:2px;border-left:1px solid var(--line)}.ex-rstrip span{writing-mode:vertical-rl;font-size:12px;color:var(--muted);white-space:nowrap}
+.ex-rhead{display:flex;align-items:center;margin-bottom:-6px}.ex-rtog{flex:none}
 .ex-body.side-dg{grid-template-columns:minmax(160px,210px) minmax(0,1fr) minmax(360px,42%)}
 .ex-body.side-dg.side-wide{grid-template-columns:0 minmax(0,1fr) minmax(420px,55%);gap:0 14px}.ex-body.side-wide>.ex-col:first-child{visibility:hidden;overflow:hidden}
 .rv-hh{flex-wrap:nowrap}.rv-hh>*{white-space:nowrap}.rv-hh .ex-m{min-width:0;overflow:hidden;text-overflow:ellipsis}.rv-hside{flex:none}
@@ -1216,7 +1225,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
         <details class="sub" id="seqOpts"><summary>Options</summary>
           <div class="opt-h">Sequence</div>
           <div class="row" style="gap:14px;align-items:center"><label class="check"><input type="checkbox" id="seqReturns" checked> Return arrows</label><label class="check" title="Controllers, services, repositories, messaging and data each get their own colour"><input type="checkbox" id="seqColors" checked> Colour by layer</label><label class="check" title="Without an end method: also show calls into libraries such as List.size or JdbcTemplate.query"><input type="checkbox" id="seqLibs"> Library calls</label></div>
-          <div class="row" style="gap:14px;align-items:center"><label class="check" title="Write the parameter type after each argument: send(msg: FinalizeOrder). Each message can switch it on the board too."><input type="checkbox" id="seqArgTypes"> Argument types</label><label class="check">Max depth <input type="number" id="seqDepth" min="1" max="40" value="12" style="width:56px"></label><label class="check" title="Calls deeper than this start collapsed; expand any of them on the board">Show levels <select id="seqLevels"><option value="0">all</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label></div>
+          <div class="row" style="gap:14px;align-items:center"><label class="check" title="Write the parameter type after each argument: send(msg: FinalizeOrder). Each message can switch it on the board too."><input type="checkbox" id="seqArgTypes"> Argument types</label><label class="check">Max depth <input type="number" id="seqDepth" min="1" max="999" value="12" style="width:56px" title="How many calls deep to follow; 999 follows every call to its end"></label><label class="check" title="Calls deeper than this start collapsed; expand any of them on the board">Show levels <select id="seqLevels"><option value="0">all</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label></div>
           <div class="opt-h">Data types</div>
           <div class="row" style="gap:14px;align-items:center"><label class="check" title="Class boxes for the entities, DTOs, records and enums passed into or returned from the calls"><input type="checkbox" id="seqData" checked> Data types</label><label class="check" title="How many levels of field references to follow from the data types the calls pass and return">Data depth <select id="seqDataDepth"><option value="0">0: passed / returned only</option><option value="1">1</option><option value="2">2</option><option value="99">all</option></select></label></div>
           <div class="opt-h">Method detail and sketches</div>
@@ -4243,7 +4252,7 @@ const SK=(()=>{
       try{
         const M=await seqMod(); const root=(all[0].webkitRelativePath||all[0].name).split('/')[0]; SQ.root=all[0].webkitRelativePath?root:''; SQ.dirHandle=null;
         const relOf=f=>f.webkitRelativePath?f.webkitRelativePath.split('/').slice(1).join('/'):f.name;
-        const picked=all.filter(f=>{ const rel=relOf(f); return M.langOf(rel)&&!rel.split('/').slice(0,-1).some(d=>M.SKIP_DIR.test(d))&&!M.isTestPath(rel); });
+        const picked=all.filter(f=>{ const rel=relOf(f); return (M.langOf(rel)||M.GQL_FILE&&M.GQL_FILE.test(rel))&&!rel.split('/').slice(0,-1).some(d=>M.SKIP_DIR.test(d))&&!M.isTestPath(rel); });
         if(!picked.length){ seqMsg(`No .java, .kt, .py, C++, .js or .ts files in ${root} (outside build and test folders).`,true); return; }
         // other text files (tests, config, styles): searched for Claude's markers only
         const pk=new Set(picked), TXT=M.TEXT_FILE;
@@ -4277,7 +4286,7 @@ const SK=(()=>{
             const rel=pre+name;
             if(e.kind==='directory'){ if(M.SKIP_DIR.test(name)) skipped++; else await walk(e,rel+'/'); continue; }
             if(++seen%2000===0) seqMsg(`Looking through ${h.name}: ${seen} files...`);
-            if(M.langOf(rel)&&!M.isTestPath(rel)) code.push({rel,e}); else if(M.TEXT_FILE.test(rel)) extra.push({rel,e});
+            if((M.langOf(rel)||M.GQL_FILE&&M.GQL_FILE.test(rel))&&!M.isTestPath(rel)) code.push({rel,e}); else if(M.TEXT_FILE.test(rel)) extra.push({rel,e});
           } })(h,'');
         if(!code.length){ seqMsg(`No .java, .kt, .py, C++, .js or .ts files in ${h.name} (outside build and test folders).`,true); return; }
         const files=[]; let i=0;
@@ -4383,7 +4392,7 @@ const SK=(()=>{
         if(fromServer){ SQ.bp=null; SQ.dirFiles=null; SQ.dirTexts=null; SQ.dirAll=null; SQ.dirHandle=null; SQ.diff=mr.text; $('#seqDiffName').textContent=mr.label; $('#seqDiffName').title=mr.label; $('#seqDiffClear').hidden=false;
           const key=url.replace(/[#?].*$/,'')+'@'+mr.headSha;
           let src=SQ.src&&SQ.src.key===key?SQ.src:null;
-          if(!src){ const want=p=>M.langOf(p)&&!p.split('/').slice(0,-1).some(d=>M.SKIP_DIR.test(d))&&!M.isTestPath(p);
+          if(!src){ const want=p=>(M.langOf(p)||M.GQL_FILE&&M.GQL_FILE.test(p))&&!p.split('/').slice(0,-1).some(d=>M.SKIP_DIR.test(d))&&!M.isTestPath(p);
             const got=await M.fetchReviewSource(url,{token:tok,sha:mr.headSha,want,onProgress:t=>dm(`${mr.label}\n${t}`)});
             if(!got.files.length) throw new Error(`No .java, .kt, .py, C++, .js or .ts files at commit ${mr.headSha.slice(0,8)} (outside build and test folders).`);
             src={key,...got}; }
@@ -4400,7 +4409,7 @@ const SK=(()=>{
     async function loadRepo(M,url,dm){ const R=M.parseRepoUrl(url), h=R.host, tok=$('#seqMrToken').value.trim()||tokens()[h]||'';
       if($('#seqMrRemember').checked&&$('#seqMrToken').value.trim()){ tokens()[h]=$('#seqMrToken').value.trim(); save(); }
       $('#seqMrLoad').disabled=true; $('#exMrLoad').disabled=true; dm('Loading the repository...');
-      try{ const want=p=>M.langOf(p)&&!p.split('/').slice(0,-1).some(d=>M.SKIP_DIR.test(d))&&!M.isTestPath(p);
+      try{ const want=p=>(M.langOf(p)||M.GQL_FILE&&M.GQL_FILE.test(p))&&!p.split('/').slice(0,-1).some(d=>M.SKIP_DIR.test(d))&&!M.isTestPath(p);
         const got=await M.fetchRepoSource(url,{token:tok,want,onProgress:t=>dm(`${R.project}\n${t}`)});
         if(!got.files.length) throw new Error(`No .java, .kt, .py, C++, .js or .ts files in ${got.label} (outside build and test folders).`);
         // a repository replaces whatever was open: no folder to reopen, no review on top
@@ -4600,7 +4609,7 @@ const SK=(()=>{
       if(!a){ seqMsg('Name the start method, like Class.method (the end is optional).',true); return null; }
       if(SQ.last) return SQ.last;
       const M=await seqMod(); if(!(M.API>=4)){ seqMsg('The app was updated but this page still has the old analyzer loaded. Reload the page (twice if needed).',true); return null; }
-      const r=M.sequence(SQ.graph,a,b,{maxDepth:Math.max(1,+$('#seqDepth').value||12),trace:SQ.trace,returns:$('#seqReturns').checked,libraries:$('#seqLibs').checked,colors:$('#seqColors').checked,changes:SQ.changes,dataDepth:+$('#seqDataDepth').value,argTypes:$('#seqArgTypes').checked});
+      const dep=Math.max(1,+$('#seqDepth').value||12), r=M.sequence(SQ.graph,a,b,{maxDepth:dep,maxCalls:dep>=999?5000:Math.max(300,dep*120),trace:SQ.trace,returns:$('#seqReturns').checked,libraries:$('#seqLibs').checked,colors:$('#seqColors').checked,changes:SQ.changes,dataDepth:+$('#seqDataDepth').value,argTypes:$('#seqArgTypes').checked});
       if(!r.ok){ seqMsg(r.message,true); return null; }
       seqMsg(r.message+(r.trace?'\n'+r.trace:'')); SQ.last=r; return r; }
     $('#seqDraw').addEventListener('click',async()=>{ SQ.last=null; const r=await seqRun(); if(r){ SQ.mode='seq'; sketchFor((SQ.changes?'Review: ':'')+(r.diagram.title||'Sequence')); insertSeq(r.diagram,drawOpts()); } });
@@ -4750,7 +4759,7 @@ const SK=(()=>{
       $('#exDepth').value=String(ui.exDepth||3); $('#exDepth').addEventListener('change',e=>{ ui.exDepth=+e.target.value; save(); });
 
       function go(f,push=true){ if(!f) return; EX.focus=f; EX.open=new Set(); EX.hl=f.line||null;
-        if(push){ EX.hist=EX.hist.slice(0,EX.hi+1); const last=EX.hist[EX.hist.length-1]; if(!last||last.k!==f.k||last.id!==f.id){ EX.hist.push({k:f.k,id:f.id}); if(EX.hist.length>200) EX.hist.shift(); } EX.hi=EX.hist.length-1; }
+        if(push){ EX.hist=EX.hist.slice(0,EX.hi+1); const last=EX.hist[EX.hist.length-1]; if(!last||last.k!==f.k||last.id!==f.id||!last.plain!==!f.plain){ EX.hist.push(f.plain?{k:f.k,id:f.id,plain:true}:{k:f.k,id:f.id}); if(EX.hist.length>200) EX.hist.shift(); } EX.hi=EX.hist.length-1; }
         if(f.tab) EX.tab=f.tab; render(true); }
       const back=()=>{ if(EX.hi>0){ EX.hi--; go(EX.hist[EX.hi],false); } };
       const fwd=()=>{ if(EX.hi<EX.hist.length-1){ EX.hi++; go(EX.hist[EX.hi],false); } };
@@ -4838,12 +4847,23 @@ const SK=(()=>{
         const t=ownCache.get(path).find(t=>line>=t.line&&line<=(t.endLine||t.line)); return t?t.fqn:null; };
       // a name that is a field of the class (or of a class it extends) -> 'fd:Class#name'
       const fieldOf=(own,name)=>{ if(!own) return null; for(const f of [own,...(SQ.graph.ancestors?SQ.graph.ancestors(own):[])]){ const t=SQ.graph.types.get(f); if(t&&t.fields&&t.fields.has(name)) return 'fd:'+f+'#'+name; } return null; };
-      const linkToks=(ts,cs,path,own)=>{ const want=new Map(), implicit=path&&/\.(java|kt|kts|cc|cpp|cxx|hpp|hh|h)$/.test(path);
+      // where each method of a file is declared: line -> its name there, so the name opens the method in Explore
+      const declCache=new Map();
+      const declsIn=path=>{ if(!SQ.graph||!path) return null; if(declCache.graph!==SQ.graph){ declCache.clear(); declCache.graph=SQ.graph; }
+        if(!declCache.has(path)){ const D=new Map(), src=SQ.graph.sources.get(path), L=src!=null?src.split(/\r?\n/):[];
+          for(const m of SQ.graph.methods.values()){ if(m.external||m.file!==path||!m.fn) continue; const name=m.name==='<init>'||m.ctor?String(m.owner&&m.owner.name||'').split('.').pop():m.name; if(!name) continue;
+            const re=new RegExp('(^|[^\\w$])'+name.replace(/[$]/g,'\\$')+'\\s*[(<=:]');
+            for(let n=m.fn.line;n<=Math.min(m.fn.endLine||m.fn.line,m.fn.line+5);n++) if(re.test(L[n-1]||'')){ if(!D.has(n)) D.set(n,{name,id:m.id}); break; } }
+          declCache.set(path,D); }
+        return declCache.get(path); };
+      const linkToks=(ts,cs,path,own,decl)=>{ const want=new Map(), implicit=path&&/\.(java|kt|kts|cc|cpp|cxx|hpp|hh|h)$/.test(path);
         if(path) ts=ts.flatMap(([k,x,d])=>k===''?x.split(/([A-Za-z_$][\w$]*)/).filter(Boolean).map(p=>['',p,d]):[[k,x,d]]);   // plain text: names one by one
         for(const c of cs||[]){ const t=c.targets[0], nm=c.name==='<init>'?String(t.ownerName||'').split('.').pop():c.name; if(nm&&!want.has(nm)) want.set(nm,c); }
         const out=[];
         ts.forEach(([k,x,d],j)=>{ const o0=out.length, c=want.get(x), next=ts.slice(j+1).map(y=>y[1]).join('');
-          if(c&&k!=='s'&&k!=='c'&&/^\s*\(/.test(next)){ want.delete(x); const t=c.targets[0];
+          if(decl&&x===decl.name&&k!=='s'&&k!=='c'&&/^\s*[(<=:]/.test(next)){ const id=decl.id; decl=null; const m=SQ.graph.methods.get(id);
+            out.push(`<button class="ex-cl decl" data-m="${esc(id)}" title="Open ${esc(m?m.display:x)} in Explore: map, sequence, flowchart, callers">${esc(x)}</button>`); }
+          else if(c&&k!=='s'&&k!=='c'&&/^\s*\(/.test(next)){ want.delete(x); const t=c.targets[0];
             out.push(`<button class="ex-cl" data-m="${esc(t.id)}" title="${esc(c.targets.length>1?c.targets.length+' implementations: '+c.targets.map(x=>x.display).join(', '):t.display)}">${esc(x)}</button>`); }
           else { const r=path&&(k===''||k==='t'||k==='f')&&/^[A-Za-z_$][\w$]{1,}$/.test(x)?refIn(path,x):null;
             const prev=r||k==='s'||k==='c'?'':ts.slice(Math.max(0,j-3),j).map(y=>y[1]).join(''), nameOk=(k===''||k==='t'||k==='f')&&/^[A-Za-z_$][\w$]*$/.test(x)&&!/^\s*\(/.test(next);
@@ -5162,6 +5182,20 @@ const SK=(()=>{
         return out; }
       // the side panel (project, where to start, todo) can be put away: Explore takes the whole width
       function exSide(){ if(!SQ.graph) return; ui.exSideOff=!ui.exSideOff; save(); render(); toast(ui.exSideOff?'Side panel hidden: b or the button by the search brings it back':'Side panel shown'); }
+      // ---- GraphQL: the operations of a .graphql file, or of a JS / TS file's gql`…` strings, as foldable field trees ----
+      // at(line) -> the attributes of a button that shows that line
+      function gqlHtml(src,path,at){ if(!self.HL||!HL.gqlOps) return ''; const lg=HL.langOf(path); if(lg!=='graphql'&&lg!=='js') return '';
+        let ops; try{ ops=HL.gqlOps(src,lg); }catch(_){ return ''; } if(!ops.length) return '';
+        const frag=new Map(ops.filter(o=>o.kind==='fragment').map(o=>[o.name,o.line]));
+        const nm=f=>`${f.alias?`<span class="gq-al">${esc(f.alias)}: </span>`:''}${esc(f.name)}`;
+        const tree=fs=>`<ul>${fs.map(f=>{
+          if(f.spread) return `<li><button class="gq-f gq-sp" ${at(frag.get(f.name)||f.line)} title="${frag.has(f.name)?'The fragment '+esc(f.name)+', line '+frag.get(f.name):'A fragment from another file'}">…${esc(f.name)}</button></li>`;
+          const tail=`${f.args?`<span class="gq-ar">${esc(cut(f.args,80))}</span>`:''}${f.type?` <span class="gq-ty">${esc(f.type)}</span>`:''}`;
+          return f.children.length?`<li><details open><summary><button class="gq-f obj" ${at(f.line)} title="Line ${f.line}">${nm(f)}</button>${tail} <span class="gq-ar">${pl(f.children.length,'field')}</span></summary>${tree(f.children)}</details></li>`
+            :`<li><button class="gq-f" ${at(f.line)} title="Line ${f.line}">${nm(f)}</button>${tail}</li>`; }).join('')}</ul>`;
+        const body=ops.slice(0,60).map(o=>`<details class="gq-op" open><summary><span class="gq-k ${esc(o.kind.split(' ')[0])}">${esc(o.kind)}</span><button class="gq-f" ${at(o.line)} title="Line ${o.line}">${esc(o.name||'(no name)')}</button>${o.on?` <span class="gq-ar">on</span> <span class="gq-ty">${esc(o.on)}</span>`:''}</summary>${o.vars.length?`<div class="gq-vars">${o.vars.map(v=>`<b>${esc(v.name)}</b>: ${esc(v.type)}`).join(', ')}</div>`:''}${o.fields.length?tree(o.fields):''}</details>`).join('');
+        const n=k=>ops.filter(o=>o.kind===k).length, sum=['query','mutation','subscription','fragment'].filter(n).map(k=>pl(n(k),k==='query'?'query':k)).join(' · ').replace(/querys/,'queries');
+        return `<h4 title="${esc(sum)}">GraphQL (${ops.length})</h4><div class="gq">${body}</div>`; }
       function plainFileView(path){ const g=SQ.graph, src=g.sources.get(path);
         if(src==null) return {l:'',c:'<p class="ex-empty">This file is not in the loaded project.</p>',r:''};
         const lines=src.split(/\r?\n/), lg=self.HL?HL.langOf(path):'', ts=[...g.types.values()].filter(t=>t.file&&t.file.path===path), ms=[...g.methods.values()].filter(m=>!m.external&&m.file===path&&m.fn&&!m.ctor).sort((a,b)=>a.line-b.line);
@@ -5169,15 +5203,16 @@ const SK=(()=>{
         const FKd=EX.M.fileKind?EX.M.fileKind(SQ.graph,path):null;
         const head=`<div class="ex-head"><div class="meta">${FKd?`<span class="ex-chip fk-k" style="--kc:${KC[FKd.k]||'var(--fg)'}" title="What this file is, from its name, folder and contents">${esc(FKd.label)}</span>`:'<span class="ex-chip">file</span>'}<span>${pl(lines.length,'line')}</span>${ts.filter(t=>!t.facade).length?`<span>${pl(ts.filter(t=>!t.facade).length,'class')}</span>`:''}<span>${pl(ms.length,ms.some(m=>m.owner.facade)?'function':'method')}</span></div>
           <h2>${pathHtml(path,null,{big:true})}</h2>
-          <div class="meta">${partnerFiles(path).slice(0,3).map(p=>`<button class="btn" data-openfile="${esc(p)}" title="${isHdr(path)?'Where the bodies of what this header declares are':'The header this file implements'}: ${esc(p)}">${isHdr(path)?'Source':'Header'}: ${esc(p.split('/').pop())}</button>`).join('')}<button class="btn" data-act="wiFile" data-path="${esc(path)}" title="Draft moving or removing this file and see what it does to the project">What if…</button>${fac?`<button class="btn" data-usage="t:${esc(fac.fqn)}" title="Files that import this one, and calls to its functions (f)">Who uses this file</button>`:''}${ts.filter(t=>!t.facade).slice(0,4).map(t=>`<button class="btn" data-usage="t:${esc(t.fqn)}">Usages of ${esc(cut(t.name,30))}</button>`).join('')}</div></div>`;
+          <div class="meta">${(()=>{ const RF=rv()&&rv().bySrc.get(path); return RF?`<button class="btn primary" data-f="${esc(RF.path)}"${typeof EX.hl==='number'?` data-fl="n:${EX.hl}"`:''} title="This file in the review, as a diff">← Back to the diff</button>`:''; })()}${partnerFiles(path).slice(0,3).map(p=>`<button class="btn" data-openfile="${esc(p)}" title="${isHdr(path)?'Where the bodies of what this header declares are':'The header this file implements'}: ${esc(p)}">${isHdr(path)?'Source':'Header'}: ${esc(p.split('/').pop())}</button>`).join('')}<button class="btn" data-act="wiFile" data-path="${esc(path)}" title="Draft moving or removing this file and see what it does to the project">What if…</button>${fac?`<button class="btn" data-usage="t:${esc(fac.fqn)}" title="Files that import this one, and calls to its functions (f)">Who uses this file</button>`:''}${ts.filter(t=>!t.facade).slice(0,4).map(t=>`<button class="btn" data-usage="t:${esc(t.fqn)}">Usages of ${esc(cut(t.name,30))}</button>`).join('')}</div></div>`;
         const MAX=4000, tl=lg?HL.lines(lines.slice(0,MAX).join('\n'),lg):null;
         const byLine=new Map(); for(const m of g.methods.values()) if(!m.external&&m.file===path&&m.fn){ const inf=minfo(m.id); for(const c of (inf&&inf.calls)||[]) if(c.targets.length&&!c.external){ if(!byLine.has(c.line)) byLine.set(c.line,[]); byLine.get(c.line).push(c); } }
-        const D=hdrIndex().decls.get(path)||[], bodyAt=new Map(D.map(x=>[x.line,x.m]));
+        const decls=declsIn(path)||new Map(), D=hdrIndex().decls.get(path)||[], bodyAt=new Map(D.map(x=>[x.line,x.m]));
         const bodyBtn=m=>`<button class="ex-mo" data-m="${esc(m.id)}" data-mtab="code" title="Its body: ${esc(m.file)}:${m.line}">body in ${esc(m.file.split('/').pop())} →</button>`;
-        const code=lines.slice(0,MAX).map((t,i)=>{ const bm=bodyAt.get(i+1); return `<div class="${EX.hl===i+1?'hl':''}${bm?' im':''}" data-fl="${i+1}"><span class="ln">${i+1}</span><code>${tl?linkToks(tl[i]||[],byLine.get(i+1),path,ownerAt(path,i+1)):esc(t)}</code>${bm?bodyBtn(bm):''}</div>`; }).join('')+(lines.length>MAX?`<p class="ex-empty">${lines.length-MAX} more lines not shown.</p>`:'');
+        const code=lines.slice(0,MAX).map((t,i)=>{ const bm=bodyAt.get(i+1); return `<div class="${EX.hl===i+1?'hl':''}${bm?' im':''}" data-fl="${i+1}"><span class="ln">${i+1}</span><code>${tl?linkToks(tl[i]||[],byLine.get(i+1),path,ownerAt(path,i+1),decls.get(i+1)):esc(t)}</code>${bm?bodyBtn(bm):''}</div>`; }).join('')+(lines.length>MAX?`<p class="ex-empty">${lines.length-MAX} more lines not shown.</p>`:'');
         const byImpl=new Map(); for(const x of D){ if(!byImpl.has(x.m.file)) byImpl.set(x.m.file,[]); byImpl.get(x.m.file).push(x); }
         const impl=[...byImpl].sort((a,b)=>b[1].length-a[1].length).map(([f,xs])=>`<h4 class="ex-implh">Implemented in <button class="ex-t" data-openfile="${esc(f)}" title="${esc(f)}">${esc(f.split('/').pop())}</button> (${xs.length})</h4><div class="ex-list">${xs.map(x=>`<div>${mLink(mRef(x.m.id))}<button class="ex-pl" data-goline="${x.line}" title="Its declaration here, line ${x.line}">:${x.line}</button></div>`).join('')}</div>`).join('');
-        const l=`<h4>In this file</h4><div class="ex-list">${ts.filter(t=>!t.facade).map(t=>`<div>${tLink(t.fqn,t.name)} <button class="ex-pl" data-goline="${t.line}">:${t.line}</button></div>`).join('')}${ms.map(m=>`<div>${mLink(mRef(m.id))}<button class="ex-pl" data-goline="${m.line}">:${m.line}</button></div>`).join('')||(D.length?'':'<p class="ex-empty">Nothing the analyzer understood.</p>')}</div>`+impl;
+        const gq=gqlHtml(src,path,n=>`data-goline="${n}"`), own=ts.filter(t=>!t.facade).map(t=>`<div>${tLink(t.fqn,t.name)} <button class="ex-pl" data-goline="${t.line}">:${t.line}</button></div>`).join('')+ms.map(m=>`<div>${mLink(mRef(m.id))}<button class="ex-pl" data-goline="${m.line}">:${m.line}</button></div>`).join('');
+        const l=gq+(own||!gq?`<h4>In this file</h4><div class="ex-list">${own||(D.length?'':'<p class="ex-empty">Nothing the analyzer understood.</p>')}</div>`:'')+impl;
         const sib=[...g.sources.keys()].filter(p=>p!==path&&p.startsWith(d)&&!p.slice(d.length).includes('/')).sort();
         const r=`<h4>Next to it in ${esc(cut(d||'/',40))}</h4><div class="ex-list">${sib.slice(0,80).map(p=>`<button class="ex-t" data-openfile="${esc(p)}">${esc(cut(p.slice(d.length),40))}</button>`).join('')||'<p class="ex-empty">Nothing else.</p>'}</div>`;
         const asG=ui.exFileAs==='graph', sw=`<div class="ex-seg fg-sw" role="tablist" aria-label="Show the file as"><button role="tab" data-fileas="code" aria-selected="${!asG}">Code</button><button role="tab" data-fileas="graph" aria-selected="${asG}">Graph</button></div>`;
@@ -5942,9 +5977,11 @@ const SK=(()=>{
       // the analyses behind the diagrams, cached per method and settings
       const dgCache=new Map();
       const dgKey=(...a)=>a.join('|');
+      // Depth "All" (SEQ_ALL) follows every call to its end; the deeper you ask for, the more calls a diagram may hold before it stops a level early
+      const SEQ_ALL=999, seqBudget=d=>d>=SEQ_ALL?5000:Math.max(220,d*120);
       function seqFor(id){ const m=SQ.graph.methods.get(id); if(!m||m.external||!m.fn) return {ok:false,message:'Not a method of the project.'};
         const depth=ui.exSeqDepth||4, ret=ui.exSeqRet!==false, only=!!SQ.changes&&ui.exSeqOnly!==false, k=dgKey('seq',id,depth,ret,only,EX.libs);
-        if(!dgCache.has(k)){ const run=o=>EX.M.sequence(SQ.graph,m.owner.name+'.'+m.sig,'',{maxDepth:depth,returns:ret,libraries:EX.libs,changes:SQ.changes,changedOnly:o,dataDepth:1,maxCalls:220});
+        if(!dgCache.has(k)){ const run=o=>EX.M.sequence(SQ.graph,m.owner.name+'.'+m.sig,'',{maxDepth:depth,returns:ret,libraries:EX.libs,changes:SQ.changes,changedOnly:o,dataDepth:1,maxCalls:seqBudget(depth)});
           let r=run(only); if(only&&r.ok&&r.diagram.events.filter(e=>e.t==='call').length<=1){ r=run(false); r.fellBack=true; }
           dgCache.set(k,r); }
         return dgCache.get(k); }
@@ -5957,9 +5994,10 @@ const SK=(()=>{
         const name=mRef(id).display, la=lineAttr||(n=>` data-line="${n}" data-in="${esc(id)}"`);
         let bar=`${side?`<button class="ex-m" data-m="${esc(id)}" title="Open ${esc(name)}"><span>${esc(cut(name,48))}</span>${tag(SQ.changes?SQ.changes.methods.get(id):null)}</button><span class="sp"></span>`:''}`, body='';
         if(kind==='seq'){ const r=seqFor(id);
-          bar+=`<label class="small" title="How many calls deep to follow">Depth <select data-dgopt="exSeqDepth">${[2,3,4,6,12].map(n=>`<option value="${n}"${(ui.exSeqDepth||4)===n?' selected':''}>${n}</option>`).join('')}</select></label>${SQ.changes?`<label class="small" title="Leave out calls that lead to nothing the merge request changed"><input type="checkbox" data-dgopt="exSeqOnly"${ui.exSeqOnly!==false?' checked':''}> Only paths to changes</label>`:''}<label class="small"><input type="checkbox" data-dgopt="exSeqRet"${ui.exSeqRet!==false?' checked':''}> Returns</label>`;
+          bar+=`<label class="small" title="How many calls deep to follow">Depth <select data-dgopt="exSeqDepth">${[2,3,4,6,12,20,SEQ_ALL].map(n=>`<option value="${n}"${(ui.exSeqDepth||4)===n?' selected':''}>${n===SEQ_ALL?'All':n}</option>`).join('')}</select></label>${SQ.changes?`<label class="small" title="Leave out calls that lead to nothing the merge request changed"><input type="checkbox" data-dgopt="exSeqOnly"${ui.exSeqOnly!==false?' checked':''}> Only paths to changes</label>`:''}<label class="small"><input type="checkbox" data-dgopt="exSeqRet"${ui.exSeqRet!==false?' checked':''}> Returns</label>`;
           if(!r.ok) body=`<p class="ex-empty">${esc(r.message)}</p>`;
-          else body=(r.fellBack?'<p class="small muted" style="margin:0">Nothing below this method is changed, so every call is shown.</p>':'')+seqSvg(r.diagram)+`<div class="mp-key">${keyLine('sq-k added','new')}${keyLine('sq-k changed','changed')}${keyLine('sq-k hot','leads to a change')}<span>Click a message to open the method, a box to open the type.</span></div>`; }
+          else body=(r.fellBack?'<p class="small muted" style="margin:0">Nothing below this method is changed, so every call is shown.</p>':'')
+            +(/left out/.test(r.message||'')?`<p class="small muted dg-cut" style="margin:0">${esc(r.message.replace(/^Whole call tree: /,'').split('. ')[0])}.${(ui.exSeqDepth||4)<SEQ_ALL?' <button class="linkbtn" data-seqall title="Depth: All, up to 5000 calls">Follow every call</button>':''}</p>`:'')+seqSvg(r.diagram)+`<div class="mp-key">${keyLine('sq-k added','new')}${keyLine('sq-k changed','changed')}${keyLine('sq-k hot','leads to a change')}<span>Click a message to open the method, a box to open the type.</span></div>`; }
         else if(kind==='chart'){ const r=flowFor(id); body=r.ok?flowSvg(r,id,la)+`<div class="mp-key"><span><i class="ex-dot" style="background:var(--done)"></i> new</span><span><i class="ex-dot" style="background:var(--cmp)"></i> changed</span><span>Click a box to see its line.</span></div>`:`<p class="ex-empty">${esc(r.message)}</p>`; }
         else if(kind==='data'){ const r=seqFor(id), d=r.ok&&r.diagram.data||[], ch=SQ.changes?changedModelData():[], useCh=ui.exDataSrc==='change'&&ch.length;
           bar+=SQ.changes&&ch.length?`<span class="seg" role="group"><button data-dgsrc="flow" aria-pressed="${!useCh}">In this flow</button><button data-dgsrc="change" aria-pressed="${!!useCh}">Changed by the merge request</button></span>`:'';
@@ -5978,7 +6016,7 @@ const SK=(()=>{
           {k:'files',label:'Review files',info:`${p.n} / ${p.of}`,done:p.n===p.of},
           {k:'verdict',label:'Verdict',info:st.verdict?{approve:'approve',changes:'changes',comment:'comment'}[st.verdict]:'',done:!!st.verdict},
           {k:'share',label:'Share',info:'',done:!!st.shared}];
-        const F=f&&f.k==='f'?R.byPath.get(f.id):null, where=n=>`${LN[n.layer]||''} · file ${R.files.indexOf(n)+1} of ${R.files.length}`;
+        const F=rvFile(f), where=n=>`${LN[n.layer]||''} · file ${R.files.indexOf(n)+1} of ${R.files.length}`;
         let next;
         if(F&&seenF(F)!=='yes'){ const n=nextUnseen(F); next={act:'filedone',text:n?`Done with this file, next: ${n.path.split('/').pop()}`:'Done with this file',sub:n?where(n):'that was the last file'}; }
         else { const s=steps.find(x=>!x.done);
@@ -5989,7 +6027,7 @@ const SK=(()=>{
           else if(s.k==='verdict') next={act:'verdict',text:'Choose your verdict',sub:'approve, request changes or comment, on the summary'};
           else next={act:'share',text:'Copy your review as Markdown',sub:'your notes grouped by file, with links to the lines'}; }
         return {steps,next,cur:steps.findIndex(x=>!x.done)}; }
-      function bpPlan(R,st,f,must,chDone){ const L=bpProg(), q=bpQuestions().length, F=f&&f.k==='f'?R.byPath.get(f.id):null;
+      function bpPlan(R,st,f,must,chDone){ const L=bpProg(), q=bpQuestions().length, F=rvFile(f);
         const steps=[{k:'read',label:'Overview',info:'what Claude wrote',done:!!st.read},
           {k:'checks',label:'Check findings',info:must.length?`${chDone} / ${must.length}`:'none',done:chDone===must.length},
           {k:'lines',label:'Understand every line',info:`${L.n} / ${L.of}`,done:L.n===L.of},
@@ -6033,7 +6071,7 @@ const SK=(()=>{
       const cmap=()=>{ const R=rv(); if(!R.cmap) R.cmap=EX.M.changeMap(SQ.graph,SQ.changes,R.files); return R.cmap; };
       function curTypes(){ const f=EX.focus, g=SQ.graph, s=new Set(); if(!f) return s;
         if(f.k==='t') s.add(f.id); else if(f.k==='m'){ const m=g.methods.get(f.id); if(m) s.add(m.owner.fqn); }
-        else if(f.k==='f'){ const F=rv().byPath.get(f.id); if(F&&F.src) for(const t of g.types.values()) if(t.file&&t.file.path===F.src) s.add(t.fqn); }
+        else if(f.k==='f'){ const F=rvFile(f); if(F&&F.src) for(const t of g.types.values()) if(t.file&&t.file.path===F.src) s.add(t.fqn); }
         return s; }
       function whereHtml(){
         const C=cmap(), cur=curTypes(), R=rv(); if(!C.cols.length) return '';
@@ -6049,10 +6087,12 @@ const SK=(()=>{
         return mapSvg(cols,C.edges.map(e=>({...e,title:`${short(e.a)} → ${short(e.b)}: ${pl(e.n,'call')}`})),{label:'Where the change is',colW:176,gapX:60,minScale:.6,key:`${keyLine('','calls')}<span>Faded boxes are not changed but call into the change. Click a box to open its file.</span>`}); }
 
       // the side panel next to the code: info, or a diagram of the method you are on
+      // the right column folds away to a slim strip (\\), and comes back
+      const rTogBtn=()=>`<button class="ib-s ex-rtog" data-act="rtog" title="Hide this panel: the code gets its room (\\)" aria-label="Hide the right panel">▸</button>`;
       const SIDE=[['info','Info'],['seq','Sequence'],['chart','Flowchart'],['data','Classes'],['map','Map']];
       const sideTab=()=>ui.exSide||'info';
       function sideHtml(info,mid,{pick='',lineAttr=null}={}){ const t=sideTab();
-        const tabs=`<div class="ex-tabs rv-stabs" role="tablist" aria-label="Side panel">${SIDE.map(([k,n])=>`<button role="tab" data-side="${k}" aria-selected="${t===k}" title="${k==='info'?'What changed, notes, parameters':'Draw the method you are on: '+n}">${n}</button>`).join('')}<span class="sp"></span>${t!=='info'?`<button class="ib-s" data-sidewide title="${ui.exWide?'Show the file list again':'More room for the diagram (hides the file list)'}" aria-label="Side panel width">${ui.exWide?'⇥':'⇤'}</button>`:''}</div>`;
+        const tabs=`<div class="ex-tabs rv-stabs" role="tablist" aria-label="Side panel">${SIDE.map(([k,n])=>`<button role="tab" data-side="${k}" aria-selected="${t===k}" title="${k==='info'?'What changed, notes, parameters':'Draw the method you are on: '+n}">${n}</button>`).join('')}<span class="sp"></span>${t!=='info'?`<button class="ib-s" data-sidewide title="${ui.exWide?'Show the file list again':'More room for the diagram (hides the file list)'}" aria-label="Side panel width">${ui.exWide?'⇥':'⇤'}</button>`:''}${rTogBtn()}</div>`;
         if(t==='info') return tabs+info;
         return tabs+pick+(mid?diagramHtml(t,mid,{side:true,lineAttr}):'<p class="ex-empty">Click a line inside a method to draw it here.</p>'); }
       // the methods a file's diff touches, in order; the one the side panel draws
@@ -6138,7 +6178,7 @@ const SK=(()=>{
       function diffHtml(F){
         if(!F.hunks.length) return `<p class="ex-empty">${F.status==='renamed'?'Moved or renamed only; no lines changed.':'No text changes to show (a binary file, or one the server sent no diff for).'}</p>`;
         const g=SQ.graph, lg=HL.langOf(F.path), toks=a=>HL.has(lg)?HL.lines(a,lg):a.map(x=>x?[['',x]]:[]);
-        const srcL=F.src&&g.sources.get(F.src)!=null?g.sources.get(F.src).split(/\r?\n/):null;
+        const srcL=F.src&&g.sources.get(F.src)!=null?g.sources.get(F.src).split(/\r?\n/):null, decls=srcL?declsIn(F.src):null;
         const callsAt=new Map(); if(F.src) for(const m of g.methods.values()){ if(m.external||!m.fn||m.file!==F.src) continue; const inf=minfo(m.id); if(!inf) continue;
           for(const c of inf.calls) if(c.targets.length&&!c.external){ if(!callsAt.has(c.line)) callsAt.set(c.line,[]); callsAt.get(c.line).push(c); } }
         const rows=[];
@@ -6147,7 +6187,7 @@ const SK=(()=>{
           const bx=SQ.bp&&cls==='add'?bpLine(F,n):null, ok=bx&&okL(bx);
           if(bx) sign=`<button class="rv-ok${ok?' on':''}" data-okl="${n}" title="${ok?'Understood (click to undo)':'Click when you understand this line (u)'}" aria-label="${ok?'Understood':'Not understood yet'}">${ok?'✓':'○'}</button>`;
           rows.push(`<div class="rv-l ${cls}${ok?' okd':''}${bx?' okable':''}${EX.hl===k?' hl':''}" data-rk="${k}"${bx?` title="${ok?'Understood: click to undo':'Click when you understand this line (u)'}"`:''}><span class="o">${o??''}</span><span class="n">${n??''}</span><button class="rv-plus" data-note="${k}" data-np="${esc(F.path)}" title="Add a note on this line (c)" aria-label="Add a note on this line">+</button><span class="g">${sign}</span><span class="c">${html}</span></div>`+afterLine(F,k)); };
-        const ctx=(from,to,shift)=>{ const T=toks(srcL.slice(from-1,to)); for(let n=from;n<=to;n++) row('ctx',n+shift,n,'',linkToks(T[n-from]||[],callsAt.get(n),F.src,ownerAt(F.src,n)),srcL[n-1]); };
+        const ctx=(from,to,shift)=>{ const T=toks(srcL.slice(from-1,to)); for(let n=from;n<=to;n++) row('ctx',n+shift,n,'',linkToks(T[n-from]||[],callsAt.get(n),F.src,ownerAt(F.src,n),decls&&decls.get(n)),srcL[n-1]); };
         const hlN=typeof EX.hl==='string'&&EX.hl.startsWith('n:')?+EX.hl.slice(2):0;
         const gap=(from,to,shift,key)=>{ if(srcL) to=Math.min(to,srcL.length); if(to<from) return;
           if(srcL&&(EX.whole||EX.exp.has(F.path+'|'+key)||(hlN>=from&&hlN<=to))) ctx(from,to,shift);
@@ -6168,8 +6208,8 @@ const SK=(()=>{
           if(eBox){ rows.push(`<div class="rv-edit" contenteditable="false">${eBox}</div>`); for(const l of h.lines){ if(l.t!=='+') lastO=l.o??lastO; if(l.t!=='-') lastN=l.n; } return; }
           for(const l of h.lines){
             if(l.t==='-'){ row('del',l.o,null,'−',marked(OT[oi++]||[],wr.get(l)),l.s); lastO=l.o; }
-            else if(l.t==='+'){ row('add',null,l.n,'+',linkToks(markToks(NT[ni++]||[],wr.get(l)),callsAt.get(l.n),F.src,ownerAt(F.src,l.n)),l.s); lastN=l.n; }
-            else { oi++; row('ctx',l.o,l.n,'',linkToks(NT[ni++]||[],callsAt.get(l.n),F.src,ownerAt(F.src,l.n)),l.s); lastN=l.n; lastO=l.o; } }
+            else if(l.t==='+'){ row('add',null,l.n,'+',linkToks(markToks(NT[ni++]||[],wr.get(l)),callsAt.get(l.n),F.src,ownerAt(F.src,l.n),decls&&decls.get(l.n)),l.s); lastN=l.n; }
+            else { oi++; row('ctx',l.o,l.n,'',linkToks(NT[ni++]||[],callsAt.get(l.n),F.src,ownerAt(F.src,l.n),decls&&decls.get(l.n)),l.s); lastN=l.n; lastO=l.o; } }
           if(!nl.length) lastN=Math.max(lastN,h.newStart-1); });
         if(srcL) gap(lastN+1,srcL.length,lastO-lastN,'end');
         return `<div class="rv-diff">${rows.join('')}</div>`; }
@@ -6188,7 +6228,7 @@ const SK=(()=>{
           ${(()=>{ const n=F.methods.length+F.types.length; if(!n||sideTab()==='info') return '';   /* the side panel's Info lists them already */ const list=`<div class="meta rv-here">${n<=4?'<span>Changed here:</span>':''}${F.types.map(x=>{ const T=SQ.graph.types.get(x.id); return T?tLink(x.id,T.name)+tag(x.k):''; }).join('')}${F.methods.map(x=>mLink(mRef(x.id))).join('')}</div>`;
             return n<=4?list:`<details class="rv-chg"${ui.rvChgOpen?' open':''}><summary>Changed here: ${n} ${n===1?'type or method':'types and methods'}</summary>${list}</details>`; })()}
           <div class="rv-fbar">${SQ.bp?bpFileBar(F):''}<button class="btn${s==='yes'?' on':''}"${SQ.bp?' hidden':''} data-act="viewed" title="${ckTitle(s)} (v)">${s==='yes'?'✓ Viewed':'Mark viewed'}</button>${SQ.bp?'':s!=='yes'&&nu?`<button class="btn primary" data-act="viewednext" title="Mark this file viewed and open ${esc(nu.path)}">Viewed, next file →</button>`:s==='yes'&&nu?`<button class="btn primary" data-f="${esc(nu.path)}" title="${esc(nu.path)} (n)">Next unviewed →</button>`:''}<span class="sp"></span>
-            <button class="btn" ${prev?`data-f="${esc(prev.path)}"`:'disabled'} title="Previous file ([)${prev?': '+esc(prev.path):''}" aria-label="Previous file">‹</button><button class="btn" ${next?`data-f="${esc(next.path)}"`:'disabled'} title="Next file (])${next?': '+esc(next.path):''}" aria-label="Next file">›</button>${F.src?`<button class="btn" data-act="whole" aria-pressed="${!!EX.whole}" title="Show every line of the file, or only the changes">${EX.whole?'Changes only':'Whole file'}</button>`:''}<button class="btn" data-act="rvread" aria-pressed="${!!ui.rvRead}" title="Give the code the whole Explore area (w)">${ui.rvRead?'⤡ Normal view':'⤢ Reading mode'}</button></div></div>`;
+            <button class="btn" ${prev?`data-f="${esc(prev.path)}"`:'disabled'} title="Previous file ([)${prev?': '+esc(prev.path):''}" aria-label="Previous file">‹</button><button class="btn" ${next?`data-f="${esc(next.path)}"`:'disabled'} title="Next file (])${next?': '+esc(next.path):''}" aria-label="Next file">›</button>${F.src&&F.status!=='deleted'&&SQ.graph.sources.has(F.src)?`<button class="btn" data-explorefile="${esc(F.src)}" title="This file as Explore shows it: its classes and methods, each with its map, sequence and flowchart (e)">Open in Explore</button>`:''}${F.src?`<button class="btn" data-act="whole" aria-pressed="${!!EX.whole}" title="Show every line of the file, or only the changes">${EX.whole?'Changes only':'Whole file'}</button>`:''}<button class="btn" data-act="rvread" aria-pressed="${!!ui.rvRead}" title="Give the code the whole Explore area (w)">${ui.rvRead?'⤡ Normal view':'⤢ Reading mode'}</button></div></div>`;
         if(!rvSt().read){ rvSt().read=true; rvSave(); }   // opening a file means the overview is done
         const sm=fileSideM(F), ids=fileMethodIds(F);
         const pick=sideTab()!=='info'&&ids.length>1?`<label class="small rv-pick">Method <select data-sidepick aria-label="Method to draw">${ids.map(x=>`<option value="${esc(x)}"${x===sm?' selected':''}>${esc(mRef(x).display)}${SQ.changes.methods.get(x)?' ('+(SQ.changes.methods.get(x)==='added'?'new':'changed')+')':''}</option>`).join('')}</select></label>`:'';
@@ -6197,7 +6237,8 @@ const SK=(()=>{
       function rvSideFile(F){ const st=rvSt(), notes=st.notes.map((n,i)=>({n,i})).filter(x=>x.n.path===F.path);
         const ms=F.methods.map(x=>{ const im=imp(x.id), s=seenM(x.id);
           return `<div class="rv-sm"><button class="rv-ckb ${s}" data-seenm="${esc(x.id)}" title="${ckTitle(s)}">${ckHtml(s)}</button><div>${mLink(mRef(x.id))}<div class="ex-sub">${pl(im.callers.length,'caller')}${x.k==='changed'&&im.untouched.length?`, ${im.untouched.length} not in this change`:''} · ${pl(im.entries.length,'entry point')}</div></div></div>`; }).join('');
-        return `<h4>Changed in this file</h4>${ms?`<div class="ex-list">${ms}</div>`:'<p class="ex-empty">No methods: only fields, imports or comments, or a file that is not analyzed.</p>'}
+        const gsrc=(F.src&&SQ.graph.sources.get(F.src))??SQ.graph.sources.get(F.path), gq=F.status!=='deleted'&&gsrc!=null?gqlHtml(gsrc,F.path,n=>`data-f="${esc(F.path)}" data-fl="n:${n}"`):'';
+        return `<h4>Changed in this file</h4>${ms?`<div class="ex-list">${ms}</div>`:gq?'<p class="ex-empty">No methods; its GraphQL is below.</p>':'<p class="ex-empty">No methods: only fields, imports or comments, or a file that is not analyzed.</p>'}${gq}
           <h4>Your notes here (${notes.length})</h4>${notes.length?`<div class="rv-notes">${notes.map(({n,i})=>noteLink(n,i)).join('')}</div>`:'<p class="ex-empty">Hover a line and click <b>+</b>, or click a line and press <b>c</b>.</p>'}
           ${F.threads.length?`<h4>Discussions here (${F.threads.length})</h4><div class="rv-notes">${F.threads.map(t=>`<button class="rv-nl" data-f="${esc(F.path)}" data-fl="${t.line?'n:'+t.line:t.oldLine?'o:'+t.oldLine:''}"><i style="--k:var(--accent)">${t.resolved?'resolved':t.resolved===false?'open':'comment'}</i><span class="loc">${t.line||t.oldLine?'line '+(t.line||t.oldLine):'file'} · ${esc(t.notes[0].author)}</span><span class="tx">${esc(cut(t.notes[0].body.replace(/\s+/g,' '),90))}</span></button>`).join('')}</div>`:''}`; }
       const noteLink=(n,i)=>`<button class="rv-nl k-${esc(n.kind)}" data-f="${esc(n.path)}" data-fl="${n.side==='old'?'o':'n'}:${n.line}" title="${esc(n.text)}"><i>${esc(KN()[n.kind]||'Note')}</i><span class="loc">${esc(n.path.split('/').pop())}:${n.line}${n.side==='old'?' (removed)':''}</span><span class="tx">${esc(cut(n.text.replace(/\s+/g,' '),90))}</span></button>`;
@@ -6294,7 +6335,9 @@ const SK=(()=>{
         if(F){ const x=bpLines(F).find(l=>!okL(l)); if(x) return {F,x}; }
         return null; }
       function bpGo(t){ if(!t){ toast('Every line understood ✓'); return; } if(EX.focus&&EX.focus.k==='f'&&EX.focus.id===t.F.path){ EX.hl='n:'+t.x.n; render(true); } else go({k:'f',id:t.F.path,line:'n:'+t.x.n}); }
-      const curF=()=>EX.focus&&EX.focus.k==='f'?rv().byPath.get(EX.focus.id):null;
+      // the review file a focus shows as a diff (null for a file opened plain, as Explore shows it)
+      const rvFile=f=>f&&f.k==='f'&&!f.plain&&rv()?rv().byPath.get(f.id)||null:null;
+      const curF=()=>rvFile(EX.focus);
       // removes the marker comments (whole comment lines, and the comment at the end of a code line) from the marked files
       function bpStripCmd(){ const re=EX.M.markerSource(BPM(),BPIG().words).replace(/\//g,'\\/').replace(/'/g,"'\\''");
         const files=[...new Set(SQ.bp.regions.map(r=>r.path))].map(p=>"'"+p.replace(/'/g,"'\\''")+"'");
@@ -6350,7 +6393,7 @@ const SK=(()=>{
         if(D.dgfit!=null){ ui.exDgFit=!ui.exDgFit; save(); render(); return true; }
         if(D.dgsrc){ ui.exDataSrc=D.dgsrc; save(); render(); return true; }
         if(D.dl){ EX.hl='n:'+D.dl; render(true); return true; }
-        if(D.f!=null){ if(!D.f) return true; const fl=D.fl||null; EX.ned=null; if(EX.focus&&EX.focus.k==='f'&&EX.focus.id===D.f&&fl){ EX.hl=fl; render(true); } else go({k:'f',id:D.f,line:fl}); return true; }
+        if(D.f!=null){ if(!D.f) return true; const fl=D.fl||null; EX.ned=null; if(rvFile(EX.focus)&&EX.focus.id===D.f&&fl){ EX.hl=fl; render(true); } else go({k:'f',id:D.f,line:fl}); return true; }
         if(D.rvhome!=null){ go({k:'rv',id:'rv'}); return true; }
         if(D.gap){ EX.exp.add(D.gap); render(); return true; }
         if(D.note){ const p=D.np, k=D.note; EX.hl=k; openNote(p,k,EX.codeAt.get(p+'|'+k)); return true; }
@@ -6366,13 +6409,13 @@ const SK=(()=>{
           // Claude's code: a click on a line ticks it understood (again: not understood); not when the click selected text
           if(SQ.bp&&e.detail===1&&k.startsWith('n:')&&getSelection().isCollapsed){ const F0=curF(), x=F0&&bpLine(F0,+k.slice(2)); if(x){ setOk([x],!okL(x)); render(); return true; } }
           // the side panel follows the method of the line you click
-          const F=EX.focus&&EX.focus.k==='f'&&rv().byPath.get(EX.focus.id), n=k.startsWith('n:')?+k.slice(2):null, m=F&&F.src&&n?EX.M.methodAt(SQ.graph,F.src,n):null;
+          const F=rvFile(EX.focus), n=k.startsWith('n:')?+k.slice(2):null, m=F&&F.src&&n?EX.M.methodAt(SQ.graph,F.src,n):null;
           if(m&&m.id!==fileSideM(F)&&sideTab()!=='info'){ EX.sideM=m.id; render(); } else if(m) EX.sideM=m.id;
           return true; }
         return false; }
       // c: a note on the clicked line, else on the first changed line here
       function noteHere(){ const R=rv(), f=EX.focus; if(!R||!f) return;
-        if(f.k==='f'){ const F=R.byPath.get(f.id); if(!F) return; let k=typeof EX.hl==='string'?EX.hl:null;
+        if(f.k==='f'){ const F=rvFile(f); if(!F){ toast('Notes go on the diff: Back to the diff'); return; } let k=typeof EX.hl==='string'?EX.hl:null;
           if(!k){ const h=F.hunks[0], l=h&&h.lines.find(x=>x.t!==' '); if(!l){ toast('Click a line first'); return; } k=l.t==='-'?'o:'+l.o:'n:'+l.n; }
           openNote(F.path,k,EX.codeAt.get(F.path+'|'+k)); return; }
         if(f.k==='m'){ const m=SQ.graph.methods.get(f.id), F=m&&R.bySrc.get(m.file); if(!F){ toast('This method is not in a file the merge request changes'); return; }
@@ -6417,14 +6460,15 @@ const SK=(()=>{
         if(!f) v={l:'',c:overviewHtml(),r:''};
         else if(f.k==='m') v=methodView(f.id);
         else if(f.k==='rv') v=rvHomeView();
-        else if(f.k==='f') v=rv()&&rv().byPath.has(f.id)?fileView(f.id):plainFileView(f.id);
+        else if(f.k==='f') v=rvFile(f)?fileView(f.id):plainFileView(f.id);
         else if(f.k==='u') v=usagesView(f.id);
         else v=typeView(f.id);
-        const sideCls=f&&(f.k==='m'||(f.k==='f'&&rv()&&rv().byPath.has(f.id)))&&sideTab()!=='info'?' side-dg'+(ui.exWide?' side-wide':''):'';
-        view.classList.toggle('rv-read',!!(ui.rvRead&&f&&f.k==='f'&&rv()&&rv().byPath.has(f.id)));
-        view.innerHTML=bar+edPanelHtml()+rvTopHtml()+(f&&v.wide?`<div class="ex-body" style="grid-template-columns:minmax(0,1fr)"><div class="ex-col ex-center">${v.c}</div></div>`:f&&v.two?`<div class="ex-body ex-two"><div class="ex-col">${v.l}</div><div class="ex-col ex-center">${v.c}</div></div>`:f?`<div class="ex-body${sideCls}"><div class="ex-col">${v.l}</div><div class="ex-col ex-center">${v.c}</div><div class="ex-col">${v.r}</div></div>`:`<div class="ex-body" style="grid-template-columns:1fr"><div class="ex-col ex-center">${v.c}</div></div>`);
+        const sideCls=f&&(f.k==='m'||rvFile(f))&&sideTab()!=='info'?' side-dg'+(ui.exWide?' side-wide':''):'';
+        view.classList.toggle('rv-read',!!(ui.rvRead&&rvFile(f)));
+        view.innerHTML=bar+edPanelHtml()+rvTopHtml()+(f&&v.wide?`<div class="ex-body" style="grid-template-columns:minmax(0,1fr)"><div class="ex-col ex-center">${v.c}</div></div>`:f&&v.two?`<div class="ex-body ex-two"><div class="ex-col">${v.l}</div><div class="ex-col ex-center">${v.c}</div></div>`:f?(ui.exROff&&v.r?`<div class="ex-body r-off"><div class="ex-col">${v.l}</div><div class="ex-col ex-center">${v.c}</div><div class="ex-rstrip"><button class="ib-s" data-act="rtog" title="Show the right panel: info, sequence, flowchart, classes (\\)" aria-label="Show the right panel">◂</button><span>${f.k==='m'||rvFile(f)?'Info · Sequence · Flowchart':'Details'}</span></div></div>`
+            :`<div class="ex-body${sideCls}"><div class="ex-col">${v.l}</div><div class="ex-col ex-center">${v.c}</div><div class="ex-col ex-right">${v.r&&!v.r.includes('data-act="rtog"')?`<div class="ex-rhead"><span class="sp"></span>${rTogBtn()}</div>`:''}${v.r}</div></div>`):`<div class="ex-body" style="grid-template-columns:1fr"><div class="ex-col ex-center">${v.c}</div></div>`);
         codeWins(); fgDraw(); $('#exStartsCard').classList.toggle('is-off',(!f&&!!SQ.graph)||!!rv());   // the overview has it in the middle; a review lists its files on the left
-        { const hk=$('#exHintText'); if(hk){ const R=rv(), k=R?(SQ.bp?'<b>n</b> next step · <b>u</b> line understood · <b>q</b> question · <b>c</b> note · <b>}</b> <b>{</b> next / previous file · <b>w</b> reading mode':'<b>n</b> next step · <b>v</b> viewed · <b>c</b> note · <b>}</b> <b>{</b> next / previous file · <b>w</b> reading mode · <b>r</b> summary'):'Click anything to open it · <b>/</b> search · <b>[</b> <b>]</b> back and forward · <b>f</b> usages · <b>p</b> pin'; if(hk.dataset.k!==k){ hk.innerHTML=k; hk.dataset.k=k; } } }
+        { const hk=$('#exHintText'); if(hk){ const R=rv(), k=R?(SQ.bp?'<b>n</b> next step · <b>u</b> line understood · <b>q</b> question · <b>c</b> note · <b>}</b> <b>{</b> next / previous file · <b>w</b> reading mode':'<b>n</b> next step · <b>v</b> viewed · <b>c</b> note · <b>}</b> <b>{</b> next / previous file · <b>e</b> open in Explore · <b>w</b> reading mode · <b>r</b> summary'):'Click anything to open it · <b>/</b> search · <b>[</b> <b>]</b> back and forward · <b>f</b> usages · <b>p</b> pin'; if(hk.dataset.k!==k){ hk.innerHTML=k; hk.dataset.k=k; } } }
         EX.lastFile=f&&f.k==='f'?f.id:EX.lastFile;
         const c=view.querySelector('.ex-center'); if(c){ c.scrollTop=prevScroll; const h=c.querySelector('.hl'); if(h&&top) h.scrollIntoView({block:'center'}); }
         const on=view.querySelector('.rv-file.on'); if(on&&top) on.scrollIntoView({block:'nearest'});
@@ -6559,7 +6603,7 @@ const SK=(()=>{
         d.innerHTML=`<div class="kbh-card"><h3>Explore from the keyboard</h3><div class="kbh-cols">
           <div class="kbh-sec"><h4>Move</h4><div class="kbh-grid">${K('← ↑ → ↓','the cursor to the nearest thing that way (or h j k l)')}${K('Tab / Shift Tab','next / previous in reading order')}${K('Enter','open it (a line of code: what it calls)')}${K('Shift Enter','a line of code: the method it is in')}${K('in code','a caret like an editor: arrows, Home / End, ⌥ or Ctrl ← → by word, Shift selects, Enter opens what is under it, Esc leaves')}${K('Esc','hide the cursor')}</div></div>
           <div class="kbh-sec"><h4>Go</h4><div class="kbh-grid">${K('[ / ]','back / forward (also Alt ← / →, Backspace back)')}${K('o','overview')}${K('/ or Ctrl K','search')}${K('f','usages of what the cursor is on (or of this page)')}${K('p','pin this page')}</div></div>
-          <div class="kbh-sec"><h4>This page</h4><div class="kbh-grid">${K('t / Shift T','next / previous tab')}${K('m','fold or open the map (class page)')}${K('b','hide or show the side panel')}${K('a','overview map: Files → Folders → Layers')}</div></div>
+          <div class="kbh-sec"><h4>This page</h4><div class="kbh-grid">${K('t / Shift T','next / previous tab')}${K('m','fold or open the map (class page)')}${K('b','hide or show the side panel')}${K('\\','fold or open the right panel: info, sequence, flowchart')}${K('e','in a review: the file in Explore, and back to its diff')}${K('a','overview map: Files → Folders → Layers')}</div></div>
           <div class="kbh-sec"><h4>Mouse</h4><div class="kbh-grid">${K('click','a method, class, file or field opens it')}${K('a folder','in a path: show only that folder')}${K('#','in search: text in the code')}${K('Esc','closes a bigger code window')}</div></div>
           <div class="kbh-sec"><h4>Review</h4><div class="kbh-grid">${K('n','the next step')}${K('u / q / c','line understood / question / note (on the cursor\'s line)')}${K('} / {','next / previous file')}${K('w','reading mode: the code takes the whole area (Esc leaves)')}${K('v','viewed')}${K('r','summary')}</div></div>
         </div><p class="small muted">Press <kbd>?</kbd> or Esc to close.</p></div>`;
@@ -6606,15 +6650,19 @@ const SK=(()=>{
         if(isEd(e.target)||e.metaKey||e.ctrlKey||e.altKey) return false;
         if(e.key==='b'||e.key==='B'){ e.preventDefault(); exSide(); return true; }
         // [ ] back and forward, like Alt + ← / →
+        if(e.key==='\\'&&!typing&&EX.focus){ e.preventDefault(); ui.exROff=!ui.exROff; save(); render(); toast(ui.exROff?'Right panel hidden: \\ brings it back':'Right panel shown'); return true; }
         if(e.key==='['||e.key===']'){ e.preventDefault(); if(e.key==='[') back(); else fwd(); return true; }
         // w: reading mode on a file of the review (the code takes the whole Explore area)
-        if(e.key==='w'&&EX.focus&&EX.focus.k==='f'&&rv()&&rv().byPath.has(EX.focus.id)){ e.preventDefault(); ui.rvRead=!ui.rvRead; save(); render(); toast(ui.rvRead?'Reading mode: w or Esc to leave':'Normal view'); return true; }
+        if(e.key==='w'&&rvFile(EX.focus)){ e.preventDefault(); ui.rvRead=!ui.rvRead; save(); render(); toast(ui.rvRead?'Reading mode: w or Esc to leave':'Normal view'); return true; }
         if(e.key==='Escape'&&ui.rvRead&&!EX.ned&&view.classList.contains('rv-read')){ ui.rvRead=false; save(); render(); return true; }
         // review keys: } { files, n next unviewed, v viewed, c note, r the summary
-        const R=rv(); if(!R) return false; const f=EX.focus, F=f&&f.k==='f'?R.byPath.get(f.id):null;
+        const R=rv(); if(!R) return false; const f=EX.focus, F=rvFile(f), F2=F||(f&&f.k==='f'&&f.plain?R.bySrc.get(f.id)||null:null);
         if(KB.on&&KB.el&&KB.el.isConnected&&['u','q','c'].includes(e.key)){ if(KB.el.dataset.rk) EX.hl=KB.el.dataset.rk; else if(KB.el.dataset.cl) EX.hl=+KB.el.dataset.cl; }
-        if(e.key==='}'||e.key==='{'){ e.preventDefault(); const i=F?R.files.indexOf(F):-1, n=e.key==='}'?R.files[i+1]:R.files[i<0?R.files.length-1:i-1]; if(n) go({k:'f',id:n.path}); else toast(e.key==='}'?'That was the last file':'That was the first file'); return true; }
+        if(e.key==='}'||e.key==='{'){ e.preventDefault(); const i=F2?R.files.indexOf(F2):-1, n=e.key==='}'?R.files[i+1]:R.files[i<0?R.files.length-1:i-1]; if(n) go({k:'f',id:n.path}); else toast(e.key==='}'?'That was the last file':'That was the first file'); return true; }
         if(e.key==='n'){ e.preventDefault(); rvDoNext(null,true); return true; }
+        // e: the file as Explore shows it, and back to its diff
+        if(e.key==='e'&&F&&F.src&&F.status!=='deleted'&&SQ.graph.sources.has(F.src)){ e.preventDefault(); const n=typeof EX.hl==='string'&&EX.hl.startsWith('n:')?+EX.hl.slice(2):null; go({k:'f',id:F.src,plain:true,line:n}); return true; }
+        if(e.key==='e'&&!F&&F2){ e.preventDefault(); go({k:'f',id:F2.path,line:typeof EX.hl==='number'?'n:'+EX.hl:null}); return true; }
         if(e.key==='v'){ if(F){ e.preventDefault(); const on=toggleF(F); render(); toast(on?'Viewed':'Not viewed'); return true; } if(f&&f.k==='m'&&SQ.changes.methods.has(f.id)){ e.preventDefault(); const on=toggleM(f.id); render(); toast(on?'Viewed':'Not viewed'); return true; } return false; }
         if(e.key==='c'){ e.preventDefault(); noteHere(); return true; }
         if(e.key==='q'&&F){ e.preventDefault(); noteHere(); if(EX.ned){ EX.ned.kind='question'; render(); } return true; }
@@ -6628,6 +6676,7 @@ const SK=(()=>{
         return false; };
       view.addEventListener('click',e=>{
         if(rvClick(e)) return;
+        if(e.target.closest('[data-seqall]')){ ui.exSeqDepth=SEQ_ALL; save(); render(); return; }
         const dsel=e.target.closest('[data-dgsel]'); if(dsel){ const k=dsel.dataset.dgsel; EX.dgSel=EX.dgSel===k?null:k; render(); return; }
         const dv=e.target.closest('[data-depview]'); if(dv){ ui.exDepView=dv.dataset.depview; save(); render(); return; }
         const row=e.target.closest('[data-uhit]'); if(row&&!e.target.closest('button')){ const F=UF(), i=+row.dataset.uhit; if(F.sel===i&&e.detail>1){ const r=useRes(EX.focus.id); openHit(r&&useHits(r)[i]); return; } F.sel=i; render(); return; }
@@ -6650,6 +6699,7 @@ const SK=(()=>{
         if(t.dataset.arch){ ui.exArch=t.dataset.arch; save(); render(); return; }
         if(t.dataset.usage){ go({k:'u',id:t.dataset.usage}); return; }
         if(t.dataset.openfile){ go({k:'f',id:t.dataset.openfile,line:t.dataset.fline?+t.dataset.fline:null}); return; }
+        if(t.dataset.explorefile){ const n=typeof EX.hl==='string'&&EX.hl.startsWith('n:')?+EX.hl.slice(2):null; go({k:'f',id:t.dataset.explorefile,plain:true,line:n}); return; }
         if(t.dataset.usure){ const F=UF(), k=t.dataset.usure; F.off.has(k)?F.off.delete(k):F.off.add(k); F.sel=0; render(); return; }
         if(t.dataset.ukind){ const F=UF(), k=t.dataset.ukind; F.koff.has(k)?F.koff.delete(k):F.koff.add(k); F.sel=0; render(); return; }
         if(t.dataset.uscope!=null){ const F=UF(); F.scoped=!F.scoped; F.sel=0; render(); return; }
@@ -6682,6 +6732,7 @@ const SK=(()=>{
           W.changes.push(k==='move'?{kind:'move',from:cl(f),to:cl(to)}:k==='remove'?{kind:'remove',path:cl(f)}:{kind:'cut',a:cl(f),b:cl(to)}); EX.wiPre=''; save(); render(); }
         else if(a==='wiDel'){ WI().changes.splice(+t.dataset.i,1); save(); render(); }
         else if(a==='wiClear'){ const W=WI(); W.changes=[]; W.title=''; W.note=''; save(); render(); }
+        else if(a==='rtog'){ ui.exROff=!ui.exROff; save(); render(); }
         else if(a==='wiDepth'){ WI().depth=+t.dataset.v; save(); render(); }
         else if(a==='wiCopy') copyText(wiMd(false),'Proposal copied as Markdown');
         else if(a==='wiClaude') copyText(wiMd(true),'Copied as a task for Claude: paste it into Claude Code');
