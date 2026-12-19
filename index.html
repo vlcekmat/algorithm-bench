@@ -1199,7 +1199,8 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
           <datalist id="seqUmlList"></datalist><button class="btn" id="seqUmlTask" title="Your new and changed classes on the board (and the arrows you drew) as a task for Claude to implement, with the existing classes they touch and the diagram as Mermaid">Copy for Claude</button></div>
         <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><select id="seqUmlMembers" aria-label="Members in the boxes" style="width:auto"><option value="all">All members</option><option value="public">Public members</option><option value="none">Names only</option></select>
           <select id="seqUmlDepth" aria-label="Around a class" title="With a class: how far around it" style="width:auto"><option value="1">1 step around</option><option value="2">2 steps around</option><option value="3">3 steps around</option></select>
-          <label class="check" title="Also dashed arrows where a class calls another, or takes or returns it, and nothing stronger connects them"><input type="checkbox" id="seqUmlUses"> Uses</label></div>
+          <label class="check" title="Also dashed arrows where a class calls another, or takes or returns it, and nothing stronger connects them"><input type="checkbox" id="seqUmlUses"> Uses</label>
+          <label class="check" title="Arrows with right angles that go around the other classes instead of straight across them (each arrow can be switched in its panel)"><input type="checkbox" id="seqUmlRoute"> Arrows around boxes</label></div>
         <div id="seqReview" hidden>
           <div class="seq-step"><b>3</b><span>Review <span class="small muted" id="seqDiffName" title=""></span></span><button class="btn" id="seqDiffClear" hidden>Remove</button></div>
           <p class="small" id="seqDiffMsg" style="margin:0;white-space:pre-line" aria-live="polite"></p>
@@ -2412,7 +2413,7 @@ const SK=(()=>{
     case 'rect': case 'ellipse': return {x:it.x,y:it.y,w:it.w,h:it.h};
     case 'text': return textBox(it);
     case 'stroke': { let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(const [x,y] of it.pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);} return {x:x0,y:y0,w:x1-x0,h:y1-y0}; }
-    case 'arrow': { if(isSelf(it)){ const Q=selfPts(it); return lblOf(it)?union(normR(Q[0],Q[2]),labelRect(it)):normR(Q[0],Q[2]); } const [a,b]=arrowPts(it); return normR(a,b); }
+    case 'arrow': { if(isSelf(it)){ const Q=selfPts(it); return lblOf(it)?union(normR(Q[0],Q[2]),labelRect(it)):normR(Q[0],Q[2]); } if(routed(it)){ const Q=arrowPath(it); let r=normR(Q[0],Q[1]); for(let n=2;n<Q.length;n++) r=union(r,normR(Q[n-1],Q[n])); return lblOf(it)?union(r,labelRect(it)):r; } const [a,b]=arrowPts(it); return normR(a,b); }
     case 'frame': return {x:it.x,y:it.y,w:it.w,h:it.h};
     case 'grid': { const g={x:it.x,y:it.y,w:it.cols*it.cs,h:it.rows*it.cs}; return it.coords?{x:g.x-18,y:g.y-16,w:g.w+18,h:g.h+16}:g; }
   } return {x:0,y:0,w:0,h:0}; }
@@ -2431,7 +2432,7 @@ const SK=(()=>{
     for(const it of items){ if(it.type!=='arrow') continue; const b=bb(it);
       const endIn=e=>e&&(e.id!=null?out.has(e.id):inP(e));
       if(inR(b)||(endIn(it.a)&&endIn(it.b))){ out.add(it.id); continue; }
-      const [a,c]=arrowPts(it), n=24; let k=0; for(let i=0;i<=n;i++) if(inP({x:a.x+(c.x-a.x)*i/n,y:a.y+(c.y-a.y)*i/n})) k++;
+      const Q=arrowPath(it), Lq=pathLen(Q), n=24; let k=0; for(let i=0;i<=n;i++) if(inP(pathAt(Q,Lq*i/n))) k++;
       if(k>=(n+1)/2) out.add(it.id); }
     return out; }
   /* arrows */
@@ -2460,9 +2461,88 @@ const SK=(()=>{
     for(const [n,e] of [[0,it.a],[1,it.b]]){ const L=e&&e.id!=null&&e.dy!=null?ITEM(e.id):null;
       if(L&&L.type==='lifeline'&&L.acts&&L.acts.length) P[n]={x:actEdge(L,e.dy,Math.sign(P[1-n].x-P[n].x)||1),y:P[n].y}; }
     return P; }
+  /* routed arrows (it.route==='ortho'): right angles only, around the boxes between the two ends.
+     The path is searched on the lines that run along the boxes' edges (a little away from them), fewest bends first, then shortest.
+     It is worked out again whenever something on the board changes; while dragging, only the arrows of what moves. */
+  const ROUTE_OBST=new Set(['class','rect','ellipse','note','actor','array','matrix','node','var']);
+  const RM=18, BEND=36;   // distance kept from boxes; one bend costs as much as this much extra length
+  let routeVer=0; const routeCache=new WeakMap();
+  const routed=it=>it.route==='ortho'&&!isSelf(it)&&it.a&&it.b&&it.a.id!=null&&it.b.id!=null&&it.a.dy==null&&it.b.dy==null&&it.a.k==null&&it.b.k==null&&it.a.i==null&&it.b.i==null&&!it.a.port&&it.a.fx==null&&it.b.fx==null;
+  function rawPath(it,C){ const A=ITEM(it.a.id), B=ITEM(it.b.id); if(!A||!B||A===B) return arrowPts(it);
+    const ra=anchorRect(A), rb=anchorRect(B), key=[ra.x,ra.y,ra.w,ra.h,rb.x,rb.y,rb.w,rb.h,routeVer].map(v=>Math.round(v)).join(',');
+    const c=C.raw.get(it.id); if(c&&c.key===key) return c.P;
+    const P=routeBetween(A,B,ra,rb)||arrowPts(it); C.raw.set(it.id,{key,P}); C.dirty=true; return P; }
+  function arrowPath(it){ if(!routed(it)) return arrowPts(it);
+    const L=items(); let C=routeCache.get(L); if(!C) routeCache.set(L,C={raw:new Map(),lanes:new Map(),dirty:true,ver:-1});
+    const P=rawPath(it,C);
+    if(C.dirty||C.ver!==routeVer){ C.dirty=false; C.ver=routeVer; C.lanes=laneApart(L.filter(x=>x.type==='arrow'&&routed(x)).map(x=>[x.id,rawPath(x,C)])); C.dirty=false; }
+    return C.lanes.get(it.id)||P; }
+  // arrows that would run on the same line side by side, a few pixels apart (also arrows leaving a box from the same spot)
+  function laneApart(list){ const out=new Map(list.map(([id,P])=>[id,P.map(q=>({...q}))])), groups=new Map();
+    for(const [id,P] of list) for(let k=0;k<P.length-1;k++){ const a=P[k], b=P[k+1], hz=Math.abs(a.y-b.y)<.5, vt=Math.abs(a.x-b.x)<.5; if(!hz&&!vt) continue;
+      const key=(hz?'h':'v')+Math.round(hz?a.y:a.x), lo=hz?Math.min(a.x,b.x):Math.min(a.y,b.y), hi=hz?Math.max(a.x,b.x):Math.max(a.y,b.y);
+      // which side it bends to at its ends: arrows going up sit above, the ones going down below, so the lanes don't cross
+      const pr=P[k-1]||a, nx=P[k+2]||b, w=hz?(pr.y-a.y)+(nx.y-b.y):(pr.x-a.x)+(nx.x-b.x);
+      (groups.get(key)||groups.set(key,[]).get(key)).push({id,k,lo,hi,hz,w}); }
+    for(const G of groups.values()){ if(G.length<2) continue; G.sort((x,y)=>x.lo-y.lo);
+      let cl=[], end=-1e9; const flush=()=>{ const ids=[...new Set(cl.map(x=>x.id))]; if(ids.length>1){ const wOf=id=>cl.filter(x=>x.id===id).reduce((s,x)=>s+x.w,0);
+          ids.sort((a,b)=>wOf(a)-wOf(b)||a-b); const gap=Math.min(10,2*(RM-5)/(ids.length-1));
+          ids.forEach((id,n)=>{ const off=(n-(ids.length-1)/2)*gap, Q=out.get(id); for(const x of cl) if(x.id===id){ if(x.hz){ Q[x.k].y+=off; Q[x.k+1].y+=off; } else { Q[x.k].x+=off; Q[x.k+1].x+=off; } } }); } cl=[]; };
+      for(const x of G){ if(x.lo>end-.5&&cl.length) flush(); cl.push(x); end=Math.max(end,x.hi); } flush(); }
+    return out; }
+  function routeBetween(A,B,ra,rb){
+    // where a line may leave a box: the middle of each side, and on the sides facing each other also the middle of the part they share
+    const ports=(r,o)=>{ const out=[], ov=(a0,a1,b0,b1)=>{ const lo=Math.max(a0,b0), hi=Math.min(a1,b1); return hi-lo>=24?(lo+hi)/2:null; };
+      const ox=ov(r.x,r.x+r.w,o.x,o.x+o.w), oy=ov(r.y,r.y+r.h,o.y,o.y+o.h);
+      for(const [d,dx,dy] of [[0,0,-1],[1,1,0],[2,0,1],[3,-1,0]]){ const vert=dx===0, xs=vert?[r.x+r.w/2]:[dx>0?r.x+r.w:r.x], ys=vert?[dy>0?r.y+r.h:r.y]:[r.y+r.h/2];
+        if(vert&&ox!=null&&Math.abs(ox-xs[0])>4) xs.push(ox); if(!vert&&oy!=null&&Math.abs(oy-ys[0])>4) ys.push(oy);
+        for(const x of xs) for(const y of ys) out.push({x,y,d,sx:x+dx*RM,sy:y+dy*RM,pen:(vert?ox:oy)!=null&&(vert?x===ox:y===oy)?0:6}); }
+      return out; };
+    const S=ports(ra,rb), Tg=ports(rb,ra), U=union(ra,rb), pad=260, Wn={x:U.x-pad,y:U.y-pad,w:U.w+2*pad,h:U.h+2*pad};
+    const ob=[]; for(const x of items()){ if(!ROUTE_OBST.has(x.type)) continue; const b=x===A?ra:x===B?rb:bb(x), m=RM-3;
+      const r={x0:b.x-m,y0:b.y-m,x1:b.x+b.w+m,y1:b.y+b.h+m}; if(r.x1<Wn.x||r.x0>Wn.x+Wn.w||r.y1<Wn.y||r.y0>Wn.y+Wn.h) continue; ob.push(r); }
+    const R=v=>Math.round(v*2)/2, uniq=a=>[...new Set(a.map(R))].sort((p,q)=>p-q);
+    const xs=uniq([Wn.x,Wn.x+Wn.w,...ob.flatMap(o=>[o.x0,o.x1]),...S.map(p=>p.sx),...Tg.map(p=>p.sx)]).filter(v=>v>=Wn.x&&v<=Wn.x+Wn.w);
+    const ys=uniq([Wn.y,Wn.y+Wn.h,...ob.flatMap(o=>[o.y0,o.y1]),...S.map(p=>p.sy),...Tg.map(p=>p.sy)]).filter(v=>v>=Wn.y&&v<=Wn.y+Wn.h);
+    const nx=xs.length, ny=ys.length, N=nx*ny, ixOf=new Map(xs.map((v,i)=>[v,i])), iyOf=new Map(ys.map((v,i)=>[v,i]));
+    const nodeB=new Uint8Array(N), hB=new Uint8Array(N), vB=new Uint8Array(N);   // hB[j*nx+i]: (i,j)→(i+1,j) blocked; vB: (i,j)→(i,j+1)
+    const lo=(a,v)=>{ let l=0,h=a.length; while(l<h){ const m=(l+h)>>1; if(a[m]<v) l=m+1; else h=m; } return l; };
+    for(const o of ob){ const i0=lo(xs,o.x0), i1=lo(xs,o.x1+.01)-1, j0=lo(ys,o.y0), j1=lo(ys,o.y1+.01)-1;
+      for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ const x=xs[i], y=ys[j], ix=x>o.x0&&x<o.x1, iy=y>o.y0&&y<o.y1, k=j*nx+i;
+        if(ix&&iy) nodeB[k]=1;
+        if(iy&&i<i1) hB[k]=1;      // between two lines that both lie in the box's x range, at a height inside it
+        if(ix&&j<j1) vB[k]=1; } }
+    const DX=[0,1,0,-1], DY=[-1,0,1,0], at=p=>{ const i=ixOf.get(R(p.sx)), j=iyOf.get(R(p.sy)); return i==null||j==null?-1:j*nx+i; };
+    const goal=new Map(); for(const p of Tg){ const k=at(p); if(k<0||nodeB[k]) continue; (goal.get(k)||goal.set(k,[]).get(k)).push(p); }
+    if(!goal.size) return null;
+    const gl=[...goal.keys()].map(k=>[xs[k%nx],ys[(k/nx)|0]]), h=k=>{ const x=xs[k%nx], y=ys[(k/nx)|0]; let m=1e9; for(const [gx,gy] of gl) m=Math.min(m,Math.abs(gx-x)+Math.abs(gy-y)); return m; };
+    // A* over (crossing, direction); a small binary heap
+    const g=new Float64Array(N*4).fill(Infinity), from=new Int32Array(N*4).fill(-1), start=new Map(), H=[];
+    const push=(f,st)=>{ H.push([f,st]); let i=H.length-1; while(i){ const q=(i-1)>>1; if(H[q][0]<=H[i][0]) break; [H[q],H[i]]=[H[i],H[q]]; i=q; } };
+    const pop=()=>{ const t=H[0], e=H.pop(); if(H.length){ H[0]=e; let i=0; for(;;){ const l=2*i+1, r=l+1; let m=i; if(l<H.length&&H[l][0]<H[m][0]) m=l; if(r<H.length&&H[r][0]<H[m][0]) m=r; if(m===i) break; [H[m],H[i]]=[H[i],H[m]]; i=m; } } return t; };
+    for(const p of S){ const k=at(p); if(k<0||nodeB[k]) continue; const st=k*4+p.d; if(p.pen<g[st]){ g[st]=p.pen; start.set(st,p); push(p.pen+h(k),st); } }
+    let best=Infinity, bestSt=-1, bestT=null;
+    while(H.length){ const [f,st]=pop(); if(f>=best) break; const k=st>>2, d=st&3, gc=g[st]; if(f-h(k)>gc+1e-6) continue;
+      const tg=goal.get(k); if(tg) for(const p of tg){ const inD=(p.d+2)%4, c=gc+(d===inD?0:BEND)+p.pen; if(c<best){ best=c; bestSt=st; bestT=p; } }
+      const i=k%nx, j=(k/nx)|0;
+      for(let nd=0;nd<4;nd++){ if(nd===(d+2)%4) continue; const ni=i+DX[nd], nj=j+DY[nd]; if(ni<0||nj<0||ni>=nx||nj>=ny) continue;
+        const nk=nj*nx+ni; if(nodeB[nk]) continue;
+        if(DX[nd]? hB[j*nx+Math.min(i,ni)] : vB[Math.min(j,nj)*nx+i]) continue;
+        const c=gc+Math.abs(xs[ni]-xs[i])+Math.abs(ys[nj]-ys[j])+(nd===d?0:BEND), ns=nk*4+nd; if(c<g[ns]){ g[ns]=c; from[ns]=st; push(c+h(nk),ns); } } }
+    if(bestSt<0) return null;
+    const pts=[]; let st=bestSt; while(st>=0){ const k=st>>2; pts.push({x:xs[k%nx],y:ys[(k/nx)|0]}); if(start.has(st)&&from[st]<0){ const p=start.get(st); pts.push({x:p.x,y:p.y}); break; } st=from[st]; }
+    pts.reverse(); pts.push({x:bestT.x,y:bestT.y});
+    const out=[pts[0]]; for(let n=1;n<pts.length;n++){ const q=pts[n], a=out[out.length-1]; if(Math.abs(q.x-a.x)<.01&&Math.abs(q.y-a.y)<.01) continue;
+      if(out.length>1){ const b=out[out.length-2]; if((Math.abs(b.x-a.x)<.01&&Math.abs(a.x-q.x)<.01)||(Math.abs(b.y-a.y)<.01&&Math.abs(a.y-q.y)<.01)){ out[out.length-1]=q; continue; } } out.push(q); }
+    return out.length>=2?out:null; }
+  const pathLen=P=>{ let L=0; for(let n=1;n<P.length;n++) L+=Math.hypot(P[n].x-P[n-1].x,P[n].y-P[n-1].y); return L; };
+  // the point at distance t along a path (for sampling it)
+  const pathAt=(P,t)=>{ for(let n=1;n<P.length;n++){ const l=Math.hypot(P[n].x-P[n-1].x,P[n].y-P[n-1].y); if(t<=l||n===P.length-1){ const f=l?Math.min(1,t/l):0; return {x:P[n-1].x+(P[n].x-P[n-1].x)*f,y:P[n-1].y+(P[n].y-P[n-1].y)*f}; } t-=l; } return P[0]; };
   const lblOf=it=>(it.label||'')+(it.fold?`  [+${it.fold.n||''}]`:'');
   function labelRect(it,P){ if(isSelf(it)){ const Q=selfPts(it), w=measure(lblOf(it),`500 13px ${FU}`)+12; return {x:Q[0].x+6,y:Q[0].y-21,w,h:20}; }
-    const [a,b]=P||arrowPts(it), w=measure(lblOf(it),`500 13px ${FU}`)+12; return {x:(a.x+b.x)/2-w/2,y:(a.y+b.y)/2-10,w,h:20}; }
+    let [a,b]=P||arrowPts(it); const w=measure(lblOf(it),`500 13px ${FU}`)+12;
+    if(routed(it)){ const Q=arrowPath(it); let m=0; for(let n=1;n<Q.length;n++){ const l=Math.hypot(Q[n].x-Q[n-1].x,Q[n].y-Q[n-1].y); if(l>m){ m=l; a=Q[n-1]; b=Q[n]; } } }
+    return {x:(a.x+b.x)/2-w/2,y:(a.y+b.y)/2-10,w,h:20}; }
   /* arrow styles: line solid|dashed, head/tail none|arrow|open|triangle|diamond|fdiamond */
   const INS={none:0,arrow:9,open:1,triangle:15,diamond:21,fdiamond:21};
   const APRE=[['arrow','Arrow / message',{line:'solid',head:'arrow',tail:'none'}],['line','Association (plain line)',{line:'solid',head:'none',tail:'none'}],
@@ -2482,6 +2562,7 @@ const SK=(()=>{
   function hitItem(it,p,tol){
     switch(it.type){
       case 'arrow': { if(isSelf(it)){ const Q=selfPts(it); return ([0,1,2].some(k=>segDist(p,Q[k],Q[k+1])<tol)||(lblOf(it)&&inR(p,labelRect(it))))?{it}:null; }
+        if(routed(it)){ const Q=arrowPath(it); for(let n=1;n<Q.length;n++) if(segDist(p,Q[n-1],Q[n])<tol) return {it}; return lblOf(it)&&inR(p,labelRect(it))?{it}:null; }
         const P=arrowPts(it); return (segDist(p,P[0],P[1])<tol||(lblOf(it)&&inR(p,labelRect(it,P))))?{it}:null; }
       case 'frame': { const H=fragHead(it); if(inR(p,H.tag)||((it.text||it.fold)&&inR(p,H.guard))) return {it};   // only the border and the header grab: clicks inside reach what is in the fragment
         const inX=p.x>=it.x-tol&&p.x<=it.x+it.w+tol, inY=p.y>=it.y-tol&&p.y<=it.y+it.h+tol;
@@ -2552,6 +2633,21 @@ const SK=(()=>{
     txt(it.label||'',g.x+8,g.y+g.h/2+.5,`600 12px ${FM}`,T.muted,'left'); }
   function cellBox(r,m,c,on){ ctx.fillStyle=markFill(m)||T.surface; ctx.fillRect(r.x,r.y,r.w,r.h); ctx.strokeStyle=c; ctx.lineWidth=1.5; ctx.strokeRect(r.x,r.y,r.w,r.h);
     if(on){ ctx.strokeStyle=T.accent; ctx.lineWidth=3; ctx.strokeRect(r.x+1.5,r.y+1.5,r.w-3,r.h-3); } }
+  function drawRouted(it,c){ const Q=arrowPath(it).map(q=>({...q})), S=styleOf(it), n=Q.length;
+    const unit=(p,q)=>{ const l=Math.hypot(q.x-p.x,q.y-p.y)||1; return {x:(q.x-p.x)/l,y:(q.y-p.y)/l,l}; };
+    const ue=unit(Q[n-2],Q[n-1]), us=unit(Q[1],Q[0]), ih=Math.min(INS[S.head]||0,ue.l*.6), it2=Math.min(INS[S.tail]||0,us.l*.6);
+    const tip=Q[n-1], tail=Q[0];
+    const L=Q.map(q=>({...q})); L[n-1]={x:tip.x-ue.x*(ih+2),y:tip.y-ue.y*(ih+2)}; L[0]={x:tail.x-us.x*(it2+(S.tail==='none'?0:2)),y:tail.y-us.y*(it2+(S.tail==='none'?0:2))};
+    ctx.strokeStyle=c; ctx.lineWidth=it.dk?3.5:2; ctx.lineCap='round'; ctx.lineJoin='round'; if(S.line==='dashed') ctx.setLineDash([7,5]);
+    ctx.beginPath(); ctx.moveTo(L[0].x,L[0].y); for(let k=1;k<n-1;k++){ const r=Math.min(8,unit(L[k-1],L[k]).l/2,unit(L[k],L[k+1]).l/2); ctx.arcTo(L[k].x,L[k].y,L[k+1].x,L[k+1].y,r); } ctx.lineTo(L[n-1].x,L[n-1].y); ctx.stroke(); ctx.setLineDash([]);
+    const tipIn={x:tip.x-ue.x*2,y:tip.y-ue.y*2}, tailIn={x:tail.x-us.x*2,y:tail.y-us.y*2};
+    endMark(S.head,Q[n-2],tipIn,c); endMark(S.tail,Q[1],S.tail==='none'?tail:tailIn,c);
+    const side=(u)=>{ let px=-u.y, py=u.x; if(Math.abs(u.y)<.9?py>0:px<0){ px=-px; py=-py; } return [px,py]; };   // above the line, right of it when vertical
+    if(it.ta){ const [px,py]=side(us); halo(it.ta,tail.x-us.x*(it2+14)+px*13,tail.y-us.y*(it2+14)+py*13,`500 12px ${FU}`,c); }
+    if(it.tb){ const [px,py]=side(ue); halo(it.tb,tip.x-ue.x*(ih+14)+px*13,tip.y-ue.y*(ih+14)+py*13,`500 12px ${FU}`,c); }
+    if(lblOf(it)){ const r=labelRect(it); ctx.fillStyle=it.dk?markFill(it.dk==='added'?'done':'cmp'):T.surface; rr(r.x,r.y,r.w,r.h,5); ctx.fill();
+      if(it.dk){ ctx.strokeStyle=c; ctx.lineWidth=1.5; rr(r.x,r.y,r.w,r.h,5); ctx.stroke(); }
+      txt(lblOf(it),r.x+r.w/2,r.y+r.h/2+.5,`${it.dk?600:500} 13px ${FU}`,T.fg); } }
   function drawItem(it,live){
     const c=col(it.color);
     switch(it.type){
@@ -2649,6 +2745,7 @@ const SK=(()=>{
           endMark(S.head,{x:Q[3].x+20,y:Q[3].y},Q[3],c);
           if(lblOf(it)){ const r=labelRect(it); ctx.fillStyle=T.surface; rr(r.x,r.y,r.w,r.h,5); ctx.fill(); txt(lblOf(it),r.x+r.w/2,r.y+r.h/2+.5,`500 13px ${FU}`,T.fg); }
           break; }
+        if(routed(it)&&arrowPath(it).length>2){ drawRouted(it,c); break; }
         const P=arrowPts(it), [a0,b0]=P, L=Math.hypot(b0.x-a0.x,b0.y-a0.y)||1, ux=(b0.x-a0.x)/L, uy=(b0.y-a0.y)/L, S=styleOf(it);
         const b={x:b0.x-ux*2,y:b0.y-uy*2}, a=S.tail==='none'?a0:{x:a0.x+ux*2,y:a0.y+uy*2}, ih=Math.min(INS[S.head]||0,L*.45), it2=Math.min(INS[S.tail]||0,L*.45);
         ctx.strokeStyle=c; ctx.lineWidth=it.dk?3.5:2; ctx.lineCap='round'; if(S.line==='dashed') ctx.setLineDash([7,5]);
@@ -2684,7 +2781,7 @@ const SK=(()=>{
     if(act&&act.type==='marquee'){ const r=normR(act.p0,act.p); ctx.globalAlpha=.35; ctx.fillStyle=T['accent-soft']; ctx.fillRect(r.x,r.y,r.w,r.h); ctx.globalAlpha=1; ctx.strokeStyle=T.accent; ctx.lineWidth=1/z; ctx.strokeRect(r.x,r.y,r.w,r.h);
       // what letting go selects, outlined while dragging
       if(act.hits) for(const id of act.hits){ if(sel.has(id)) continue; const it=ITEM(id); if(!it) continue; ctx.lineWidth=1.5/z; ctx.strokeStyle=T.accent;
-        if(it.type==='arrow'){ const [a,b]=arrowPts(it); ctx.globalAlpha=.45; ctx.lineWidth=7/z; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); ctx.globalAlpha=1; continue; }
+        if(it.type==='arrow'){ const Q=arrowPath(it); ctx.globalAlpha=.45; ctx.lineWidth=7/z; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(Q[0].x,Q[0].y); for(const q of Q.slice(1)) ctx.lineTo(q.x,q.y); ctx.stroke(); ctx.globalAlpha=1; continue; }
         const b=bb(it), pd=4/z; ctx.setLineDash([4/z,3/z]); ctx.strokeRect(b.x-pd,b.y-pd,b.w+2*pd,b.h+2*pd); ctx.setLineDash([]); } }
     if(act&&act.type==='val'&&act.moved){ const v=String(slotGet(act.from)||' '), s=toS(act.p.x,act.p.y); ctx.save(); ctx.setTransform(dpr,0,0,dpr,0,0);
       const w=Math.max(30,measure(v,`600 15px ${FM}`)+16); rr(s.x-w/2,s.y-34,w,28,6); ctx.fillStyle=T.accent; ctx.fill(); txt(v,s.x,s.y-20,`600 15px ${FM}`,T['on-accent']); ctx.restore(); }
@@ -2899,7 +2996,7 @@ const SK=(()=>{
   function redo(){ if(!redoS.length) return; undoS.push(snap()); D().items=JSON.parse(redoS.pop()); clean(); changed(); }
   function clean(){ for(const id of [...sel]) if(!ITEM(id)) sel.delete(id);
     if(selCell){ const it=ITEM(selCell.id); if(!it||(selCell.k!=null&&selCell.k>=it.cells.length)||(selCell.i!=null&&!(it.rows[selCell.i]&&selCell.j<it.rows[selCell.i].length))) selCell=null; } }
-  function changed(){ const m=sbMeta(SB().active); if(m) m.updated=Date.now(); save(); render(); props(); }
+  function changed(){ routeVer++; const m=sbMeta(SB().active); if(m) m.updated=Date.now(); save(); render(); props(); }
   /* sketch book: several named sketches in folders; the open one is S.sketch */
   const SB=()=>S.sketchBook, sbMeta=id=>SB().list.find(x=>x.id===id);
   const blankSketch=()=>({items:[],frames:[],view:{x:-40,y:-40,z:1},nextId:1,fitted:true});
@@ -3246,7 +3343,9 @@ const SK=(()=>{
     { const d=$('#pDotSel'); if(d) d.hidden=!ids.length; }   // something is selected: a dot on the Draw tab says where its options are
     if(!ids.length){ el.innerHTML='<p class="small muted" style="margin:0">Click something to select it, double-click to edit it, or drag across empty space to select several things. Hover a shape and drag one of its blue dots to draw an arrow. Double-click empty space to write text.</p>'; return; }
     let h='';
-    if(ids.length>1){ const w=wrapTargets().length; h=`<div class="prop-title">${ids.length} items</div>`+colorRow('')+'<div class="row">'+(w?`<button class="btn" data-act="seqWrap" title="${keyLabel('W')}">Wrap ${w} message${w>1?'s':''} in fragment</button>`:'')+''+(ids.some(id=>sizable(ITEM(id)))?`<button class="btn" data-act="shrink">Smaller</button><button class="btn" data-act="grow">Bigger</button>`:'')+'<button class="btn" data-act="dup">Duplicate</button><button class="btn" data-act="del">Delete</button></div>'; el.innerHTML=h; return; }
+    if(ids.length>1){ const w=wrapTargets().length; h=`<div class="prop-title">${ids.length} items</div>`+colorRow('')+'<div class="row">'+(w?`<button class="btn" data-act="seqWrap" title="${keyLabel('W')}">Wrap ${w} message${w>1?'s':''} in fragment</button>`:'')+''+(ids.some(id=>sizable(ITEM(id)))?`<button class="btn" data-act="shrink">Smaller</button><button class="btn" data-act="grow">Bigger</button>`:'')+'<button class="btn" data-act="dup">Duplicate</button><button class="btn" data-act="del">Delete</button></div>';
+      const na=ids.filter(id=>ITEM(id).type==='arrow').length; if(na) h+=`<div class="row"><button class="btn" data-act="routeOn" title="Lines with right angles that go around the boxes">Arrows around boxes</button><button class="btn" data-act="routeOff">Straight arrows</button><span class="small muted">${na} arrow${na>1?'s':''}</span></div>`;
+      el.innerHTML=h; return; }
     const it=ITEM(ids[0]), NAMES={array:it.vertical?'Stack (vertical array)':'Array',matrix:'Table',node:'List node',grid:'Grid',var:'Variable',ptr:'Pointer',rect:'Box',ellipse:skind(it)==='tnode'?'Tree node':'Circle / use case',text:'Text',stroke:'Drawing',arrow:'Arrow',
       class:it.stereo?`Class «${it.stereo}»`:'Class',note:'Note',actor:'Actor',lifeline:'Lifeline',frame:'Fragment'};
     h=`<div class="prop-title">${NAMES[it.type]||it.type}</div>`;
@@ -3285,6 +3384,7 @@ const SK=(()=>{
     } else if(it.type==='arrow'){ const S=styleOf(it);
       h+=pick('Kind','preset',[...APRE.map(([k,l])=>[k,l]),['custom','Custom']],presetOf(it));
       h+=pick('Line','line',[['solid','solid'],['dashed','dashed']],S.line)+pick('Start','tail',ENDS,S.tail)+pick('End','head',ENDS,S.head);
+      h+=pick('Path','route',[['straight','Straight'],['ortho','Right angles, around boxes']],it.route==='ortho'?'ortho':'straight');
       h+=field('Label','label',it.label||'')+field('Start text','ta',it.ta||'')+field('End text','tb',it.tb||'');
       h+='<div class="row"><button class="btn" data-act="reverse">Reverse direction</button></div>';
       if(isSeqArrow(it)&&D().items.some(x=>x.fold)) h+='<div class="row"><button class="btn" data-act="seqUnfoldAll">Expand everything collapsed</button></div>';
@@ -3300,6 +3400,7 @@ const SK=(()=>{
       case 'del': commit(); removeItems(ids); break;
       case 'dup': duplicate(); return;
       case 'grow': case 'shrink': { const L=ids.map(ITEM).filter(sizable); if(!L.length) return; commit(); for(const x of L) growItem(x,a==='grow'?1.15:1/1.15); changed(); props(); return; }
+      case 'routeOn': case 'routeOff': { const A=ids.map(ITEM).filter(x=>x.type==='arrow'); if(!A.length) return; commit(); for(const x of A){ if(a==='routeOn') x.route='ortho'; else delete x.route; } changed(); return; }
       case 'gridClear': { if(!it||it.type!=='grid') return; commit(); it.cells={}; changed(); props(); break; }
       case 'addSec': { if(!it||it.type!=='frame') return; commit(); const S=it.secs||(it.secs=[]), last=S.length?S[S.length-1].dy:22; if(it.h-last<70) it.h=last+120; S.push({dy:Math.round((last+it.h)/2),text:'else'}); props(); break; }
       case 'delSec': { if(!it||it.type!=='frame'||!(it.secs||[]).length) return; commit(); it.secs.pop(); props(); break; }
@@ -3374,6 +3475,7 @@ const SK=(()=>{
     else if(['w','h','size','cw','ch'].includes(p)){ const v=+el.value, lo=+el.min||1, hi=+el.max||9999; if(!isFinite(v)||el.value===''){ props(); return; }
       const n=clamp(Math.round(v),lo,hi); it[p]=n; el.value=n; }
     else if(p==='op') it.op=el.value;
+    else if(p==='route'){ if(el.value==='ortho') it.route='ortho'; else delete it.route; routeVer++; }
     else if(/^sec\d+$/.test(p)){ const sec=(it.secs||[])[+p.slice(3)]; if(sec) sec.text=el.value.trim(); }
     save(); render(); if(p==='vertical') props(); }
   function duplicate(){ if(!isLive()) return; const ids=[...sel].filter(id=>ITEM(id)); if(!ids.length) return; commit(); const map=new Map(), out=[];
@@ -3907,11 +4009,13 @@ const SK=(()=>{
       {id:nid(),type:'text',x:0,y:Y0-66,text:'△ extends   ⇢△ implements   ◆ owns (holds it)   → has (a field)   ⇢ uses'+(U.cut?`   ·   ${U.cut} less connected classes left out`:''),color:'muted',size:12});
     for(const b of B.values()) out.push(b.it);
     const P=k=>APRE.find(x=>x[0]===k)[2];
+    const n0=out.length;
     for(const r of R){ const a=B.get(r.a).it.id, b=B.get(r.b).it.id, lbl=r.label.length>40?r.label.slice(0,37)+'...':r.label;
       if(r.kind==='inherit'||r.kind==='realize') out.push(Object.assign({id:nid(),type:'arrow',a:{id:a},b:{id:b},color:'fg',label:''},P(r.kind)));
       else if(r.kind==='comp') out.push(Object.assign({id:nid(),type:'arrow',a:{id:a},b:{id:b},color:'fg',label:lbl,tb:r.many?'0..*':''},P('comp')));
       else if(r.kind==='assoc') out.push(Object.assign({id:nid(),type:'arrow',a:{id:a},b:{id:b},color:'fg',label:lbl,tb:r.many?'0..*':''},P('dassoc')));
       else out.push(Object.assign({id:nid(),type:'arrow',a:{id:a},b:{id:b},color:'muted',label:''},P('depend'))); }
+    if(U.route!==false) for(const x of out.slice(n0)) x.route='ortho';
     return out; }
   function insertUml(U,title){ if(!isLive()){ stopPlay(); go(1e9); } if(edT) closeEdit(true); commit();
     const out=umlItems(U,title), c=toW(W/2,H/2);
@@ -4458,7 +4562,7 @@ const SK=(()=>{
       if(!U.classes.length){ seqMsg(dir?`No classes in ${dir}.`:'No classes in this project (only functions).',true); toast('No classes to draw'); return; }
       const what=around?`around ${g.types.get(around).name}${depth>1?` (${depth} steps)`:''}`:dir?dir:(SQ.root||'the project');
       const title=`Class diagram: ${what}  (${U.classes.length}${U.cut?' of '+U.total:''} classes)`;
-      sketchFor('Classes: '+what); SQ.uml=U; SQ.umlTitle=title; SQ.mode='uml'; insertUml(U,title);
+      U.route=$('#seqUmlRoute').checked; sketchFor('Classes: '+what); SQ.uml=U; SQ.umlTitle=title; SQ.mode='uml'; insertUml(U,title);
       seqMsg(`${title}. ${U.relations.length} relations.${U.cut?` The ${U.cut} least connected classes were left out: draw a folder or one class to see them.`:''} Add your own class (Draw → UML → Class, or copy one and rename it), connect it with arrows, then Copy for Claude turns the design into a task to paste.`);
       toast(`Class diagram: ${U.classes.length} classes`); }
     umlFn=seqUml;
@@ -4586,6 +4690,7 @@ const SK=(()=>{
       dl.innerHTML=[...[...dirs].sort().slice(0,300),...[...g.types.values()].filter(t=>!t.facade).map(t=>t.name).sort().slice(0,1500)].map(x=>`<option value="${esc(x)}">`).join(''); });
     for(const [id,k] of [['seqUmlMembers','seqUmlMembers'],['seqUmlDepth','seqUmlDepth']]){ if(ui[k]) $('#'+id).value=ui[k]; $('#'+id).addEventListener('change',e=>{ ui[k]=e.target.value; save(); }); }
     $('#seqUmlUses').checked=!!ui.seqUmlUses; $('#seqUmlUses').addEventListener('change',e=>{ ui.seqUmlUses=e.target.checked; save(); });
+    $('#seqUmlRoute').checked=ui.seqUmlRoute!==false; $('#seqUmlRoute').addEventListener('change',e=>{ ui.seqUmlRoute=e.target.checked; save(); });
     seqDetailFn=seqDetail; $('#seqDetailBtn').addEventListener('click',()=>seqDetail(null));
     async function seqRun(){
       if(!SQ.graph){ seqMsg('Choose a project folder first.',true); return null; }
