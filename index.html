@@ -2465,7 +2465,7 @@ const SK=(()=>{
      The path is searched on the lines that run along the boxes' edges (a little away from them), fewest bends first, then shortest.
      It is worked out again whenever something on the board changes; while dragging, only the arrows of what moves. */
   const ROUTE_OBST=new Set(['class','rect','ellipse','note','actor','array','matrix','node','var']);
-  const RM=18, BEND=36;   // distance kept from boxes; one bend costs as much as this much extra length
+  const RM=24, BEND=36;   // distance kept from boxes; one bend costs as much as this much extra length
   let routeVer=0; const routeCache=new WeakMap();
   const routed=it=>it.route==='ortho'&&!isSelf(it)&&it.a&&it.b&&it.a.id!=null&&it.b.id!=null&&it.a.dy==null&&it.b.dy==null&&it.a.k==null&&it.b.k==null&&it.a.i==null&&it.b.i==null&&!it.a.port&&it.a.fx==null&&it.b.fx==null;
   function rawPath(it,C){ const A=ITEM(it.a.id), B=ITEM(it.b.id); if(!A||!B||A===B) return arrowPts(it);
@@ -2475,20 +2475,36 @@ const SK=(()=>{
   function arrowPath(it){ if(!routed(it)) return arrowPts(it);
     const L=items(); let C=routeCache.get(L); if(!C) routeCache.set(L,C={raw:new Map(),lanes:new Map(),dirty:true,ver:-1});
     const P=rawPath(it,C);
-    if(C.dirty||C.ver!==routeVer){ C.dirty=false; C.ver=routeVer; C.lanes=laneApart(L.filter(x=>x.type==='arrow'&&routed(x)).map(x=>[x.id,rawPath(x,C)])); C.dirty=false; }
+    if(C.dirty||C.ver!==routeVer){ C.dirty=false; C.ver=routeVer; C.lanes=laneApart(L.filter(x=>x.type==='arrow'&&routed(x)).map(x=>[x.id,rawPath(x,C),ITEM(x.a.id),ITEM(x.b.id)])); C.dirty=false; }
     return C.lanes.get(it.id)||P; }
-  // arrows that would run on the same line side by side, a few pixels apart (also arrows leaving a box from the same spot)
-  function laneApart(list){ const out=new Map(list.map(([id,P])=>[id,P.map(q=>({...q}))])), groups=new Map();
-    for(const [id,P] of list) for(let k=0;k<P.length-1;k++){ const a=P[k], b=P[k+1], hz=Math.abs(a.y-b.y)<.5, vt=Math.abs(a.x-b.x)<.5; if(!hz&&!vt) continue;
-      const key=(hz?'h':'v')+Math.round(hz?a.y:a.x), lo=hz?Math.min(a.x,b.x):Math.min(a.y,b.y), hi=hz?Math.max(a.x,b.x):Math.max(a.y,b.y);
-      // which side it bends to at its ends: arrows going up sit above, the ones going down below, so the lanes don't cross
-      const pr=P[k-1]||a, nx=P[k+2]||b, w=hz?(pr.y-a.y)+(nx.y-b.y):(pr.x-a.x)+(nx.x-b.x);
-      (groups.get(key)||groups.set(key,[]).get(key)).push({id,k,lo,hi,hz,w}); }
-    for(const G of groups.values()){ if(G.length<2) continue; G.sort((x,y)=>x.lo-y.lo);
-      let cl=[], end=-1e9; const flush=()=>{ const ids=[...new Set(cl.map(x=>x.id))]; if(ids.length>1){ const wOf=id=>cl.filter(x=>x.id===id).reduce((s,x)=>s+x.w,0);
-          ids.sort((a,b)=>wOf(a)-wOf(b)||a-b); const gap=Math.min(10,2*(RM-5)/(ids.length-1));
-          ids.forEach((id,n)=>{ const off=(n-(ids.length-1)/2)*gap, Q=out.get(id); for(const x of cl) if(x.id===id){ if(x.hz){ Q[x.k].y+=off; Q[x.k+1].y+=off; } else { Q[x.k].x+=off; Q[x.k+1].x+=off; } } }); } cl=[]; };
-      for(const x of G){ if(x.lo>end-.5&&cl.length) flush(); cl.push(x); end=Math.max(end,x.hi); } flush(); }
+  // arrows that run near each other in the same gap between boxes are spread evenly across that gap, and arrows leaving one side of a box
+  // spread along it: each arrow on its own lane, LANE apart where there is room
+  const LANE=24;
+  function laneApart(list){ const out=new Map(list.map(([id,P])=>[id,P.map(q=>({...q}))])), seg=[];
+    const boxes=items().filter(x=>ROUTE_OBST.has(x.type)).map(x=>({it:x,r:bb(x)}));
+    for(const [id,P,A,B] of list) for(let k=0;k<P.length-1;k++){ const a=P[k], b=P[k+1], hz=Math.abs(a.y-b.y)<.5, vt=Math.abs(a.x-b.x)<.5; if(hz===vt) continue;
+      const c=hz?a.y:a.x, lo=hz?Math.min(a.x,b.x):Math.min(a.y,b.y), hi=hz?Math.max(a.x,b.x):Math.max(a.y,b.y);
+      // the free space across the segment: up to the nearest box on each side (8px off it), but not past the boxes its ends sit on
+      let cmin=c-90, cmax=c+90; const own=new Set([k===0?A:null,k===P.length-2?B:null].filter(Boolean));
+      for(const {it,r} of boxes){ if(own.has(it)) continue; const r0=hz?r.x:r.y, r1=hz?r.x+r.w:r.y+r.h, q0=hz?r.y:r.x, q1=hz?r.y+r.h:r.x+r.w;
+        if(r1<=lo+1||r0>=hi-1) continue; if(q1<=c) cmin=Math.max(cmin,q1+14); else if(q0>=c) cmax=Math.min(cmax,q0-14); }
+      // an end segment slides along the side of its box only
+      for(const [n,X] of [[0,A],[P.length-2,B]]) if(k===n&&X){ const r=bb(X); if(hz){ cmin=Math.max(cmin,r.y+8); cmax=Math.min(cmax,r.y+r.h-8); } else { cmin=Math.max(cmin,r.x+8); cmax=Math.min(cmax,r.x+r.w-8); } }
+      if(cmin>c) cmin=c; if(cmax<c) cmax=c;
+      const pr=P[k-1]||a, nx=P[k+2]||b, w=hz?(pr.y-a.y)+(nx.y-b.y):(pr.x-a.x)+(nx.x-b.x);   // which way it bends at its ends: up / left first, so lanes don't cross
+      seg.push({id,k,hz,c,lo,hi,cmin,cmax,w}); }
+    // bundles: same direction, overlapping, close (under 3 lanes apart) and sharing free space
+    const par=seg.map((_,n)=>n), f=n=>par[n]===n?n:(par[n]=f(par[n]));
+    for(let x=0;x<seg.length;x++) for(let y=x+1;y<seg.length;y++){ const S=seg[x], T=seg[y]; if(S.hz!==T.hz||S.id===T.id) continue;
+      if(Math.min(S.hi,T.hi)-Math.max(S.lo,T.lo)<4||Math.abs(S.c-T.c)>=LANE*3||Math.min(S.cmax,T.cmax)<Math.max(S.cmin,T.cmin)) continue; par[f(x)]=f(y); }
+    const groups=new Map(); seg.forEach((S,n)=>{ const r=f(n); (groups.get(r)||groups.set(r,[]).get(r)).push(S); });
+    for(const G of groups.values()){ const ids=[...new Set(G.map(S=>S.id))]; if(ids.length<2) continue;
+      const lo=Math.max(...G.map(S=>S.cmin)), hi=Math.min(...G.map(S=>S.cmax)); if(hi<lo) continue;
+      const of=id=>G.filter(S=>S.id===id), wOf=id=>of(id).reduce((s,S)=>s+S.w,0), cOf=id=>of(id).reduce((s,S)=>s+S.c,0)/of(id).length;
+      ids.sort((a,b)=>wOf(a)-wOf(b)||cOf(a)-cOf(b)||a-b);
+      const n=ids.length, gap=Math.min(LANE,(hi-lo)/Math.max(1,n-1)), mid=ids.reduce((s,id)=>s+cOf(id),0)/n, span=gap*(n-1);
+      const c0=clamp(mid-span/2,lo,Math.max(lo,hi-span));
+      ids.forEach((id,m)=>{ const v=c0+m*gap, Q=out.get(id); for(const S of of(id)){ if(S.hz){ Q[S.k].y=v; Q[S.k+1].y=v; } else { Q[S.k].x=v; Q[S.k+1].x=v; } } }); }
     return out; }
   function routeBetween(A,B,ra,rb){
     // where a line may leave a box: the middle of each side, and on the sides facing each other also the middle of the part they share
@@ -3964,7 +3980,8 @@ const SK=(()=>{
   // a UML class diagram of the project (seqmap umlModel): parents above the classes that extend them, owners above what
   // their fields hold; each group of connected classes laid out on its own, classes with no relation in a grid after them
   function umlItems(U,title){
-    const out=[], B=new Map(), CAP=12, GX=56, GY=120, ROWW=2400;
+    // routed arrows need room between the boxes for their lanes
+    const out=[], B=new Map(), CAP=12, rt=U.route!==false, GX=rt?130:56, GY=rt?170:120, ROWW=rt?3000:2400;
     const lines=(a,more)=>a.length>CAP?[...a.slice(0,CAP-1),`… ${a.length-CAP+1} more ${more}`]:a;
     for(const c of U.classes){ const col=c.diff==='added'?'done':c.diff==='changed'?'cmp':'fg';
       const it={id:nid(),type:'class',x:0,y:0,name:clampS(c.name,48),stereo:c.stereo,abstract:c.abstract,attrs:lines(c.attrs.map(a=>clampS(a,64)),'fields').join('\n'),ops:lines(c.ops.map(o=>clampS(o,64)),'operations').join('\n'),color:col,m:c.diff?col:null,dkey:c.key,src:c.file+':'+c.line};
