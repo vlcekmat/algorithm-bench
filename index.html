@@ -249,6 +249,11 @@ ol.steps li.on{background:var(--accent-soft)}
 .ex-view{flex:1;min-height:320px;display:flex;flex-direction:column;overflow:hidden;font:13px var(--f-ui)}
 .ex-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .ex-bar .ib-s{width:30px;height:30px}.ex-bar .ib-s:disabled{opacity:.35}
+.ex-trail{display:flex;align-items:center;gap:4px;padding:5px 14px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--accent) 9%,var(--surface));overflow-x:auto;white-space:nowrap;font:13px var(--f-ui);scrollbar-width:thin}
+.ex-trail .tr-lv{font:600 10.5px var(--f-ui);text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-right:6px;flex:none}
+.ex-trail .tr-it{all:unset;box-sizing:border-box;display:inline-flex;align-items:baseline;gap:6px;padding:3px 8px;border-radius:7px;cursor:pointer;color:var(--fg);flex:none}.ex-trail button.tr-it:hover,.ex-trail button.tr-it:focus-visible{background:var(--surface-2)}
+.ex-trail .tr-ln{color:var(--muted);font:11.5px var(--f-mono)}.ex-trail .tr-via{color:var(--accent);font:11.5px var(--f-mono)}.ex-trail .tr-cur{font-weight:700;background:var(--accent-soft);cursor:default}
+.ex-trail .tr-sep{color:var(--muted);font-style:normal;flex:none}.ex-trail .btn{flex:none;padding:3px 10px}
 .ex-crumbs{display:flex;align-items:center;gap:4px;min-width:0;flex:1 1 200px;overflow:hidden;white-space:nowrap}
 .ex-crumbs button{border:0;background:none;color:var(--muted);font:500 12.5px var(--f-ui);cursor:pointer;padding:3px 5px;border-radius:5px;max-width:200px;overflow:hidden;text-overflow:ellipsis}
 .ex-crumbs button:hover{background:var(--surface-2);color:var(--fg)}.ex-crumbs button.on{color:var(--fg);font-weight:600}.ex-crumbs i{color:var(--muted);font-style:normal}
@@ -4868,10 +4873,26 @@ const SK=(()=>{
       EX.libs=!!ui.exLibs; $('#exLibs').checked=EX.libs; $('#exLibs').addEventListener('change',e=>{ EX.libs=ui.exLibs=e.target.checked; save(); infoCache.clear(); render(); });
       $('#exDepth').value=String(ui.exDepth||3); $('#exDepth').addEventListener('change',e=>{ ui.exDepth=+e.target.value; save(); });
 
-      function go(f,push=true){ if(!f) return; EX.focus=f; EX.open=new Set(); EX.hl=f.line||null;
+      function go(f,push=true){ if(!f) return;
+        // leaving a page: remember the line you were on (the one you clicked a call on), what you followed and the tab, so coming back lands there
+        if(push&&EX.leaveAt&&EX.leaveAt.lat&&Date.now()-EX.leaveAt.t<1500&&EX.hi>0&&EX.hist[EX.hi].k===f.k){ EX.hist.splice(EX.hi,1); EX.hi--; }   // sideways: this level is replaced
+        else if(push&&EX.hist[EX.hi]&&EX.focus){ const cur=EX.hist[EX.hi], L=EX.leaveAt&&Date.now()-EX.leaveAt.t<1500?EX.leaveAt:null;
+          cur.line=L&&L.hl!=null?L.hl:(EX.hl??null); cur.via=L&&L.via||null; cur.tab=EX.focus.k==='m'?EX.tab:undefined; }
+        EX.leaveAt=null; EX.focus=f; EX.open=new Set(); EX.hl=f.line||null; if(!push&&f.tab) EX.tab=f.tab;
         if(push){ EX.hist=EX.hist.slice(0,EX.hi+1); const last=EX.hist[EX.hist.length-1]; if(!last||last.k!==f.k||last.id!==f.id||!last.plain!==!f.plain){ EX.hist.push(f.plain?{k:f.k,id:f.id,plain:true}:{k:f.k,id:f.id}); if(EX.hist.length>200) EX.hist.shift(); } EX.hi=EX.hist.length-1; }
         if(f.tab) EX.tab=f.tab; render(true); }
       const back=()=>{ if(EX.hi>0){ EX.hi--; go(EX.hist[EX.hi],false); } };
+      // the trail: how you got here from the review file (or the last few pages), one level per page you dived into
+      const trailRoot=()=>{ if(EX.hi<0) return -1; if(rv()) for(let i=EX.hi;i>=0;i--){ const h=EX.hist[i]; if(h.k==='rv'||(h.k==='f'&&!h.plain&&rvFile(h))) return i; } return Math.max(0,EX.hi-6); };
+      const trailUp=()=>{ if(EX.hi>0){ EX.hi--; go(EX.hist[EX.hi],false); toast('Up one level: back where you were'); } };
+      const trailHome=()=>{ const r=trailRoot(); if(r>=0&&r<EX.hi){ EX.hi=r; go(EX.hist[r],false); toast('Back to '+nameOf(EX.hist[r])); } };
+      function trailHtml(){ const r=trailRoot(); if(r<0||r>=EX.hi) return ''; const depth=EX.hi-r, H=EX.hist;
+        const lnOf=h=>h.line==null?'':String(h.line).replace(/^n:/,'').replace(/^o:(\d+)/,'old $1');
+        const items=[]; for(let i=r;i<=EX.hi;i++){ const h=H[i], n=nameOf(h), here=i===EX.hi;
+          items.push(here?`<span class="tr-it tr-cur" title="You are here">${esc(cut(n,46))}</span>`
+            :`<button class="tr-it" data-trail="${i}" title="Back to ${esc(n)}${lnOf(h)?', line '+lnOf(h):''}${i===EX.hi-1?' (Backspace)':i===r?' (Shift + Backspace)':''}"><span>${esc(cut(n,36))}</span>${lnOf(h)?`<span class="tr-ln">line ${esc(lnOf(h))}</span>`:''}${h.via?`<span class="tr-via">→ ${esc(cut(h.via,28))}</span>`:''}</button>`); }
+        return `<div class="ex-trail" role="navigation" aria-label="How you got here"><span class="tr-lv" title="How many pages deep you are from ${esc(nameOf(H[r]))}">${'●'.repeat(Math.min(depth,6))} ${depth} deep</span>${items.join('<i class="tr-sep">›</i>')}<span class="sp"></span>`
+          +`<button class="btn" data-trailup title="Back to ${esc(nameOf(H[EX.hi-1]))}, at the line you left it (Backspace)">↩ Up</button>${depth>1?`<button class="btn" data-trail="${r}" title="Straight back to ${esc(nameOf(H[r]))}, at the line you left it (Shift + Backspace)">⤒ ${esc(cut(nameOf(H[r]),24))}</button>`:''}</div>`; }
       const fwd=()=>{ if(EX.hi<EX.hist.length-1){ EX.hi++; go(EX.hist[EX.hi],false); } };
       const nameOf=f=>{ const g=SQ.graph; if(!g) return ''; if(f.k==='rv') return 'Review'; if(f.k==='u'){ const T=EX.M&&EX.M.usageTarget?EX.M.usageTarget(g,f.id):null; return T?'Usages: '+T.display:'Usages'; } if(f.k==='f') return f.id.split('/').pop(); if(f.k==='m'){ const m=g.methods.get(f.id); return m?m.display:'?'; } const t=g.types.get(f.id); return t?t.name:'?'; };
 
@@ -5736,7 +5757,7 @@ const SK=(()=>{
         const ms=rvMethods(), i=ms.findIndex(x=>x.id===id), nx=ms.slice(i+1).find(x=>seenM(x.id)!=='yes')||ms.slice(0,Math.max(0,i)).find(x=>seenM(x.id)!=='yes'), s=dk?seenM(id):'';
         const im=dk?imp(id):null;
         return `<div class="rv-strip">${dk?`<button class="btn${s==='yes'?' on':''}" data-seenm="${esc(id)}" title="${ckTitle(s)} (v)">${s==='yes'?'✓ Viewed':'Mark viewed'}</button>`:''}${im?`<span>${pl(im.callers.length,'caller')}${dk==='changed'&&im.untouched.length?` (<b>${im.untouched.length}</b> not in this change)`:''} · reached from ${pl(im.entries.length,'entry point')}</span>`:'<span>Not changed itself; its file is in the merge request.</span>'}<span class="sp"></span>
-          ${RF?`<button class="btn" data-f="${esc(RF.path)}" data-fl="n:${inf.line}" title="This method in the file's diff">In the file diff</button>`:''}${RF?'<button class="btn" data-act="note" title="A review note on the highlighted line, or the first changed one (c)">Add note</button>':''}${nx&&nx.id!==id?`<button class="btn primary" data-m="${esc(nx.id)}" data-mtab="code" title="${esc(mRef(nx.id).display)}">Next change →</button>`:''}</div>`; }
+          ${RF?`<button class="btn" data-f="${esc(RF.path)}" data-fl="n:${inf.line}" title="This method in the file's diff">In the file diff</button>`:''}${RF?'<button class="btn" data-act="note" title="A review note on the highlighted line, or the first changed one (c)">Add note</button>':''}${nx&&nx.id!==id?`<button class="btn primary" data-m="${esc(nx.id)}" data-mtab="code" data-lat title="${esc(mRef(nx.id).display)}">Next change →</button>`:''}</div>`; }
       function typeView(fqn){
         const t=EX.M.typeInfo(SQ.graph,fqn,{changes:SQ.changes}); if(!t) return {l:'',c:'<p class="ex-empty">This type is not in the loaded project any more.</p>',r:''};
         const UR=useRes('t:'+fqn), UB=UR?EX.M.usedBySummary({hits:UR.hits.filter(h=>h.sure==='yes')}):[], nU=UR?UR.hits.filter(h=>h.sure!=='mention').length:0;
@@ -6605,7 +6626,7 @@ const SK=(()=>{
         const prevScroll=top?0:(view.querySelector('.ex-center')||{}).scrollTop||0;
         const f=EX.focus, crumbs=EX.hist.slice(Math.max(0,EX.hi-5),EX.hi+1).map((h,i,a)=>({h,i,a,n:nameOf(h)})).filter((x,j,L)=>j===L.length-1||x.n!==L[j+1].n).map(({h,i,a,n})=>`<button data-hist="${EX.hi-(a.length-1-i)}" class="${i===a.length-1?'on':''}" title="${esc(n)}">${esc(cut(n,40))}</button>`).join('<i>›</i>');
         const bar=`<div class="ex-bar"><button class="ib-s" data-act="back" ${EX.hi>0?'':'disabled'} title="Back ([ or Alt + ←)" aria-label="Back">‹</button><button class="ib-s" data-act="fwd" ${EX.hi<EX.hist.length-1?'':'disabled'} title="Forward (] or Alt + →)" aria-label="Forward">›</button>
-          <button class="btn${!f?' on':''}" data-act="home" title="The project overview">Overview</button>${rvBtn(f)}<div class="ex-crumbs">${crumbs}</div>
+          <button class="btn${!f?' on':''}" data-act="home" title="The project overview">Overview</button>${rvBtn(f)}<div class="ex-crumbs">${trailHtml()?'':crumbs}</div>
           ${(()=>{ const S=scope(); return S&&S.active?`<span class="ex-scopechip" title="The overview, Where to start and search show only this"><button data-act="home">${S.dir?esc(cut(S.dir.split('/').pop(),22))+'/':'filtered'}${S.off.length?` <i>−${S.off.length} layer${S.off.length>1?'s':''}</i>`:''}</button><button data-act="clearscope" title="Show everything" aria-label="Show everything">×</button></span>`:''; })()}
           ${(()=>{ const P=focusPin(); if(!P) return ''; const on=pinned(P.k,P.id); return `<button class="ib-s ex-pinbtn${on?' on':''}" data-act="pin" title="${on?'Unpin':'Pin'} ${esc(P.k==='d'?P.id+'/':nameOf(P))} (p)" aria-label="${on?'Unpin':'Pin'}">${on?'★':'☆'}</button>`; })()}
           <button class="ex-search" id="exGo" data-act="search" title="Search classes, methods, files, folders and code (/ or Ctrl K)"><span>Search…</span><kbd>/</kbd></button><button class="ib-s ex-sidebtn${ui.exSideOff?' on':''}" data-act="exside" title="${ui.exSideOff?'Show the side panel (b)':'Hide the side panel: Explore takes the whole width (b)'}" aria-label="${ui.exSideOff?'Show the side panel':'Hide the side panel'}" aria-pressed="${!!ui.exSideOff}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2" fill="none" stroke="currentColor"/><path d="M10 2.5v11" stroke="currentColor"/>${ui.exSideOff?'':'<rect x="10.5" y="3" width="3.5" height="10" fill="currentColor" opacity=".35"/>'}</svg></button></div>`;
@@ -6618,7 +6639,7 @@ const SK=(()=>{
         else v=typeView(f.id);
         const sideCls=f&&(f.k==='m'||rvFile(f))&&sideTab()!=='info'?' side-dg'+(ui.exWide?' side-wide':''):'';
         view.classList.toggle('rv-read',!!(ui.rvRead&&rvFile(f)));
-        view.innerHTML=bar+edPanelHtml()+rvTopHtml()+(f&&v.wide?`<div class="ex-body" style="grid-template-columns:minmax(0,1fr)"><div class="ex-col ex-center">${v.c}</div></div>`:f&&v.two?`<div class="ex-body ex-two"><div class="ex-col">${v.l}</div><div class="ex-col ex-center">${v.c}</div></div>`:f?(ui.exROff&&v.r?`<div class="ex-body r-off"><div class="ex-col">${v.l}</div><div class="ex-col ex-center">${v.c}</div><div class="ex-rstrip"><button class="ib-s" data-act="rtog" title="Show the right panel: info, sequence, flowchart, classes (\\)" aria-label="Show the right panel">◂</button><span>${f.k==='m'||rvFile(f)?'Info · Sequence · Flowchart':'Details'}</span></div></div>`
+        view.innerHTML=bar+trailHtml()+edPanelHtml()+rvTopHtml()+(f&&v.wide?`<div class="ex-body" style="grid-template-columns:minmax(0,1fr)"><div class="ex-col ex-center">${v.c}</div></div>`:f&&v.two?`<div class="ex-body ex-two"><div class="ex-col">${v.l}</div><div class="ex-col ex-center">${v.c}</div></div>`:f?(ui.exROff&&v.r?`<div class="ex-body r-off"><div class="ex-col">${v.l}</div><div class="ex-col ex-center">${v.c}</div><div class="ex-rstrip"><button class="ib-s" data-act="rtog" title="Show the right panel: info, sequence, flowchart, classes (\\)" aria-label="Show the right panel">◂</button><span>${f.k==='m'||rvFile(f)?'Info · Sequence · Flowchart':'Details'}</span></div></div>`
             :`<div class="ex-body${sideCls}"><div class="ex-col">${v.l}</div><div class="ex-col ex-center">${v.c}</div><div class="ex-col ex-right">${v.r&&!v.r.includes('data-act="rtog"')?`<div class="ex-rhead"><span class="sp"></span>${rTogBtn()}</div>`:''}${v.r}</div></div>`):`<div class="ex-body" style="grid-template-columns:1fr"><div class="ex-col ex-center">${v.c}</div></div>`);
         codeWins(); fgDraw(); $('#exStartsCard').classList.toggle('is-off',(!f&&!!SQ.graph)||!!rv());   // the overview has it in the middle; a review lists its files on the left
         { const hk=$('#exHintText'); if(hk){ const R=rv(), k=R?(SQ.bp?'<b>n</b> next step · <b>u</b> line understood · <b>q</b> question · <b>c</b> note · <b>}</b> <b>{</b> next / previous file · <b>w</b> reading mode':'<b>n</b> next step · <b>v</b> viewed · <b>c</b> note · <b>}</b> <b>{</b> next / previous file · <b>e</b> open in Explore · <b>w</b> reading mode · <b>r</b> summary'):'Click anything to open it · <b>/</b> search · <b>[</b> <b>]</b> back and forward · <b>f</b> usages · <b>p</b> pin'; if(hk.dataset.k!==k){ hk.innerHTML=k; hk.dataset.k=k; } } }
@@ -6755,7 +6776,7 @@ const SK=(()=>{
         const K=(k,t)=>`<kbd>${k}</kbd><span>${t}</span>`;
         d.innerHTML=`<div class="kbh-card"><h3>Explore from the keyboard</h3><div class="kbh-cols">
           <div class="kbh-sec"><h4>Move</h4><div class="kbh-grid">${K('← ↑ → ↓','the cursor to the nearest thing that way (or h j k l)')}${K('Tab / Shift Tab','next / previous in reading order')}${K('Enter','open it (a line of code: what it calls)')}${K('Shift Enter','a line of code: the method it is in')}${K('in code','a caret like an editor: arrows, Home / End, ⌥ or Ctrl ← → by word, Shift selects, Enter opens what is under it, Esc leaves')}${K('Esc','hide the cursor')}</div></div>
-          <div class="kbh-sec"><h4>Go</h4><div class="kbh-grid">${K('[ / ]','back / forward (also Alt ← / →, Backspace back)')}${K('o','overview')}${K('/ or Ctrl K','search')}${K('f','usages of what the cursor is on (or of this page)')}${K('p','pin this page')}</div></div>
+          <div class="kbh-sec"><h4>Go</h4><div class="kbh-grid">${K('[ / ]','back / forward (also Alt ← / →)')}${K('⌫ / Shift ⌫','up one level of the trail / back to where it starts, at the line you left')}${K('o','overview')}${K('/ or Ctrl K','search')}${K('f','usages of what the cursor is on (or of this page)')}${K('p','pin this page')}</div></div>
           <div class="kbh-sec"><h4>This page</h4><div class="kbh-grid">${K('t / Shift T','next / previous tab')}${K('m','fold or open the map (class page)')}${K('b','hide or show the side panel')}${K('\\','fold or open the right panel: info, sequence, flowchart')}${K('e','in a review: the file in Explore, and back to its diff')}${K('a','overview map: Files → Folders → Layers')}</div></div>
           <div class="kbh-sec"><h4>Mouse</h4><div class="kbh-grid">${K('click','a method, class, file or field opens it')}${K('a folder','in a path: show only that folder')}${K('#','in search: text in the code')}${K('Esc','closes a bigger code window')}</div></div>
           <div class="kbh-sec"><h4>Review</h4><div class="kbh-grid">${K('n','the next step')}${K('u / q / c','line understood / question / note (on the cursor\'s line)')}${K('} / {','next / previous file')}${K('w','reading mode: the code takes the whole area (Esc leaves)')}${K('z','fold or unfold the top: steps, Where am I, the file details')}${K('v','viewed')}${K('r','summary')}</div></div>
@@ -6774,7 +6795,7 @@ const SK=(()=>{
           e.preventDefault(); if(n) kbShow(n); return true; }
         if(k==='Enter'&&mine&&KB.on&&KB.el&&KB.el.isConnected){ if(e.defaultPrevented) return true; e.preventDefault(); const el=KB.el; kbOpen(el,e.shiftKey); return true; }
         if(k==='Escape'&&KB.on&&!EX.ned){ kbClear(); if(view.contains(document.activeElement)) document.activeElement.blur(); return true; }
-        if(k==='Backspace'){ e.preventDefault(); back(); return true; }
+        if(k==='Backspace'){ e.preventDefault(); if(e.shiftKey) trailHome(); else trailUp(); return true; }   // up one level of the trail; Shift: back to its start
         if(k==='o'){ const b=view.querySelector('.ex-bar [data-act="home"]'); if(b){ e.preventDefault(); b.click(); return true; } }
         if(k==='t'||k==='T'){ const tabs=[...view.querySelectorAll('.ex-tabs [role="tab"],.ex-seg [role="tab"]')].filter(x=>x.getClientRects().length); if(tabs.length){ e.preventDefault();
             const i=tabs.findIndex(x=>x.getAttribute('aria-selected')==='true'), n=tabs[(i+(k==='T'?-1:1)+tabs.length)%tabs.length]; n.click(); const nb=[...view.querySelectorAll('.ex-tabs [role="tab"],.ex-seg [role="tab"]')].find(x=>x.getAttribute('aria-selected')==='true'); if(nb&&KB.on) kbShow(nb,{scroll:false}); return true; } }
@@ -6828,7 +6849,13 @@ const SK=(()=>{
         if(e.key==='r'){ e.preventDefault(); go({k:'rv',id:'rv'}); return true; }
         if(e.key==='Escape'&&EX.ned){ EX.ned=null; render(); return true; }
         return false; };
+      view.addEventListener('click',e=>{ const row=e.target.closest('.rv-l,[data-cl],.l[data-cl]'), lk=e.target.closest('button,a,[data-m],[data-t]');
+        if(lk&&lk.closest('[data-lat]')) EX.leaveAt={lat:true,t:Date.now()};   // sideways (the next change): replaces this level of the trail
+        else if(row&&lk&&lk!==row) EX.leaveAt={hl:row.dataset.rk||(row.dataset.cl!=null?+row.dataset.cl:null),via:(lk.textContent||'').trim().replace(/\s+/g,' ').slice(0,40),t:Date.now()};
+        else if(lk&&(lk.dataset.m||lk.dataset.t)) EX.leaveAt={hl:null,via:null,t:Date.now()};
+      },true);
       view.addEventListener('click',e=>{
+        const tr=e.target.closest('[data-trail],[data-trailup]'); if(tr&&view.contains(tr)){ if(tr.dataset.trailup!=null) trailUp(); else { EX.hi=+tr.dataset.trail; go(EX.hist[EX.hi],false); } return; }
         if(rvClick(e)) return;
         if(e.target.closest('[data-seqall]')){ ui.exSeqDepth=SEQ_ALL; save(); render(); return; }
         const dsel=e.target.closest('[data-dgsel]'); if(dsel){ const k=dsel.dataset.dgsel; EX.dgSel=EX.dgSel===k?null:k; render(); return; }
