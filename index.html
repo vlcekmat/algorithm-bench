@@ -52,7 +52,7 @@ img{max-width:100%}
   --bg:#EDF0F4; --surface:#FFFFFF; --surface-2:#F4F6F9; --line:#D5DBE4; --fg:#17202C; --muted:#5A6577;
   --accent:#2B59E0; --accent-soft:#DCE4FB; --on-accent:#FFFFFF;
   --cmp:#D98E0B; --cmp-soft:#FBE8C2; --swap:#DC4F39; --swap-soft:#F9DCD6; --done:#13937A; --done-soft:#CBEEE4;
-  --ink:#D3307A; --wall:#283244; --mud:#C49A68; --bar:#9AA9C2;
+  --ink:#D3307A; --wall:#283244; --mud:#C49A68; --bar:#9AA9C2; --on-ink:#FFFFFF; --on-swap:#FFFFFF;
   --hl-k:#8B3FC9; --hl-t:#0F7B83; --hl-s:#A8530E; --hl-c:#6F7987; --hl-n:#B4306B; --hl-f:#2B59E0; --hl-a:#8A6A00;
   --f-display:"Space Grotesk", "Inter", system-ui, sans-serif;
   --f-ui:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -62,13 +62,13 @@ img{max-width:100%}
   --bg:#0E1319; --surface:#151B24; --surface-2:#1B232E; --line:#2A3443; --fg:#E4E9F1; --muted:#93A0B3;
   --accent:#7196FF; --accent-soft:#23335C; --on-accent:#0E1319;
   --cmp:#F0B13E; --cmp-soft:#4A3912; --swap:#FF7B65; --swap-soft:#4D2620; --done:#3CC8A4; --done-soft:#153F36;
-  --ink:#FF62A6; --wall:#8E9BB1; --mud:#86663F; --bar:#4B5B78; color-scheme:dark;
+  --ink:#FF62A6; --wall:#8E9BB1; --mud:#86663F; --bar:#4B5B78; --on-ink:#0E1319; --on-swap:#0E1319; color-scheme:dark;
   --hl-k:#C792EA; --hl-t:#5CCFC0; --hl-s:#EDA463; --hl-c:#7D8AA0; --hl-n:#F48FB1; --hl-f:#82AAFF; --hl-a:#E5C07B;}}
 :root[data-theme="dark"]{
   --bg:#0E1319; --surface:#151B24; --surface-2:#1B232E; --line:#2A3443; --fg:#E4E9F1; --muted:#93A0B3;
   --accent:#7196FF; --accent-soft:#23335C; --on-accent:#0E1319;
   --cmp:#F0B13E; --cmp-soft:#4A3912; --swap:#FF7B65; --swap-soft:#4D2620; --done:#3CC8A4; --done-soft:#153F36;
-  --ink:#FF62A6; --wall:#8E9BB1; --mud:#86663F; --bar:#4B5B78; color-scheme:dark;
+  --ink:#FF62A6; --wall:#8E9BB1; --mud:#86663F; --bar:#4B5B78; --on-ink:#0E1319; --on-swap:#0E1319; color-scheme:dark;
   --hl-k:#C792EA; --hl-t:#5CCFC0; --hl-s:#EDA463; --hl-c:#7D8AA0; --hl-n:#F48FB1; --hl-f:#82AAFF; --hl-a:#E5C07B;}
 .hl-k,.hl-o{color:var(--hl-k)}.hl-t{color:var(--hl-t)}.hl-s{color:var(--hl-s)}.hl-c{color:var(--hl-c);font-style:italic}.hl-n,.hl-l{color:var(--hl-n)}.hl-f{color:var(--hl-f)}.hl-a{color:var(--hl-a)}.hl-g{color:var(--hl-f);font-weight:600}.hl-p{color:inherit}
 .gq{display:flex;flex-direction:column;gap:6px;font:12.5px var(--f-mono)}.gq summary{cursor:pointer;list-style-position:outside}.gq-op>summary{font-weight:600}
@@ -98,7 +98,7 @@ header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .btn:hover{border-color:var(--muted)}
 a.btn{text-decoration:none}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
 .btn:disabled{opacity:.45;cursor:default}
 button:focus-visible,input[type=checkbox]:focus-visible,input[type=radio]:focus-visible,input[type=range]:focus-visible,input[type=file]:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 
@@ -379,7 +379,7 @@ svg.hot .mp-e{opacity:.1}svg.hot .mp-e.on{opacity:1;stroke:var(--accent)}svg.hot
 .rv-conv{display:flex;flex-direction:column;gap:8px}.rv-conv .rv-thr{margin:2px 0 0}
 .rv-diff{font:12.5px/1.6 var(--f-mono);border:1px solid var(--line);border-radius:10px;overflow-x:auto;overflow-y:hidden;background:var(--surface);flex:none}
 /* reading mode: the code takes the whole Explore area; the file list, side panel, where-am-I strip and the help line step aside */
-.ex-view.rv-read .ex-body{grid-template-columns:minmax(0,1fr)!important;gap:0}.ex-view.rv-read .ex-body>.ex-col:not(.ex-center){display:none}
+.ex-view.rv-read .ex-body{grid-template-columns:minmax(0,1fr)!important;gap:0}.ex-view.rv-read .ex-body>.ex-col:not(.ex-center),.ex-view.rv-read .ex-body>.ex-rstrip{display:none}
 .ex-view.rv-read .rv-where{display:none}.stage-wrap:has(.ex-view.rv-read) .toolbar [data-for="explore"]{display:none}.stage-wrap:has(.ex-view.rv-read) .toolbar:not(:has(>div:not([data-for="explore"]):not([hidden]) *)){padding:0;min-height:0;border:0}
 .ex-view.rv-read .rv-diff{font-size:13.5px}.ex-view.rv-read .rv-fhead .rv-here{display:none}
 .rv-fhead .rv-chg>summary{cursor:pointer;color:var(--muted);font-size:13px;list-style:none}.rv-fhead .rv-chg>summary::before{content:'▸ ';font-size:10px}.rv-fhead .rv-chg[open]>summary::before{content:'▾ '}
@@ -458,7 +458,7 @@ g.kb{outline:none}g:focus{outline:none}
 .lc-bs>.lc-b{flex:0 1 auto;max-width:280px}
 .lc-col.empty{opacity:.75;background:transparent;border-style:dashed}
 .lc-hd{display:flex;justify-content:space-between;align-items:baseline;font:700 11px var(--f-ui);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:0 2px 3px;border-bottom:3px solid var(--lcc,var(--line))}.lc-hd .ct{font:600 12px var(--f-ui);color:var(--fg)}
-.lc-born{--lcc:var(--done)}.lc-kept{--lcc:#8b5cf6}.lc-passed{--lcc:var(--muted)}.lc-changed{--lcc:var(--cmp)}.lc-read{--lcc:var(--accent)}.lc-ended{--lcc:var(--swap)}
+.lc-born{--lcc:var(--done)}.lc-kept{--lcc:var(--hl-k)}.lc-passed{--lcc:var(--muted)}.lc-changed{--lcc:var(--cmp)}.lc-read{--lcc:var(--accent)}.lc-ended{--lcc:var(--swap)}
 .lc-ar{align-self:flex-start;margin-left:52px;color:var(--muted);font-size:14px;line-height:16px;flex:none}
 .lc-b{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:1px;padding:5px 7px;border-radius:7px;background:var(--surface-2);border-left:3px solid var(--lcc,var(--line));min-width:0}.lc-b:hover{outline:1.5px solid var(--lcc,var(--accent))}
 .lc-b .nm{font:600 12.5px var(--f-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lc-b .sub{font:11.5px var(--f-mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -569,7 +569,7 @@ mark.dx{background:color-mix(in srgb,var(--done) 42%,transparent);color:inherit;
 .ed-file{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}.ed-fh{padding:5px 10px;border-bottom:1px solid var(--line);background:var(--surface-2)}
 .ed-diff{font:12px/1.5 var(--f-mono);overflow:auto;max-height:340px}.ed-diff>div{white-space:pre;padding:0 10px}.ed-diff .add{background:var(--done-soft)}.ed-diff .del{background:var(--swap-soft);color:var(--swap)}.ed-diff .hh{color:var(--muted);background:var(--surface-2)}
 .rv-edit{padding:6px 10px 10px;border-top:1px solid var(--line);white-space:normal;font-family:var(--f-ui, inherit)}.rv-edit .ed-box,.rv-edit .ed-note{margin-top:4px}
-.btn.arm{background:var(--swap);border-color:var(--swap);color:#fff}
+.btn.arm{background:var(--swap);border-color:var(--swap);color:var(--on-swap)}
 .fk-list{display:flex;flex-wrap:wrap;gap:2px 12px;margin:4px 0 8px;flex:none}.fk-list .ex-t{font-size:12.5px}
 .dv-wrap{flex:none;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 table.dv{border-collapse:separate;border-spacing:0;font:12px var(--f-ui)}.dv th,.dv td{border-bottom:1px solid var(--line);border-right:1px solid color-mix(in srgb,var(--line) 55%,transparent);padding:0}
@@ -602,10 +602,10 @@ table.wi-m td{min-width:32px;height:22px;text-align:center;font:12px var(--f-mon
 .rt-k{margin-left:9px;padding-left:12px;border-left:1px solid var(--line)}
 .rt-h{all:unset;box-sizing:border-box;display:block;cursor:pointer;padding:1px 6px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.rt-h:hover{background:var(--surface-2)}
 div.rt-h{cursor:default}div.rt-h:hover{background:none}
-.rt-t{color:#2563eb}.rt-a{color:var(--muted)}.rt-cn{color:var(--accent);font-weight:700}.rt-comp{background:color-mix(in srgb,var(--accent) 8%,transparent)}.rt-lib .rt-cn{color:var(--fg);font-weight:600}
-.rt-if .rt-kw{color:var(--cmp);font-weight:700}.rt-each .rt-kw{color:#8b5cf6;font-weight:700}.rt-if code,.rt-each code{font:inherit;color:var(--fg)}.rt-note{color:var(--muted);font-style:italic;font-family:var(--f-ui);font-size:11.5px}
-.rt-br>.rt-k{border-left:2px solid color-mix(in srgb,var(--cmp) 55%,transparent)}.rt-br>.rt-each+.rt-k{border-left-color:color-mix(in srgb,#8b5cf6 55%,transparent)}
-.rt-x{color:var(--muted);padding:1px 6px;font-family:var(--f-ui);font-style:italic}.rt-e{color:#0d9488;padding:1px 6px}
+.rt-t{color:var(--hl-f)}.rt-a{color:var(--muted)}.rt-cn{color:var(--accent);font-weight:700}.rt-comp{background:color-mix(in srgb,var(--accent) 8%,transparent)}.rt-lib .rt-cn{color:var(--fg);font-weight:600}
+.rt-if .rt-kw{color:var(--cmp);font-weight:700}.rt-each .rt-kw{color:var(--hl-k);font-weight:700}.rt-if code,.rt-each code{font:inherit;color:var(--fg)}.rt-note{color:var(--muted);font-style:italic;font-family:var(--f-ui);font-size:11.5px}
+.rt-br>.rt-k{border-left:2px solid color-mix(in srgb,var(--cmp) 55%,transparent)}.rt-br>.rt-each+.rt-k{border-left-color:color-mix(in srgb,var(--hl-k) 55%,transparent)}
+.rt-x{color:var(--muted);padding:1px 6px;font-family:var(--f-ui);font-style:italic}.rt-e{color:var(--hl-t);padding:1px 6px}
 .rt-in{margin:2px 0 4px 14px;padding:4px 8px;border:1px dashed color-mix(in srgb,var(--accent) 45%,transparent);border-radius:8px;background:color-mix(in srgb,var(--accent) 4%,transparent)}
 .rt-lb{display:block;font:11px var(--f-ui);color:var(--muted);padding:0 6px}.rt-slot{margin-left:14px}
 .ex-fold{display:flex;flex-direction:column;gap:6px;flex:none}
@@ -632,6 +632,10 @@ div.rt-h{cursor:default}div.rt-h:hover{background:none}
 .rv-stl{flex:0 1 18px;min-width:6px;height:1.5px;background:var(--line)}
 .rv-next{flex:0 1 auto;padding:5px 14px;max-width:460px;min-width:0;white-space:nowrap}.rv-next small{display:none}.rv-top .rv-wtog{padding:4px 8px;border-radius:6px}.rv-top .rv-wtog:hover,.rv-top .rv-wtog[aria-pressed=true]{background:var(--surface-2);color:var(--fg)}
 .rv-next span{font-weight:600;overflow:hidden;text-overflow:ellipsis;max-width:100%}.rv-next small{font-size:11px;opacity:.85;font-weight:400;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rv-top.min{padding:3px 14px;gap:8px}.rv-top.min .rv-next{padding:3px 12px}.rv-mstep{font:500 12px var(--f-ui);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rv-fold{font-size:12px!important;letter-spacing:0!important}
+.rv-fhead.min{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:6px 12px}.rv-fhead.min .rv-ftitle{flex:1 1 auto;min-width:0;gap:2px 10px}.rv-fhead.min .rv-ftitle h2{font-size:14px}.rv-fhead.min .rv-ftitle h2 .dir{font-size:12px}
+.rv-fhead.min .rv-deps,.rv-fhead.min .rv-here,.rv-fhead.min .rv-chg{display:none}.rv-fhead.min .rv-fbar{flex:0 1 auto}
 .rv-where{display:flex;align-items:stretch;gap:6px;padding:6px 14px 8px;border-bottom:1px solid var(--line);overflow-x:auto;background:var(--surface)}
 .rv-where.off{padding:2px 14px}.rv-wtog{flex:none;border:0;background:none;color:var(--muted);font:600 10.5px var(--f-ui);text-transform:uppercase;letter-spacing:.06em;cursor:pointer;padding:0 6px 0 0;white-space:nowrap;align-self:center}
 .rv-wg{flex:none;display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:4px 7px;max-width:420px}
@@ -655,7 +659,7 @@ div.rt-h{cursor:default}div.rt-h:hover{background:none}
 .ex-search{display:flex;align-items:center;gap:10px;min-width:220px;height:34px;padding:0 8px 0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--muted);font:inherit;cursor:text;margin-left:auto}
 .ex-search span{flex:1;text-align:left}.ex-search:hover{border-color:var(--accent)}
 kbd{font:11px var(--f-mono);padding:1px 5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;background:var(--surface-2);color:var(--fg)}
-.ex-pinbtn{font-size:16px;color:var(--muted)}.ex-pinbtn.on,.ex-pin.on{color:#d39b00}
+.ex-pinbtn{font-size:16px;color:var(--muted)}.ex-pinbtn.on,.ex-pin.on{color:var(--cmp)}
 .ex-scopechip{display:inline-flex;align-items:center;border:1px solid var(--accent);border-radius:999px;background:color-mix(in srgb,var(--accent) 10%,transparent);overflow:hidden;white-space:nowrap}
 .ex-scopechip button{border:0;background:none;color:var(--accent);font:inherit;font-size:13px;padding:4px 6px 4px 10px;cursor:pointer}.ex-scopechip button+button{padding:4px 9px 4px 4px;font-size:15px}
 .ex-scopechip i{font-style:normal;color:var(--muted)}
@@ -673,7 +677,7 @@ kbd{font:11px var(--f-mono);padding:1px 5px;border:1px solid var(--line);border-
 .ex-urow{display:grid;grid-template-columns:44px 104px minmax(0,1fr);gap:8px;align-items:baseline;padding:4px 6px;border-radius:6px;cursor:pointer}
 .ex-urow:hover{background:var(--surface-2)}.ex-urow.on{background:color-mix(in srgb,var(--accent) 12%,transparent);box-shadow:inset 3px 0 0 var(--accent)}
 .ex-urow .ln{color:var(--muted);font:12px var(--f-mono);text-align:right}.ex-urow code{font:12.5px var(--f-mono);white-space:pre;overflow:hidden;text-overflow:ellipsis}
-.ex-urow mark,.ex-upre mark{background:color-mix(in srgb,#ffd54a 55%,transparent);color:inherit;border-radius:2px;padding:0 1px}
+.ex-urow mark,.ex-upre mark{background:color-mix(in srgb,var(--cmp) 40%,transparent);color:inherit;border-radius:2px;padding:0 1px}
 .ex-urow .wh{display:flex;flex-direction:column;align-items:flex-end;min-width:0;max-width:260px}.ex-urow .wh .ex-t{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ex-urow.us-maybe .kd2{border-style:dashed}.ex-urow.us-mention{opacity:.7}
 .kd2{font:600 11px var(--f-ui);padding:1px 6px;border-radius:5px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
@@ -696,7 +700,7 @@ kbd{font:11px var(--f-mono);padding:1px 5px;border:1px solid var(--line);border-
 .ex-chips{display:flex;flex-wrap:wrap;gap:6px}
 .ex-fchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer;color:var(--fg)}
 .ex-fchip:not(.on){opacity:.5;text-decoration:line-through}.ex-fchip.on{border-color:var(--fg)}
-.ex-pin{border:0;background:none;font-size:16px;line-height:1;cursor:pointer;color:var(--muted);padding:2px 4px}.ex-pin:hover{color:#d39b00}
+.ex-pin{border:0;background:none;font-size:16px;line-height:1;cursor:pointer;color:var(--muted);padding:2px 4px}.ex-pin:hover{color:var(--cmp)}
 .ex-pal{position:fixed;inset:0;z-index:60;background:rgba(15,20,30,.35);display:flex;justify-content:center;align-items:flex-start;padding-top:9vh}
 .ex-pal[hidden]{display:none}
 .ex-pal-box{width:min(760px,94vw);max-height:76vh;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden}
@@ -710,7 +714,7 @@ kbd{font:11px var(--f-mono);padding:1px 5px;border:1px solid var(--line);border-
 .ex-pal-row.code{grid-template-columns:24px minmax(0,1fr) minmax(0,auto)}
 .ex-pal-row.on{background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .ex-pal-row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ex-pal-row .nm b{color:var(--accent)}.ex-pal-row .own{color:var(--muted)}
-.ex-pal-row code{font:12.5px var(--f-mono)}.ex-pal-row code b{background:color-mix(in srgb,#ffd54a 45%,transparent);color:inherit;border-radius:2px}
+.ex-pal-row code{font:12.5px var(--f-mono)}.ex-pal-row code b{background:color-mix(in srgb,var(--cmp) 35%,transparent);color:inherit;border-radius:2px}
 .ex-pal-row .ps{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px;direction:rtl;text-align:left}
 .kd{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;border:2px solid var(--line);font:600 11px var(--f-mono);color:var(--fg);flex:none}
 .kd.k-f,.kd.k-d{border-style:dashed}
@@ -864,7 +868,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
 
 #seqReview{display:flex;flex-direction:column;gap:8px}#seqReview[hidden]{display:none}
 .seq-step{display:flex;align-items:center;gap:8px;font:600 12px var(--f-ui);color:var(--fg);margin-top:4px}
-.seq-step>b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;flex:none}
+.seq-step>b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:11px;flex:none}
 .seq-step>span{flex:1;min-width:0;display:flex;gap:6px;align-items:baseline;overflow:hidden}
 .opt-h{font:600 11px var(--f-ui);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:4px}
 /* sketch cards fold: click the heading */
@@ -4742,7 +4746,7 @@ const SK=(()=>{
     {
       const EX={focus:null,hist:[],hi:-1,tab:ui.exTab||'map',open:new Set(),hl:null,M:null,find:new Map(),scroll:0,rv:null,ned:null,exp:new Set(),whole:false,codeAt:new Map(),sideM:null,openCheck:null};
       const view=$('#exView');
-      const RC={controller:'var(--accent)',ui:'#0891b2',service:'var(--done)',repository:'var(--cmp)',integration:'var(--swap)',data:'var(--ink)',library:'var(--muted)',other:'var(--fg)'};
+      const RC={controller:'var(--accent)',ui:'var(--hl-t)',service:'var(--done)',repository:'var(--cmp)',integration:'var(--swap)',data:'var(--ink)',library:'var(--muted)',other:'var(--fg)'};
       const RN={controller:'Controllers / API / pages',ui:'React components',service:'Services / hooks',repository:'Repositories',integration:'Messaging / HTTP clients',data:'Data types',other:'Other classes',library:'Libraries'};
       const cut=(t,n)=>{ t=String(t??''); return t.length>n?t.slice(0,n-1)+'…':t; }, pl=(n,w)=>`${n} ${w}${n===1?'':/(s|x|ch|sh)$/.test(w)?'es':'s'}`;
       const tag=d=>d?`<span class="ex-tag ${d}">${d==='added'?'NEW':d==='removed'?'REMOVED':'CHANGED'}</span>`:'';
@@ -5429,7 +5433,7 @@ const SK=(()=>{
         const n=Object.values(G).reduce((a,l)=>a+l.length,0);
         return `<h4>Where to start</h4><p class="small muted st-lead">${pl(n,'way')} into the code, the biggest first. Under each: its route or label, how many of the project's functions it sets in motion, and the layers it passes through (${['controller','ui','service','repository','data'].map(r=>`<i class="ex-dot" style="background:${RC[r]};display:inline-block"></i> ${esc(RN[r].toLowerCase())}`).join(', ')}).</p><div class="st-grid">${groups}${coreH}</div>`; }
       const FKN=k=>EX.M.FILE_KINDS?EX.M.FILE_KINDS[k]||k:k;
-      const KC={entry:'#16a34a',shell:'#0d9488',page:'var(--accent)',component:'#0891b2',view:'#0891b2',hook:'var(--done)',store:'var(--cmp)',api:'var(--swap)',controller:'var(--accent)',service:'var(--done)',repository:'var(--cmp)',integration:'var(--swap)',data:'var(--ink)',enum:'var(--ink)',model:'var(--ink)',types:'#8b5cf6',util:'var(--muted)',barrel:'var(--muted)',error:'var(--swap)',mapper:'var(--muted)',config:'#a16207',tooling:'#a16207',test:'var(--muted)',other:'var(--fg)'};
+      const KC={entry:'var(--done)',shell:'var(--hl-t)',page:'var(--accent)',component:'var(--hl-t)',view:'var(--hl-t)',hook:'var(--done)',store:'var(--cmp)',api:'var(--swap)',controller:'var(--accent)',service:'var(--done)',repository:'var(--cmp)',integration:'var(--swap)',data:'var(--ink)',enum:'var(--ink)',model:'var(--ink)',types:'var(--hl-k)',util:'var(--muted)',barrel:'var(--muted)',error:'var(--swap)',mapper:'var(--muted)',config:'var(--hl-a)',tooling:'var(--hl-a)',test:'var(--muted)',other:'var(--fg)'};
       const KORDER=['entry','shell','page','controller','component','view','hook','store','api','service','repository','integration','model','data','enum','types','mapper','util','error','barrel','config','tooling','test','other'];
       function kindsHtml(){ const S=scope(), k0=dgKey('kinds',S&&S.active?S.dir:''); if(!dgCache.has(k0)) dgCache.set(k0,EX.M.fileKinds(SQ.graph,{keepFile:S&&S.active?S.path:null})); const K=dgCache.get(k0);
         const ks=KORDER.filter(k=>K.has(k)), open=ui.exKind&&K.has(ui.exKind)?ui.exKind:null, tot=ks.reduce((a,k)=>a+K.get(k).length,0)||1;
@@ -6210,8 +6214,10 @@ const SK=(()=>{
         else if(N.act==='done'){ const u=SQ.mrMeta&&SQ.mrMeta.info&&SQ.mrMeta.info.url; if(u) window.open(u,'_blank','noopener'); else toast('Paste the copied review where the change is discussed'); } }
       function rvTopHtml(){ const R=rv(); if(!R) return ''; const P=rvPlan();
         const steps=P.steps.map((s,i)=>`<button class="rv-step${s.done?' done':''}${i===P.cur?' cur':''}" data-step="${s.k}" title="${esc(s.label)}${s.done?' (done)':''}"><i>${s.done?'✓':i+1}</i><span>${s.label}</span>${s.info?`<small>${esc(s.info)}</small>`:''}</button>`).join('<b class="rv-stl"></b>');
-        const wOn=ui.exWhere===true;
-        return `<div class="rv-top"><div class="rv-steps" role="list" aria-label="Review steps">${steps}</div><button class="rv-wtog" data-wtog aria-pressed="${wOn}" title="${wOn?'Hide':'Show'} where in the app the change is: its layers, the one you are on">Where am I ${wOn?'▾':'▸'}</button><button class="btn primary rv-next" data-next title="The next step of the review (n)${P.next.sub?': '+esc(P.next.sub):''}"><span>${esc(P.next.text)}${P.next.act==='done'||P.next.act==='okline'?'':' →'}</span></button></div>${wOn?whereHtml():''}`; }
+        const wOn=ui.exWhere===true, fold=`<button class="rv-wtog rv-fold" data-topmin aria-pressed="${!!ui.rvTopMin}" title="${ui.rvTopMin?'Show the review steps and the file details again':'Fold the top: the steps, Where am I and the file details shrink to one line, the code gets the room'} (z)" aria-label="${ui.rvTopMin?'Unfold the top':'Fold the top'}">${ui.rvTopMin?'▾':'▴'}</button>`;
+        if(ui.rvTopMin){ const cur=P.steps[P.cur];
+          return `<div class="rv-top min">${fold}<span class="rv-mstep">${cur?`Step ${P.cur+1} of ${P.steps.length}: ${esc(cur.label)}`:'Review'}</span><span class="sp"></span><button class="btn primary rv-next" data-next title="The next step of the review (n)${P.next.sub?': '+esc(P.next.sub):''}"><span>${esc(P.next.text)}${P.next.act==='done'||P.next.act==='okline'?'':' →'}</span></button></div>`; }
+        return `<div class="rv-top">${fold}<div class="rv-steps" role="list" aria-label="Review steps">${steps}</div><button class="rv-wtog" data-wtog aria-pressed="${wOn}" title="${wOn?'Hide':'Show'} where in the app the change is: its layers, the one you are on">Where am I ${wOn?'▾':'▸'}</button><button class="btn primary rv-next" data-next title="The next step of the review (n)${P.next.sub?': '+esc(P.next.sub):''}"><span>${esc(P.next.text)}${P.next.act==='done'||P.next.act==='okline'?'':' →'}</span></button></div>${wOn?whereHtml():''}`; }
 
       // where in the app you are: the layers the change touches, its types in them, the one you are on highlighted
       const cmap=()=>{ const R=rv(); if(!R.cmap) R.cmap=EX.M.changeMap(SQ.graph,SQ.changes,R.files); return R.cmap; };
@@ -6336,7 +6342,7 @@ const SK=(()=>{
         const ctx=(from,to,shift)=>{ const T=toks(srcL.slice(from-1,to)); for(let n=from;n<=to;n++) row('ctx',n+shift,n,'',linkToks(T[n-from]||[],callsAt.get(n),F.src,ownerAt(F.src,n),decls&&decls.get(n)),srcL[n-1]); };
         const hlN=typeof EX.hl==='string'&&EX.hl.startsWith('n:')?+EX.hl.slice(2):0;
         const gap=(from,to,shift,key)=>{ if(srcL) to=Math.min(to,srcL.length); if(to<from) return;
-          if(srcL&&(EX.whole||EX.exp.has(F.path+'|'+key)||(hlN>=from&&hlN<=to))) ctx(from,to,shift);
+          if(srcL&&(ui.rvWhole!==false||EX.exp.has(F.path+'|'+key)||(hlN>=from&&hlN<=to))) ctx(from,to,shift);
           else rows.push(`<button class="rv-gap" ${srcL?`data-gap="${esc(F.path+'|'+key)}" title="Show these lines"`:'disabled'}>${srcL?'⋯ Show ':'⋯ '}${pl(to-from+1,'unchanged line')}</button>`); };
         let lastN=0, lastO=0;
         const eP=SQ.dirHandle||SQ.bp?(F.src&&edHas(F.src)?F.src:edHas(F.path)?F.path:null):null;
@@ -6369,12 +6375,12 @@ const SK=(()=>{
       function fileView(path){ const R=rv(), F=R&&R.byPath.get(path);
         if(!F) return {l:R?rvNavHtml(null):'',c:'<p class="ex-empty">This file is not part of the loaded merge request.</p>',r:''};
         const s=seenF(F), i=R.files.indexOf(F), prev=R.files[i-1], next=R.files[i+1], nu=nextUnseen(F), d=F.path.slice(0,F.path.lastIndexOf('/')+1);
-        const head=`<div class="ex-head rv-fhead"><div class="rv-ftitle"><h2>${pathHtml(F.path,null,{big:true})}</h2><div class="meta"><span>File ${i+1} of ${R.files.length}</span>${F.status!=='modified'?`<span class="ex-chip">${F.status==='added'?'new file':F.status==='deleted'?'deleted':'moved from '+esc(cut(F.old,60))}</span>`:''}${F.test?'<span class="ex-chip">test</span>':''}<span class="rv-a">+${F.add}</span><span class="rv-d">−${F.del}</span>${s==='stale'?'<span class="rv-stale">changed since you viewed it</span>':''}${!F.code?'<span>not analyzed (not Java, Kotlin, Python, C++, JavaScript or TypeScript)</span>':F.test?'<span>tests are not analyzed</span>':''}</div></div>
+        const head=`<div class="ex-head rv-fhead${ui.rvTopMin?' min':''}"><div class="rv-ftitle"><h2>${pathHtml(F.path,null,{big:true})}</h2><div class="meta"><span>File ${i+1} of ${R.files.length}</span>${F.status!=='modified'?`<span class="ex-chip">${F.status==='added'?'new file':F.status==='deleted'?'deleted':'moved from '+esc(cut(F.old,60))}</span>`:''}${F.test?'<span class="ex-chip">test</span>':''}<span class="rv-a">+${F.add}</span><span class="rv-d">−${F.del}</span>${s==='stale'?'<span class="rv-stale">changed since you viewed it</span>':''}${!F.code?'<span>not analyzed (not Java, Kotlin, Python, C++, JavaScript or TypeScript)</span>':F.test?'<span>tests are not analyzed</span>':''}</div></div>
           ${rvDepsHtml(F,R)}
           ${(()=>{ const n=F.methods.length+F.types.length; if(!n||sideTab()==='info') return '';   /* the side panel's Info lists them already */ const list=`<div class="meta rv-here">${n<=4?'<span>Changed here:</span>':''}${F.types.map(x=>{ const T=SQ.graph.types.get(x.id); return T?tLink(x.id,T.name)+tag(x.k):''; }).join('')}${F.methods.map(x=>mLink(mRef(x.id))).join('')}</div>`;
             return n<=4?list:`<details class="rv-chg"${ui.rvChgOpen?' open':''}><summary>Changed here: ${n} ${n===1?'type or method':'types and methods'}</summary>${list}</details>`; })()}
           <div class="rv-fbar">${SQ.bp?bpFileBar(F):''}<button class="btn${s==='yes'?' on':''}"${SQ.bp?' hidden':''} data-act="viewed" title="${ckTitle(s)} (v)">${s==='yes'?'✓ Viewed':'Mark viewed'}</button>${SQ.bp?'':s!=='yes'&&nu?`<button class="btn primary" data-act="viewednext" title="Mark this file viewed and open ${esc(nu.path)}">Viewed, next file →</button>`:s==='yes'&&nu?`<button class="btn primary" data-f="${esc(nu.path)}" title="${esc(nu.path)} (n)">Next unviewed →</button>`:''}<span class="sp"></span>
-            <button class="btn" ${prev?`data-f="${esc(prev.path)}"`:'disabled'} title="Previous file ([)${prev?': '+esc(prev.path):''}" aria-label="Previous file">‹</button><button class="btn" ${next?`data-f="${esc(next.path)}"`:'disabled'} title="Next file (])${next?': '+esc(next.path):''}" aria-label="Next file">›</button>${F.src&&F.status!=='deleted'&&SQ.graph.sources.has(F.src)?`<button class="btn" data-explorefile="${esc(F.src)}" title="This file as Explore shows it: its classes and methods, each with its map, sequence and flowchart (e)">Open in Explore</button>`:''}${F.src?`<button class="btn" data-act="whole" aria-pressed="${!!EX.whole}" title="Show every line of the file, or only the changes">${EX.whole?'Changes only':'Whole file'}</button>`:''}<button class="btn" data-act="rvread" aria-pressed="${!!ui.rvRead}" title="Give the code the whole Explore area (w)">${ui.rvRead?'⤡ Normal view':'⤢ Reading mode'}</button></div></div>`;
+            <button class="btn" ${prev?`data-f="${esc(prev.path)}"`:'disabled'} title="Previous file ([)${prev?': '+esc(prev.path):''}" aria-label="Previous file">‹</button><button class="btn" ${next?`data-f="${esc(next.path)}"`:'disabled'} title="Next file (])${next?': '+esc(next.path):''}" aria-label="Next file">›</button>${F.src&&F.status!=='deleted'&&SQ.graph.sources.has(F.src)?`<button class="btn" data-explorefile="${esc(F.src)}" title="This file as Explore shows it: its classes and methods, each with its map, sequence and flowchart (e)">Open in Explore</button>`:''}${F.src?`<button class="btn" data-act="whole" aria-pressed="${ui.rvWhole!==false}" title="${ui.rvWhole!==false?'Show only the changed parts, with the unchanged lines between them folded':'Show every line of the file'} (remembered)">${ui.rvWhole!==false?'Changes only':'Whole file'}</button>`:''}<button class="btn" data-act="rvread" aria-pressed="${!!ui.rvRead}" title="Give the code the whole Explore area (w)">${ui.rvRead?'⤡ Normal view':'⤢ Reading mode'}</button></div></div>`;
         if(!rvSt().read){ rvSt().read=true; rvSave(); }   // opening a file means the overview is done
         const sm=fileSideM(F), ids=fileMethodIds(F);
         const pick=sideTab()!=='info'&&ids.length>1?`<label class="small rv-pick">Method <select data-sidepick aria-label="Method to draw">${ids.map(x=>`<option value="${esc(x)}"${x===sm?' selected':''}>${esc(mRef(x).display)}${SQ.changes.methods.get(x)?' ('+(SQ.changes.methods.get(x)==='added'?'new':'changed')+')':''}</option>`).join('')}</select></label>`:'';
@@ -6524,7 +6530,7 @@ const SK=(()=>{
       const rvMd=()=>{ const R=rv(), I=SQ.mrMeta&&SQ.mrMeta.info; return EX.M.reviewMarkdown(rvSt(),{info:I||{ref:'',title:$('#seqDiffName').textContent||''},link:R&&R.link?(p,l)=>EX.M.permalink(R.link,p,l):null}); };
       // a review click; true when it was one
       function rvClick(e){
-        const b=e.target.closest('[data-f],[data-rvhome],[data-gap],[data-note],[data-nedit],[data-ndel],[data-nsave],[data-ncancel],[data-nkind],[data-seenm],[data-verdict],[data-mtab],[data-mline],[data-next],[data-step],[data-chk],[data-okl],[data-okh],[data-okf],[data-wtog],[data-side],[data-sidem],[data-sidewide],[data-dgfit],[data-dgsrc],[data-dl],.rv-l');
+        const b=e.target.closest('[data-f],[data-rvhome],[data-gap],[data-note],[data-nedit],[data-ndel],[data-nsave],[data-ncancel],[data-nkind],[data-seenm],[data-verdict],[data-mtab],[data-mline],[data-next],[data-step],[data-chk],[data-okl],[data-okh],[data-okf],[data-wtog],[data-topmin],[data-side],[data-sidem],[data-sidewide],[data-dgfit],[data-dgsrc],[data-dl],.rv-l');
         if(!b||!view.contains(b)) return false; const D=b.dataset;
         if(D.next!=null){ rvDoNext(); return true; }
         if(D.step){ rvDoNext({read:'home',checks:'check',files:'file',verdict:'verdict',share:'home',lines:'line',ask:'home',push:'home'}[D.step]); return true; }
@@ -6533,6 +6539,7 @@ const SK=(()=>{
         if(D.okf!=null){ const F=curF(); if(F){ const on=toggleF(F); render(); toast(on?'Every line of this file ticked understood':'Ticks removed'); } return true; }
         if(D.chk){ const st=rvSt(), c=st.checked||(st.checked={}); if(c[D.chk]) delete c[D.chk]; else c[D.chk]=true; EX.openCheck=null; rvSave(); render(); return true; }
         if(D.wtog!=null){ ui.exWhere=ui.exWhere!==true; save(); render(); return true; }
+        if(D.topmin!=null){ ui.rvTopMin=!ui.rvTopMin; save(); render(); return true; }
         if(D.side){ ui.exSide=D.side; save(); render(); return true; }
         if(D.sidem){ EX.sideM=D.sidem; if(sideTab()==='info'){ ui.exSide='seq'; save(); } render(); return true; }
         if(D.sidewide!=null){ ui.exWide=!ui.exWide; save(); render(); return true; }
@@ -6751,7 +6758,7 @@ const SK=(()=>{
           <div class="kbh-sec"><h4>Go</h4><div class="kbh-grid">${K('[ / ]','back / forward (also Alt ← / →, Backspace back)')}${K('o','overview')}${K('/ or Ctrl K','search')}${K('f','usages of what the cursor is on (or of this page)')}${K('p','pin this page')}</div></div>
           <div class="kbh-sec"><h4>This page</h4><div class="kbh-grid">${K('t / Shift T','next / previous tab')}${K('m','fold or open the map (class page)')}${K('b','hide or show the side panel')}${K('\\','fold or open the right panel: info, sequence, flowchart')}${K('e','in a review: the file in Explore, and back to its diff')}${K('a','overview map: Files → Folders → Layers')}</div></div>
           <div class="kbh-sec"><h4>Mouse</h4><div class="kbh-grid">${K('click','a method, class, file or field opens it')}${K('a folder','in a path: show only that folder')}${K('#','in search: text in the code')}${K('Esc','closes a bigger code window')}</div></div>
-          <div class="kbh-sec"><h4>Review</h4><div class="kbh-grid">${K('n','the next step')}${K('u / q / c','line understood / question / note (on the cursor\'s line)')}${K('} / {','next / previous file')}${K('w','reading mode: the code takes the whole area (Esc leaves)')}${K('v','viewed')}${K('r','summary')}</div></div>
+          <div class="kbh-sec"><h4>Review</h4><div class="kbh-grid">${K('n','the next step')}${K('u / q / c','line understood / question / note (on the cursor\'s line)')}${K('} / {','next / previous file')}${K('w','reading mode: the code takes the whole area (Esc leaves)')}${K('z','fold or unfold the top: steps, Where am I, the file details')}${K('v','viewed')}${K('r','summary')}</div></div>
         </div><p class="small muted">Press <kbd>?</kbd> or Esc to close.</p></div>`;
         d.addEventListener('click',e=>{ if(e.target===d) kbHelp(false); });
         document.body.appendChild(d); }
@@ -6806,6 +6813,7 @@ const SK=(()=>{
         if(KB.on&&KB.el&&KB.el.isConnected&&['u','q','c'].includes(e.key)){ if(KB.el.dataset.rk) EX.hl=KB.el.dataset.rk; else if(KB.el.dataset.cl) EX.hl=+KB.el.dataset.cl; }
         if(e.key==='}'||e.key==='{'){ e.preventDefault(); const i=F2?R.files.indexOf(F2):-1, n=e.key==='}'?R.files[i+1]:R.files[i<0?R.files.length-1:i-1]; if(n) go({k:'f',id:n.path}); else toast(e.key==='}'?'That was the last file':'That was the first file'); return true; }
         if(e.key==='n'){ e.preventDefault(); rvDoNext(null,true); return true; }
+        if(e.key==='z'){ e.preventDefault(); ui.rvTopMin=!ui.rvTopMin; save(); render(); toast(ui.rvTopMin?'Top folded: z unfolds it':'Top unfolded'); return true; }
         // e: the file as Explore shows it, and back to its diff
         if(e.key==='e'&&F&&F.src&&F.status!=='deleted'&&SQ.graph.sources.has(F.src)){ e.preventDefault(); const n=typeof EX.hl==='string'&&EX.hl.startsWith('n:')?+EX.hl.slice(2):null; go({k:'f',id:F.src,plain:true,line:n}); return true; }
         if(e.key==='e'&&!F&&F2){ e.preventDefault(); go({k:'f',id:F2.path,line:typeof EX.hl==='number'?'n:'+EX.hl:null}); return true; }
@@ -6909,7 +6917,7 @@ const SK=(()=>{
         else if(a==='rvOrder'){ ui.rvOrder=t.dataset.v; save(); render(); }
         else if(a==='viewed'||a==='viewednext'){ const F=rv()&&rv().byPath.get(EX.focus.id); if(!F) return; const was=seenF(F)==='yes';
           if(a==='viewed'){ toggleF(F); render(); } else { if(!was) toggleF(F); const n=nextUnseen(F); if(n) go({k:'f',id:n.path}); else { go({k:'rv',id:'rv'}); toast('Every file viewed: time for the verdict'); } } }
-        else if(a==='whole'){ EX.whole=!EX.whole; render(); }
+        else if(a==='whole'){ ui.rvWhole=ui.rvWhole===false; save(); render(); }
         else if(a==='rvread'){ ui.rvRead=!ui.rvRead; save(); render(); }
         else if(a==='note') noteHere();
         else if(a==='rvcopy') rvCopy();

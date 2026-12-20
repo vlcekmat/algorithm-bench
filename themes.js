@@ -250,6 +250,11 @@
   const known = t => !!(t && (THEMES[t] || BASE[t]));
   const info = t => THEMES[t] || BASE[t] || BASE.auto;
 
+  // text on a coloured background (a pressed button is --ink, a "click again" one --swap): whichever of the theme's background, white or near-black reads best
+  const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const onColor = (t, c) => [t.v.bg, '#ffffff', '#111111'].sort((a, b) => contrast(b, c) - contrast(a, c))[0];
+  for (const t of Object.values(THEMES)) for (const k of ['ink', 'swap', 'done', 'cmp']) if (!t.v['on-' + k]) t.v['on-' + k] = onColor(t, t.v[k]);
   const css = Object.entries(THEMES).map(([id, t]) => `:root[data-theme="${id}"]{${Object.entries(t.v).map(([k, x]) => `--${k}:${x}`).join(';')};color-scheme:${t.dark ? 'dark' : 'light'}}`).join('\n')
     + `\n.theme-menu{position:fixed;z-index:120;min-width:230px;max-height:min(70vh,560px);overflow:auto;padding:6px;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.28);font:13px var(--f-ui, system-ui)}
 .theme-menu h5{margin:8px 8px 4px;font:600 10.5px var(--f-ui, system-ui);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}

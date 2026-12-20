@@ -137,7 +137,7 @@ pre.db-ok{white-space:pre-wrap;font-family:var(--mono, ui-monospace, monospace);
 g.hit .db-gn{stroke:var(--ink);stroke-width:3.5}
 g.dim{opacity:.22}
 .db-gt{font:600 10.5px var(--f-ui);fill:var(--fg);paint-order:stroke;stroke:var(--surface-2);stroke-width:3px}
-.db-gl{font:600 9px var(--f-ui);fill:#fff}
+.db-gl{font:600 9px var(--f-ui);fill:var(--on-accent)}
 .db-legend{display:flex;gap:12px;flex-wrap:wrap;padding:6px 10px;font-size:11.5px;color:var(--muted);border-top:1px solid var(--line)}
 .db-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .db-gv{font:11.5px var(--f-mono)}

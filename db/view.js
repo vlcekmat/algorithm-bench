@@ -340,7 +340,7 @@ export function mount(view, side, state, app) {
     return h;
   }
   const cyCell = v => v === null || v === undefined ? '<i class="db-null">null</i>' : cIsNode(v) || cIsRel(v) || (v && v.__p) ? `<code class="db-gv">${esc(cshow(v))}</code>` : typeof v === 'object' ? `<code>${esc(cshow(v))}</code>` : cell(v);
-  const PALETTE = ['#2B59E0', '#D98E0B', '#13937A', '#D3307A', '#7B4FD0', '#0F7B83', '#DC4F39'];
+  const PALETTE = ['var(--accent)', 'var(--cmp)', 'var(--done)', 'var(--ink)', 'var(--hl-k)', 'var(--hl-t)', 'var(--swap)'];   // the theme's colours
   function layout(g) {
     const ns = g.nodes; const P = new Map(); const n = ns.length || 1;
     ns.forEach((x, i) => P.set(x, { x: Math.cos(2 * Math.PI * i / n) * 140, y: Math.sin(2 * Math.PI * i / n) * 140, vx: 0, vy: 0 }));
@@ -382,7 +382,7 @@ export function mount(view, side, state, app) {
       if (r.from === r.to) { s += `<path class="${cls}" d="M${a.x + 14} ${a.y - 14} C${a.x + 60} ${a.y - 60} ${a.x - 60} ${a.y - 60} ${a.x - 14} ${a.y - 14}" marker-end="url(#cyA)"/>`; continue; }
       s += `<path class="${cls}" d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}" marker-end="url(#cyA${on(r) && hi ? 'h' : ''})"/><text class="db-grl${on(r) ? '' : ' dim'}" x="${(x1 + 2 * mx + x2) / 4}" y="${(y1 + 2 * my + y2) / 4 - 3}" text-anchor="middle">${esc(r.type)}</text>`; }
     for (const n of g.nodes) { const p = P.get(n); const c = col(n);
-      s += `<g class="${on(n) ? (hi ? 'hit' : '') : 'dim'}"><title>${esc(cshow(n))}</title><circle cx="${p.x}" cy="${p.y}" r="20" fill="${c}" class="db-gn"/><text x="${p.x}" y="${p.y + 34}" text-anchor="middle" class="db-gt">${esc(cap(n).slice(0, 22))}</text><text x="${p.x}" y="${p.y + 4}" text-anchor="middle" class="db-gl">${esc((n.labels[0] || '').slice(0, 3))}</text></g>`; }
+      s += `<g class="${on(n) ? (hi ? 'hit' : '') : 'dim'}"><title>${esc(cshow(n))}</title><circle cx="${p.x}" cy="${p.y}" r="20" style="fill:${c}" class="db-gn"/><text x="${p.x}" y="${p.y + 34}" text-anchor="middle" class="db-gt">${esc(cap(n).slice(0, 22))}</text><text x="${p.x}" y="${p.y + 4}" text-anchor="middle" class="db-gl">${esc((n.labels[0] || '').slice(0, 3))}</text></g>`; }
     const legend = labels.map((l, i) => `<span><i style="background:${PALETTE[i % PALETTE.length]}"></i>${esc(l || '(no label)')}</span>`).join('');
     return `<svg class="db-gsvg" viewBox="${minX} ${minY} ${maxX - minX} ${maxY - minY}" preserveAspectRatio="xMidYMid meet"><defs><marker id="cyA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker><marker id="cyAh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>${s}</svg><div class="db-legend">${legend}${hi ? '<span class="muted">highlighted: in the result</span>' : ''}</div>`;
   }
