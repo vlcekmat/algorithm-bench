@@ -310,7 +310,13 @@ ol.steps li.on{background:var(--accent-soft)}
 .ex-ov{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
 .ex-ov section{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .ex-ov h4{display:flex;align-items:center;gap:6px}
-.ex-hero{max-width:560px;margin:40px auto;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;color:var(--muted);line-height:1.55}.ex-hero h2{color:var(--fg);font:600 20px var(--f-display);margin:0}
+.ex-hero{max-width:560px;margin:40px auto;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;color:var(--muted);line-height:1.55}.ex-hero:has(.ex-ways){max-width:780px;width:calc(100% - 32px)}.ex-ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;width:100%;margin:8px 0}.ex-ways section{border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:10px;text-align:left}.ex-ways h3{margin:0;font:600 15px var(--f-ui);color:var(--fg)}.ex-ways p,.ex-hero>p{margin:0}.ex-ways form{width:100%}.ex-ways input{min-width:0}.ex-hero .small{font-size:12.5px}.ex-hero-msg{color:var(--fg);font-weight:500;white-space:pre-wrap}.ex-hero-msg:empty{display:none}
+.ex-view.drop{outline:3px dashed var(--accent);outline-offset:-8px;border-radius:12px}
+.ex-recent{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 12px}.ex-recent .lbl{font:600 11px var(--f-ui);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-right:4px}.ex-recent .btn{font:500 12.5px var(--f-mono);padding:4px 9px}
+#exPeek{position:fixed;z-index:70;width:max-content;max-width:min(720px,calc(100vw - 16px));display:flex;flex-direction:column;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.25);overflow:hidden}
+#exPeek .pk-h{display:flex;gap:14px;align-items:baseline;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px}#exPeek .pk-h span{color:var(--muted);font:12px var(--f-mono)}
+#exPeek pre{margin:0;padding:8px 12px;overflow:auto;max-height:320px;font:12.5px/1.55 var(--f-mono);tab-size:4}#exPeek .ln{display:inline-block;width:3.6em;margin-right:12px;text-align:right;color:var(--muted);opacity:.7;user-select:none}#exPeek i{color:var(--muted)}
+.ex-hero h2{color:var(--fg);font:600 20px var(--f-display);margin:0}
 .ex-starts{display:flex;flex-direction:column;gap:2px;max-height:46vh;overflow:auto}
 /* Explore maps: boxes in columns, lines between them; every box opens its page */
 .mp-wrap{flex:none;border:1px solid var(--line);border-radius:12px;overflow-x:auto;overflow-y:hidden;padding:10px 12px 6px;background:var(--surface-2);background-image:radial-gradient(color-mix(in srgb,var(--muted) 22%,transparent) 1px,transparent 1px);background-size:16px 16px}
@@ -452,7 +458,7 @@ svg.hot .mp-e{opacity:.1}svg.hot .mp-e.on{opacity:1;stroke:var(--accent)}svg.hot
 .kb:not(g):focus-visible{outline:2.5px solid var(--accent)}
 g.kb .box,g.kb>rect:first-child{stroke:var(--accent)!important;stroke-width:3!important}.cs .cs-r.kb rect{fill:color-mix(in srgb,var(--accent) 22%,transparent);stroke:var(--accent);stroke-width:1.5}
 g.kb{outline:none}g:focus{outline:none}
-#kbHelp{position:fixed;inset:0;z-index:90;background:color-mix(in srgb,#000 35%,transparent);display:grid;place-items:center;padding:20px}
+#kbHelp,#skHelp{position:fixed;inset:0;z-index:90;background:color-mix(in srgb,#000 35%,transparent);display:grid;place-items:center;padding:20px}
 .kbh-card{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:18px 22px;max-width:860px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .kbh-card h3{margin:0 0 6px}.kbh-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 28px}
 .kbh-sec h4{margin:12px 0 6px}.kbh-grid{display:grid;grid-template-columns:max-content 1fr;gap:6px 12px;align-items:baseline;font-size:13.5px}.kbh-grid kbd,.kbh-card kbd{font:600 12px var(--f-mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--surface-2);white-space:nowrap}
@@ -832,6 +838,9 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
 .menu-pop hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
 .menu-confirm{display:flex;flex-direction:column;gap:8px;padding:8px 10px;margin-top:4px;border-radius:8px;background:var(--swap-soft);font-size:12.5px}
 
+.sk-zoom{position:absolute;right:10px;bottom:10px;z-index:4;display:flex;background:var(--surface);border:1px solid var(--line);border-radius:9px;overflow:hidden;box-shadow:0 2px 8px rgba(10,20,40,.1)}
+.sk-zoom button{border:0;background:none;color:var(--fg);font:500 13px var(--f-ui);height:30px;min-width:32px;padding:0 6px;cursor:pointer;font-variant-numeric:tabular-nums}.sk-zoom button:hover{background:var(--surface-2)}.sk-zoom button+button{border-left:1px solid var(--line)}#skZoomL{min-width:50px}
+.sk-lost{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4}.al-row{display:flex;gap:4px;flex-wrap:wrap}.toolbar .ib-s:disabled{opacity:.4;cursor:default}
 .sk-ops{position:absolute;z-index:5;display:flex;gap:1px;align-items:center;padding:3px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 16px rgba(10,20,40,.18);white-space:nowrap;max-width:calc(100% - 8px);overflow-x:auto;scrollbar-width:none}
 .sk-ops button{font:500 12.5px var(--f-ui);color:var(--fg);background:transparent;border:0;border-radius:7px;padding:5px 9px;cursor:pointer;flex:none}
 .sk-ops button:hover,.sk-menu button:hover{background:var(--surface-2)}
@@ -853,6 +862,12 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
 .ins-mode{text-transform:none;letter-spacing:0}
 .ins-mode button{font-size:11.5px!important;padding:3px 9px!important}
 
+@media (min-width:881px) and (max-width:1560px){
+  header.top{gap:8px}.modes button{padding:6px 9px}
+}
+@media (min-width:881px) and (max-width:1460px){   /* the buttons on the right as icons (their titles say what they are), so the header stays one line */
+  header.top>.btn:not(.primary):not(#inkClear),header.top>.menu>summary.btn{font-size:0;gap:0;padding:7px 9px}
+}
 @media (max-width:880px){
   html,body{height:auto}
   .app{height:auto}
@@ -993,8 +1008,10 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
           <span class="tb-sep"></span>
           <button class="ib-s" id="skUndo" title="Undo (⌘/Ctrl + Z)" aria-label="Undo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3L2.5 6l3 3M2.5 6h7a4 4 0 010 8H6"/></svg></button>
           <button class="ib-s" id="skRedo" title="Redo (⇧ + ⌘/Ctrl + Z)" aria-label="Redo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3l3 3-3 3M13.5 6h-7a4 4 0 000 8H10"/></svg></button>
-          <button class="ib-s" id="skFit" title="Fit the board to the screen" aria-label="Fit to screen"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
+          <button class="ib-s" id="skFit" title="Fit the board to the screen (F)" aria-label="Fit to screen"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
           <button class="ib-s" id="skClearTb" title="Clear the board (⌘Z brings it back)" aria-label="Clear board"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5"/></svg></button>
+          <span class="tb-sep"></span>
+          <button class="btn" id="skCapTb" title="Record the board as a step you can play back (⌘ + Enter)">Capture step</button>
         </div>
         <div data-for="custom"><span class="hint">Write <code>run(data, step)</code>, press <b>Run</b>. Every <code>step()</code> call becomes a frame.</span></div>
         <div data-for="explore" class="ex-hint"><span class="hint" id="exHintText">Click anything to open it · <b>/</b> search · <b>[</b> <b>]</b> back and forward · <b>f</b> usages · <b>p</b> pin</span><button class="btn ex-keys" id="exKeys" title="Every key in Explore, also the ones for reviewing (?)">? All keys</button></div>
@@ -1016,7 +1033,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
       <div class="ex-view" data-for="explore" id="exView" aria-live="polite"></div>
       <div class="db-view" data-for="db" id="dbView"></div>
       <div data-for="sketch" class="sk-tabs-wrap"><div class="sk-tabs" id="skTabs" role="tablist" aria-label="Sketches"></div></div>
-      <div class="stage" id="stage"><canvas id="cv" aria-label="Visualization canvas"></canvas><div class="sk-all" id="skAll" hidden></div><input id="inlineEdit" class="inline-edit" hidden></div>
+      <div class="stage" id="stage"><canvas id="cv" aria-label="Visualization canvas"></canvas><button class="btn primary sk-lost is-off" id="skLost" data-for="sketch" title="Everything on this board is outside the view (F)">Back to the drawing</button><div class="sk-zoom" id="skZoom" data-for="sketch" role="group" aria-label="Zoom"><button id="skZoomOut" title="Zoom out (−)" aria-label="Zoom out">−</button><button id="skZoomL" title="Back to 100% (0)">100%</button><button id="skZoomIn" title="Zoom in (+)" aria-label="Zoom in">+</button><button id="skKeys" title="Every key in Sketch (?)" aria-label="Keys">?</button></div><div class="sk-all" id="skAll" hidden></div><input id="inlineEdit" class="inline-edit" hidden></div>
       <div class="caption"><span class="stepno" id="stepno"></span><span id="msg"></span><span class="cap-actions" id="capActions" hidden><button class="btn" id="skLive">Back to live board</button><button class="btn" id="skRestore">Restore this step</button></span></div>
       <div class="player">
         <button class="ib" id="pFirst" title="First step (Home)" aria-label="First step"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M3 2v12M13 2L5 8l8 6z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
@@ -1283,7 +1300,8 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
         <div class="row"><button class="btn" id="skFit2">Fit to screen</button><button class="btn" id="skPng">Export PNG</button><button class="btn" id="skClear">Clear board</button><button class="btn" id="skEraseAll" title="Delete every sketch, its steps and its folder; one empty sketch is left (Undo in the message that follows)">Erase everything</button></div>
         <p class="small muted" style="margin:0"><b>Select</b> a structure to get its operations (push, pop, enqueue, insert node…) in a bar right next to it. <b>Two-finger click</b> (right-click) the board to insert a structure right there, or a structure to see everything you can do with it.</p>
         <p class="small muted" style="margin:0" id="skOpKeys">Operation keys, with <b>⌥ Option</b> (Alt) held: <b>A</b> add / push / enqueue, <b>R</b> remove / pop / dequeue, <b>K</b> peek, <b>B</b> prepend, <b>I</b> insert after (<b>⇧I</b> before), <b>D</b> delete, <b>V</b> reverse, <b>C</b> clear, <b>E</b> edit, <b>F</b> / <b>M</b> field / method, <b>↑ ↓ ← →</b> rows and columns, tree children, +1 / −1, <b>1–5</b> highlight, <b>+</b> / <b>−</b> bigger / smaller (or drag the squares on its corners). Hover a button in the bar to see its key. <b>I</b> opens the insert menu at the cursor; <b>Shift+F10</b> (or the menu key) opens the operations menu for the selection; move with the arrow keys and press Enter.</p>
-        <p class="small muted" style="margin:0">Scroll or two-finger drag to pan. Pinch or ⌘/Ctrl + scroll to zoom. Keys: V select, D draw, E erase, R box, O circle, A arrow, T text, H pan, ⌘Z undo, Delete removes.</p>
+        <p class="small muted" style="margin:0">Scroll or two-finger drag to pan. Pinch or ⌘/Ctrl + scroll to zoom. Hold <b>Space</b> and drag to pan. Press <b>?</b> for every key.</p>
+        <label class="check"><input type="checkbox" id="skSnap"> Line things up while dragging (hold ⌘/Ctrl to skip)</label>
       </div>
 
       <!-- SHARED -->
@@ -1310,6 +1328,7 @@ ul.td-lists.grouped li:not(.td-cat) button{padding-left:22px}
         </details>
         <details class="sub" id="exSettings"><summary>Settings</summary>
           <h4 style="margin:4px 0 0">Calls</h4>
+        <label class="small"><input type="checkbox" id="exPeekOn"> Show a method's code when the pointer rests on its name</label>
         <label class="small"><input type="checkbox" id="exLibs"> Library calls in the call tree</label>
         <label class="small">Expand all opens <select id="exDepth" aria-label="Levels"><option value="2">2 levels</option><option value="3" selected>3 levels</option><option value="4">4 levels</option><option value="6">6 levels</option></select></label>
           <h4 style="margin:8px 0 0">Marker comment (Claude's code)</h4>
@@ -2177,7 +2196,7 @@ function setMode(m){
   $('#stateCard').hidden= m==='sketch'||flat;
   $('#penBtn').hidden=$('#inkClear').hidden= m==='sketch'||flat;
   $('#stage').hidden=$('.caption').hidden=$('.player').hidden= flat;
-  $('#todoSide').hidden= m==='todo'||m==='db';
+  $('#todoSide').hidden= m==='todo'||m==='db'; if(m!=='explore') $('.toolbar').classList.remove('is-off');
   if(m!=='explore') $('main.work').classList.remove('side-off');   // only Explore can put its side panel away (its render decides)
   if(m!=='sketch'){ SK.closeEdit(true); SK.hideOverlays(); }
   if(m==='sketch'||flat) setPen(false);
@@ -2344,6 +2363,8 @@ const SK=(()=>{
   const ITEM=id=>items().find(it=>it.id===id);
   let tool='select', color='fg', sel=new Set(), selCell=null, act=null, pinch=null, viewHint=false, lastTap=null;
   const touches=new Map(); let undoS=[], redoS=[];
+  let overCv=false, clip=null, pasteAt=null, nudgeT=0, nudgeKey='';           // pointer over the board; copied things; where the last paste went; grouping of arrow-key moves
+  const space={down:false,used:false,t:0};                                    // Space held: drag to pan
   const col=k=>T[k]||T.fg;
   const markFill=m=>m?({cmp:T['cmp-soft'],swap:T['swap-soft'],done:T['done-soft'],accent:T['accent-soft']}[m]||null):null;
   const toW=(sx,sy)=>({x:sx/V().z+V().x,y:sy/V().z+V().y});
@@ -2803,6 +2824,7 @@ const SK=(()=>{
     if(tg) for(const q of handlePts(tg)){ ctx.beginPath(); ctx.arc(q.x,q.y,5/z,0,Math.PI*2); ctx.fillStyle=T.surface; ctx.fill(); ctx.lineWidth=1.5/z; ctx.strokeStyle=T.accent; ctx.stroke();
       ctx.beginPath(); ctx.arc(q.x,q.y,2/z,0,Math.PI*2); ctx.fillStyle=T.accent; ctx.fill(); }
     if(act&&act.type==='arrow'){ const a=clipTo(endInfo(act.a),act.p); ctx.setLineDash([6/z,5/z]); ctx.strokeStyle=T.accent; ctx.lineWidth=2/z; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(act.p.x,act.p.y); ctx.stroke(); ctx.setLineDash([]); head(a,act.p,11/z,T.accent); }
+    if(act&&act.g&&act.g.length){ ctx.strokeStyle=T.ink; ctx.lineWidth=1/z; ctx.beginPath(); for(const [x0,y0,x1,y1] of act.g){ ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); } ctx.stroke(); }
     if(act&&act.type==='marquee'){ const r=normR(act.p0,act.p); ctx.globalAlpha=.35; ctx.fillStyle=T['accent-soft']; ctx.fillRect(r.x,r.y,r.w,r.h); ctx.globalAlpha=1; ctx.strokeStyle=T.accent; ctx.lineWidth=1/z; ctx.strokeRect(r.x,r.y,r.w,r.h);
       // what letting go selects, outlined while dragging
       if(act.hits) for(const id of act.hits){ if(sel.has(id)) continue; const it=ITEM(id); if(!it) continue; ctx.lineWidth=1.5/z; ctx.strokeStyle=T.accent;
@@ -2894,7 +2916,7 @@ const SK=(()=>{
     ctx.setTransform(dpr,0,0,dpr,0,0);
     if(!live){ ctx.strokeStyle=T.accent; ctx.lineWidth=3; ctx.strokeRect(1.5,1.5,W-3,H-3); }
     else if(!D().items.length) text('Pick a tool above, insert a structure from the panel, or two-finger click (right-click) here',W/2,H/2,{font:`500 14px ${FU}`,color:T.muted});
-    updateOps();
+    updateOps(); chrome(live);
   }
 
   /* value slots (cells, node values, variables, labels) */
@@ -3160,8 +3182,8 @@ const SK=(()=>{
   /* pointer input */
   function down(e){ e.preventDefault(); closeRead(); const s=pt(e); touches.set(e.pointerId,s);
     if(touches.size===2){ startPinch(); return; } if(touches.size>2) return;
-    const p=toW(s.x,s.y);
-    if(e.button===1||tool==='hand'){ act={type:'pan',s,v0:{...V()}}; return; }
+    const p=toW(s.x,s.y); if(document.activeElement&&document.activeElement.tagName==='BUTTON') document.activeElement.blur();   // so Space and the arrow keys reach the board
+    if(e.button===1||tool==='hand'||space.down){ if(space.down){ space.used=true; cv.style.cursor='grabbing'; } act={type:'pan',s,v0:{...V()}}; return; }
     if(e.button!==0||(e.ctrlKey&&e.pointerType==='mouse'&&/Mac/.test(navigator.platform))) return;
     if(!isLive()){ act={type:'pan',s,v0:{...V()}}; if(!viewHint){ viewHint=true; toast('You are viewing a captured step. Press "Back to live board" to edit.'); } return; }
     if(e.pointerType==='touch'&&(tool==='select'||tool==='text')){ const now=performance.now();
@@ -3186,10 +3208,10 @@ const SK=(()=>{
     if(!h){ if(!e.shiftKey){ sel.clear(); selCell=null; } act={type:'marquee',p0:p,p}; props(); render(); return; }
     const it=h.it;
     if(e.shiftKey){ sel.has(it.id)?sel.delete(it.id):sel.add(it.id); selCell=null; props(); render(); return; }
-    if(h.k!=null||h.i!=null){ sel=new Set([it.id]); selCell=slotOf(h); act={type:'val',from:selCell,s,p,moved:false}; props(); render(); return; }
-    if(it.type==='node'&&h.port==='next'){ sel=new Set([it.id]); selCell=null; act={type:'arrow',a:{id:it.id,port:'next'},p0:p,p,fromPort:true}; props(); render(); return; }
+    if((h.k!=null||h.i!=null)&&!e.altKey){ sel=new Set([it.id]); selCell=slotOf(h); act={type:'val',from:selCell,s,p,moved:false}; props(); render(); return; }
+    if(it.type==='node'&&h.port==='next'&&!e.altKey){ sel=new Set([it.id]); selCell=null; act={type:'arrow',a:{id:it.id,port:'next'},p0:p,p,fromPort:true}; props(); render(); return; }
     if(!sel.has(it.id)) sel=new Set([it.id]); selCell=null;
-    act={type:'move',s,last:p,moved:false}; props(); render();
+    act={type:'move',s,p0:p,dx:0,dy:0,copy:e.altKey,moved:false}; props(); render();
   }
   const GRID_CS=32, snapG=v=>Math.round(v/8)*8;   // new grids start on the board's 8px raster, so two grids line up
   function newText(p){ commit(); const it={id:nid(),type:'text',x:p.x,y:p.y-12,text:'',color,size:18}; D().items.push(it); sel=new Set([it.id]); selCell=null; render(); openEdit({id:it.id,f:'text',fresh:true}); }
@@ -3213,8 +3235,11 @@ const SK=(()=>{
       case 'paint': { const h=hitItem(act.it,p,0), c=h&&h.cell; if(!c) break; const key=c.r+','+c.c; if(key===act.last) break; act.last=key;
         if(act.erase) delete act.it.cells[key]; else act.it.cells[key]=color; render(); break; }
       case 'marquee': { act.p=p; const r=normR(act.p0,act.p); act.hits=r.w*V().z>3||r.h*V().z>3?marqueeHits(r):new Set(); render(); break; }
-      case 'move': { if(!act.moved){ if(Math.hypot(s.x-act.s.x,s.y-act.s.y)<3) return; commit(); act.moved=true; }
-        const dx=p.x-act.last.x, dy=p.y-act.last.y; act.last=p; for(const id of sel){ const it=ITEM(id); if(it) translate(it,dx,dy); } render(); break; }
+      case 'move': { if(!act.moved){ if(Math.hypot(s.x-act.s.x,s.y-act.s.y)<3) return; if(act.copy) duplicate(0); else commit(); act.moved=true; act.sn=snapStart(); }
+        let tx=p.x-act.p0.x, ty=p.y-act.p0.y; act.g=null; const lock=e.shiftKey?(Math.abs(tx)>=Math.abs(ty)?'y':'x'):'';
+        if(act.sn&&S.ui.skSnap!==false&&!e.metaKey&&!e.ctrlKey){ const q=snapMove(act.sn,lock==='x'?0:tx,lock==='y'?0:ty); tx=q.dx; ty=q.dy; act.g=q.g; }
+        if(lock==='y') ty=0; else if(lock==='x') tx=0;
+        const dx=tx-act.dx, dy=ty-act.dy; act.dx=tx; act.dy=ty; for(const id of sel){ const it=ITEM(id); if(it) translate(it,dx,dy); } render(); break; }
       case 'val': if(!act.moved&&Math.hypot(s.x-act.s.x,s.y-act.s.y)<5) return; act.moved=true; act.p=p; render(); break;
       case 'aend': act.it[act.end]={x:p.x,y:p.y}; render(); break;
       case 'resize': { const it=act.it, b=act.b0;
@@ -3267,7 +3292,7 @@ const SK=(()=>{
     const it=h.it; sel=new Set([it.id]); let t=slotOf(h);
     if(h.grip) t={id:it.id,f:'label'}; else if(it.type==='var'&&h.f==='name') t={id:it.id,f:'name'}; else if(it.type==='ptr') t={id:it.id,f:'name'};
     if(!t) return; selCell=(t.k!=null||t.i!=null)?t:null; render(); props(); openEdit(t); }
-  function hover(s){ lastPt=s; const p=toW(s.x,s.y), z=V().z; let c='default', hid=null;
+  function hover(s){ lastPt=s; overCv=true; if(space.down){ cv.style.cursor='grab'; return; } const p=toW(s.x,s.y), z=V().z; let c='default', hid=null;
     if(tool==='select'&&isLive()){ const h=hit(p,solid);
       if(h&&!(h.it.type==='lifeline'&&h.line)) hid=h.it.id;
       else if(hoverId!=null&&ITEM(hoverId)){ const b=bb(ITEM(hoverId)), o=34/z; if(inR(p,{x:b.x-o,y:b.y-o,w:b.w+2*o,h:b.h+2*o})) hid=hoverId; } }
@@ -3279,7 +3304,7 @@ const SK=(()=>{
       else if(plusTarget()&&plusAt(plusTarget(),p)) c='pointer';
       else if(h) c=(h.k!=null||h.i!=null)?'pointer':h.port==='next'?'crosshair':'move'; }
     cv.style.cursor=c; }
-  function leave(){ if(hoverId!=null&&!act){ hoverId=null; render(); } }
+  function leave(){ overCv=false; if(hoverId!=null&&!act){ hoverId=null; render(); } }
 
   /* keyboard */
   function moveCell(key){ const it=ITEM(selCell.id); if(!it) return;
@@ -3292,6 +3317,10 @@ const SK=(()=>{
     if(e.key==='Escape'&&!$('#skAll').hidden){ e.preventDefault(); sbAll(false); return true; }
     if(mod&&e.key==='Enter'){ e.preventDefault(); capture(); return true; }
     if(inField) return true;
+    if($('#skHelp')){ if(e.key==='Escape'||e.key==='?'){ e.preventDefault(); skHelp(false); } return !mod; }
+    if(e.key==='?'&&!selCell){ e.preventDefault(); skHelp(true); return true; }
+    if(e.key===' '&&!mod&&!e.altKey&&tag!=='BUTTON'&&tag!=='SUMMARY'){ e.preventDefault(); if(!e.repeat&&!space.down){ space.down=true; space.used=false; space.t=performance.now(); if(!act) cv.style.cursor='grab'; } return true; }
+    if(mod&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='a'){ e.preventDefault(); if(!isLive()) return true; if(edT) closeEdit(true); setTool('select'); sel=new Set(D().items.map(x=>x.id)); selCell=null; props(); render(); return true; }
     if(mod&&(e.key==='z'||e.key==='Z')){ e.preventDefault(); e.shiftKey?redo():undo(); return true; }
     if(mod&&e.key==='y'){ e.preventDefault(); redo(); return true; }
     if(mod&&e.key==='d'){ e.preventDefault(); duplicate(); return true; }
@@ -3311,6 +3340,10 @@ const SK=(()=>{
       if(A&&d){ e.preventDefault(); commit(); one.at.k=clamp(one.at.k+d,0,A.cells.length-1); changed(); return true; } }
     if(one&&e.key==='Enter'){ const t=one.type==='ptr'?{id:one.id,f:'name'}:TEXTY.has(one.type)?{id:one.id,f:'text'}:one.type==='class'?{id:one.id,f:'name'}:one.type==='arrow'?{id:one.id,f:'label'}:(one.type==='node'||one.type==='var')?{id:one.id,f:'v'}:(one.type==='array'||one.type==='matrix')?{id:one.id,f:'label'}:null;
       if(t){ e.preventDefault(); openEdit(t); return true; } }
+    { const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]; if(d&&sel.size){ e.preventDefault(); const n=e.shiftKey?1:8; nudgeSel(d[0]*n,d[1]*n); return true; } }
+    if(e.key==='+'||e.key==='='){ e.preventDefault(); zoomBy(1.2); return true; } if(e.key==='-'||e.key==='_'){ e.preventDefault(); zoomBy(1/1.2); return true; }
+    if(e.key==='0'){ zoomTo(1); return true; } if(e.key==='f'||e.key==='F'){ fit(); return true; }
+    if((e.key===']'||e.key==='[')&&sel.size){ order(e.key===']'); return true; }
     if((e.key==='i'||e.key==='I')&&keyMenu(e)) return true;
     const TK={v:'select',d:'pen',p:'pen',e:'erase',r:'rect',o:'ellipse',g:'grid',a:'arrow',t:'text',h:'hand'}, k=e.key.toLowerCase();
     if(TK[k]){ setTool(TK[k]); return true; }
@@ -3332,6 +3365,7 @@ const SK=(()=>{
     $('#stepno').textContent= live?'live':`step ${R.fi+1} of ${n}`;
     $('#msg').textContent= live?(n?`Live board. ${n} step${n===1?'':'s'} captured; press play to replay them.`:'Draw and edit freely, then press Capture step to record the board.'):(f.note||'(no note)');
     $('#capActions').hidden=live;
+    { const bare=live&&!n; if($('.player').hidden!==bare){ $('.player').hidden=$('.caption').hidden=bare; resize(); } }   // no steps yet: the board gets the room of the player
     if(stepsKey!==String(n)){ stepsKey=String(n);
       $('#skSteps').innerHTML= n? D().frames.map((fr,k)=>`<li data-k="${k}"><button class="step-go" data-k="${k}" aria-label="View step ${k+1}">${k+1}</button><input type="text" class="step-note" data-k="${k}" value="${esc(fr.note||'')}" placeholder="Step ${k+1}" aria-label="Note for step ${k+1}"><button class="step-del" data-k="${k}" aria-label="Delete step ${k+1}">×</button></li>`).join('')
         : '<li class="muted small" style="display:block">No steps yet.</li>'; }
@@ -3364,12 +3398,19 @@ const SK=(()=>{
     else f=num('Cell W','cw',it.cw,20,240)+num('H','ch',it.ch,18,200);
     return `<div class="size-row"><span class="prop-l">Size</span>${f}<button class="btn" data-act="shrink" title="${keyLabel('Minus')}">−</button><button class="btn" data-act="grow" title="${keyLabel('Equal')}">+</button></div>`; };
   const pick=(label,prop,opts,cur)=>`<label class="field"><span>${label}</span><select data-prop="${prop}">${opts.map(([v,l])=>`<option value="${v}"${v===cur?' selected':''}>${esc(l)}</option>`).join('')}</select><span></span></label>`;
+  const ALIGN=[['l','Left edges','M2.5 2v12M5 4.5h8v2H5zM5 9.5h5v2H5z'],['c','Middles, one under another','M8 1.5v13M3.5 4.5h9v2h-9zM5 9.5h6v2H5z'],['r','Right edges','M13.5 2v12M3 4.5h8v2H3zM6 9.5h5v2H6z'],
+    ['t','Top edges','M2 2.5h12M4.5 5v8h2V5zM9.5 5v5h2V5z'],['m','Middles, side by side','M1.5 8h13M4.5 3.5v9h2v-9zM9.5 5v6h2V5z'],['b','Bottom edges','M2 13.5h12M4.5 3v8h2V3zM9.5 6v5h2V6z'],
+    ['dh','Even gaps across','M2 2v12M14 2v12M6.5 4.5h3v7h-3z'],['dv','Even gaps down','M2 2h12M2 14h12M4.5 6.5h7v3h-7z']];
+  const orderRow=`<div class="row"><button class="btn" data-act="front" title="]">Bring to front</button><button class="btn" data-act="back" title="[">Send to back</button></div>`;
   function props(){ const el=$('#skProps'); if(!el) return; const ids=[...sel].filter(id=>ITEM(id));
     { const d=$('#pDotSel'); if(d) d.hidden=!ids.length; }   // something is selected: a dot on the Draw tab says where its options are
-    if(!ids.length){ el.innerHTML='<p class="small muted" style="margin:0">Click something to select it, double-click to edit it, or drag across empty space to select several things. Hover a shape and drag one of its blue dots to draw an arrow. Double-click empty space to write text.</p>'; return; }
+    if(!ids.length){ el.innerHTML='<p class="small muted" style="margin:0">Click something to select it, double-click to edit it, or drag across empty space to select several things. Hover a shape and drag one of its blue dots to draw an arrow. Double-click empty space to write text. Press <b>?</b> for every key.</p>'; return; }
     let h='';
     if(ids.length>1){ const w=wrapTargets().length; h=`<div class="prop-title">${ids.length} items</div>`+colorRow('')+'<div class="row">'+(w?`<button class="btn" data-act="seqWrap" title="${keyLabel('W')}">Wrap ${w} message${w>1?'s':''} in fragment</button>`:'')+''+(ids.some(id=>sizable(ITEM(id)))?`<button class="btn" data-act="shrink">Smaller</button><button class="btn" data-act="grow">Bigger</button>`:'')+'<button class="btn" data-act="dup">Duplicate</button><button class="btn" data-act="del">Delete</button></div>';
       const na=ids.filter(id=>ITEM(id).type==='arrow').length; if(na) h+=`<div class="row"><button class="btn" data-act="routeOn" title="Lines with right angles that go around the boxes">Arrows around boxes</button><button class="btn" data-act="routeOff">Straight arrows</button><span class="small muted">${na} arrow${na>1?'s':''}</span></div>`;
+      const nb=ids.filter(id=>!FREE.has(ITEM(id).type)).length;
+      if(nb>1) h+=`<div class="prop-row"><span class="prop-l">Line up</span><div class="al-row">${ALIGN.filter(a=>nb>2||a[0][0]!=='d').map(([k,l,d])=>`<button class="ib-s" data-act="align" data-v="${k}" title="${l}" aria-label="${l}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg></button>`).join('')}</div></div>`;
+      h+=orderRow;
       el.innerHTML=h; return; }
     const it=ITEM(ids[0]), NAMES={array:it.vertical?'Stack (vertical array)':'Array',matrix:'Table',node:'List node',grid:'Grid',var:'Variable',ptr:'Pointer',rect:'Box',ellipse:skind(it)==='tnode'?'Tree node':'Circle / use case',text:'Text',stroke:'Drawing',arrow:'Arrow',
       class:it.stereo?`Class «${it.stereo}»`:'Class',note:'Note',actor:'Actor',lifeline:'Lifeline',frame:'Fragment'};
@@ -3417,13 +3458,15 @@ const SK=(()=>{
         `<p class="small muted" style="margin:0">Message keys: ${keyLabel('C')} collapse / expand, ${keyLabel('Y')} reply, ${keyLabel('I')} new message below, ${keyLabel('T')} activation bar, ${keyLabel('ArrowUp')} ${keyLabel('ArrowDown')} reorder, ${keyLabel('Shift+ArrowDown')} ${keyLabel('Shift+ArrowUp')} space below, ${keyLabel('W')} wrap the selected messages in a fragment.</p>`;
       h+='<p class="small muted" style="margin:0">Start/end text is for multiplicities like <code>1</code> or <code>0..*</code>. Drag the arrow to move it as a whole; drag a round end to re-attach it.</p>'; }
     h+=sizeRow(it);
-    h+=colorRow(it.color||'fg')+'<div class="row"><button class="btn" data-act="dup">Duplicate</button><button class="btn" data-act="del">Delete</button></div>';
+    h+=colorRow(it.color||'fg')+orderRow+'<div class="row"><button class="btn" data-act="dup">Duplicate</button><button class="btn" data-act="del">Delete</button></div>';
     el.innerHTML=h; }
   const blank=()=>({v:'',m:null});
   function doAct(a,v){ if(!isLive()) return; const ids=[...sel].filter(id=>ITEM(id)), it=ids.length===1?ITEM(ids[0]):null;
     switch(a){
       case 'del': commit(); removeItems(ids); break;
       case 'dup': duplicate(); return;
+      case 'align': alignSel(v); return;
+      case 'front': case 'back': order(a==='front'); return;
       case 'grow': case 'shrink': { const L=ids.map(ITEM).filter(sizable); if(!L.length) return; commit(); for(const x of L) growItem(x,a==='grow'?1.15:1/1.15); changed(); props(); return; }
       case 'routeOn': case 'routeOff': { const A=ids.map(ITEM).filter(x=>x.type==='arrow'); if(!A.length) return; commit(); for(const x of A){ if(a==='routeOn') x.route='ortho'; else delete x.route; } changed(); return; }
       case 'gridClear': { if(!it||it.type!=='grid') return; commit(); it.cells={}; changed(); props(); break; }
@@ -3503,14 +3546,94 @@ const SK=(()=>{
     else if(p==='route'){ if(el.value==='ortho') it.route='ortho'; else delete it.route; routeVer++; }
     else if(/^sec\d+$/.test(p)){ const sec=(it.secs||[])[+p.slice(3)]; if(sec) sec.text=el.value.trim(); }
     save(); render(); if(p==='vertical') props(); }
-  function duplicate(){ if(!isLive()) return; const ids=[...sel].filter(id=>ITEM(id)); if(!ids.length) return; commit(); const map=new Map(), out=[];
+  function duplicate(off=24){ if(!isLive()) return; const ids=[...sel].filter(id=>ITEM(id)); if(!ids.length) return; commit(); const map=new Map(), out=[];
     for(const id of ids){ const c=JSON.parse(JSON.stringify(ITEM(id))); c.id=nid(); map.set(id,c.id); out.push(c); }
     for(const c of out){
-      if(c.type==='arrow'){ for(const e of ['a','b']){ if(c[e]&&c[e].id!=null&&map.has(c[e].id)) c[e].id=map.get(c[e].id); else if(c[e]&&c[e].id==null){ c[e].x+=24; c[e].y+=24; } } }
-      else if(c.type==='ptr'){ if(c.at&&map.has(c.at.id)) c.at.id=map.get(c.at.id); else if(!c.at){ c.x+=24; c.y+=24; } }
-      else if(c.type==='stroke') c.pts.forEach(q=>{q[0]+=24;q[1]+=24;});
-      else { c.x+=24; c.y+=24; } }
+      if(c.type==='arrow'){ for(const e of ['a','b']){ if(c[e]&&c[e].id!=null&&map.has(c[e].id)) c[e].id=map.get(c[e].id); else if(c[e]&&c[e].id==null){ c[e].x+=off; c[e].y+=off; } } }
+      else if(c.type==='ptr'){ if(c.at&&map.has(c.at.id)) c.at.id=map.get(c.at.id); else if(!c.at){ c.x+=off; c.y+=off; } }
+      else if(c.type==='stroke') c.pts.forEach(q=>{q[0]+=off;q[1]+=off;});
+      else { c.x+=off; c.y+=off; } }
     D().items.push(...out); sel=new Set(out.map(c=>c.id)); selCell=null; changed(); }
+
+  /* ---------- copy, cut, paste (also from one sketch to another) ---------- */
+  function copySel(){ const ids=new Set([...sel].filter(id=>ITEM(id))); if(!ids.size) return null;
+    const out=[...ids].map(id=>{ const src=ITEM(id), c=JSON.parse(JSON.stringify(src));   // an end tied to something that is not copied stays where it is, loose
+      if(c.type==='arrow'){ const P=arrowPts(src); ['a','b'].forEach((e,n)=>{ if(c[e]&&c[e].id!=null&&!ids.has(c[e].id)) c[e]={x:P[n].x,y:P[n].y}; }); }
+      if(c.type==='ptr'&&c.at&&!ids.has(c.at.id)){ const G=ptrGeom(src); c.at=null; c.x=G.tip.x; c.y=G.tip.y; }
+      return c; });
+    const text=out.map(itemText).filter(Boolean).join('\n')||`${out.length} item${out.length>1?'s':''} from a sketch`;
+    pasteAt=null; return clip={items:out,text}; }
+  function pasteItems(list){ commit(); const map=new Map(), out=JSON.parse(JSON.stringify(list));
+    for(const c of out){ const id=nid(); map.set(c.id,id); c.id=id; }
+    for(const c of out){ if(c.type==='arrow') for(const e of ['a','b']) if(c[e]&&c[e].id!=null) c[e].id=map.get(c[e].id); if(c.type==='ptr'&&c.at) c.at.id=map.get(c.at.id); }
+    // in the middle of where the pointer is (or of the view); pasting again without moving steps aside
+    const keep=scene; scene=out; let b; try{ b=boardBox(out); } finally { scene=keep; }
+    const at=overCv&&lastPt?toW(lastPt.x,lastPt.y):toW(W/2,H/2); if(pasteAt&&Math.hypot(at.x-pasteAt.x,at.y-pasteAt.y)<2) pasteAt.n++; else pasteAt={x:at.x,y:at.y,n:0};
+    shiftOut(out,Math.round(at.x+pasteAt.n*24-b.x-b.w/2),Math.round(at.y+pasteAt.n*24-b.y-b.h/2));
+    D().items.push(...out); sel=new Set(out.map(c=>c.id)); selCell=null; setTool('select'); changed(); }
+  function clipEvent(e){ if(S.mode!=='sketch'||edT||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)||e.target.isContentEditable||!$('#skAll').hidden) return;
+    const picked=getSelection&&String(getSelection());
+    if(e.type==='paste'){ const t=e.clipboardData.getData('text/plain');
+      if(!isLive()){ toast('You are viewing a captured step. Press "Back to live board" to edit.'); return; }
+      if(clip&&(!t||t.replace(/\r/g,'')===clip.text)){ e.preventDefault(); pasteItems(clip.items); return; }
+      if(t.trim()){ e.preventDefault(); if(selCell&&!/\n/.test(t.trim())){ commit(); slotSet(selCell,t.trim()); changed(); return; }
+        pasteItems([{id:1,type:'text',x:0,y:0,text:t.replace(/\r/g,'').replace(/\s+$/,'').slice(0,20000),color,size:18}]); }
+      return; }
+    if(picked||!isLive()) return;
+    if(selCell&&e.type==='copy'){ const v=String(slotGet(selCell)??''); if(v){ e.preventDefault(); e.clipboardData.setData('text/plain',v); toast('Value copied'); return; } }
+    const c=copySel(); if(!c) return; e.preventDefault(); e.clipboardData.setData('text/plain',c.text); const n=c.items.length, what=n+' item'+(n>1?'s':'');
+    if(e.type==='cut'){ commit(); removeItems(c.items.map(x=>x.id)); changed(); toast(`Cut ${what}`); } else toast(`Copied ${what}. Paste works in any sketch`); }
+  /* ---------- moving with the arrow keys, lining up, order ---------- */
+  function nudgeSel(dx,dy){ const ids=[...sel].filter(id=>{ const it=ITEM(id); if(!it) return false;
+      if(it.type==='arrow') return ![it.a,it.b].some(e=>e&&e.id!=null&&!sel.has(e.id)); return true; });   // an arrow tied to something that stays, stays too
+    if(!ids.length) return false; const now=performance.now(), k=ids.join();
+    if(now-nudgeT>900||k!==nudgeKey) commit(); nudgeT=now; nudgeKey=k;   // a run of presses is one undo
+    for(const id of ids) translate(ITEM(id),dx,dy); changed(); return true; }
+  const FREE=new Set(['arrow','ptr','stroke']);
+  const snapBox=it=>it.type==='matrix'?{x:it.x,y:it.y,w:Math.max(1,...it.rows.map(r=>r.length))*it.cw,h:it.rows.length*it.ch}:it.type==='grid'?{x:it.x,y:it.y,w:it.cols*it.cs,h:it.rows*it.cs}:anchorRect(it);
+  // dragging: an edge or the middle that comes near another thing's edge or middle sticks to it, and a line shows why
+  function snapStart(){ const own=[...sel].map(ITEM).filter(x=>x&&!FREE.has(x.type)); if(!own.length) return null;
+    const v=V(), view={x:v.x,y:v.y,w:W/v.z,h:H/v.z}, seen=b=>b.x<view.x+view.w&&b.x+b.w>view.x&&b.y<view.y+view.h&&b.y+b.h>view.y;
+    return {b:own.map(snapBox).reduce(union),to:D().items.filter(x=>!sel.has(x.id)&&!FREE.has(x.type)).map(snapBox).filter(seen).slice(0,400)}; }
+  function snapMove(sn,dx,dy){ const b=sn.b, near=6/V().z, g=[];
+    const axis=(p,l,d)=>{ let best=near, off=0; const mine=[0,.5,1].map(f=>b[p]+d+f*b[l]);
+      for(const o of sn.to) for(const f of [0,.5,1]) for(const m of mine){ const q=o[p]+f*o[l]-m; if(Math.abs(q)<Math.abs(best)-1e-6){ best=q; off=q; } }
+      return Math.abs(best)<near?off:null; };
+    const ox=axis('x','w',dx), oy=axis('y','h',dy); if(ox!=null) dx+=ox; if(oy!=null) dy+=oy;
+    const nb={x:b.x+dx,y:b.y+dy,w:b.w,h:b.h};
+    const lines=(p,l,q,m)=>{ for(const f of [0,.5,1]){ const at=nb[p]+f*nb[l]; let lo=null, hi=null; for(const o of sn.to) if([0,.5,1].some(h=>Math.abs(o[p]+h*o[l]-at)<.01)){ lo=Math.min(lo??nb[q],o[q]); hi=Math.max(hi??nb[q]+nb[m],o[q]+o[m]); }
+      if(lo!=null) g.push(p==='x'?[at,lo-8,at,hi+8]:[lo-8,at,hi+8,at]); } };
+    if(ox!=null) lines('x','w','y','h'); if(oy!=null) lines('y','h','x','w');
+    return {dx,dy,g}; }
+  function alignSel(how){ const L=[...sel].map(ITEM).filter(x=>x&&!FREE.has(x.type)); if(L.length<2) return; commit(); const B=L.map(snapBox), U=B.reduce(union);
+    const mv=(it,dx,dy)=>{ it.x+=dx; it.y+=dy; };
+    if(how==='dh'||how==='dv'){ const p=how==='dh'?'x':'y', l=how==='dh'?'w':'h', o=L.map((it,n)=>({it,b:B[n]})).sort((m,n)=>m.b[p]-n.b[p]), gap=(U[l]-B.reduce((t,b)=>t+b[l],0))/(o.length-1); let at=U[p];
+      for(const x of o){ const d=at-x.b[p]; mv(x.it,p==='x'?d:0,p==='y'?d:0); at+=x.b[l]+gap; } }
+    else L.forEach((it,n)=>{ const b=B[n]; mv(it,how==='l'?U.x-b.x:how==='c'?U.x+U.w/2-b.x-b.w/2:how==='r'?U.x+U.w-b.x-b.w:0, how==='t'?U.y-b.y:how==='m'?U.y+U.h/2-b.y-b.h/2:how==='b'?U.y+U.h-b.y-b.h:0); });
+    changed(); }
+  function order(front){ const mine=D().items.filter(x=>sel.has(x.id)); if(!mine.length) return false; commit(); const rest=D().items.filter(x=>!sel.has(x.id)); D().items=front?[...rest,...mine]:[...mine,...rest]; changed(); toast(front?'In front of everything':'Behind everything'); return true; }
+  /* ---------- zoom ---------- */
+  function zoomTo(z,at){ const v=V(), s=at||{x:W/2,y:H/2}, w0=toW(s.x,s.y); if(edT) closeEdit(true); v.z=clamp(z,.2,4); v.x=w0.x-s.x/v.z; v.y=w0.y-s.y/v.z; render(); save(); }
+  const zoomBy=f=>zoomTo(V().z*f);
+  let zLbl='', lostNow=null;
+  // the zoom number, Undo / Redo, and the way back when everything is out of sight
+  function chrome(live){ const z=Math.round(V().z*100)+'%'; if(z!==zLbl){ zLbl=z; $('#skZoomL').textContent=z; }
+    $('#skUndo').disabled=!undoS.length; $('#skRedo').disabled=!redoS.length;
+    const L=live?D().items:frameItems(), v=V(), x1=v.x+W/v.z, y1=v.y+H/v.z; let lost=false;
+    if(L.length&&!act&&!pinch){ const keep=scene; scene=L; try{ lost=!L.some(it=>{ const b=bb(it); return b.x<x1&&b.x+b.w>v.x&&b.y<y1&&b.y+b.h>v.y; }); } finally { scene=keep; } }
+    if(lost!==lostNow){ lostNow=lost; $('#skLost').classList.toggle('is-off',!lost); } }
+  function skHelp(show){ let d=$('#skHelp'); if(d){ d.remove(); if(show!==true) return; } if(show===false) return;
+    const M=MAC?'⌘':'Ctrl', A=MAC?'⌥':'Alt', K=(k,t)=>`<kbd>${k}</kbd><span>${t}</span>`, sec=(h,x)=>`<div class="kbh-sec"><h4>${h}</h4><div class="kbh-grid">${x}</div></div>`;
+    d=document.createElement('div'); d.id='skHelp'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','Keys in Sketch');
+    d.innerHTML=`<div class="kbh-card"><h3>Sketch: keys and mouse</h3><div class="kbh-cols">`
+      +sec('Tools',K('V','select and move')+K('R / O','box / circle')+K('A','arrow')+K('T','text')+K('D','draw by hand')+K('G','grid')+K('E','eraser')+K('I','insert menu where the pointer is'))
+      +sec('Edit',K(`${M} C / X / V`,'copy, cut, paste, also into another sketch')+K(`${M} D`,'duplicate')+K(`${M} A`,'select everything')+K(`${M} Z / ⇧ ${M} Z`,'undo / redo')+K('Delete','remove')+K('Enter','edit the text or name')+K('Esc','back to Select, nothing selected'))
+      +sec('Move',K('← ↑ → ↓','move what is selected (Shift: 1 pixel)')+K('drag','lines up with other things; hold '+M+' to move freely')+K('Shift + drag','straight across or down only')+K(`${A} + drag`,'drag out a copy')+K('] / [','bring to front / send to back'))
+      +sec('View',K('Space + drag','pan (or scroll, or H)')+K(`${M} + scroll`,'zoom (or pinch)')+K('+ / −','zoom in / out')+K('0','100%')+K('F','fit everything'))
+      +sec('Steps',K(`${M} Enter`,'capture the board as a step')+K('Space','play the steps')+K('← / →','step back / forward, when nothing is selected'))
+      +sec('Structures',K('double-click','a cell, name or label to edit it')+K('right-click','everything you can do with a thing; on empty board, insert')+K(`${A} + letter`,'its operations: hover a button in its bar to see the key'))
+      +`</div><p class="small muted">Press <kbd>?</kbd> or Esc to close.</p></div>`;
+    d.addEventListener('click',e=>{ if(e.target===d) skHelp(false); }); document.body.appendChild(d); }
 
   /* ---------- structure operations ---------- */
   // what a thing is, as far as operations go (older boards have no .kind, so guess from its shape)
@@ -4324,6 +4447,16 @@ const SK=(()=>{
 
   function init(){
     $$('#skTools button').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.t)));
+    // after a mouse click the keys go to the board again, not to the button
+    for(const box of ['#skTools','#skColors','#skZoom']) $(box).addEventListener('click',e=>{ const b=e.target.closest('button'); if(b&&e.detail) b.blur(); });
+    $('#skZoomOut').addEventListener('click',()=>zoomBy(1/1.2)); $('#skZoomIn').addEventListener('click',()=>zoomBy(1.2)); $('#skZoomL').addEventListener('click',()=>zoomTo(1));
+    $('#skKeys').addEventListener('click',()=>skHelp(true)); $('#skLost').addEventListener('click',fit); $('#skCapTb').addEventListener('click',capture);
+    if(!MAC) $('#skCapTb').title=$('#skCapTb').title.replace('⌘','Ctrl');
+    $('#skSnap').checked=S.ui.skSnap!==false; $('#skSnap').addEventListener('change',e=>{ S.ui.skSnap=e.target.checked; save(); });
+    for(const ev of ['copy','cut','paste']) document.addEventListener(ev,clipEvent);
+    const spaceUp=play=>{ if(!space.down) return; space.down=false; if(act&&act.type==='pan') return; cv.style.cursor=tool==='hand'?'grab':tool==='select'?'default':'crosshair';
+      if(play&&S.mode==='sketch'&&!space.used&&performance.now()-space.t<350&&D().frames.length) playing?stopPlay():startPlay(); };
+    document.addEventListener('keyup',e=>{ if(e.key===' ') spaceUp(true); }); addEventListener('blur',()=>spaceUp(false));
     $$('#skColors button').forEach(b=>b.addEventListener('click',()=>{ color=b.dataset.c; syncColor(); const ids=[...sel].filter(id=>ITEM(id));
       if(tool==='grid') return;   // with the Grid tool a colour is the paint for cells, not the grid's lines
       if(ids.length&&isLive()){ commit(); ids.forEach(id=>ITEM(id).color=color); changed(); } }));
@@ -4342,7 +4475,7 @@ const SK=(()=>{
     const SQ={graph:null,trace:null,last:null,mod:null,files:null,diff:null,changes:null};
     const seqMod=()=>SQ.mod||(SQ.mod=import('./seqmap/seqmap.js'));
     const vendorUrl=n=>new URL('seqmap/vendor/'+n,location.href).href;
-    const seqMsg=(t,bad)=>{ for(const m of [$('#seqMsg'),$('#exMsg')]){ if(!m) continue; m.textContent=t; m.style.color=bad?'var(--swap)':''; } };
+    const seqMsg=(t,bad)=>{ SQ.say=t; SQ.sayBad=!!bad; for(const m of [$('#seqMsg'),$('#exMsg'),$('#exHeroMsg')]){ if(!m) continue; m.textContent=t; m.style.color=bad?'var(--swap)':''; } };
     const ui=S.ui||(S.ui={});
     for(const [sel_,key] of [['#seqStart','seqStart'],['#seqEnd','seqEnd'],['#seqDepth','seqDepth']]){ const el=$(sel_); if(ui[key]!=null) el.value=ui[key]; el.addEventListener('change',()=>{ ui[key]=el.value; save(); SQ.last=null; }); }
     const seqText=(r,F)=>{ const x=$('#seqData').checked?r[F.key==='mermaid'?'dataMermaid':'dataPlantuml']:''; return r[F.key]+(x?'\n'+x:''); };
@@ -4383,7 +4516,7 @@ const SK=(()=>{
     async function fsPut(h){ try{ const db=await fsDb(); await new Promise((ok,no)=>{ const t=db.transaction('h','readwrite'); t.objectStore('h').put(h,'last'); t.oncomplete=ok; t.onerror=()=>no(t.error); }); }catch(e){} }
     async function fsGet(){ try{ const db=await fsDb(); return await new Promise(ok=>{ const r=db.transaction('h').objectStore('h').get('last'); r.onsuccess=()=>ok(r.result||null); r.onerror=()=>ok(null); }); }catch(e){ return null; } }
     async function fsAllowed(h,mode){ const o={mode}; try{ if(await h.queryPermission(o)==='granted') return true; return await h.requestPermission(o)==='granted'; }catch(e){ return false; } }
-    function reloadBtns(h){ for(const b of [$('#exReload'),$('#seqReload')]){ if(!b) continue; b.hidden=!h; if(h){ b.textContent='↻ Reopen '+cutMid(h.name,24); b.title=`Read the folder ${h.name} again (after you or Claude changed it)`; } } }
+    function reloadBtns(h){ SQ.lastDir=h?h.name:''; for(const b of [$('#exReload'),$('#seqReload'),$('#exHeroRe')]){ if(!b) continue; b.hidden=!h; if(h){ b.textContent='↻ Reopen '+cutMid(h.name,24); b.title=`Read the folder ${h.name} again (after you or Claude changed it)`; } } }
     const cutMid=(t,n)=>t.length>n?t.slice(0,n-1)+'…':t;
     async function pickFolder(){
       if(!FSA){ $('#seqDir').click(); return; }
@@ -4415,6 +4548,14 @@ const SK=(()=>{
       if(!await fsAllowed(h,'read')){ seqMsg(`No access to ${h.name}; pick the folder again.`,true); return; }
       await loadHandle(h); }
     SQ.reloadFolder=reloadFolder;
+    // drop a project folder, a pack or a diff anywhere on Explore
+    { const has=e=>S.mode==='explore'&&e.dataTransfer&&[...e.dataTransfer.types].includes('Files'), on=v=>$('#exView').classList.toggle('drop',v);
+      document.addEventListener('dragover',e=>{ if(!has(e)) return; e.preventDefault(); e.dataTransfer.dropEffect='copy'; on(true); });
+      document.addEventListener('dragleave',e=>{ if(!e.relatedTarget) on(false); });
+      document.addEventListener('drop',async e=>{ if(!has(e)) return; e.preventDefault(); on(false); const it=[...e.dataTransfer.items].find(x=>x.kind==='file'), f=e.dataTransfer.files[0];
+        const dir=it&&it.webkitGetAsEntry&&it.webkitGetAsEntry()?.isDirectory, hp=dir&&it.getAsFileSystemHandle?it.getAsFileSystemHandle():null;
+        if(dir){ const h=hp&&await hp.catch(()=>null); if(h) await loadHandle(h); else toast('This browser cannot read a dropped folder: use Project folder'); return; }
+        if(!f) return; if(/\.json$/i.test(f.name)) await loadPack(f); else if(/\.(diff|patch|txt)$/i.test(f.name)) await loadDiff(await f.text(),f.name); else toast('Drop a project folder, a pack (.json) or a diff (.diff, .patch)'); }); }
     if(FSA) fsGet().then(reloadBtns);
     // a project packed by `node seqmap/cli.js --pack <folder>`: one file instead of thousands
     async function loadPack(file){
@@ -4448,7 +4589,7 @@ const SK=(()=>{
     // the board's drawings read the merge request and its comments through RV
     function setRV(){ RV=SQ.mrMeta?{...SQ.mrMeta,range:id=>{ const m=SQ.graph&&SQ.graph.methods.get(id); return m&&m.fn?{path:m.file,from:m.fn.line,to:m.fn.endLine||m.fn.line,name:m.display}:null; }}:null; }
     // review messages show in Sketch's Code card and in Explore's Project card
-    const rvMsg=(t,bad)=>{ for(const m of [$('#seqDiffMsg'),$('#exMsg')]){ m.textContent=t; m.style.color=bad?'var(--swap)':''; } };
+    const rvMsg=(t,bad)=>{ SQ.say=t; SQ.sayBad=!!bad; for(const m of [$('#seqDiffMsg'),$('#exMsg'),$('#exHeroMsg')]){ if(!m) continue; m.textContent=t; m.style.color=bad?'var(--swap)':''; } };
     async function seqReviewRun(){
       $('#seqReview').hidden=!SQ.diff;
       const box=$('#seqEntries'); box.innerHTML=''; $('#seqModel').disabled=true; SQ.changes=null; SQ.last=null;
@@ -4553,7 +4694,7 @@ const SK=(()=>{
       $('#seqRepo').textContent='No project loaded.'; $('#exRepo').textContent='No project loaded. Java, Kotlin, Python, C++, JavaScript or TypeScript.'; $('#exMore').open=true;
       $('#exBp').disabled=true; $('#exBpInfo').textContent=''; $('#exMr').value='';
       seqReviewRun(); seqMsg(''); rvMsg(''); syncClose(); if(EXR) EXR('closed');
-      toast('Closed. Reopen or Project folder opens a project again.'); });
+      SQ.say=''; toast('Closed. Reopen or Project folder opens a project again.'); });
     $('#seqDiffClear').addEventListener('click',()=>{ SQ.bp=null; SQ.mrMeta=null; setRV(); SQ.diff=null; SQ.changes=null; SQ.last=null; if(EXR) EXR(); $('#seqDiffName').textContent=''; $('#seqDiffClear').hidden=true; seqReviewRun(); });
     $('#seqModel').addEventListener('click',async()=>{ if(!SQ.changes) return; const M=await seqMod(); const r=M.changedModel(SQ.graph,SQ.changes,{depth:+$('#seqDataDepth').value});
       if(!r.ok){ toast(r.message); return; } sketchFor('Review: changed data model'); insertData(r.data,r.diagram.title); $('#seqDiffMsg').textContent+='\n'+r.message; });
@@ -4880,13 +5021,18 @@ const SK=(()=>{
           cur.line=L&&L.hl!=null?L.hl:(EX.hl??null); cur.via=L&&L.via||null; cur.tab=EX.focus.k==='m'?EX.tab:undefined; }
         EX.leaveAt=null; EX.focus=f; EX.open=new Set(); EX.hl=f.line||null; if(!push&&f.tab) EX.tab=f.tab;
         if(push){ EX.hist=EX.hist.slice(0,EX.hi+1); const last=EX.hist[EX.hist.length-1]; if(!last||last.k!==f.k||last.id!==f.id||!last.plain!==!f.plain){ EX.hist.push(f.plain?{k:f.k,id:f.id,plain:true}:{k:f.k,id:f.id}); if(EX.hist.length>200) EX.hist.shift(); } EX.hi=EX.hist.length-1; }
-        if(f.tab) EX.tab=f.tab; render(true); }
-      const back=()=>{ if(EX.hi>0){ EX.hi--; go(EX.hist[EX.hi],false); } };
+        if(f.tab) EX.tab=f.tab; if(push) recent(f); EX.again=!push; render(true); EX.again=false; }
+      // the last places in this project, for "Continue" on the overview
+      function recent(f){ if(!['m','t','f'].includes(f.k)||(f.k==='f'&&!f.plain&&rv())||!SQ.graph) return; const all=ui.exRecent||(ui.exRecent={}), L=all[PK()]||(all[PK()]=[]), i=L.findIndex(x=>x.k===f.k&&x.id===f.id);
+        if(i>=0) L.splice(i,1); L.unshift({k:f.k,id:f.id}); L.length=Math.min(L.length,8); const ks=Object.keys(all); if(ks.length>20) delete all[ks.find(k=>k!==PK())]; save(); }
+      const inProject=h=>{ const g=SQ.graph; return h.k==='m'?g.methods.has(h.id):h.k==='t'?g.types.has(h.id):h.k==='f'?(h.plain||!rv()?g.sources.has(h.id):!!rvFile(h)):h.k==='rv'?!!rv():/^[mt]:/.test(h.id)&&(h.id[0]==='m'?g.methods:g.types).has(h.id.slice(2)); };
+      const recentHtml=()=>{ const L=((ui.exRecent||{})[PK()]||[]).filter(inProject).slice(0,6); return L.length?`<div class="ex-recent"><span class="lbl">Continue</span>${L.map(h=>`<button class="btn" ${h.k==='m'?'data-m':h.k==='t'?'data-t':'data-openfile'}="${esc(h.id)}" title="${esc(h.id)}">${esc(cut(nameOf(h),44))}</button>`).join('')}</div>`:''; };
+      const back=()=>{ if(!EX.focus&&EX.hist[EX.hi]){ go(EX.hist[EX.hi],false); return; } if(EX.hi>0){ EX.hi--; go(EX.hist[EX.hi],false); } };
       // the trail: how you got here from the review file (or the last few pages), one level per page you dived into
       const trailRoot=()=>{ if(EX.hi<0) return -1; if(rv()) for(let i=EX.hi;i>=0;i--){ const h=EX.hist[i]; if(h.k==='rv'||(h.k==='f'&&!h.plain&&rvFile(h))) return i; } return Math.max(0,EX.hi-6); };
-      const trailUp=()=>{ if(EX.hi>0){ EX.hi--; go(EX.hist[EX.hi],false); toast('Up one level: back where you were'); } };
+      const trailUp=()=>{ if(!EX.focus){ back(); return; } if(EX.hi>0){ EX.hi--; go(EX.hist[EX.hi],false); toast('Up one level: back where you were'); } };
       const trailHome=()=>{ const r=trailRoot(); if(r>=0&&r<EX.hi){ EX.hi=r; go(EX.hist[r],false); toast('Back to '+nameOf(EX.hist[r])); } };
-      function trailHtml(){ const r=trailRoot(); if(r<0||r>=EX.hi) return ''; const depth=EX.hi-r, H=EX.hist;
+      function trailHtml(){ const r=trailRoot(); if(!EX.focus||r<0||r>=EX.hi) return ''; const depth=EX.hi-r, H=EX.hist;
         const lnOf=h=>h.line==null?'':String(h.line).replace(/^n:/,'').replace(/^o:(\d+)/,'old $1');
         const items=[]; for(let i=r;i<=EX.hi;i++){ const h=H[i], n=nameOf(h), here=i===EX.hi;
           items.push(here?`<span class="tr-it tr-cur" title="You are here">${esc(cut(n,46))}</span>`
@@ -5067,6 +5213,29 @@ const SK=(()=>{
         return `<div class="ex-filter"><div class="row1"><span class="lbl">Folder</span><span class="ex-crumb">${crumb}</span>${f.dir?`<button class="ex-pin${pinned('d',f.dir)?' on':''}" data-act="pin" title="${pinned('d',f.dir)?'Unpin':'Pin'} this folder (p)">${pinned('d',f.dir)?'★':'☆'}</button>`:''}<span class="sp"></span><button class="btn" data-act="pal-d" title="Find a folder by name">Find a folder…</button>${S&&S.active?'<button class="btn" data-act="clearscope">Show everything</button>':''}</div>
           ${kids.length?`<div class="row1"><span class="lbl">Inside</span><span class="ex-kids">${kids.map(d=>`<button data-scope="${esc(d.dir)}" title="${esc(d.dir)}/">${esc(cut(d.dir.split('/').pop(),28))}/ <span>${d.files}</span></button>`).join('')}</span></div>`:''}
           <div class="row1"><span class="lbl">Layers</span><span class="ex-chips">${chips}</span><span class="sp"></span><span class="small muted">${S&&S.active?`${shown.toLocaleString()} of ${all.toLocaleString()} types${f.dir?' in '+esc(cut(f.dir,50))+'/':''}`:''}</span></div></div>`; }
+
+      // a look at a method or class without leaving the page: rest the pointer on its name, or Space on the keyboard cursor
+      let pkT=0, pkEl=null; const PEEK='[data-m],[data-t]';
+      // the name in its own declaration: its code is right there already
+      const peekSeen=el=>{ const r=el.closest('[data-rk],[data-cl],[data-fl],[data-tl]'), m=el.dataset.m&&SQ.graph.methods.get(el.dataset.m), t=el.dataset.t&&SQ.graph.types.get(el.dataset.t); if(!r||!(m||t)) return false;
+        const n=+String(r.dataset.rk||r.dataset.cl||r.dataset.fl||r.dataset.tl).replace('n:',''); return n===((m||t).line)||!!(m&&m.fn&&n===m.fn.line); };
+      function peekHide(){ clearTimeout(pkT); if(pkEl&&pkEl.dataset.pkt!=null){ pkEl.title=pkEl.dataset.pkt; delete pkEl.dataset.pkt; } pkEl=null; const d=$('#exPeek'); if(d) d.remove(); }
+      function peekShow(el){ peekHide(); const g=SQ.graph; if(!g||!el.isConnected) return false; const m=el.dataset.m?g.methods.get(el.dataset.m):null, t=!m&&el.dataset.t?g.types.get(el.dataset.t):null; if(!m&&!t) return false;
+        const path=m?m.file:t.file&&t.file.path, src=path&&g.sources.get(path); if(src==null) return false; const from=(m?m.fn&&m.fn.line||m.line:t.line)||1, all=src.split(/\r?\n/);
+        const to=Math.min(all.length,m&&m.fn&&m.fn.endLine||from+(m?0:40)), L=all.slice(from-1,Math.min(to,from+59)), ind=Math.min(...L.filter(x=>x.trim()).map(x=>/^\s*/.exec(x)[0].length)), code=L.map(x=>x.slice(isFinite(ind)?ind:0)), lg=HL.langOf(path);
+        const rows=HL.has(lg)?HL.lines(code,lg).map(tk=>tk.map(([c,x])=>c?`<span class="hl-${c}">${esc(x)}</span>`:esc(x)).join('')):code.map(esc), more=to-from+1-L.length;
+        const inf=m?minfo(el.dataset.m):null, d=document.createElement('div'); d.id='exPeek'; d.innerHTML=`<div class="pk-h"><b>${esc(m?m.display:t.name)}</b><span>${esc(path.split('/').pop())}:${from}${inf?` · ${pl(inf.calls.length,'call')}, ${pl(inf.callers.length,'caller')}`:''}</span></div><pre>${rows.map((r,i)=>`<span class="ln">${from+i}</span>${r}`).join('\n')}${more>0?`\n<span class="ln"></span><i>${more} more lines</i>`:''}</pre>`;
+        document.body.appendChild(d); pkEl=el; if(el.title){ el.dataset.pkt=el.title; el.title=''; }
+        const r=el.getBoundingClientRect(), w=d.offsetWidth, h=d.offsetHeight, below=innerHeight-r.bottom-14, above=r.top-14;
+        const up=h>below&&above>below; d.style.maxHeight=Math.max(120,up?above:below)+'px'; d.style.left=clamp(r.left,8,Math.max(8,innerWidth-w-8))+'px'; if(up) d.style.bottom=(innerHeight-r.top+6)+'px'; else d.style.top=(r.bottom+6)+'px';
+        d.addEventListener('mouseenter',()=>clearTimeout(pkT)); d.addEventListener('mouseleave',()=>{ pkT=setTimeout(peekHide,200); }); return true; }
+      view.addEventListener('mouseover',e=>{ const el=e.target.closest(PEEK); if(el===pkEl&&el){ clearTimeout(pkT); return; } clearTimeout(pkT); if(!el||e.buttons){ if(pkEl) pkT=setTimeout(peekHide,200); return; }
+        if(ui.exPeek===false||matchMedia('(hover:none)').matches||el.closest('.ex-bar,.ex-trail')||(EX.focus&&EX.focus.id===(el.dataset.m||el.dataset.t))||peekSeen(el)) return; pkT=setTimeout(()=>peekShow(el),pkEl?250:500); });
+      view.addEventListener('mouseleave',()=>{ clearTimeout(pkT); if(pkEl) pkT=setTimeout(peekHide,200); });
+      view.addEventListener('mousedown',peekHide,true); view.addEventListener('wheel',peekHide,{passive:true});
+      $('#exPeekOn').checked=ui.exPeek!==false; $('#exPeekOn').addEventListener('change',e=>{ ui.exPeek=e.target.checked; save(); });
+      // the back and forward buttons of a mouse
+      for(const ev of ['mousedown','mouseup']) document.addEventListener(ev,e=>{ if(S.mode!=='explore'||!SQ.graph||(e.button!==3&&e.button!==4)) return; e.preventDefault(); if(ev==='mouseup'){ e.button===3?back():fwd(); } });
 
       // the search palette: / or Ctrl/⌘ K
       const PAL={kind:'all',sel:0,items:[],scoped:true,q:''};
@@ -5717,7 +5886,7 @@ const SK=(()=>{
           +ovSec('types','All types',`<div class="ex-ov">${roles.map(r=>`<section data-sec="${r}"><h4><i class="ex-dot" style="background:${RC[r]}"></i>${RN[r]} (${o.byRole[r].length})</h4>${o.byRole[r].slice(0,80).map(t=>`<div>${tLink(t.id,t.name)}${SQ.changes&&SQ.changes.types.get(t.id)?tag(SQ.changes.types.get(t.id)):''} <span class="small muted">${t.facade?(g.types.get(t.id)&&g.types.get(t.id).file.lang==='cpp'?'functions':'module'):t.kind}${t.methods?', '+pl(t.methods,'method'):''}</span></div>`).join('')}</section>`).join('')}</div>`,false);
         const map=archMode()==='tree'?treeHtml():archMode()==='data'?dataHtml():archMode()==='whatif'?whatIfHtml():archMode()==='folders'?folderMapHtml():layerMapHtml()||'<p class="ex-empty">No classes here with these layers.</p>';
         // the name, the map; then sections you fold (remembered): the numbers, the folder filter, where to start, files by kind, all types
-        return banner+`<div class="ov-title">${meta}</div>${archHd()}${map}${ovSec('nums','Numbers and layers',`<div class="ex-head ov-nums">${tiles}${bar}</div>`,false)}${filterHtml()}${rest()}`; }
+        return banner+`<div class="ov-title">${meta}</div>${recentHtml()}${archHd()}${map}${ovSec('nums','Numbers and layers',`<div class="ex-head ov-nums">${tiles}${bar}</div>`,false)}${filterHtml()}${rest()}`; }
 
       function methodView(id){
         const inf=minfo(id); if(!inf) return {l:'',c:`<p class="ex-empty">This method is not in the loaded project any more.</p>`,r:''};
@@ -6618,18 +6787,25 @@ const SK=(()=>{
       function indexNames(){}   // search: the palette (palOpen)
 
       function render(top){
-        if(S.mode!=='explore') return;
+        if(S.mode!=='explore') return; peekHide();
+        if(top&&EX.shown){ const c=view.querySelector('.ex-center'); if(c) EX.shown.scroll=c.scrollTop; }
         $('main.work').classList.toggle('side-off',!!ui.exSideOff&&!!SQ.graph);   // no project yet: the side panel is where you open one
-        if(!SQ.graph){ view.innerHTML=SQ.diff?`<div class="ex-hero"><h2>A diff is loaded</h2><p>Now open the project folder, checked out on the merge request's source branch, so the review can show what each change calls and what reaches it.</p><button class="btn primary" data-act="pick">Project folder</button></div>`
-          :`<div class="ex-hero"><h2>Explore a codebase, or review a merge request</h2><p>Open a Java, Kotlin, Python, C++, JavaScript or TypeScript project and click through it on maps: the architecture by layer, who calls a method and what it calls, how a type fits with the others, plus every method's steps and code.</p><p><b>Reviewing?</b> Paste the merge request or pull request link in the side panel. You get its files one by one with the diff, what each change reaches, things worth a second look, and your notes ready to paste back.</p><button class="btn primary" data-act="pick">Project folder</button></div>`; starts(); return; }
+        $('.toolbar').classList.toggle('is-off',!rv());   // the key hints are for reviewing; every key is behind the ? next to the search
+        if(!SQ.graph){ const re=!!SQ.lastDir, pick=`<button class="btn${re&&!SQ.diff?'':' primary'}" data-act="pick">Project folder</button>`, reb=`<button class="btn primary" id="exHeroRe" data-act="reopen"${re?'':' hidden'}>↻ Reopen ${esc(cut(SQ.lastDir||'',24))}</button>`;
+          const msg=`<p id="exHeroMsg" class="ex-hero-msg" aria-live="polite"${SQ.sayBad?' style="color:var(--swap)"':''}>${esc(SQ.say||'')}</p>`;
+          view.innerHTML=SQ.diff?`<div class="ex-hero"><h2>A diff is loaded</h2><p>Now open the project folder, checked out on the merge request's source branch, so the review can show what each change calls and what reaches it.</p><div class="row">${reb}${pick}</div>${msg}</div>`
+          :`<div class="ex-hero"><h2>Explore a codebase, or review a merge request</h2>
+            <div class="ex-ways"><section><h3>A project on this computer</h3><p>See how it fits together, who calls what, and every method's steps and code.</p><div class="row">${reb}${pick}</div><p class="small">or drop the folder, a pack or a diff anywhere here</p></section>
+            <section><h3>A link</h3><p>A repository, a merge request or a pull request on GitHub or GitLab.</p><form class="joined" id="exHeroForm"><input type="text" id="exHeroUrl" placeholder="https://github.com/…" aria-label="Repository, merge request or pull request link" spellcheck="false" autocomplete="off" value="${esc($('#exMr').value)}"><button class="btn">Load</button></form><p class="small">Private? Add an access token in the panel on the right.</p></section></div>
+            ${msg}<p class="small">Java, Kotlin, Python, C++, JavaScript and TypeScript. The code stays in this browser.</p></div>`; starts(); return; }
         if(!EX.M){ seqMod().then(M=>{ EX.M=M; if(!(M.API>=11)){ view.innerHTML='<div class="ex-hero"><h2>Reload the page</h2><p>The app was updated, but this page still has the old analyzer loaded.</p></div>'; return; } indexNames(); render(true); }); return; }
         const prevScroll=top?0:(view.querySelector('.ex-center')||{}).scrollTop||0;
-        const f=EX.focus, crumbs=EX.hist.slice(Math.max(0,EX.hi-5),EX.hi+1).map((h,i,a)=>({h,i,a,n:nameOf(h)})).filter((x,j,L)=>j===L.length-1||x.n!==L[j+1].n).map(({h,i,a,n})=>`<button data-hist="${EX.hi-(a.length-1-i)}" class="${i===a.length-1?'on':''}" title="${esc(n)}">${esc(cut(n,40))}</button>`).join('<i>›</i>');
-        const bar=`<div class="ex-bar"><button class="ib-s" data-act="back" ${EX.hi>0?'':'disabled'} title="Back ([ or Alt + ←)" aria-label="Back">‹</button><button class="ib-s" data-act="fwd" ${EX.hi<EX.hist.length-1?'':'disabled'} title="Forward (] or Alt + →)" aria-label="Forward">›</button>
+        const f=EX.focus, crumbs=EX.hist.slice(Math.max(0,EX.hi-5),EX.hi+1).map((h,i,a)=>({h,i,a,n:nameOf(h)})).filter((x,j,L)=>j===L.length-1||x.n!==L[j+1].n).map(({h,i,a,n})=>`<button data-hist="${EX.hi-(a.length-1-i)}" class="${f&&i===a.length-1?'on':''}" title="${esc(n)}">${esc(cut(n,40))}</button>`).join('<i>›</i>');
+        const bar=`<div class="ex-bar"><button class="ib-s" data-act="back" ${EX.hi>0||(!f&&EX.hi===0)?'':'disabled'} title="Back ([ or Alt + ←)" aria-label="Back">‹</button><button class="ib-s" data-act="fwd" ${EX.hi<EX.hist.length-1?'':'disabled'} title="Forward (] or Alt + →)" aria-label="Forward">›</button>
           <button class="btn${!f?' on':''}" data-act="home" title="The project overview">Overview</button>${rvBtn(f)}<div class="ex-crumbs">${trailHtml()?'':crumbs}</div>
           ${(()=>{ const S=scope(); return S&&S.active?`<span class="ex-scopechip" title="The overview, Where to start and search show only this"><button data-act="home">${S.dir?esc(cut(S.dir.split('/').pop(),22))+'/':'filtered'}${S.off.length?` <i>−${S.off.length} layer${S.off.length>1?'s':''}</i>`:''}</button><button data-act="clearscope" title="Show everything" aria-label="Show everything">×</button></span>`:''; })()}
           ${(()=>{ const P=focusPin(); if(!P) return ''; const on=pinned(P.k,P.id); return `<button class="ib-s ex-pinbtn${on?' on':''}" data-act="pin" title="${on?'Unpin':'Pin'} ${esc(P.k==='d'?P.id+'/':nameOf(P))} (p)" aria-label="${on?'Unpin':'Pin'}">${on?'★':'☆'}</button>`; })()}
-          <button class="ex-search" id="exGo" data-act="search" title="Search classes, methods, files, folders and code (/ or Ctrl K)"><span>Search…</span><kbd>/</kbd></button><button class="ib-s ex-sidebtn${ui.exSideOff?' on':''}" data-act="exside" title="${ui.exSideOff?'Show the side panel (b)':'Hide the side panel: Explore takes the whole width (b)'}" aria-label="${ui.exSideOff?'Show the side panel':'Hide the side panel'}" aria-pressed="${!!ui.exSideOff}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2" fill="none" stroke="currentColor"/><path d="M10 2.5v11" stroke="currentColor"/>${ui.exSideOff?'':'<rect x="10.5" y="3" width="3.5" height="10" fill="currentColor" opacity=".35"/>'}</svg></button></div>`;
+          <button class="ex-search" id="exGo" data-act="search" title="Search classes, methods, files, folders and code (/ or Ctrl K)"><span>Search…</span><kbd>/</kbd></button>${rv()?'':'<button class="ib-s" data-act="keys" title="Every key in Explore (?)" aria-label="Keys">?</button>'}<button class="ib-s ex-sidebtn${ui.exSideOff?' on':''}" data-act="exside" title="${ui.exSideOff?'Show the side panel (b)':'Hide the side panel: Explore takes the whole width (b)'}" aria-label="${ui.exSideOff?'Show the side panel':'Hide the side panel'}" aria-pressed="${!!ui.exSideOff}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2" fill="none" stroke="currentColor"/><path d="M10 2.5v11" stroke="currentColor"/>${ui.exSideOff?'':'<rect x="10.5" y="3" width="3.5" height="10" fill="currentColor" opacity=".35"/>'}</svg></button></div>`;
         let v;
         if(!f) v={l:'',c:overviewHtml(),r:''};
         else if(f.k==='m') v=methodView(f.id);
@@ -6644,7 +6820,7 @@ const SK=(()=>{
         codeWins(); fgDraw(); $('#exStartsCard').classList.toggle('is-off',(!f&&!!SQ.graph)||!!rv());   // the overview has it in the middle; a review lists its files on the left
         { const hk=$('#exHintText'); if(hk){ const R=rv(), k=R?(SQ.bp?'<b>n</b> next step · <b>u</b> line understood · <b>q</b> question · <b>c</b> note · <b>}</b> <b>{</b> next / previous file · <b>w</b> reading mode':'<b>n</b> next step · <b>v</b> viewed · <b>c</b> note · <b>}</b> <b>{</b> next / previous file · <b>e</b> open in Explore · <b>w</b> reading mode · <b>r</b> summary'):'Click anything to open it · <b>/</b> search · <b>[</b> <b>]</b> back and forward · <b>f</b> usages · <b>p</b> pin'; if(hk.dataset.k!==k){ hk.innerHTML=k; hk.dataset.k=k; } } }
         EX.lastFile=f&&f.k==='f'?f.id:EX.lastFile;
-        const c=view.querySelector('.ex-center'); if(c){ c.scrollTop=prevScroll; const h=c.querySelector('.hl'); if(h&&top) h.scrollIntoView({block:'center'}); }
+        const c=view.querySelector('.ex-center'); if(c){ const at=EX.focus?EX.hist[EX.hi]:(EX.home||(EX.home={})), was=top&&(EX.again||!EX.focus)&&at?at.scroll:null; c.scrollTop=was??prevScroll; const h=c.querySelector('.hl'); if(h&&top) h.scrollIntoView({block:was!=null?'nearest':'center'}); if(top||!EX.shown) EX.shown=at; }
         const on=view.querySelector('.rv-file.on'); if(on&&top) on.scrollIntoView({block:'nearest'});
         if(EX.nedFocus){ EX.nedFocus=false; const ta=view.querySelector('.rv-nta'); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); ta.closest('.rv-ned').scrollIntoView({block:'nearest'}); } }
         starts();
@@ -6657,7 +6833,8 @@ const SK=(()=>{
         const fe=!!(SQ.graph&&SQ.graph.lang.length===1&&SQ.graph.lang[0]==='js/ts');
         Object.assign(RN,fe?{controller:'Pages / routes',ui:'React components',service:'Hooks / services',integration:'API clients',repository:'Stores / state'}:{controller:'Controllers / API',ui:'UI components',service:'Services',integration:'Messaging / HTTP clients',repository:'Repositories'});
         Object.assign(LN,fe?{controller:'Pages / routes',ui:'React components',service:'Hooks / services',integration:'API clients',repository:'Stores / state'}:{controller:'API / controllers',ui:'UI components',service:'Services',integration:'Messaging / HTTP clients',repository:'Repositories'});
-        if(why==='loaded'||why==='closed'){ EX.M=null; EX.focus=null; EX.hist=[]; EX.hi=-1; EX.exp=new Set(); }
+        if(why==='loaded'||why==='closed'){ const same=why==='loaded'&&!!EX.hist.length&&EX.root===SQ.root, H=same?EX.hist.filter(inProject):[], cur=EX.hist[EX.hi], here=EX.focus;
+          EX.M=null; EX.exp=new Set(); EX.shown=null; EX.home={}; EX.root=why==='loaded'?SQ.root:null; EX.hist=H; const i=H.indexOf(cur); EX.hi=i>=0?i:H.length-1; EX.focus=here&&i>=0?H[i]:null; if(EX.focus) toast('Read again. You are where you were'); }
         if(why==='closed'){ setScope('',[]); EX.uc=null; kbClear(); KB.mem.clear(); }
         if(SQ.changes&&SQ.diff&&!EX.focus){ EX.focus={k:'rv',id:'rv'}; EX.hist=EX.hist.slice(0,EX.hi+1); EX.hist.push(EX.focus); EX.hi=EX.hist.length-1; }   // a merge request just loaded: start on its review
         if(!SQ.diff&&EX.focus&&(EX.focus.k==='rv'||EX.focus.k==='f')){ EX.focus=null; EX.hist=EX.hist.filter(h=>h.k!=='rv'&&h.k!=='f'); EX.hi=EX.hist.length-1; }
@@ -6775,10 +6952,10 @@ const SK=(()=>{
         d=document.createElement('div'); d.id='kbHelp'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','Keyboard keys in Explore');
         const K=(k,t)=>`<kbd>${k}</kbd><span>${t}</span>`;
         d.innerHTML=`<div class="kbh-card"><h3>Explore from the keyboard</h3><div class="kbh-cols">
-          <div class="kbh-sec"><h4>Move</h4><div class="kbh-grid">${K('← ↑ → ↓','the cursor to the nearest thing that way (or h j k l)')}${K('Tab / Shift Tab','next / previous in reading order')}${K('Enter','open it (a line of code: what it calls)')}${K('Shift Enter','a line of code: the method it is in')}${K('in code','a caret like an editor: arrows, Home / End, ⌥ or Ctrl ← → by word, Shift selects, Enter opens what is under it, Esc leaves')}${K('Esc','hide the cursor')}</div></div>
+          <div class="kbh-sec"><h4>Move</h4><div class="kbh-grid">${K('← ↑ → ↓','the cursor to the nearest thing that way (or h j k l)')}${K('Tab / Shift Tab','next / previous in reading order')}${K('Enter','open it (a line of code: what it calls)')}${K('Shift Enter','a line of code: the method it is in')}${K('Space','peek: the code of what the cursor is on, without leaving')}${K('in code','a caret like an editor: arrows, Home / End, ⌥ or Ctrl ← → by word, Shift selects, Enter opens what is under it, Esc leaves')}${K('Esc','hide the cursor')}</div></div>
           <div class="kbh-sec"><h4>Go</h4><div class="kbh-grid">${K('[ / ]','back / forward (also Alt ← / →)')}${K('⌫ / Shift ⌫','up one level of the trail / back to where it starts, at the line you left')}${K('o','overview')}${K('/ or Ctrl K','search')}${K('f','usages of what the cursor is on (or of this page)')}${K('p','pin this page')}</div></div>
           <div class="kbh-sec"><h4>This page</h4><div class="kbh-grid">${K('t / Shift T','next / previous tab')}${K('m','fold or open the map (class page)')}${K('b','hide or show the side panel')}${K('\\','fold or open the right panel: info, sequence, flowchart')}${K('e','in a review: the file in Explore, and back to its diff')}${K('a','overview map: Files → Folders → Layers')}</div></div>
-          <div class="kbh-sec"><h4>Mouse</h4><div class="kbh-grid">${K('click','a method, class, file or field opens it')}${K('a folder','in a path: show only that folder')}${K('#','in search: text in the code')}${K('Esc','closes a bigger code window')}</div></div>
+          <div class="kbh-sec"><h4>Mouse</h4><div class="kbh-grid">${K('click','a method, class, file or field opens it')}${K('rest on a name','peek at its code without leaving')}${K('back button','the page you came from, where you left it')}${K('a folder','in a path: show only that folder')}${K('#','in search: text in the code')}${K('Esc','closes a bigger code window')}</div></div>
           <div class="kbh-sec"><h4>Review</h4><div class="kbh-grid">${K('n','the next step')}${K('u / q / c','line understood / question / note (on the cursor\'s line)')}${K('} / {','next / previous file')}${K('w','reading mode: the code takes the whole area (Esc leaves)')}${K('z','fold or unfold the top: steps, Where am I, the file details')}${K('v','viewed')}${K('r','summary')}</div></div>
         </div><p class="small muted">Press <kbd>?</kbd> or Esc to close.</p></div>`;
         d.addEventListener('click',e=>{ if(e.target===d) kbHelp(false); });
@@ -6815,6 +6992,8 @@ const SK=(()=>{
           if(e.key==='ArrowDown'||e.key==='j'){ e.preventDefault(); F.sel=Math.min(vis.length-1,F.sel+1); render(); view.querySelector('.ex-urow.on')?.scrollIntoView({block:'nearest'}); return true; }
           if(e.key==='ArrowUp'||e.key==='k'){ e.preventDefault(); F.sel=Math.max(0,F.sel-1); render(); view.querySelector('.ex-urow.on')?.scrollIntoView({block:'nearest'}); return true; }
           if(e.key==='Enter'){ e.preventDefault(); openHit(vis[F.sel]); return true; } }
+        if(!typing&&$('#exPeek')){ if(e.key==='Escape'||e.key===' '){ e.preventDefault(); peekHide(); return true; } if(!['Shift','Meta','Control','Alt'].includes(e.key)) peekHide(); }
+        if(!typing&&e.key===' '&&KB.on&&KB.el&&KB.el.isConnected){ e.preventDefault(); const el=KB.el.matches(PEEK)?KB.el:KB.el.querySelector(PEEK); if(!el||!peekShow(el)) toast('Nothing to peek at here'); return true; }
         if(!typing&&e.key==='Escape'&&EX.cwMax){ e.preventDefault(); cwClose(); render(); return true; }
         if(!typing&&!e.target.closest('.kbh-card')&&kbKey(e)) return true;
         if(!typing&&(e.key==='f'||e.key==='F')&&SQ.graph&&EX.focus){ const f=EX.focus; let key=f.k==='t'?'t:'+f.id:f.k==='m'?'m:'+f.id:null;
@@ -6886,7 +7065,7 @@ const SK=(()=>{
         if(t.dataset.uscope!=null){ const F=UF(); F.scoped=!F.scoped; F.sel=0; render(); return; }
         if(t.dataset.uopen!=null){ const r=useRes(EX.focus.id); openHit(r&&useHits(r)[+t.dataset.uopen]); return; }
         if(t.dataset.goline){ EX.hl=+t.dataset.goline; render(); const el=view.querySelector(`[data-fl="${t.dataset.goline}"]`); if(el) el.scrollIntoView({block:'center'}); return; }
-        if(t.dataset.scope!=null){ setScope(t.dataset.scope); if(EX.focus){ EX.focus=null; render(true); } else render(); return; }
+        if(t.dataset.scope!=null){ setScope(t.dataset.scope); if(EX.focus){ EX.home={}; EX.focus=null; render(true); } else render(); return; }
         if(t.dataset.roleT){ const f=flt(), r=t.dataset.roleT, off=f.off.includes(r)?f.off.filter(x=>x!==r):[...f.off,r]; setScope(null,off); render(); return; }
         if(t.dataset.role){ const sec=view.querySelector(`section[data-sec="${t.dataset.role}"]`); if(sec){ sec.scrollIntoView({block:'center',behavior:'smooth'}); sec.animate([{outline:'2px solid var(--accent)'},{outline:'2px solid transparent'}],{duration:1200}); } return; }
         if(t.dataset.k!=null){ const k=t.dataset.k; EX.open.has(k)?EX.open.delete(k):EX.open.add(k); render(); return; }
@@ -6923,6 +7102,8 @@ const SK=(()=>{
         else if(a==='tmap'){ ui.exTMap=ui.exTMap===false; save(); render(); }
         else if(a==='archTop'){ EX.archTop=true; render(); }
         else if(a==='pick') pickFolder();
+        else if(a==='reopen') reloadFolder();
+        else if(a==='keys') kbHelp(true);
         else if(a==='expand') expandAll(+$('#exDepth').value||3);
         else if(a==='collapse'){ EX.open.clear(); render(); }
         else if(a==='tchg'){ ui.exTTab='code'; ui.exTChg=true; save(); render(); }
@@ -6971,6 +7152,7 @@ const SK=(()=>{
         if(e.target.id==='rvSummary'){ rvSt().summary=e.target.value; rvSave(); } else if(e.target.classList.contains('rv-nta')&&EX.ned) EX.ned.text=e.target.value; });
       $('#exPick').addEventListener('click',()=>pickFolder());
       $('#exReload').addEventListener('click',()=>reloadFolder());
+      view.addEventListener('submit',e=>{ if(e.target.id!=='exHeroForm') return; e.preventDefault(); const v=$('#exHeroUrl').value.trim(); if(!v){ $('#exHeroUrl').focus(); return; } $('#exMr').value=v; $('#exMrLoad').click(); });
       $('#exPack').addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(f) loadPack(f); });
       // the merge request fields here drive the ones in Sketch's Code card (one loader, one token store)
       const exSyncUrl=()=>{ const v=$('#exMr').value.trim(); if(!v) return; $('#seqMrUrl').value=v; $('#seqMrUrl').dispatchEvent(new Event('change'));
